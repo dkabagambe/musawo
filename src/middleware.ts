@@ -130,16 +130,10 @@ export default auth(function middleware(req: NextRequest) {
   // Both mtc.ac.ug and www.mtc.ac.ug serve the same app (Vercel handles routing)
   // Don't redirect between them to avoid loop with Vercel's edge redirect
   
-  // Redirect old Vercel domain to mtc.ac.ug
-  if (hostname === "musawo-six.vercel.app") {
-    const url = req.nextUrl.clone();
-    url.protocol = "https:";
-    url.hostname = "mtc.ac.ug";
-    url.port = "";
-    return NextResponse.redirect(url, { status: 301 });
-  }
-
-  // Redirect old Render domain to mtc.ac.ug
+  // NOTE: musawo-six.vercel.app redirect disabled temporarily due to mtc.ac.ug routing issues
+  // Using musawo-six.vercel.app as working domain for presentation
+  
+  // Redirect old Render domain to mtc.ac.ug (if mtc.ac.ug routing is fixed)
   if (hostname && hostname.includes("onrender.com")) {
     const url = req.nextUrl.clone();
     url.protocol = "https:";
