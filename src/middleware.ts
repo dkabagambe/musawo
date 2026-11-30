@@ -127,14 +127,7 @@ export default auth(function middleware(req: NextRequest) {
   const { pathname, hostname } = req.nextUrl;
 
   // ─── Domain redirects ──────────────────────────────────────────────────────
-  // Redirect www.mtc.ac.ug to apex mtc.ac.ug
-  if (hostname === "www.mtc.ac.ug") {
-    const url = req.nextUrl.clone();
-    url.hostname = "mtc.ac.ug";
-    return NextResponse.redirect(url, { status: 301 });
-  }
-
-  // Redirect old Vercel domain to mtc.ac.ug
+  // Redirect old Vercel domain to mtc.ac.ug (but NOT www - let Vercel handle it)
   if (hostname === "musawo-six.vercel.app") {
     const url = req.nextUrl.clone();
     url.protocol = "https:";
