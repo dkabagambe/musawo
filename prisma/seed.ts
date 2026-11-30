@@ -189,12 +189,12 @@ const SETTINGS: Array<{ key: string; value: string; description?: string }> = [
   },
   {
     key: "feature.SHOW_DEMO_BANNER",
-    value: "true",
+    value: IS_DEMO_MODE ? "true" : "false",
     description: "Show amber demo banner at top of pages (false = production ready)",
   },
   {
     key: "feature.DEV_PAGES_ENABLED",
-    value: "true",
+    value: IS_DEMO_MODE ? "true" : "false",
     description: "Enable /dev/login, /dev/mail, /dev/auth-check convenience pages",
   },
   {
