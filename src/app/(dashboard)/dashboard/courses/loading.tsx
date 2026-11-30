@@ -1,2 +1,5 @@
-import PortalLoading from "@/components/ui/PortalLoading";
-export default function Loading() { return <PortalLoading />; }
+import { CardGridSkeleton } from "@/components/ui/LoadingSkeleton";
+
+export default function Loading() {
+  return <CardGridSkeleton count={9} />;
+}

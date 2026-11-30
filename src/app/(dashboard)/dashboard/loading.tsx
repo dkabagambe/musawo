@@ -1,1 +1,5 @@
-export { default } from "@/components/ui/PortalLoading";
+import { DashboardSkeleton } from "@/components/ui/LoadingSkeleton";
+
+export default function Loading() {
+  return <DashboardSkeleton />;
+}

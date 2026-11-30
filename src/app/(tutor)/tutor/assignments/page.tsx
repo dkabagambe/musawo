@@ -6,7 +6,7 @@ import { can } from "@/lib/rbac";
 import { ClipboardList } from "lucide-react";
 import Link from "next/link";
 import CreateAssignmentForm from "./CreateAssignmentForm";
-export const dynamic = "force-dynamic";
+export const revalidate = 30; // Cache for 30 seconds
 
 export const metadata = { title: "Assignments - Teaching Portal" };
 

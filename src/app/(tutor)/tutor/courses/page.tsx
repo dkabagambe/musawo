@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import Link from "next/link";
 import { teachingCourseWhere } from "@/lib/teaching/scope";
-export const dynamic = "force-dynamic";
+export const revalidate = 60; // Cache for 1 minute - courses don't change frequently
 
 
 export const metadata = { title: "My Courses - Tutor" };
