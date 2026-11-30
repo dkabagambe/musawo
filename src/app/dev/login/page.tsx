@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import DevLoginForm from "./DevLoginForm";
-import { isDemoAllowed } from "@/lib/env";
+import { areDevPagesEnabled } from "@/lib/env";
 
 // Force runtime evaluation so the same build works across environments.
 export const dynamic = "force-dynamic";
@@ -112,7 +112,7 @@ const DEMO_ACCOUNTS = [
 const DEMO_PASSWORD = "Demo1234!";
 
 export default function DevLoginPage() {
-  if (!isDemoAllowed()) notFound();
+  if (!areDevPagesEnabled()) notFound();
 
   return (
     <div className="min-h-screen bg-surface flex flex-col items-center justify-start py-12 px-4">

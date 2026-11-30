@@ -46,3 +46,16 @@ export function isTotpEnforced(): boolean {
   if (isProduction()) return true;
   return process.env.TOTP_REQUIRED === "true";
 }
+
+/**
+ * Whether /dev/login, /dev/mail, /dev/auth-check pages are enabled.
+ * These are convenience pages for development only.
+ *
+ * Default: enabled in development, staging (unless explicitly disabled via DEV_PAGES_ENABLED=false).
+ * Production: always disabled.
+ */
+export function areDevPagesEnabled(): boolean {
+  if (isProduction()) return false;
+  if (process.env.DEV_PAGES_ENABLED === "false") return false;
+  return true;
+}

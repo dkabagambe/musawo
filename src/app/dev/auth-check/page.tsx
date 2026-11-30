@@ -1,6 +1,6 @@
 /**
  * /dev/auth-check - Development-only diagnostic page.
- * 404 in production.
+ * 404 in production or when DEV_PAGES_ENABLED=false.
  *
  * Shows for every demo account:
  *  - User exists in DB
@@ -13,7 +13,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { verifyPassword } from "@/lib/auth/password";
 import { redis } from "@/lib/db/redis";
-import { isDemoAllowed } from "@/lib/env";
+import { areDevPagesEnabled } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Auth Check - Dev" };
@@ -120,7 +120,7 @@ async function checkAccount(email: string): Promise<AccountCheck> {
 }
 
 export default async function AuthCheckPage() {
-  if (!isDemoAllowed()) notFound();
+  if (!areDevPagesEnabled()) notFound();
 
   const results = await Promise.all(DEMO_ACCOUNTS.map(checkAccount));
   const allGood = results.every((r) => r.wouldAuthorize);
