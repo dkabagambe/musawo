@@ -8,17 +8,17 @@
  * - No role names in business logic: use can() or requirePermission() only.
  * - Labels are editable in admin; these key strings are the stable identifiers.
  *
- * Role model (remarks.md batch 1A):
+ * Role model (6-role hierarchy):
  *   DIRECTOR           - Final approver, read-only view of all data. TOTP in prod.
  *   PRINCIPAL          - Full operational CRUD. TOTP in prod.
- *   ADMIN              - PA to Principal, day-to-day academic administration.
- *   ACADEMIC_REGISTRAR - Dummy/inactive; holding page only.
+ *   ADMIN              - PA to Principal, day-to-day academic administration (includes all registrar work).
  *   INSTRUCTOR         - Own assigned courses and classes only.
  *   STUDENT            - Own learning only.
  *   SYSTEM_IT          - Technical: support tickets, system health, non-secret settings.
  *   ARCHIVED           - Former accounts; suspended, no login.
  *
  * Hierarchy for oversight: DIRECTOR > PRINCIPAL > ADMIN > INSTRUCTOR > STUDENT
+ * SYSTEM_IT and ARCHIVED are outside the chain.
  */
 
 import type { UserRole } from "@prisma/client";
