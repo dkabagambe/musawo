@@ -1,0 +1,108 @@
+#!/bin/bash
+
+# Widget Reorder Test Helper Script
+# Usage: ./scripts/test-widget-reorder.sh
+
+set -e
+
+echo "=================================="
+echo "Widget Reorder Test Helper"
+echo "=================================="
+echo ""
+
+# Check if dev server is running
+if ! curl -s http://localhost:3000 > /dev/null 2>&1; then
+    echo "❌ Development server is not running on http://localhost:3000"
+    echo ""
+    echo "Please start it first:"
+    echo "  npm run dev"
+    echo ""
+    exit 1
+fi
+
+echo "✅ Development server is running"
+echo ""
+
+# Test accounts
+declare -A ACCOUNTS
+ACCOUNTS[STUDENT]="student.full@example.com → /dashboard"
+ACCOUNTS[TUTOR]="tutor@mtc.ac.ug → /tutor"
+ACCOUNTS[ADMIN]="admin@mtc.ac.ug → /admin"
+ACCOUNTS[PRINCIPAL]="principal@mtc.ac.ug → /principal"
+ACCOUNTS[DIRECTOR]="director@mtc.ac.ug → /director"
+ACCOUNTS[SYSTEM_IT]="itadmin@mtc.ac.ug → /system"
+
+echo "📋 Test Accounts:"
+echo ""
+for role in "${!ACCOUNTS[@]}"; do
+    echo "  $role: ${ACCOUNTS[$role]}"
+done
+
+echo ""
+echo "=================================="
+echo "Manual Test Steps:"
+echo "=================================="
+echo ""
+echo "For EACH role above:"
+echo ""
+echo "  1. Login with the email (password: Demo1234!)"
+echo "  2. Click 'Edit My Widgets' button"
+echo "  3. Use 'Move up' button on the SECOND widget"
+echo "  4. ✅ Verify it moves to FIRST position in the list"
+echo "  5. Click 'Done' to close the dialog"
+echo "  6. ✅ Verify the widget is now FIRST on the actual dashboard"
+echo "  7. Reload the page (F5 or Ctrl+R)"
+echo "  8. ✅ Verify the widget is STILL first after reload"
+echo "  9. Try 'Move to top' on the LAST widget"
+echo " 10. ✅ Verify it appears at the top"
+echo " 11. Try hiding a widget with the toggle"
+echo " 12. ✅ Verify it disappears from the page"
+echo " 13. Reload again"
+echo " 14. ✅ Verify it's still hidden"
+echo " 15. Click 'Reset to default' to cleanup"
+echo ""
+echo "=================================="
+echo "Automated Test:"
+echo "=================================="
+echo ""
+echo "Run the Playwright test suite:"
+echo ""
+echo "  npx playwright test e2e/widget-reorder-all-roles.spec.ts"
+echo ""
+echo "Or for a specific role:"
+echo ""
+echo "  npx playwright test e2e/widget-reorder-all-roles.spec.ts -g STUDENT"
+echo "  npx playwright test e2e/widget-reorder-all-roles.spec.ts -g TUTOR"
+echo "  npx playwright test e2e/widget-reorder-all-roles.spec.ts -g ADMIN"
+echo ""
+echo "=================================="
+echo "Expected Behavior:"
+echo "=================================="
+echo ""
+echo "✅ Widgets move immediately when you click buttons"
+echo "✅ Order persists after page reload"
+echo "✅ Hidden widgets stay hidden after reload"
+echo "✅ Works across all roles and tabs"
+echo "✅ Each user has their own independent layout"
+echo "✅ 'Reset to default' restores the original layout"
+echo ""
+echo "=================================="
+echo "Troubleshooting:"
+echo "=================================="
+echo ""
+echo "If widgets are NOT moving:"
+echo ""
+echo "  1. Check browser console for JavaScript errors"
+echo "  2. Verify WidgetOrderSyncer is rendering (React DevTools)"
+echo "  3. Check Network tab - PUT /api/dashboard/widgets should succeed"
+echo "  4. Verify DashboardPreferenceProvider wraps the content"
+echo "  5. Check that [data-widget-id] attributes exist on widgets"
+echo "  6. Verify .dashboard-widget-column containers exist"
+echo ""
+echo "Common issues:"
+echo ""
+echo "  - Multiple grids on page → Fixed by improved grid detection"
+echo "  - Wrong selector scope → Fixed by scoping queries to grid"
+echo "  - Missing router.refresh() → Already fixed in T3"
+echo "  - columnPinned logic → Already fixed in T3"
+echo ""

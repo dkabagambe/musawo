@@ -568,7 +568,7 @@ export function DashboardPreferenceProvider({
  * DOM nodes when preferences change — no server round-trip needed.
  *
  * Approach: physically moves each [data-widget-id] node into the correct
- * column div in the correct order using DOM insertBefore/appendChild.
+ * column div in the correct order using DOM appendChild in position order.
  * This works across columns because we move actual DOM nodes, not just
  * CSS order properties (which are scoped to a single flex container).
  *
@@ -603,41 +603,67 @@ export function WidgetOrderSyncer({
       .sort((a, b) => a.position - b.position);
 
     const heights = [0, 0];
-    const assignments: Array<{ id: string; col: number }> = [];
+    const assignments: Array<{ id: string; col: number; order: number }> = [];
 
     for (const w of visible) {
       const preferred = Math.max(0, Math.min(1, w.column));
       const col = w.columnPinned
         ? preferred
         : heights[0] <= heights[1] ? 0 : 1;
-      assignments.push({ id: w.id, col });
+      const order = assignments.filter((a) => a.col === col).length;
+      assignments.push({ id: w.id, col, order });
       heights[col] += 148;
     }
 
-    // Find the two column containers — they are the two .dashboard-widget-column
-    // divs inside .dashboard-widget-grid. Use the first [data-widget-id] node's
-    // parent to locate them reliably.
-    const firstNode = document.querySelector<HTMLElement>(`[data-widget-id]`);
-    if (!firstNode) return;
-    const grid = firstNode.closest(".dashboard-widget-grid");
+    // Find the grid container - look for the nearest .dashboard-widget-grid
+    // that contains widgets with our widget IDs
+    const grids = Array.from(document.querySelectorAll<HTMLElement>(".dashboard-widget-grid"));
+    let grid: HTMLElement | null = null;
+    
+    for (const candidate of grids) {
+      const widgetNodes = candidate.querySelectorAll<HTMLElement>("[data-widget-id]");
+      const candidateIds = Array.from(widgetNodes).map((n) => n.getAttribute("data-widget-id"));
+      // Check if this grid contains our widgets
+      if (widgetMeta.some((w) => candidateIds.includes(w.id))) {
+        grid = candidate;
+        break;
+      }
+    }
+
     if (!grid) return;
+
     const cols = Array.from(grid.querySelectorAll<HTMLElement>(":scope > .dashboard-widget-column"));
     if (cols.length < 2) return;
 
     // Handle hidden widgets first — set display:none so they don't occupy space
     const hiddenIds = merged.filter((w) => !w.visible).map((w) => w.id);
     for (const id of hiddenIds) {
-      const el = document.querySelector<HTMLElement>(`[data-widget-id="${id}"]`);
+      // Look for the widget only within our grid
+      const el = grid.querySelector<HTMLElement>(`[data-widget-id="${id}"]`);
       if (el) el.style.display = "none";
     }
 
+    // Group assignments by column and sort by order within each column
+    const col0 = assignments.filter((a) => a.col === 0).sort((a, b) => a.order - b.order);
+    const col1 = assignments.filter((a) => a.col === 1).sort((a, b) => a.order - b.order);
+
     // Move each visible widget node into its target column in position order
-    for (const { id, col } of assignments) {
-      const el = document.querySelector<HTMLElement>(`[data-widget-id="${id}"]`);
+    // Process column 0
+    for (const { id } of col0) {
+      const el = grid.querySelector<HTMLElement>(`[data-widget-id="${id}"]`);
       if (!el) continue;
       el.style.display = "";
       el.style.order = "";           // clear any stale order style
-      cols[col].appendChild(el);     // moves to end of target column in order
+      cols[0].appendChild(el);       // moves to end of column in order
+    }
+
+    // Process column 1
+    for (const { id } of col1) {
+      const el = grid.querySelector<HTMLElement>(`[data-widget-id="${id}"]`);
+      if (!el) continue;
+      el.style.display = "";
+      el.style.order = "";           // clear any stale order style
+      cols[1].appendChild(el);       // moves to end of column in order
     }
   }, [loaded, preferences, widgetMeta]);
 
