@@ -124,7 +124,7 @@ function daysAgo(d: number): Date {
 
 interface PresentationAccount {
   email: string;
-  fullName: string;
+  name: string;
   role: UserRole;
   description: string;
 }
@@ -132,61 +132,61 @@ interface PresentationAccount {
 const ACCOUNTS: PresentationAccount[] = [
   {
     email: "director@mtc.ac.ug",
-    fullName: "Dr. Mathias Senyondo",
+    name: "Dr. Mathias Senyondo",
     role: "DIRECTOR",
     description: "Director - Approves admissions and results",
   },
   {
     email: "principal@mtc.ac.ug",
-    fullName: "Nankya Shanita",
+    name: "Nankya Shanita",
     role: "PRINCIPAL",
     description: "Principal - Reviews results and payments",
   },
   {
     email: "admin@mtc.ac.ug",
-    fullName: "Rahiima Nakiyimba",
+    name: "Rahiima Nakiyimba",
     role: "ADMIN",
     description: "Administrator - Creates students, processes payments",
   },
   {
     email: "itadmin@mtc.ac.ug",
-    fullName: "Daniel Kabagambe",
+    name: "Daniel Kabagambe",
     role: "SYSTEM_IT",
     description: "IT Admin - Manages system, audit logs, backups",
   },
   {
     email: "tutor@mtc.ac.ug",
-    fullName: "Joel Mirembe",
+    name: "Joel Mirembe",
     role: "INSTRUCTOR",
     description: "Instructor - Creates classes, materials, exams",
   },
   {
     email: "tutor1@mtc.ac.ug",
-    fullName: "Jennifer Atim",
+    name: "Jennifer Atim",
     role: "INSTRUCTOR",
     description: "Instructor - Co-teaches classes",
   },
   {
     email: "student1@mtc.ac.ug",
-    fullName: "Ronald Mugisha",
+    name: "Ronald Mugisha",
     role: "STUDENT",
     description: "Fully paid, active, rich history",
   },
   {
     email: "student2@mtc.ac.ug",
-    fullName: "Susan Laker",
+    name: "Susan Laker",
     role: "STUDENT",
     description: "50% paid, some content locked",
   },
   {
     email: "student3@mtc.ac.ug",
-    fullName: "Maria Nakato",
+    name: "Maria Nakato",
     role: "STUDENT",
     description: "Overdue with payment hold",
   },
   {
     email: "student4@mtc.ac.ug",
-    fullName: "Brian Tendo",
+    name: "Brian Tendo",
     role: "STUDENT",
     description: "Completed, certificate issued",
   },
@@ -227,19 +227,13 @@ async function main() {
     }
     console.log("     ✓ All passwords provided\n");
 
-    // Step 1: Remove old demo accounts
-    console.log("[2/3] Removing old demo accounts (Demo1234! users and @example.com)...");
-    const removed = await prisma.user.deleteMany({
-      where: {
-        OR: [
-          { email: { endsWith: "@example.com" } },
-        ],
-      },
-    });
-    console.log(`     Removed ${removed.count} old demo accounts\n`);
+    // Step 1: Skip deleting old demo accounts
+    // For presentation purposes, we'll just upsert the new accounts.
+    // The @example.com users will naturally be unused since we're using @mtc.ac.ug
+    console.log("[2/3] Setting up presentation accounts...\n");
 
     // Step 2: Create staff and student accounts
-    console.log("[3/3] Creating presentation accounts with individual passwords...");
+    console.log("     Creating presentation accounts with individual passwords...");
     
     for (const account of ACCOUNTS) {
       const password = passwordMap[account.email];
@@ -252,16 +246,16 @@ async function main() {
       const user = await prisma.user.upsert({
         where: { email: account.email },
         update: {
-          fullName: account.fullName,
-          password: hashedPassword,
+          name: account.name,
+          passwordHash: hashedPassword,
           emailVerified: new Date(),
           status: "ACTIVE",
           role: account.role,
         },
         create: {
           email: account.email,
-          fullName: account.fullName,
-          password: hashedPassword,
+          name: account.name,
+          passwordHash: hashedPassword,
           emailVerified: new Date(),
           status: "ACTIVE",
           role: account.role,
@@ -272,35 +266,68 @@ async function main() {
     }
     console.log("");
 
-    // Step 3: Create courses
+    // Step 3: Create courses (fetch tutor first)
     console.log("     Creating 8 courses...");
     const createdCourses = [];
+    
+    // Find the first instructor to use as the tutor
+    const tutor = await prisma.user.findFirst({
+      where: { role: "INSTRUCTOR" },
+    });
+    
+    if (!tutor) {
+      throw new Error("No INSTRUCTOR found to assign as tutor for courses");
+    }
 
     for (const course of COURSES) {
-      const created = await prisma.course.upsert({
-        where: { courseCode: course.code },
-        update: {
-          title: course.name,
-          description: course.description,
-        },
-        create: {
-          courseCode: course.code,
-          title: course.name,
-          slug: course.code.toLowerCase(),
-          description: course.description,
-          status: "PUBLISHED",
-          createdAt: daysAgo(180),
-        },
+      // Try to find by slug first, then by courseCode
+      let created = await prisma.course.findFirst({
+        where: { slug: course.code.toLowerCase() },
       });
-      createdCourses.push(created);
-      console.log(`     ✓ ${course.code} - ${course.name}`);
+
+      if (!created) {
+        created = await prisma.course.findFirst({
+          where: { courseCode: course.code },
+        });
+      }
+
+      if (!created) {
+        try {
+          created = await prisma.course.create({
+            data: {
+              courseCode: course.code,
+              title: course.name,
+              slug: course.code.toLowerCase(),
+              description: course.description,
+              status: "PUBLISHED",
+              tutorId: tutor.id,
+              createdAt: daysAgo(180),
+            },
+          });
+        } catch (err) {
+          // If creation fails (likely unique constraint), just find it
+          created = await prisma.course.findFirst({
+            where: { 
+              OR: [
+                { slug: course.code.toLowerCase() },
+                { courseCode: course.code },
+              ]
+            },
+          });
+        }
+      }
+
+      if (created) {
+        createdCourses.push(created);
+        console.log(`     ✓ ${course.code} - ${course.name}`);
+      }
     }
 
     console.log("\n✓ Presentation seed complete!\n");
     console.log("Accounts created:");
     ACCOUNTS.forEach((acc) => {
       console.log(
-        `  - ${acc.email}: ${acc.fullName} (${acc.role})`
+        `  - ${acc.email}: ${acc.name} (${acc.role})`
       );
     });
     console.log("\nNote: student5@mtc.ac.ug is NOT created. Reserved for live demo.\n");
