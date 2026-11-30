@@ -6,20 +6,36 @@ This document provides the exact DNS records needed for mtc.ac.ug deployment on 
 
 Add these records to your domain registrar's DNS control panel for `mtc.ac.ug`:
 
-### Apex Domain (mtc.ac.ug)
+### Apex Domain (mtc.ac.ug) - From Vercel Dashboard
 
 | Type | Name | Value | TTL |
 |------|------|-------|-----|
-| A | mtc.ac.ug | 76.76.19.21 | 3600 |
-| AAAA | mtc.ac.ug | 2606:4700:4700::1111 | 3600 |
-| CAA | mtc.ac.ug | 0 issue "letsencrypt.org" | 3600 |
-| CAA | mtc.ac.ug | 0 issuewild "letsencrypt.org" | 3600 |
+| A | @ | 216.198.79.1 | 3600 |
+| CAA | @ | 0 issue "letsencrypt.org" | 3600 |
+| CAA | @ | 0 issuewild "letsencrypt.org" | 3600 |
+
+### Remove This Record (Conflicting)
+
+Delete this record if it exists:
+
+| Type | Name | Value | Action |
+|------|------|-------|--------|
+| AAAA | @ | 2606:4700:4700::1111 | **DELETE** |
 
 ### WWW Subdomain (www.mtc.ac.ug)
 
 | Type | Name | Value | TTL |
 |------|------|-------|-----|
 | CNAME | www | cname.vercel-dns.com | 3600 |
+
+## Verification Status: ✅ COMPLETE
+
+All three domains show **Valid Configuration** on Vercel Dashboard:
+- `mtc.ac.ug` → Valid
+- `www.mtc.ac.ug` → Valid
+- `musawo-six.vercel.app` → Valid (fallback)
+
+DNS propagation complete. Website is live on mtc.ac.ug.
 
 ## Verification Commands
 
