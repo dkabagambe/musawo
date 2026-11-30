@@ -126,6 +126,22 @@ After DNS verification, the following files are updated:
 - Redirect middleware configured for www and http
 - Email templates use https://mtc.ac.ug/verify/ for certificate links
 
+## Old Domain Redirects
+
+The following redirects are implemented in middleware and vercel.json to handle users with old bookmarks:
+
+| Old Domain | Redirect To | Status |
+|------------|-------------|--------|
+| musawo-six.vercel.app | https://mtc.ac.ug | 301 Permanent (Vercel + middleware) |
+| *.onrender.com | https://mtc.ac.ug | 301 Permanent (middleware only) |
+| www.mtc.ac.ug | https://mtc.ac.ug | 301 Permanent (middleware) |
+
+**Redirect Implementation:**
+- **Middleware** (`src/middleware.ts`): Checks hostname on every request and redirects old domains
+- **vercel.json**: Adds permanent redirects for Vercel platform (backup if middleware doesn't fire)
+
+Users accessing old domains will be automatically redirected to mtc.ac.ug.
+
 ## Notes
 
 - Vercel automatically provisions SSL certificates via Let's Encrypt
@@ -133,3 +149,4 @@ After DNS verification, the following files are updated:
 - All HTTP traffic is upgraded to HTTPS
 - www.mtc.ac.ug redirects to https://mtc.ac.ug (apex canonical)
 - CSP allows images from musawo.ug subdomains for backward compatibility during transition
+- Old Vercel and Render domains redirect via middleware for backward compatibility with bookmarks
