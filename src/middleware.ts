@@ -127,7 +127,10 @@ export default auth(function middleware(req: NextRequest) {
   const { pathname, hostname } = req.nextUrl;
 
   // ─── Domain redirects ──────────────────────────────────────────────────────
-  // Redirect old Vercel domain to mtc.ac.ug (but NOT www - let Vercel handle it)
+  // Both mtc.ac.ug and www.mtc.ac.ug serve the same app (Vercel handles routing)
+  // Don't redirect between them to avoid loop with Vercel's edge redirect
+  
+  // Redirect old Vercel domain to mtc.ac.ug
   if (hostname === "musawo-six.vercel.app") {
     const url = req.nextUrl.clone();
     url.protocol = "https:";
