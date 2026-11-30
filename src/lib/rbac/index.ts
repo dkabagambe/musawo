@@ -431,6 +431,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "claims.review",
     // Courses (view academic programmes; manage courses and classes)
     "courses.view",
+    "courses.create",       // create and manage courses (migrated from registrar)
     "courses.edit",         // day-to-day course management
     "content.upload",
     "lessons.edit",
