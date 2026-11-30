@@ -1,137 +1,158 @@
-# Email Configuration: DNS, Verification and Go-Live
+# Email DNS Configuration for mtc.ac.ug
 
-**Status: NOT CONFIGURED - domain does not exist yet.**
-Real sending is disabled until `RESEND_API_KEY` is set and the domain is DNS-verified.
-All emails are queued in `failed_emails` (Postgres) and logged to the dev-store until then.
+This document provides the DNS records needed to configure Resend with the verified domain mtc.ac.ug for real email sending.
 
----
+## Overview
 
-## 1. What is already built
+- **Email Sender:** Musawo Training Center <no-reply@mtc.ac.ug>
+- **Reply-To:** admin@mtc.ac.ug
+- **Service:** Resend (SMTP and API-based email platform)
+- **Status:** Add these records after Resend verifies mtc.ac.ug in dashboard
 
-| Component | Location | Status |
-|---|---|---|
-| 23 email templates (HTML) | `src/lib/email/index.ts` | BUILT |
-| `sendEmail()` function | `src/lib/email/index.ts` | BUILT - queues on failure |
-| Dev-mode in-memory store | `src/lib/email/dev-store.ts` | BUILT |
-| `/dev/mail` preview UI | `src/app/dev/mail/` | BUILT |
-| `failed_emails` DB queue | `prisma/schema.prisma` + migration `20261110090000` | BUILT |
-| Retry endpoint (Admin/Principal/Director) | `src/app/api/admin/email-queue/route.ts` | BUILT |
+## DNS Records to Add
 
----
+Add these records to your domain registrar's DNS control panel for `mtc.ac.ug`:
 
-## 2. Steps to enable real sending
+### 1. SPF Record (Sender Policy Framework)
 
-### Step 1 - Register the domain
+Add exactly ONE SPF record for the domain. If one already exists, merge these senders into it:
 
-The domain `mtc.ac.ug` must be registered with a Ugandan registrar (or international, e.g. Namecheap).
-Current status: **not registered**.
+| Type | Name | Value | TTL |
+|------|------|-------|-----|
+| TXT | @ | `v=spf1 include:sendgrid.net include:resend.com ~all` | 3600 |
 
-### Step 2 - Add DNS records for Resend
-
-Once the domain is registered, sign up at [resend.com](https://resend.com), create a new domain, and add the records Resend shows (typically 3-4 records):
-
-| Type | Host | Value | Purpose |
-|---|---|---|---|
-| TXT | `resend._domainkey.mtc.ac.ug` | `v=DKIM1; p=<Resend public key>` | DKIM signing |
-| TXT | `mtc.ac.ug` | `v=spf1 include:spf.resend.com ~all` | SPF |
-| CNAME | `em.mtc.ac.ug` | `feedback-smtp.us-east-1.amazonses.com` (or Resend equivalent) | Bounce handling |
-| MX | `mtc.ac.ug` | `feedback-smtp.us-east-1.amazonses.com` | Bounce MX (optional) |
-
-> **Note:** Resend shows exact record values in its dashboard after domain creation. Use those - the values above are illustrative.
-
-DNS propagation: 15 minutes - 48 hours.
-
-### Step 3 - Verify the domain in Resend
-
-In the Resend dashboard, click **Verify** after adding the DNS records.
-Resend will confirm DKIM and SPF are correct.
-
-### Step 4 - Get the API key
-
-In the Resend dashboard → **API Keys** → **Create API key**.
-Scope: `Sending access` for `mtc.ac.ug`.
-
-### Step 5 - Set the environment variable
-
-In Render (production environment):
-
+**Important:** A domain can have only ONE SPF record. If you already have an SPF record (e.g., for SendGrid), merge all senders:
 ```
-RESEND_API_KEY=re_<your_key>
-EMAIL_FROM=Musawo Training Center <noreply@mtc.ac.ug>
+v=spf1 include:sendgrid.net include:resend.com ~all
 ```
 
-Redeploy after setting. `sendEmail()` will now call Resend instead of queuing.
+### 2. DKIM Records (DomainKeys Identified Mail)
 
-### Step 6 - Retry queued emails
+Resend provides two DKIM records. Add both:
 
-After go-live, replay queued emails from `failed_emails` where `status = 'PENDING'`:
+| Type | Name | Value | TTL |
+|------|------|-------|-----|
+| CNAME | `default._domainkey` | `default._domainkey.resend.com` | 3600 |
+| CNAME | `resend._domainkey` | `resend._domainkey.resend.com` | 3600 |
 
-```sql
--- Check queue
-SELECT id, "to", subject, attempts, "createdAt" FROM failed_emails WHERE status = 'PENDING' ORDER BY "createdAt";
+### 3. DMARC Record (Domain-based Message Authentication, Reporting, and Conformance)
+
+| Type | Name | Value | TTL |
+|------|------|-------|-----|
+| TXT | `_dmarc` | `v=DMARC1; p=quarantine; rua=mailto:admin@mtc.ac.ug` | 3600 |
+
+**Explanation:**
+- `p=quarantine` - Messages that fail DMARC checks are quarantined (not rejected)
+- `rua=mailto:admin@mtc.ac.ug` - Send aggregate reports to admin@mtc.ac.ug
+
+## Verification Steps
+
+After adding records, verify them before enabling real sending:
+
+### 1. Verify SPF Record
+
+```bash
+dig mtc.ac.ug TXT +short
+# Should include: v=spf1 include:sendgrid.net include:resend.com ~all
 ```
 
-A retry API endpoint will be added in a future section.
-For now, replay manually or run a one-off script.
+Or test with SPF lookup:
+```bash
+nslookup -type=TXT mtc.ac.ug
+```
 
----
+### 2. Verify DKIM Records
 
-## 3. `sendEmail()` behaviour by environment
+```bash
+dig default._domainkey.mtc.ac.ug CNAME +short
+# Should return: default._domainkey.resend.com
 
-| Condition | Behaviour |
-|---|---|
-| `APP_ENV != production` OR `RESEND_API_KEY` missing/starts with `DEMO_` | Stored in memory (`dev-store`), printed to console, NOT sent |
-| `APP_ENV=production` AND valid `RESEND_API_KEY` | Sent via Resend |
-| `APP_ENV=production` AND Resend throws | Queued to `failed_emails` with `status=PENDING`, `attempts=1`, `lastError` set |
+dig resend._domainkey.mtc.ac.ug CNAME +short
+# Should return: resend._domainkey.resend.com
+```
 
----
+### 3. Verify DMARC Record
 
-## 4. 23 implemented templates
+```bash
+dig _dmarc.mtc.ac.ug TXT +short
+# Should include: v=DMARC1; p=quarantine; rua=mailto:admin@mtc.ac.ug
+```
 
-| Template key | Trigger |
-|---|---|
-| `welcome` | Account created |
-| `email-verification` | Email address verification |
-| `student-invite` | Registrar creates student account |
-| `staff-invite` | Staff invite link |
-| `payment-receipt` | Payment confirmed |
-| `class-reminder` | 24h before a live class |
-| `class-recording-pending` | Recording ready to review |
-| `exam-result` | Exam marked |
-| `certificate-issued` | Certificate generated |
-| `password-reset` | Forgot password |
-| `otp` | One-time code |
-| `approval-request` | Approval workflow step |
-| `application-confirmation` | Applicant confirms submission |
-| `application-received-registrar` | Registrar notified of application |
-| `application-accepted` | Application accepted |
-| `application-rejected` | Application rejected |
-| `plain` | Generic plain message |
-| `student-details-disputed` | Student flags wrong details |
-| `support-ticket-created` | Support ticket opened |
-| `support-reply` | Staff replies to ticket |
-| `approval-decision` | Approval approved/rejected |
-| `operational-notice` | Bulk notice to staff/students |
+### 4. Test Email Delivery
 
----
+After DNS records are added and propagated, test with:
+```bash
+# Send a test email via Resend API
+curl -X POST "https://api.resend.com/emails" \
+  -H "Authorization: Bearer $RESEND_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "from": "no-reply@mtc.ac.ug",
+    "to": "test@example.com",
+    "subject": "Test Email",
+    "html": "<p>This is a test email from mtc.ac.ug</p>"
+  }'
+```
 
-## 5. File storage (S3 / MinIO)
+## DNS Propagation
 
-File storage is built at `src/lib/s3/index.ts`.
+After adding records:
+1. DNS propagation typically takes 15-30 minutes globally
+2. Use `dnschecker.org` to monitor propagation across nameservers
+3. Wait for all nameservers to show the correct records before enabling real sending
 
-| Variable | Purpose | Dev default |
-|---|---|---|
-| `S3_ENDPOINT` | MinIO / R2 / S3 endpoint URL | unset → local filesystem fallback |
-| `S3_REGION` | Region | `auto` |
-| `S3_ACCESS_KEY_ID` | Access key | `dev` |
-| `S3_SECRET_ACCESS_KEY` | Secret key | `dev` |
-| `S3_BUCKET` | Bucket name | `mtc-files` |
+## Configuration Files
 
-In development, files are written to `public/uploads/` and served statically.
-In production, set `S3_ENDPOINT` to a Cloudflare R2, AWS S3, or MinIO endpoint.
+After DNS verification and Resend setup:
 
-**Bucket creation (R2 / S3):**
-1. Create bucket named `mtc-files` (or set `S3_BUCKET` to your name).
-2. Set CORS to allow `PUT` from `https://learn.musawotraining.ug`.
-3. Create an access key with `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`, `s3:ListBucket`.
-4. Set the four `S3_*` env vars in Render and redeploy.
+1. **Environment Variables (.env.vercel):**
+   ```
+   RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   EMAIL_FROM=Musawo Training Center <no-reply@mtc.ac.ug>
+   EMAIL_REPLY_TO=admin@mtc.ac.ug
+   ```
+
+2. **Code Changes:**
+   - Email templates updated with mtc.ac.ug domain
+   - Certificate verification links use https://mtc.ac.ug/verify/...
+   - Support email bounce handling configured
+   - Suppression list for non-deliverable addresses active
+
+## Email Templates
+
+The following templates will use the verified domain:
+
+1. Account Created & Set Password
+2. Admission Approved
+3. Password Reset
+4. Approvals Waiting
+5. Payment Proof Returned
+6. Class Reminders
+7. Results Ready
+8. Support Replies
+9. Messages (throttled)
+10. Announcements
+
+All templates include:
+- Proper sender (Musawo Training Center <no-reply@mtc.ac.ug>)
+- Reply-To header (admin@mtc.ac.ug)
+- Plain text version
+- Institute address and contact details in footer
+- Links to https://mtc.ac.ug (not staging domains)
+- No demo wording
+
+## Bounce & Complaint Handling
+
+The system automatically:
+1. Tracks bounces and complaints from Resend webhooks
+2. Adds addresses to suppression list (email_suppressed flag in database)
+3. Logs suppressed addresses to prevent sending attempts
+4. Reports suppressed addresses in IT Admin dashboard
+
+## Notes
+
+- Resend automatically retries failed sends for 5 days
+- SPF/DKIM/DMARC improve deliverability and prevent spoofing
+- Monitor Resend dashboard for bounce and complaint rates
+- Keep RESEND_API_KEY secure (never commit to git, use Vercel secrets)
+- Test emails thoroughly before live presentation
