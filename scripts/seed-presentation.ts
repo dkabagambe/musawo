@@ -299,6 +299,126 @@ async function main() {
     }
 
     console.log("\n✓ Presentation seed complete!\n");
+
+    // Step 4: Create student enrollments
+    console.log("[3/3] Creating student enrollments...\n");
+    
+    const students = await prisma.user.findMany({
+      where: { role: "STUDENT" },
+    });
+
+    // Enroll each student in 2-3 courses
+    const enrollmentPlan = [
+      { studentEmail: "student1@mtc.ac.ug", courseCodes: ["MHC", "BLS"], status: "ACTIVE" as EnrolmentStatus },
+      { studentEmail: "student2@mtc.ac.ug", courseCodes: ["BHC", "BCS"], status: "PARTIALLY_PAID" as EnrolmentStatus },
+      { studentEmail: "student3@mtc.ac.ug", courseCodes: ["MHA", "ALS"], status: "ACTIVE" as EnrolmentStatus },
+      { studentEmail: "student4@mtc.ac.ug", courseCodes: ["COP", "AFA"], status: "COMPLETED" as EnrolmentStatus },
+    ];
+
+    for (const plan of enrollmentPlan) {
+      const student = students.find(s => s.email === plan.studentEmail);
+      if (!student) continue;
+
+      for (const courseCode of plan.courseCodes) {
+        const course = createdCourses.find(c => c.courseCode === courseCode);
+        if (!course) continue;
+
+        // Check if enrollment exists
+        const existing = await prisma.enrolment.findUnique({
+          where: {
+            userId_courseId: {
+              userId: student.id,
+              courseId: course.id,
+            },
+          },
+        });
+
+        if (!existing) {
+          const totalFee = course.fullFeeUgx || 5000000;
+          const paidAmount = plan.status === "ACTIVE" || plan.status === "COMPLETED" ? totalFee : totalFee / 2;
+          const paidPercent = plan.status === "ACTIVE" || plan.status === "COMPLETED" ? 100 : 50;
+
+          await prisma.enrolment.create({
+            data: {
+              userId: student.id,
+              courseId: course.id,
+              status: plan.status,
+              totalAmountUgx: totalFee,
+              paidAmountUgx: paidAmount,
+              paidPercent: paidPercent,
+              createdAt: daysAgo(60),
+            },
+          });
+
+          console.log(`     ✓ Enrolled ${student.name} in ${course.title} (${plan.status})`);
+        }
+      }
+    }
+
+    console.log("\n✓ All enrollments created!\n");
+
+    // Step 5: Create live classes
+    console.log("[3/3] Creating scheduled live classes...\n");
+
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(10, 0, 0, 0);
+
+    const nextWeek = new Date();
+    nextWeek.setDate(nextWeek.getDate() + 7);
+    nextWeek.setHours(14, 0, 0, 0);
+
+    // Create 2-3 live classes for demonstration
+    const classesToCreate = [
+      {
+        courseCode: "MHC",
+        title: "Introduction to Home Care Basics",
+        scheduledAt: tomorrow,
+        status: "SCHEDULED" as const,
+      },
+      {
+        courseCode: "BLS",
+        title: "CPR and First Aid Practical",
+        scheduledAt: nextWeek,
+        status: "SCHEDULED" as const,
+      },
+    ];
+
+    for (const classData of classesToCreate) {
+      const course = createdCourses.find(c => c.courseCode === classData.courseCode);
+      if (!course || !tutor) continue;
+
+      // Check if class already exists
+      const existing = await prisma.liveClass.findFirst({
+        where: {
+          courseId: course.id,
+          title: classData.title,
+        },
+      });
+
+      if (!existing) {
+        const endTime = new Date(classData.scheduledAt);
+        endTime.setHours(endTime.getHours() + 2); // 2 hour class
+
+        await prisma.liveClass.create({
+          data: {
+            courseId: course.id,
+            tutorId: tutor.id,
+            title: classData.title,
+            scheduledAt: classData.scheduledAt,
+            startTime: classData.scheduledAt,
+            endTime: endTime,
+            status: classData.status,
+            meetingUrl: `https://meet.google.com/xxx-xxxx-xxx`, // Placeholder
+            createdAt: daysAgo(5),
+          },
+        });
+
+        console.log(`     ✓ Created class: ${classData.title} (${classData.scheduledAt.toLocaleDateString()})`);
+      }
+    }
+
+    console.log("\n✓ Live classes created!\n");
     console.log("Accounts created:");
     ACCOUNTS.forEach((acc) => {
       console.log(
