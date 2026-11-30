@@ -10,31 +10,20 @@
  *
  * Safety:
  * - Refuses if APP_ENV is "production"
- * - Requires passwords.json file with individual account passwords
+ * - Requires PRESENTATION_PASSWORD environment variable with individual account passwords
  * - First removes old demo seed (Demo1234! users and @example.com)
  * - Requires double confirmation: CONFIRM_PRESENTATION_RESET=yes
  * - Idempotent: can be run repeatedly
  *
  * Usage:
- *   1. Create passwords.json in project root:
- *      {
- *        "director@mtc.ac.ug": "DirectorPassword123!",
- *        "principal@mtc.ac.ug": "PrincipalPassword456!",
- *        "admin@mtc.ac.ug": "AdminPassword789!",
- *        "itadmin@mtc.ac.ug": "ITAdminPass123!",
- *        "tutor@mtc.ac.ug": "TutorPass456!",
- *        "tutor1@mtc.ac.ug": "Tutor1Pass789!",
- *        "student1@mtc.ac.ug": "Student1Pass123!",
- *        "student2@mtc.ac.ug": "Student2Pass456!",
- *        "student3@mtc.ac.ug": "Student3Pass789!",
- *        "student4@mtc.ac.ug": "Student4Pass012!"
- *      }
+ *   1. Set PRESENTATION_PASSWORD environment variable:
+ *      export PRESENTATION_PASSWORD='{"director@mtc.ac.ug":"Pass123!",...}'
  *   
  *   2. Run:
  *      CONFIRM_PRESENTATION_RESET=yes npm run seed:presentation
  *
- * Password file location: ./passwords.json (root of project)
- * NEVER commit passwords.json to git!
+ * Password format: JSON object with email: password pairs
+ * NEVER commit passwords to git!
  */
 
 import {
@@ -68,37 +57,23 @@ if (process.env.CONFIRM_PRESENTATION_RESET !== "yes") {
   process.exit(1);
 }
 
-// Load passwords from file
-const passwordsPath = path.join(process.cwd(), "passwords.json");
-let passwordMap: Record<string, string> = {};
-
-if (!fs.existsSync(passwordsPath)) {
+// Load passwords from PRESENTATION_PASSWORD environment variable
+const presentationPassword = process.env.PRESENTATION_PASSWORD;
+if (!presentationPassword) {
   console.error(
-    "\n[seed:presentation] REFUSED: passwords.json not found.",
-    "\n  Create passwords.json in project root with structure:",
-    "\n  {",
-    '\n    "director@mtc.ac.ug": "DirectorPassword123!",',
-    '\n    "principal@mtc.ac.ug": "PrincipalPassword456!",',
-    '\n    "admin@mtc.ac.ug": "AdminPassword789!",',
-    '\n    "itadmin@mtc.ac.ug": "ITAdminPass123!",',
-    '\n    "tutor@mtc.ac.ug": "TutorPass456!",',
-    '\n    "tutor1@mtc.ac.ug": "Tutor1Pass789!",',
-    '\n    "student1@mtc.ac.ug": "Student1Pass123!",',
-    '\n    "student2@mtc.ac.ug": "Student2Pass456!",',
-    '\n    "student3@mtc.ac.ug": "Student3Pass789!",',
-    '\n    "student4@mtc.ac.ug": "Student4Pass012!"',
-    "\n  }",
-    "\n  NEVER commit this file to git!\n"
+    "\n[seed:presentation] REFUSED: PRESENTATION_PASSWORD environment variable not set.",
+    "\n  Set PRESENTATION_PASSWORD to a JSON string with account passwords:",
+    "\n  PRESENTATION_PASSWORD='{\"director@mtc.ac.ug\":\"Pass123!\",...}' npm run seed:presentation\n"
   );
   process.exit(1);
 }
 
+let passwordMap: Record<string, string> = {};
 try {
-  const fileContent = fs.readFileSync(passwordsPath, "utf-8");
-  passwordMap = JSON.parse(fileContent);
+  passwordMap = JSON.parse(presentationPassword);
 } catch (error) {
   console.error(
-    "\n[seed:presentation] ERROR: Failed to parse passwords.json",
+    "\n[seed:presentation] ERROR: Failed to parse PRESENTATION_PASSWORD JSON",
     "\n  Make sure it's valid JSON",
     "\n"
   );

@@ -2,10 +2,12 @@ import { test, expect } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
 
-const passwordsPath = path.join(process.cwd(), "passwords.json");
+const presentationPassword = process.env.PRESENTATION_PASSWORD || "{}";
 let passwords: Record<string, string> = {};
-if (fs.existsSync(passwordsPath)) {
-  passwords = JSON.parse(fs.readFileSync(passwordsPath, "utf-8"));
+try {
+  passwords = JSON.parse(presentationPassword);
+} catch (error) {
+  console.warn("Failed to parse PRESENTATION_PASSWORD, tests may fail");
 }
 
 test("Student Courses Page - Debug", async ({ page }) => {

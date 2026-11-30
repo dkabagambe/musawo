@@ -32,12 +32,6 @@ if (process.env.CONFIRM_PRESENTATION_RESET !== "yes") {
   process.exit(1);
 }
 
-const passwordsPath = path.join(process.cwd(), "passwords.json");
-if (!fs.existsSync(passwordsPath)) {
-  console.error("[seed] REFUSED: passwords.json not found");
-  process.exit(1);
-}
-
 async function main() {
   console.log("\n[seed:presentation:enrolled] Starting with real enrollments...\n");
 
