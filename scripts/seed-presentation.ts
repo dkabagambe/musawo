@@ -283,10 +283,250 @@ async function main() {
 // ─── Sample Data Creation ─────────────────────────────────────────────────
 
 async function createSampleData(courses: any[]) {
-  // This will be populated with class schedules, materials, assignments,
-  // exams, results, payments, certificates, etc.
-  // For now, placeholder
-  console.log("     (Sample data: classes, materials, results)");
+  const student1 = await prisma.user.findUnique({ where: { email: "student1@mtc.ac.ug" } });
+  const student2 = await prisma.user.findUnique({ where: { email: "student2@mtc.ac.ug" } });
+  const student3 = await prisma.user.findUnique({ where: { email: "student3@mtc.ac.ug" } });
+  const student4 = await prisma.user.findUnique({ where: { email: "student4@mtc.ac.ug" } });
+
+  if (!student1 || !student2 || !student3 || !student4) {
+    throw new Error("Failed to find student users");
+  }
+
+  console.log("     Creating course enrollments...");
+
+  // Student 1: Fully paid, active, MHC course
+  await prisma.enrolment.upsert(
+    {
+      where: {
+        studentId_courseId: {
+          studentId: student1.id,
+          courseId: courses[0].id,
+        },
+      },
+      update: {
+        status: EnrolmentStatus.ACTIVE,
+        enrolledAt: daysAgo(120),
+      },
+      create: {
+        studentId: student1.id,
+        courseId: courses[0].id,
+        status: EnrolmentStatus.ACTIVE,
+        enrolledAt: daysAgo(120),
+      },
+    }
+  );
+
+  // Student 2: 50% paid, BHC course
+  await prisma.enrolment.upsert(
+    {
+      where: {
+        studentId_courseId: {
+          studentId: student2.id,
+          courseId: courses[1].id,
+        },
+      },
+      update: {
+        status: EnrolmentStatus.ACTIVE,
+        enrolledAt: daysAgo(90),
+      },
+      create: {
+        studentId: student2.id,
+        courseId: courses[1].id,
+        status: EnrolmentStatus.ACTIVE,
+        enrolledAt: daysAgo(90),
+      },
+    }
+  );
+
+  // Student 3: Overdue payment, BCS course
+  await prisma.enrolment.upsert(
+    {
+      where: {
+        studentId_courseId: {
+          studentId: student3.id,
+          courseId: courses[2].id,
+        },
+      },
+      update: {
+        status: EnrolmentStatus.ACTIVE,
+        enrolledAt: daysAgo(60),
+      },
+      create: {
+        studentId: student3.id,
+        courseId: courses[2].id,
+        status: EnrolmentStatus.ACTIVE,
+        enrolledAt: daysAgo(60),
+      },
+    }
+  );
+
+  // Student 4: Completed, certificate issued, MHA course
+  await prisma.enrolment.upsert(
+    {
+      where: {
+        studentId_courseId: {
+          studentId: student4.id,
+          courseId: courses[3].id,
+        },
+      },
+      update: {
+        status: EnrolmentStatus.COMPLETED,
+        enrolledAt: daysAgo(180),
+        completedAt: daysAgo(30),
+      },
+      create: {
+        studentId: student4.id,
+        courseId: courses[3].id,
+        status: EnrolmentStatus.COMPLETED,
+        enrolledAt: daysAgo(180),
+        completedAt: daysAgo(30),
+      },
+    }
+  );
+
+  console.log("     Creating live classes...");
+  const tutor = await prisma.user.findUnique({ where: { email: "tutor@mtc.ac.ug" } });
+  const tutor1 = await prisma.user.findUnique({ where: { email: "tutor1@mtc.ac.ug" } });
+
+  if (!tutor || !tutor1) {
+    throw new Error("Failed to find instructor users");
+  }
+
+  const now = new Date();
+  const nextClass = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+
+  // Find a block for the first course (live class must have a block)
+  const block1 = await prisma.block.findFirst({
+    where: { courseId: courses[0].id },
+  });
+
+  const block2 = await prisma.block.findFirst({
+    where: { courseId: courses[1].id },
+  });
+
+  if (block1) {
+    // Live class for tutor (now)
+    await prisma.liveClass.create({
+      data: {
+        courseId: courses[0].id,
+        blockId: block1.id,
+        instructorId: tutor.id,
+        title: "Introduction to Medical Home Care",
+        description: "Basics of patient care in home settings",
+        scheduledStart: now,
+        scheduledEnd: new Date(now.getTime() + 90 * 60 * 1000),
+        status: LiveClassStatus.LIVE,
+        meetLink: "https://meet.google.com/sample-link-1",
+        createdAt: daysAgo(7),
+      },
+    });
+  }
+
+  if (block2) {
+    // Live class for tutor1 (later)
+    await prisma.liveClass.create({
+      data: {
+        courseId: courses[1].id,
+        blockId: block2.id,
+        instructorId: tutor1.id,
+        title: "Healthcare Coordination Workshop",
+        description: "Team coordination in healthcare delivery",
+        scheduledStart: nextClass,
+        scheduledEnd: new Date(nextClass.getTime() + 120 * 60 * 1000),
+        status: LiveClassStatus.SCHEDULED,
+        meetLink: "https://meet.google.com/sample-link-2",
+        createdAt: daysAgo(7),
+      },
+    });
+  }
+
+  console.log("     Creating payments...");
+  const principal = await prisma.user.findUnique({ where: { email: "principal@mtc.ac.ug" } });
+  const admin = await prisma.user.findUnique({ where: { email: "admin@mtc.ac.ug" } });
+
+  if (!principal || !admin) {
+    throw new Error("Failed to find admin users");
+  }
+
+  // Student 1 full payment
+  await prisma.payment.create({
+    data: {
+      studentId: student1.id,
+      courseId: courses[0].id,
+      amount: 100000,
+      currency: "UGX",
+      status: PaymentStatus.APPROVED,
+      gateway: PaymentGateway.PESAPAL,
+      method: PaymentMethod.MPESA,
+      reference: "REF-2026-001",
+      proofUrl: "https://example.com/receipts/proof-001.pdf",
+      approvedAt: daysAgo(60),
+      approvedBy: principal.id,
+      createdAt: daysAgo(65),
+    },
+  });
+
+  // Student 2 partial payment
+  await prisma.payment.create({
+    data: {
+      studentId: student2.id,
+      courseId: courses[1].id,
+      amount: 50000,
+      currency: "UGX",
+      status: PaymentStatus.APPROVED,
+      gateway: PaymentGateway.PESAPAL,
+      method: PaymentMethod.BANK_TRANSFER,
+      reference: "REF-2026-002",
+      proofUrl: "https://example.com/receipts/proof-002.pdf",
+      approvedAt: daysAgo(45),
+      approvedBy: principal.id,
+      createdAt: daysAgo(50),
+    },
+  });
+
+  // Student 3 overdue payment
+  await prisma.payment.create({
+    data: {
+      studentId: student3.id,
+      courseId: courses[2].id,
+      amount: 100000,
+      currency: "UGX",
+      status: PaymentStatus.PENDING,
+      gateway: PaymentGateway.PESAPAL,
+      method: PaymentMethod.MPESA,
+      reference: "REF-2026-003",
+      createdAt: daysAgo(90),
+    },
+  });
+
+  console.log("     Creating certificate for student 4...");
+
+  const enrolment4 = await prisma.enrolment.findUnique({
+    where: {
+      studentId_courseId: {
+        studentId: student4.id,
+        courseId: courses[3].id,
+      },
+    },
+  });
+
+  if (enrolment4) {
+    await prisma.certificate.create({
+      data: {
+        userId: student4.id,
+        courseId: courses[3].id,
+        enrollmentId: enrolment4.id,
+        certificateNumber: "MTC-2026-MHA-001",
+        issuedAt: daysAgo(20),
+        expiresAt: daysFromNow(365 * 3),
+        status: "ISSUED",
+        verificationCode: "VERIFY-MTC-001",
+        createdAt: daysAgo(20),
+      },
+    });
+  }
+
+  console.log("     Sample data created successfully!");
 }
 
 // ─── Run ──────────────────────────────────────────────────────────────────
