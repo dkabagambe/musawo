@@ -13,7 +13,7 @@ async function loginAs(page: Page, email: string) {
   // DevLoginForm does a client-side signIn + router.push -- wait up to 15 s.
   // In staging/development TOTP is NOT enforced so DIRECTOR/PRINCIPAL land directly.
   await expect(page).toHaveURL(
-    /\/(dashboard|tutor|registrar|principal|deputy|finance|bursar|admin|director|board|auditor|system)/,
+    /\/(dashboard|tutor|principal|admin|director|system)/,
     { timeout: 15_000 },
   );
 }
@@ -248,12 +248,6 @@ const ROLE_ACCOUNTS: Array<{
     forbiddenUrl: "/director/staff",
   },
   {
-    email: "registrar@mtc.ac.ug",
-    urlPattern: /\/registrar/,
-    label: "Academic Registrar",
-    forbiddenUrl: "/director/staff",
-  },
-  {
     email: "principal@mtc.ac.ug",
     urlPattern: /\/principal/,
     label: "Principal",
@@ -332,7 +326,7 @@ test.describe("per-role shell and RBAC checks", () => {
       // Forbidden route must redirect or 403
       await page.goto(account.forbiddenUrl);
       await expect(page).toHaveURL(
-        /\/login|\/dashboard|\/tutor|\/registrar|\/principal|\/deputy|\/finance|\/admin|\/director|\/board|\/auditor|\/system|\/403/,
+        /\/login|\/dashboard|\/tutor|\/principal|\/admin|\/director|\/system|\/403/,
       );
     });
   }

@@ -95,12 +95,12 @@ function isAuthPage(pathname: string): boolean {
 
 // All portal and API prefixes that require authentication
 const PROTECTED_PREFIXES = [
-  "/director", "/board", "/principal", "/deputy", "/registrar",
-  "/admin", "/finance", "/bursar", "/tutor", "/auditor", "/system", "/dashboard",
-  "/api/admin", "/api/finance", "/api/bursar", "/api/director", "/api/system",
+  "/director", "/board", "/principal", "/deputy",
+  "/admin", "/finance", "/tutor", "/auditor", "/system", "/dashboard",
+  "/api/admin", "/api/finance", "/api/director", "/api/system",
   "/api/tutor", "/api/profile", "/api/notifications", "/api/forum",
   "/api/exams", "/api/payments", "/api/certificates", "/api/courses",
-  "/api/settings", "/api/approvals", "/api/principal", "/api/registrar",
+  "/api/settings", "/api/approvals", "/api/principal",
   "/api/board", "/api/deputy", "/api/auditor",
 ];
 
@@ -115,7 +115,6 @@ const API_PORTAL_MAP: Array<{ apiPrefix: string; portalPrefix: string }> = [
   { apiPrefix: "/api/board",     portalPrefix: "/board"     },
   { apiPrefix: "/api/principal", portalPrefix: "/principal" },
   { apiPrefix: "/api/deputy",    portalPrefix: "/deputy"    },
-  { apiPrefix: "/api/registrar", portalPrefix: "/registrar" },
   { apiPrefix: "/api/system",    portalPrefix: "/system"    },
   { apiPrefix: "/api/finance",   portalPrefix: "/finance"   },
   { apiPrefix: "/api/bursar",    portalPrefix: "/finance"   }, // legacy alias
@@ -125,7 +124,33 @@ const API_PORTAL_MAP: Array<{ apiPrefix: string; portalPrefix: string }> = [
 ];
 
 export default auth(function middleware(req: NextRequest) {
-  const { pathname } = req.nextUrl;
+  const { pathname, hostname } = req.nextUrl;
+
+  // ─── Domain redirects ──────────────────────────────────────────────────────
+  // Redirect www.mtc.ac.ug to apex mtc.ac.ug
+  if (hostname === "www.mtc.ac.ug") {
+    const url = req.nextUrl.clone();
+    url.hostname = "mtc.ac.ug";
+    return NextResponse.redirect(url, { status: 301 });
+  }
+
+  // Redirect old Vercel domain to mtc.ac.ug
+  if (hostname === "musawo-six.vercel.app") {
+    const url = req.nextUrl.clone();
+    url.protocol = "https:";
+    url.hostname = "mtc.ac.ug";
+    url.port = "";
+    return NextResponse.redirect(url, { status: 301 });
+  }
+
+  // Redirect old Render domain to mtc.ac.ug
+  if (hostname && hostname.includes("onrender.com")) {
+    const url = req.nextUrl.clone();
+    url.protocol = "https:";
+    url.hostname = "mtc.ac.ug";
+    url.port = "";
+    return NextResponse.redirect(url, { status: 301 });
+  }
 
   // Demo gate (HTTP Basic Auth) - checked before everything else
   const gated = demoGate(req);
@@ -199,7 +224,7 @@ export default auth(function middleware(req: NextRequest) {
 
   // Portal coarse guard: wrong portal -> redirect to correct home
   const PORTALS = [
-    "/director", "/board", "/principal", "/deputy", "/registrar",
+    "/director", "/board", "/principal", "/deputy",
     "/admin", "/finance", "/tutor", "/auditor", "/system", "/dashboard",
   ];
   const portal = PORTALS.find((p) => pathname.startsWith(p));

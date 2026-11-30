@@ -45,7 +45,6 @@ All accounts use password: **`Demo1234!`**
 | Director                       | `director@mtc.ac.ug`            | `/director`  |
 | Principal                      | `principal@mtc.ac.ug`           | `/principal` |
 | Admin                          | `admin@mtc.ac.ug`               | `/admin`     |
-| Academic Registrar (dummy)     | `registrar@mtc.ac.ug`           | `/registrar` |
 | IT Admin                       | `itadmin@mtc.ac.ug`             | `/system`    |
 | Instructor 1                   | `tutor@mtc.ac.ug`               | `/tutor`     |
 | Instructor 2                   | `tutor2@mtc.ac.ug`              | `/tutor`     |
@@ -79,14 +78,14 @@ Instructor 3 is Atim Jennifer.
 
 1. Go to `/apply`, fill in details, pick Medical Home Care (Professional category).
 2. Professional fields appear: title and registration number.
-3. Submit - confirmation email visible at `/dev/mail`. Registrar notified too.
+3. Submit - confirmation email visible at `/dev/mail`.
 
-### 3. Registrar processes application
+### 3. Admin processes application
 
-**Account:** `registrar@mtc.ac.ug`
+**Account:** `admin@mtc.ac.ug`
 
 1. Sign in at `/dev/login`.
-2. **Applications** in the sidebar - badge shows pending count.
+2. **Admissions** in the sidebar - badge shows pending count.
 3. Open the application, click **Accept and create account**.
 4. Invite email sent - visible at `/dev/mail`.
 5. **Students** - new student with status `PENDING_ACCEPTANCE` and auto-generated student number (e.g. `MTC-2026-00009`). Student number is assigned at creation, never at payment or login.
@@ -100,9 +99,9 @@ The CSV header names are `name,email,phone,courseId,intakeId,category,profession
 1. Open `/dev/mail`, click the invite email, follow the link.
 2. Student sees their details: name, email, phone, student number.
 3. **Happy path:** Click **Accept and continue** - student sets password, accepts data consent. Status becomes `ACTIVE`.
-4. **Dispute path:** Click **These details are wrong** - student explains what is wrong, submits dispute. Status becomes `DETAILS_DISPUTED`. Registrar receives email notification.
-5. To demo disputed state: use `student.disputed@example.com` in the Registrar portal - visible with red "Details disputed" badge.
-6. Registrar can resend an expired or lost invite, or revoke an unused invite from the Students page.
+4. **Dispute path:** Click **These details are wrong** - student explains what is wrong, submits dispute. Status becomes `DETAILS_DISPUTED`. Admin receives email notification.
+5. To demo disputed state: use `student.disputed@example.com` in the Admin portal - visible with red "Details disputed" badge.
+6. Admin can resend an expired or lost invite, or revoke an unused invite from the Students page.
 
 ### 5. Student dashboard and payment
 

@@ -188,11 +188,6 @@ const SETTINGS: Array<{ key: string; value: string; description?: string }> = [
     description: "Display label for STUDENT",
   },
   {
-    key: "feature.ACADEMIC_REGISTRAR_ACTIVE",
-    value: "false",
-    description: "While false, the Academic Registrar account sees a holding page only",
-  },
-  {
     key: "site.accreditationText",
     value: "",
     description: "Accreditation statement (empty = hide accreditation page)",
@@ -496,13 +491,6 @@ async function main() {
     "admin@mtc.ac.ug",
     "Rahiima Nakiyimba",
     UserRole.ADMIN,
-  );
-  // Academic Registrar: dummy/inactive account (holding page while ACADEMIC_REGISTRAR_ACTIVE=false)
-  const registrar = await mkStaff(
-    "registrar@mtc.ac.ug",
-    "Zidah Atuhaire",
-    UserRole.ACADEMIC_REGISTRAR,
-    { status: "ACTIVE" }, // can log in; sees holding page only
   );
   const itadmin = await mkStaff(
     "itadmin@mtc.ac.ug",
@@ -4492,7 +4480,6 @@ async function main() {
   console.log("  DIRECTOR        director@mtc.ac.ug     /director");
   console.log("  PRINCIPAL       principal@mtc.ac.ug    /principal");
   console.log("  ADMIN           admin@mtc.ac.ug        /admin");
-  console.log("  ACAD_REGISTRAR  registrar@mtc.ac.ug    /registrar (holding page)");
   console.log("  SYSTEM_IT       itadmin@mtc.ac.ug      /system");
   console.log("  INSTRUCTOR      tutor@mtc.ac.ug        /tutor");
   console.log("  INSTRUCTOR      tutor2@mtc.ac.ug       /tutor");

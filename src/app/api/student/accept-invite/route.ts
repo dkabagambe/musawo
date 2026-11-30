@@ -20,7 +20,7 @@ const AcceptSchema = z.object({
  * Two actions:
  *   accept  - student sets password, account becomes ACTIVE
  *   dispute - student flags details as wrong, account becomes DETAILS_DISPUTED,
- *             Registrar is notified by email
+ *             Admin is notified by email
  */
 export async function POST(req: NextRequest) {
   const parsed = AcceptSchema.safeParse(await req.json());
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
   if (invite.acceptedAt)
     return NextResponse.json({ error: "This invitation link has already been used." }, { status: 410 });
   if (invite.expiresAt < new Date())
-    return NextResponse.json({ error: "This invitation link has expired. Contact the Registrar to send a new one." }, { status: 410 });
+    return NextResponse.json({ error: "This invitation link has expired. Contact the Admin to send a new one." }, { status: 410 });
   if (!invite.userId || !invite.user)
     return NextResponse.json({ error: "This is a staff invite. Use the staff acceptance flow." }, { status: 400 });
 
@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
     });
 
     // Start enrolment after the student accepts. Fees may still be unconfigured,
-    // in which case the Registrar or Finance Officer must complete that step.
+    // in which case the Admin or Finance Officer must complete that step.
     const application = await db.application.findFirst({
       where: { createdUserId: student.id },
       include: { course: { select: { id: true, fullFeeUgx: true } } },
@@ -135,19 +135,19 @@ export async function POST(req: NextRequest) {
     ip:         req.headers.get("x-forwarded-for") ?? undefined,
   });
 
-  // Notify Registrar(s) by email
+  // Notify Admin(s) by email
   try {
-    const registrars = await db.user.findMany({
-      where: { role: "ACADEMIC_REGISTRAR", status: "ACTIVE" },
+    const admins = await db.user.findMany({
+      where: { role: "ADMIN", status: "ACTIVE" },
       select: { email: true, name: true },
     });
 
     const siteUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
 
-    for (const reg of registrars) {
-      if (!reg.email) continue;
+    for (const admin of admins) {
+      if (!admin.email) continue;
       void sendEmail({
-        to:       reg.email,
+        to:       admin.email,
         subject:  `Student details dispute - ${student.name}`,
         template: "student-details-disputed",
         variables: {
@@ -155,7 +155,7 @@ export async function POST(req: NextRequest) {
           studentNumber: student.studentNumber ?? student.id,
           studentEmail:  student.email ?? student.phone ?? "Not provided",
           reason,
-          registrarUrl:  `${siteUrl}/registrar/students`,
+          registrarUrl:  `${siteUrl}/admin/students`,
         },
       }).catch(() => { /* non-fatal */ });
     }

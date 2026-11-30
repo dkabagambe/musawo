@@ -19,7 +19,6 @@ enum UserRole {
   DIRECTOR // Managing Director; final approver. TOTP required in production.
   PRINCIPAL // Academic head; full operational CRUD.
   ADMIN // PA to Principal; day-to-day academic administration.
-  ACADEMIC_REGISTRAR // Dummy/inactive; shows holding page while ACADEMIC_REGISTRAR_ACTIVE=false.
   INSTRUCTOR // Teaching staff (own assigned courses and classes only).
   STUDENT // Learner account.
   // ── Technical account ─────────────────────────────────────────

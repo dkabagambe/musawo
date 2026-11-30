@@ -90,8 +90,6 @@ const ACCOUNTS: Array<{
   { emailVar: "BOOTSTRAP_DIRECTOR_EMAIL",  name: "Director",           role: "DIRECTOR",           status: "ACTIVE"               },
   { emailVar: "BOOTSTRAP_PRINCIPAL_EMAIL", name: "Principal",          role: "PRINCIPAL",          status: "ACTIVE"               },
   { emailVar: "BOOTSTRAP_ADMIN_EMAIL",     name: "Administrator",      role: "ADMIN",              status: "ACTIVE"               },
-  // Academic Registrar starts as PENDING_VERIFICATION; activate via Admin portal when ready
-  { emailVar: "BOOTSTRAP_REGISTRAR_EMAIL", name: "Academic Registrar", role: "ACADEMIC_REGISTRAR", status: "PENDING_VERIFICATION" },
   { emailVar: "BOOTSTRAP_ITADMIN_EMAIL",   name: "IT Administrator",   role: "SYSTEM_IT",          status: "ACTIVE"               },
 ];
 
@@ -108,11 +106,9 @@ const SETTINGS: Array<{ key: string; value: string; description?: string }> = [
   { key: "role.label.DIRECTOR",           value: "Director" },
   { key: "role.label.PRINCIPAL",          value: "Principal" },
   { key: "role.label.ADMIN",              value: "Administrator" },
-  { key: "role.label.ACADEMIC_REGISTRAR", value: "Academic Registrar" },
   { key: "role.label.SYSTEM_IT",          value: "IT Admin" },
   { key: "role.label.INSTRUCTOR",         value: "Instructor" },
   { key: "role.label.STUDENT",            value: "Student" },
-  { key: "feature.ACADEMIC_REGISTRAR_ACTIVE", value: "false" },
   // Rate-limit
   { key: "auth.rateLimit.account.maxFailures", value: "5" },
   { key: "auth.rateLimit.account.windowSecs",  value: "900" },

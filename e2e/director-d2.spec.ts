@@ -5,7 +5,7 @@
  * - Sidebar structure at 1280x720 and 390px
  * - Every tab has at least one widget
  * - Counts (badge vs To Dos widget) reference the same filter
- * - No link to removed routes (/finance, /bursar, /deputy, /board, /auditor, /registrar)
+ * - No link to removed routes (/finance, /bursar, /deputy, /board, /auditor)
  * - Widget move persists after reload
  * - Banner has dismiss button and no em dash
  *

@@ -28,7 +28,7 @@ async function loginAsTutor(page: import("@playwright/test").Page) {
   });
   await row.getByRole("button", { name: /sign in/i }).click();
   await expect(page).toHaveURL(
-    /\/(dashboard|tutor|registrar|principal|deputy|finance|bursar|admin|director|board|auditor|system)/,
+    /\/(dashboard|tutor|principal|admin|director|system)/,
     { timeout: 15_000 },
   );
 }

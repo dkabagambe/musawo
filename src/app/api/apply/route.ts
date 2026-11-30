@@ -118,16 +118,16 @@ export async function POST(req: Request) {
       });
     }
 
-    // Notify Registrar(s)
-    const registrars = await db.user.findMany({
-      where: { role: "ACADEMIC_REGISTRAR", status: "ACTIVE" },
+    // Notify Admin(s)
+    const admins = await db.user.findMany({
+      where: { role: "ADMIN", status: "ACTIVE" },
       select: { email: true, name: true },
     });
 
-    for (const registrar of registrars) {
-      if (!registrar.email) continue;
+    for (const admin of admins) {
+      if (!admin.email) continue;
       void sendEmail({
-        to:       registrar.email,
+        to:       admin.email,
         subject:  `New application: ${data.fullName} for ${course.title}`,
         template: "application-received-registrar",
         variables: {
@@ -137,7 +137,7 @@ export async function POST(req: Request) {
           email:       data.email ?? "(no email provided)",
           phone:       data.phone,
           submittedAt: new Date().toLocaleDateString("en-UG"),
-          reviewUrl:   `${siteUrl}/registrar/applications/${application.id}`,
+          reviewUrl:   `${siteUrl}/admin/admissions`,
         },
       });
     }

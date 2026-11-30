@@ -29,7 +29,6 @@ export const STAFF_ROLES: UserRole[] = [
   "DIRECTOR",
   "PRINCIPAL",
   "ADMIN",
-  "ACADEMIC_REGISTRAR",
   "INSTRUCTOR",
   "SYSTEM_IT",
 ];
@@ -44,7 +43,7 @@ export const MAX_DIRECTOR_ACCOUNTS = 3;
 
 /**
  * Canonical role tree for the new 6-role model.
- * ACADEMIC_REGISTRAR and SYSTEM_IT are outside the normal chain.
+ * SYSTEM_IT is outside the normal chain.
  * ARCHIVED has no operational level.
  */
 export const ROLE_TREE: Record<
@@ -56,7 +55,6 @@ export const ROLE_TREE: Record<
   ADMIN: { parent: "PRINCIPAL", level: 3 },
   INSTRUCTOR: { parent: "ADMIN", level: 4 },
   STUDENT: { parent: "INSTRUCTOR", level: 5 },
-  ACADEMIC_REGISTRAR: { parent: null, level: null }, // dummy, outside chain
   SYSTEM_IT: { parent: null, level: null },          // technical, outside chain
   ARCHIVED: { parent: null, level: null },            // no login
 };
@@ -486,34 +484,6 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "students.lookup",
   ],
 
-  // ── ACADEMIC_REGISTRAR ───────────────────────────────────────────────────
-  // While ACADEMIC_REGISTRAR_ACTIVE=false the layout shows only a holding page.
-  // These permissions activate once the setting is turned on; they cover the
-  // full active-registrar feature set (read-only academic view + registry ops).
-  ACADEMIC_REGISTRAR: [
-    "support.submit",
-    "policies.view",
-    "students.lookup",      // needed to pass the /registrar portal guard
-    "students.view",
-    "students.create",
-    "students.edit",
-    "enrolments.view",
-    "enrolments.create",
-    "applications.view",
-    "applications.process",
-    "courses.view",
-    "grades.view",
-    "certificates.view",
-    "transcripts.generate",
-    "transcripts.view",
-    "graduands.prepare",
-    "classes.view",
-    "announcements.manage",
-    "audit.view",
-    "reports.view",
-    "reports.academic",
-  ],
-
   // ── INSTRUCTOR: own assigned courses and classes only ─────────────────────
   INSTRUCTOR: [
     "students.view",       // own students only (scoped in query)
@@ -613,36 +583,6 @@ export const ROLE_PERMISSION_DENIES: Partial<Record<UserRole, Permission[]>> = {
     "settings.edit.secrets",
     "integrations.edit",
     "backups.manage",
-  ],
-  ACADEMIC_REGISTRAR: [
-    // Registrar does not perform student suspensions, financial ops, or join classes.
-    // The active-permission set (ROLE_PERMISSIONS) is gated by the
-    // feature.ACADEMIC_REGISTRAR_ACTIVE setting; while inactive the holding
-    // page prevents access. These denies block only things the registrar
-    // should never do regardless of the active flag.
-    "students.suspend",
-    "students.export",
-    "enrolments.edit",
-    "payments.view",
-    "payments.collect",
-    "courses.create",
-    "courses.edit",
-    "content.upload",
-    "lessons.edit",
-    "exams.create",
-    "exams.mark",
-    "grades.edit",
-    "attendance.take",
-    "attendance.view",
-    "classes.manage",
-    "classes.join",        // Academic Registrar cannot join as a student
-    "approvals.view",
-    "announcements.send.all",
-    "announcements.send.own",
-    "staff.view",
-    "equipment.manage",
-    "venues.manage",
-    "bookings.manage",
   ],
   INSTRUCTOR: [
     "classes.join",         // Instructors do not join as students
@@ -803,8 +743,6 @@ export function getHomeForRole(role: UserRole): string {
       return "/principal";
     case "ADMIN":
       return "/admin";
-    case "ACADEMIC_REGISTRAR":
-      return "/registrar";
     case "INSTRUCTOR":
       return "/tutor";
     case "SYSTEM_IT":
@@ -821,7 +759,6 @@ export function canAccessPrefix(role: UserRole, prefix: string): boolean {
     { prefix: "/director", permissions: ["approvals.decide"] },
     { prefix: "/principal", permissions: ["courses.publish", "content.approve"] },
     { prefix: "/admin", permissions: ["students.create", "applications.process"] },
-    { prefix: "/registrar", permissions: ["students.lookup"] }, // ACADEMIC_REGISTRAR and Admin-level staff
     { prefix: "/tutor", permissions: ["classes.view"] },
     { prefix: "/system", permissions: ["integrations.edit", "support.manage"] },
     { prefix: "/dashboard", permissions: ["learning.self.view"] },

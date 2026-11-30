@@ -42,11 +42,10 @@ test.describe("Post-login redirect by role", () => {
     // In development/staging TOTP is not enforced, so DIRECTOR/PRINCIPAL land on their portals.
     // In production (or TOTP_REQUIRED=true) they would land on /2fa-setup first.
     { label: "DIRECTOR",          email: "director@mtc.ac.ug",          pattern: /\/director/ },
-    { label: "PRINCIPAL",         email: "principal@mtc.ac.ug",         pattern: /\/principal/ },
-    { label: "ADMIN",             email: "admin@mtc.ac.ug",             pattern: /\/admin/ },
-    { label: "ACADEMIC_REGISTRAR", email: "registrar@mtc.ac.ug",        pattern: /\/registrar/ },
-    { label: "INSTRUCTOR",        email: "tutor@mtc.ac.ug",             pattern: /\/tutor/ },
-    { label: "INSTRUCTOR (2)",    email: "tutor2@mtc.ac.ug",            pattern: /\/tutor/ },
+    { label: "PRINCIPAL",    email: "principal@mtc.ac.ug",    pattern: /\/principal/ },
+    { label: "ADMIN",        email: "admin@mtc.ac.ug",        pattern: /\/admin/ },
+    { label: "INSTRUCTOR",   email: "tutor@mtc.ac.ug",        pattern: /\/tutor/ },
+    { label: "INSTRUCTOR (2)", email: "tutor2@mtc.ac.ug",       pattern: /\/tutor/ },
     { label: "SYSTEM_IT",         email: "itadmin@mtc.ac.ug",           pattern: /\/system/ },
     { label: "STUDENT",           email: "student.full@example.com",    pattern: /\/dashboard/ },
   ];
@@ -127,14 +126,13 @@ test.describe("Access control", () => {
     const accounts = [
       "student.full@example.com",
       "tutor@mtc.ac.ug",
-      "registrar@mtc.ac.ug",
       "admin@mtc.ac.ug",
     ];
     for (const email of accounts) {
       await devLogin(
         page,
         email,
-        /\/(dashboard|tutor|registrar|admin)/,
+        /\/(dashboard|tutor|admin)/,
       );
       expect(page.url()).not.toContain("_rbac_redirect");
       await logout(page);
