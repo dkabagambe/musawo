@@ -26,7 +26,8 @@ async function login(page: Page, email: string, password: string) {
   
   await page.locator('button[type="submit"]:has-text("Sign in")').click();
   
-  await page.waitForURL(/\/(tutor|student|admin|principal|director)/, { timeout: 20000 });
+  // Wait for any dashboard/portal page
+  await page.waitForURL(/\/(tutor|dashboard|admin|principal|director|system)/, { timeout: 20000 });
 }
 
 const tutorTabs = [
@@ -67,14 +68,14 @@ const studentTabs = [
 
 const adminTabs = [
   "/admin",
-  "/admin/users",
+  "/admin/students",
+  "/admin/tutors",
   "/admin/courses",
-  "/admin/enrollments",
+  "/admin/admissions",
   "/admin/classes",
   "/admin/attendance",
-  "/admin/materials",
-  "/admin/assignments",
-  "/admin/exams",
+  "/admin/documents",
+  "/admin/examinations",
   "/admin/payments",
   "/admin/certificates",
   "/admin/announcements",
@@ -85,28 +86,28 @@ const adminTabs = [
 
 const principalTabs = [
   "/principal",
-  "/principal/users",
+  "/principal/user-management",
   "/principal/courses",
-  "/principal/enrollments",
+  "/principal/admissions",
   "/principal/classes",
   "/principal/attendance",
   "/principal/results",
-  "/principal/payments",
+  "/principal/finance",
   "/principal/certificates",
-  "/principal/settings",
+  "/principal/approvals-inbox",
   "/principal/reports",
   "/principal/support"
 ];
 
 const directorTabs = [
   "/director",
-  "/director/overview",
+  "/director/audit",
   "/director/courses",
-  "/director/enrollments",
-  "/director/results",
-  "/director/payments",
+  "/director/students",
+  "/director/examinations",
+  "/director/finance",
   "/director/certificates",
-  "/director/settings",
+  "/director/approvals",
   "/director/reports"
 ];
 
@@ -258,7 +259,7 @@ test.describe("IT_ADMIN - System Tabs Load", () => {
     
     await login(page, "itadmin@mtc.ac.ug", passwords["itadmin@mtc.ac.ug"]);
     
-    const tabs = ["/admin", "/admin/users", "/admin/settings"];
+    const tabs = ["/system", "/system/health", "/system/accounts", "/system/settings"];
     const results = [];
     
     for (const tab of tabs) {
