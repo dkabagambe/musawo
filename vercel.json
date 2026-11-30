@@ -8,30 +8,6 @@
       "main": true
     }
   },
-  "redirects": [
-    {
-      "source": "/:path(.*)",
-      "destination": "https://mtc.ac.ug/:path",
-      "has": [
-        {
-          "type": "host",
-          "value": "musawo-six.vercel.app"
-        }
-      ],
-      "permanent": true
-    },
-    {
-      "source": "/:path(.*)",
-      "destination": "https://mtc.ac.ug/:path",
-      "has": [
-        {
-          "type": "host",
-          "value": "onrender.com"
-        }
-      ],
-      "permanent": true
-    }
-  ],
   "headers": [
     {
       "source": "/(.*)",
