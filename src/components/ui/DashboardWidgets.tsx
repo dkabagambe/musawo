@@ -328,6 +328,7 @@ export function ProfileCard({
   phone,
   email,
   href,
+  messageHref,
   status = "Active",
   avatarUrl,
 }: {
@@ -336,6 +337,7 @@ export function ProfileCard({
   phone?: string;
   email?: string;
   href: string;
+  messageHref?: string; // New: specific conversation link
   status?: "Active" | "Completed" | "On hold";
   avatarUrl?: string | null;
 }) {
@@ -385,7 +387,7 @@ export function ProfileCard({
           </a>
         )}
       </div>
-      <Link href={href} className="dashboard-mini-open">
+      <Link href={messageHref || href} className="dashboard-mini-open">
         Message
       </Link>
     </article>

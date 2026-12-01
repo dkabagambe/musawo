@@ -1545,7 +1545,7 @@ async function StaffListBody({ fullPageHref }: WidgetBodyProps) {
   });
   if (!staff.length) return <Empty>No staff accounts yet.</Empty>;
   const visible = staff.slice(0, 4);
-  const href = fullPageHref ?? "/admin/tutors";
+  const listHref = fullPageHref ?? "/admin/tutors";
   return (
     <>
       <div className="dashboard-profile-grid">
@@ -1555,13 +1555,14 @@ async function StaffListBody({ fullPageHref }: WidgetBodyProps) {
             name={displayName(s.name)}
             id={s.role.toLowerCase().replace(/_/g, " ")}
             email={s.email ?? undefined}
-            href={href}
+            href={listHref}
+            messageHref={`/messages?with=${s.id}`}
             status="Active"
           />
         ))}
       </div>
       {staff.length > visible.length && (
-        <ViewMoreLink href={href}>
+        <ViewMoreLink href={listHref}>
           View {staff.length - visible.length} more
         </ViewMoreLink>
       )}

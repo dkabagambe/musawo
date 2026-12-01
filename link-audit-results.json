@@ -1,0 +1,48 @@
+{
+  "results": {
+    "STUDENT": [],
+    "INSTRUCTOR": [],
+    "ADMIN": [],
+    "PRINCIPAL": [],
+    "DIRECTOR": [],
+    "IT_ADMIN": []
+  },
+  "issues": {
+    "STUDENT": [
+      {
+        "type": "FATAL_ERROR",
+        "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/login\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/login\", waiting until \"load\"\u001b[22m\n"
+      }
+    ],
+    "INSTRUCTOR": [
+      {
+        "type": "FATAL_ERROR",
+        "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/login\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/login\", waiting until \"load\"\u001b[22m\n"
+      }
+    ],
+    "ADMIN": [
+      {
+        "type": "FATAL_ERROR",
+        "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/login\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/login\", waiting until \"load\"\u001b[22m\n"
+      }
+    ],
+    "PRINCIPAL": [
+      {
+        "type": "FATAL_ERROR",
+        "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/login\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/login\", waiting until \"load\"\u001b[22m\n"
+      }
+    ],
+    "DIRECTOR": [
+      {
+        "type": "FATAL_ERROR",
+        "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/login\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/login\", waiting until \"load\"\u001b[22m\n"
+      }
+    ],
+    "IT_ADMIN": [
+      {
+        "type": "FATAL_ERROR",
+        "message": "page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/login\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/login\", waiting until \"load\"\u001b[22m\n"
+      }
+    ]
+  }
+}
