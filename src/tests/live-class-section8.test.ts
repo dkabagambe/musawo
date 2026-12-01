@@ -1,5 +1,5 @@
 /**
- * Section 8 live class additions — unit tests.
+ * Section 8 live class additions -- unit tests.
  *
  * Tests that do not need a DB: presentation panel allowed MIME types,
  * single-presenter rule logic, roll call CSV column list.

@@ -3,7 +3,7 @@
  * Pure logic - no DB, no HTTP, no mocks needed.
  *
  * Roles tested against remarks.md section 1 (6 canonical roles + SYSTEM_IT + ARCHIVED):
- *   DIRECTOR, PRINCIPAL, ADMIN, ACADEMIC_REGISTRAR, INSTRUCTOR, STUDENT, SYSTEM_IT, ARCHIVED
+ *   DIRECTOR, PRINCIPAL, ADMIN, INSTRUCTOR, STUDENT, SYSTEM_IT, ARCHIVED
  *
  * Legacy aliases are kept in the helper to avoid broken sessions during migration.
  */
@@ -19,7 +19,6 @@ describe("getHomePathForRole", () => {
   it("DIRECTOR -> /director", () => expect(getHomePathForRole("DIRECTOR")).toBe("/director"));
   it("PRINCIPAL -> /principal", () => expect(getHomePathForRole("PRINCIPAL")).toBe("/principal"));
   it("ADMIN -> /admin", () => expect(getHomePathForRole("ADMIN")).toBe("/admin"));
-  it("ACADEMIC_REGISTRAR -> /registrar", () => expect(getHomePathForRole("ACADEMIC_REGISTRAR")).toBe("/registrar"));
   it("INSTRUCTOR -> /tutor", () => expect(getHomePathForRole("INSTRUCTOR")).toBe("/tutor"));
   it("SYSTEM_IT -> /system", () => expect(getHomePathForRole("SYSTEM_IT")).toBe("/system"));
   it("STUDENT -> /dashboard", () => expect(getHomePathForRole("STUDENT")).toBe("/dashboard"));
@@ -38,7 +37,7 @@ describe("getHomePathForRole", () => {
   it("ADMINISTRATOR (legacy) -> /admin", () => expect(getHomePathForRole("ADMINISTRATOR")).toBe("/admin"));
   it("TEACHING_ASSISTANT (legacy) -> /tutor", () => expect(getHomePathForRole("TEACHING_ASSISTANT")).toBe("/tutor"));
   it("TUTOR (legacy) -> /tutor", () => expect(getHomePathForRole("TUTOR")).toBe("/tutor"));
-  it("REGISTRAR (legacy) -> /registrar", () => expect(getHomePathForRole("REGISTRAR")).toBe("/registrar"));
+  it("REGISTRAR (legacy) -> /admin", () => expect(getHomePathForRole("REGISTRAR")).toBe("/admin"));
 
   // Edge cases
   it("null -> /dashboard", () => expect(getHomePathForRole(null)).toBe("/dashboard"));
@@ -47,7 +46,7 @@ describe("getHomePathForRole", () => {
 
   it("never returns /_rbac_redirect", () => {
     const roles = [
-      "DIRECTOR", "PRINCIPAL", "ADMIN", "ACADEMIC_REGISTRAR", "INSTRUCTOR",
+      "DIRECTOR", "PRINCIPAL", "ADMIN", "INSTRUCTOR",
       "STUDENT", "SYSTEM_IT", "ARCHIVED",
       "SUPER_ADMIN", "SUPERADMIN", "BOARD_MEMBER", "DEPUTY_PRINCIPAL",
       "FINANCE_OFFICER", "BURSAR", "HR_SYSTEM_ADMIN", "ADMINISTRATOR",
@@ -69,7 +68,6 @@ describe("getPostLoginPath", () => {
     expect(getPostLoginPath("DIRECTOR")).toBe("/director");
     expect(getPostLoginPath("PRINCIPAL")).toBe("/principal");
     expect(getPostLoginPath("ADMIN")).toBe("/admin");
-    expect(getPostLoginPath("ACADEMIC_REGISTRAR")).toBe("/registrar");
     expect(getPostLoginPath("INSTRUCTOR")).toBe("/tutor");
     expect(getPostLoginPath("STUDENT")).toBe("/dashboard");
     expect(getPostLoginPath("SYSTEM_IT")).toBe("/system");

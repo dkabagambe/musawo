@@ -205,4 +205,4 @@ After the presentation:
 
 ---
 
-**Remember: You have 15 minutes of demo + 10 minutes Q&A. Stick to the script but be flexible. If attendees ask interesting questions, dig deeper. If something fails, have your backup screenshots ready. The goal is to show confidence in the system and answer "Can we really do that?" — which the answer is always YES.**
+**Remember: You have 15 minutes of demo + 10 minutes Q&A. Stick to the script but be flexible. If attendees ask interesting questions, dig deeper. If something fails, have your backup screenshots ready. The goal is to show confidence in the system and answer "Can we really do that?" -- which the answer is always YES.**

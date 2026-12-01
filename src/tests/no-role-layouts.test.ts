@@ -20,8 +20,8 @@ const SHARED_APPSHELL = "@/components/ui/AppShell";
 
 /** Role group directories inside src/app that wrap authenticated portals. */
 function getRoleGroupDirs(): string[] {
-  // Skip public/auth groups — they intentionally don't use AppShell
-  const SKIP = new Set(["(auth)", "(public)"]);
+  // Skip public/auth/system groups -- they intentionally have custom layouts
+  const SKIP = new Set(["(auth)", "(public)", "(system)"]);
   return readdirSync(SRC_APP)
     .filter((entry) => entry.startsWith("(") && entry.endsWith(")") && !SKIP.has(entry))
     .map((entry) => join(SRC_APP, entry))

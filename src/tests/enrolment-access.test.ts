@@ -101,7 +101,7 @@ describe("canAccessLesson", () => {
   it("isFreePreview → accessible when ACTIVE", () =>
     expect(canAccessLesson(previewLesson, block1, enrolment("ACTIVE"))).toBe(true));
 
-  // Paid lessons — no enrolment
+  // Paid lessons -- no enrolment
   it("paid lesson → not accessible with no enrolment", () =>
     expect(canAccessLesson(paidLesson, block1, null)).toBe(false));
   it("paid lesson → not accessible when PENDING_PAYMENT", () =>
@@ -109,13 +109,13 @@ describe("canAccessLesson", () => {
   it("paid lesson → not accessible when SUSPENDED", () =>
     expect(canAccessLesson(paidLesson, block1, enrolment("SUSPENDED"))).toBe(false));
 
-  // ACTIVE — full access
+  // ACTIVE -- full access
   it("paid lesson block1 → accessible when ACTIVE", () =>
     expect(canAccessLesson(paidLesson, block1, enrolment("ACTIVE", 9999))).toBe(true));
   it("paid lesson block2 → accessible when ACTIVE", () =>
     expect(canAccessLesson(paidLesson, block2, enrolment("ACTIVE", 9999))).toBe(true));
 
-  // PARTIALLY_PAID — only unlocked blocks
+  // PARTIALLY_PAID -- only unlocked blocks
   it("paid lesson block1 → accessible when PARTIALLY_PAID unlockedOrder=1", () =>
     expect(canAccessLesson(paidLesson, block1, enrolment("PARTIALLY_PAID", 1))).toBe(true));
   it("paid lesson block2 → NOT accessible when PARTIALLY_PAID unlockedOrder=1", () =>
@@ -123,7 +123,7 @@ describe("canAccessLesson", () => {
   it("paid lesson block2 → accessible when PARTIALLY_PAID unlockedOrder=2", () =>
     expect(canAccessLesson(paidLesson, block2, enrolment("PARTIALLY_PAID", 2))).toBe(true));
 
-  // OVERDUE within grace — existing unlocked blocks still accessible
+  // OVERDUE within grace -- existing unlocked blocks still accessible
   it("paid lesson block1 → accessible when OVERDUE in grace, unlockedOrder=1", () => {
     const future = new Date(Date.now() + 86_400_000);
     expect(canAccessLesson(paidLesson, block1, enrolment("OVERDUE", 1, { graceUntil: future }))).toBe(true);
@@ -134,11 +134,11 @@ describe("canAccessLesson", () => {
   });
 
 
-  // COMPLETED — full access
+  // COMPLETED -- full access
   it("paid lesson → accessible when COMPLETED", () =>
     expect(canAccessLesson(paidLesson, block2, enrolment("COMPLETED", 9999))).toBe(true));
 
-  // REFUNDED — no access
+  // REFUNDED -- no access
   it("paid lesson → NOT accessible when REFUNDED", () =>
     expect(canAccessLesson(paidLesson, block1, enrolment("REFUNDED"))).toBe(false));
 

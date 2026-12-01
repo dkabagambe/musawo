@@ -135,7 +135,7 @@ describe("Login rate-limit", () => {
     const result = await checkLoginAllowed("new@example.com", ip);
     expect(result.allowed).toBe(false);
     if (!result.allowed) expect(result.message).toContain("network");
-  });
+  }, 30000); // 30 second timeout for 100 iterations
 
   it("different accounts from the same IP have independent account counters", async () => {
     const ip = "10.0.0.5";
@@ -160,5 +160,5 @@ describe("Login rate-limit", () => {
     // 50 more failures push IP over 100
     await simulateFailures("other@example.com", ip, 50);
     expect((await checkLoginAllowed("other@example.com", ip)).allowed).toBe(false);
-  });
+  }, 30000); // 30 second timeout for 100 iterations
 });

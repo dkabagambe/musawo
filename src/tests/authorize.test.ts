@@ -9,7 +9,7 @@
  *  3. Password "Demo1234!" verifies against the stored hash
  *  4. TOTP gate: only blocks when totpEnabled=true AND totpSecret is set
  *
- * Does NOT need a running Next.js server — calls the real DB and the
+ * Does NOT need a running Next.js server -- calls the real DB and the
  * real verifyPassword function directly.
  *
  * Run:  npm test  (or npx vitest run src/tests/authorize.test.ts)
@@ -32,7 +32,6 @@ const DEMO_EMAILS = [
   "director@mtc.ac.ug",
   "principal@mtc.ac.ug",
   "admin@mtc.ac.ug",
-  "registrar@mtc.ac.ug",
   "itadmin@mtc.ac.ug",
   "tutor@mtc.ac.ug",
   "tutor2@mtc.ac.ug",
@@ -68,7 +67,7 @@ async function simulateAuthorize(
   const valid = await verifyPassword(password, user.passwordHash);
   if (!valid) return { ok: false, reason: "password mismatch" };
 
-  // TOTP gate — same logic as the fixed authorize():
+  // TOTP gate -- same logic as the fixed authorize():
   // only blocks when totpEnabled=true AND a secret is stored
   if (user.totpEnabled && user.totpSecret) {
     if (!totpCode) return { ok: false, reason: "TOTP required (totpEnabled=true)" };
@@ -83,7 +82,7 @@ async function simulateAuthorize(
 // bcryptjs is fast; allow 5 seconds per check
 const BCRYPT_TIMEOUT_MS = 5_000;
 
-describe("authorize() — all demo accounts sign in with Demo1234!", () => {
+describe("authorize() -- all demo accounts sign in with Demo1234!", () => {
   it.each(DEMO_EMAILS)("signs in %s", async (email) => {
     const result = await simulateAuthorize(email, DEMO_PASSWORD);
     expect(

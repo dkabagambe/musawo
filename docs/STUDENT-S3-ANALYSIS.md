@@ -48,9 +48,9 @@ S3 is **80-85% complete** with strong core functionality but several missing fea
 3. **Resume position not saved** when viewing recording from timetable
 
 **Files:**
-- `src/app/(dashboard)/dashboard/timetable/page.tsx` — Main page, data fetching
-- `src/app/(dashboard)/dashboard/timetable/StudentTimetableView.tsx` — View logic (week/list/month)
-- `src/app/(dashboard)/dashboard/timetable/StudentJoinClass.tsx` — Join button
+- `src/app/(dashboard)/dashboard/timetable/page.tsx` -- Main page, data fetching
+- `src/app/(dashboard)/dashboard/timetable/StudentTimetableView.tsx` -- View logic (week/list/month)
+- `src/app/(dashboard)/dashboard/timetable/StudentJoinClass.tsx` -- Join button
 
 ---
 
@@ -80,11 +80,11 @@ S3 is **80-85% complete** with strong core functionality but several missing fea
    - Presigned URLs refresh every 60 seconds but no loading state
 
 **Files:**
-- `src/app/(dashboard)/dashboard/classes/page.tsx` — Page layout
-- `src/app/(dashboard)/dashboard/timetable/StudentJoinClass.tsx` — Join flow state machine
-- `src/components/live/PresentationViewer.tsx` — Presentation viewer
-- `src/components/live/MyGroupCard.tsx` — Breakaway group display
-- `src/app/api/live-classes/[id]/join/route.ts` — Join endpoint
+- `src/app/(dashboard)/dashboard/classes/page.tsx` -- Page layout
+- `src/app/(dashboard)/dashboard/timetable/StudentJoinClass.tsx` -- Join flow state machine
+- `src/components/live/PresentationViewer.tsx` -- Presentation viewer
+- `src/components/live/MyGroupCard.tsx` -- Breakaway group display
+- `src/app/api/live-classes/[id]/join/route.ts` -- Join endpoint
 
 ---
 
@@ -96,7 +96,7 @@ S3 is **80-85% complete** with strong core functionality but several missing fea
 - ✅ Recording pending state ("Recording pending" section and label)
 - ✅ Playback inside platform only (no download link, iframe-based)
 - ✅ Watermark with name + registration number (rotated overlay)
-- ✅ Playback speed (0.75x, 1x, 1.25x, 1.5x, 2x) — **for YouTube only**
+- ✅ Playback speed (0.75x, 1x, 1.25x, 1.5x, 2x) -- **for YouTube only**
 - ✅ Missed class indicator: "Missed" badge for ABSENT attendance
 - ✅ External links noted as shareable (Drive, Meet links show warning)
 
@@ -126,9 +126,9 @@ S3 is **80-85% complete** with strong core functionality but several missing fea
    - Could highlight that some are from missed classes
 
 **Files:**
-- `src/app/(dashboard)/dashboard/recordings/page.tsx` — Page logic, filtering, sorting
-- `src/app/(dashboard)/dashboard/recordings/RecordingViewer.tsx` — Playback component
-- `src/app/(dashboard)/dashboard/recordings/RecordingsFilter.tsx` — Search/filter UI
+- `src/app/(dashboard)/dashboard/recordings/page.tsx` -- Page logic, filtering, sorting
+- `src/app/(dashboard)/dashboard/recordings/RecordingViewer.tsx` -- Playback component
+- `src/app/(dashboard)/dashboard/recordings/RecordingsFilter.tsx` -- Search/filter UI
 
 ---
 
@@ -157,8 +157,8 @@ S3 is **80-85% complete** with strong core functionality but several missing fea
    - Useful for printing or external records
 
 **Files:**
-- `src/app/(dashboard)/dashboard/attendance/page.tsx` — Main page, stats calculation
-- `src/app/(dashboard)/dashboard/attendance/AttendanceDispute.tsx` — Dispute reporting
+- `src/app/(dashboard)/dashboard/attendance/page.tsx` -- Main page, stats calculation
+- `src/app/(dashboard)/dashboard/attendance/AttendanceDispute.tsx` -- Dispute reporting
 
 ---
 

@@ -11,7 +11,6 @@ const staffRoles: UserRole[] = [
   "DIRECTOR",
   "PRINCIPAL",
   "ADMIN",
-  "ACADEMIC_REGISTRAR",
   "INSTRUCTOR",
   "SYSTEM_IT",
 ];
@@ -33,7 +32,6 @@ describe("live class access", () => {
   it("only INSTRUCTOR can manage live classes", () => {
     expect(can("INSTRUCTOR", "classes.manage")).toBe(true);
     expect(can("STUDENT", "classes.manage")).toBe(false);
-    expect(can("ACADEMIC_REGISTRAR", "classes.manage")).toBe(false);
     expect(can("SYSTEM_IT", "classes.manage")).toBe(false);
   });
 

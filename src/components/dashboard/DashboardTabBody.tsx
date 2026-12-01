@@ -124,7 +124,7 @@ export async function DashboardTabBody({
 
   const bodyProps: WidgetBodyProps = { userId, role };
 
-  // Metadata passed to the client syncer — serializable, no React nodes.
+  // Metadata passed to the client syncer -- serializable, no React nodes.
   const widgetMeta = halfWidgets.map((w) => ({
     id: w.id,
     position: w.position,
@@ -159,7 +159,7 @@ export async function DashboardTabBody({
         <>
           {/* WidgetOrderSyncer watches the preference context and applies
               `style.order` / `style.display` to each [data-widget-id] node
-              immediately when preferences change — no server round-trip needed. */}
+              immediately when preferences change -- no server round-trip needed. */}
           <WidgetOrderSyncer widgetMeta={widgetMeta} />
 
           <div className="dashboard-widget-column">

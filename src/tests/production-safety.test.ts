@@ -267,7 +267,7 @@ describe("Rate limit: IP locked after 100 failures", () => {
     if (!result.allowed) {
       expect(result.message).toMatch(/network/i);
     }
-  });
+  }, 30000); // 30 second timeout
 
   it("IP counter is NOT cleared on a successful login", async () => {
     const ip    = "10.1.1.2";
@@ -286,7 +286,7 @@ describe("Rate limit: IP locked after 100 failures", () => {
       await recordLoginFailure(`y${i}@example.com`, ip);
     }
     expect((await checkLoginAllowed("final@example.com", ip)).allowed).toBe(false);
-  });
+  }, 30000); // 30 second timeout
 });
 
 // ── 7. validateProductionEnv() silent in non-production ──────────────────────

@@ -1,14 +1,13 @@
 /**
  * Central post-login redirect helper.
  *
- * Pure string utilities — no framework imports, no Prisma, no Node APIs.
+ * Pure string utilities -- no framework imports, no Prisma, no Node APIs.
  * Safe to import from any "use client" component.
  *
  * Role model:
  *   DIRECTOR           -> /director
  *   PRINCIPAL          -> /principal
  *   ADMIN              -> /admin
- *   ACADEMIC_REGISTRAR -> /registrar
  *   INSTRUCTOR         -> /tutor
  *   SYSTEM_IT          -> /system
  *   STUDENT            -> /dashboard
@@ -32,7 +31,6 @@ export function getHomePathForRole(role: string | undefined | null): string {
     case "DIRECTOR":           return "/director";
     case "PRINCIPAL":          return "/principal";
     case "ADMIN":              return "/admin";
-    case "ACADEMIC_REGISTRAR": return "/registrar";
     case "INSTRUCTOR":         return "/tutor";
     case "SYSTEM_IT":          return "/system";
     case "STUDENT":            return "/dashboard";
@@ -51,7 +49,8 @@ export function getHomePathForRole(role: string | undefined | null): string {
     case "ADMIN_LEGACY":       return "/admin";
     case "TEACHING_ASSISTANT":
     case "TUTOR":              return "/tutor";
-    case "REGISTRAR":          return "/registrar";
+    case "REGISTRAR":
+    case "ACADEMIC_REGISTRAR": return "/admin"; // Legacy registrar now maps to admin
     default:                   return "/dashboard";
   }
 }

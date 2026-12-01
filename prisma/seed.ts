@@ -146,7 +146,6 @@ const SETTINGS: Array<{ key: string; value: string; description?: string }> = [
       ADMIN: { parent: "PRINCIPAL", level: 3 },
       INSTRUCTOR: { parent: "ADMIN", level: 4 },
       STUDENT: { parent: "INSTRUCTOR", level: 5 },
-      ACADEMIC_REGISTRAR: { parent: null, level: null },
       SYSTEM_IT: { parent: null, level: null },
       ARCHIVED: { parent: null, level: null },
     }),
@@ -166,11 +165,6 @@ const SETTINGS: Array<{ key: string; value: string; description?: string }> = [
     key: "role.label.ADMIN",
     value: "Administrator",
     description: "Display label for ADMIN",
-  },
-  {
-    key: "role.label.ACADEMIC_REGISTRAR",
-    value: "Academic Registrar",
-    description: "Display label for ACADEMIC_REGISTRAR",
   },
   {
     key: "role.label.INSTRUCTOR",
@@ -523,11 +517,10 @@ async function main() {
     UserRole.INSTRUCTOR,
   );
 
-  void registrar;
   void itadmin;
   void tutor3;
 
-  console.log("  ✓ Staff accounts (7 roles: Director, Principal, Admin, Academic Registrar, IT Admin, 3 Instructors)");
+  console.log("  ✓ Staff accounts (6 roles: Director, Principal, Admin, IT Admin, 3 Instructors)");
 
   // ── Students ───────────────────────────────────────────────────
   const students: Record<
@@ -3901,7 +3894,7 @@ async function main() {
         {
           type: ApprovalRequestType.MARKS_CHANGE,
           status: ApprovalRequestStatus.SUBMITTED,
-          initiatorId: registrar.id,
+          initiatorId: schoolAdmin.id,
           reason:
             "MHC Final Exam - Student James Ssemwogerere: final exam score entered as 52/65 but invigilator sheet shows 58/65.",
           approvalToken: approvalToken(),

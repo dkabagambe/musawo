@@ -201,7 +201,7 @@ describe("processConfirmedPayment", () => {
     expect(["PARTIALLY_PAID", "ACTIVE"]).toContain(status);
   });
 
-  it("is idempotent — does not process already-completed payment", async () => {
+  it("is idempotent -- does not process already-completed payment", async () => {
     (db.payment.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
       ...mockPayment,
       status: "COMPLETED",

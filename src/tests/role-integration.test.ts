@@ -2,7 +2,7 @@
  * role-integration.test.ts
  *
  * Comprehensive per-role verification for the 6-role model (remarks.md s1):
- *   DIRECTOR, PRINCIPAL, ADMIN, ACADEMIC_REGISTRAR (dummy), INSTRUCTOR, STUDENT, SYSTEM_IT, ARCHIVED
+ *   DIRECTOR, PRINCIPAL, ADMIN, INSTRUCTOR, STUDENT, SYSTEM_IT, ARCHIVED
  *
  * For every seeded role this test proves:
  *   1. The account exists in the DB, is ACTIVE, and password verifies
@@ -40,7 +40,6 @@ const ACCOUNTS: Array<{ email: string; role: UserRole }> = [
   { email: "director@mtc.ac.ug",  role: "DIRECTOR"          },
   { email: "principal@mtc.ac.ug", role: "PRINCIPAL"         },
   { email: "admin@mtc.ac.ug",     role: "ADMIN"             },
-  { email: "registrar@mtc.ac.ug", role: "ACADEMIC_REGISTRAR"},
   { email: "itadmin@mtc.ac.ug",   role: "SYSTEM_IT"         },
   { email: "tutor@mtc.ac.ug",     role: "INSTRUCTOR"        },
   { email: "tutor2@mtc.ac.ug",    role: "INSTRUCTOR"        },
@@ -56,7 +55,6 @@ const EXPECTED_HOME: Record<UserRole, string> = {
   DIRECTOR:           "/director",
   PRINCIPAL:          "/principal",
   ADMIN:              "/admin",
-  ACADEMIC_REGISTRAR: "/registrar",
   INSTRUCTOR:         "/tutor",
   STUDENT:            "/dashboard",
   SYSTEM_IT:          "/system",
@@ -85,9 +83,6 @@ const MUST_ALLOW: Partial<Record<UserRole, Permission[]>> = {
     "equipment.manage", "student.documents.manage", "invites.resend",
     "intakes.manage", "staff.view", "staff.create.initiate",
     "grades.view", "grades.edit",
-  ],
-  ACADEMIC_REGISTRAR: [
-    "support.submit", "policies.view",
   ],
   INSTRUCTOR: [
     "content.upload", "classes.manage", "classes.view",
@@ -124,13 +119,6 @@ const MUST_DENY: Partial<Record<UserRole, Permission[]>> = {
     "ledger.view", "staff.create.approve", "payments.hold",
     "waivers.approve", "fees.change.approve", "classes.join",
   ],
-  ACADEMIC_REGISTRAR: [
-    "students.view", "students.create", "payments.view", "ledger.view",
-    "courses.view", "grades.view", "audit.view", "approvals.view",
-    "attendance.take", "classes.view", "classes.join",
-    "certificates.view", "reports.view", "staff.view",
-    "equipment.manage", "approvals.decide",
-  ],
   INSTRUCTOR: [
     "payments.view", "classes.join", "students.create",
     "approvals.decide", "certificates.issue", "settings.edit",
@@ -155,11 +143,10 @@ const MUST_DENY: Partial<Record<UserRole, Permission[]>> = {
 // ─── Portals each role is blocked from ──────────────────────────────────────
 
 const PORTAL_BLOCKED: Partial<Record<UserRole, string[]>> = {
-  ACADEMIC_REGISTRAR: ["/director", "/principal", "/admin", "/system"],
   INSTRUCTOR:         ["/director", "/principal", "/admin", "/system", "/dashboard"],
-  STUDENT:            ["/director", "/principal", "/admin", "/registrar",
+  STUDENT:            ["/director", "/principal", "/admin",
                        "/tutor", "/system"],
-  SYSTEM_IT:          ["/director", "/principal", "/admin", "/registrar",
+  SYSTEM_IT:          ["/director", "/principal", "/admin",
                        "/tutor", "/dashboard"],
 };
 
@@ -318,9 +305,9 @@ describe("filterNavByPermission: correct nav items per role", () => {
 // ─── Tests: STAFF_ROLES constant ─────────────────────────────────────────────
 
 describe("STAFF_ROLES constant (new 6-role model)", () => {
-  it("contains the 6 business roles plus SYSTEM_IT and ACADEMIC_REGISTRAR", () => {
+  it("contains the 5 business roles plus SYSTEM_IT", () => {
     const expected: UserRole[] = [
-      "DIRECTOR", "PRINCIPAL", "ADMIN", "ACADEMIC_REGISTRAR",
+      "DIRECTOR", "PRINCIPAL", "ADMIN",
       "INSTRUCTOR", "SYSTEM_IT",
     ];
     for (const role of expected) {

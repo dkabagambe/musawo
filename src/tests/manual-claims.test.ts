@@ -123,7 +123,7 @@ describe("canAccess at 100% paidPercent (ACTIVE)", () => {
 describe("ACTIVE status (paidPercent=100)", () => {
   const e = enr("ACTIVE", 100);
 
-  it("block1 lesson allowed — FULL access", () => {
+  it("block1 lesson allowed -- FULL access", () => {
     expect(canAccess({ type: "lesson", blockOrder: 1 }, e, T).allowed).toBe(true);
   });
 

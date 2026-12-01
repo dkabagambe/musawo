@@ -156,7 +156,7 @@ E2E test file: `e2e/student-dashboard-s2.spec.ts` (required)
 ## Files Changed
 
 ```
-src/components/ui/AppShell.tsx — Added missing sidebar group display names
+src/components/ui/AppShell.tsx -- Added missing sidebar group display names
                                 (learning, classes, finance)
 ```
 

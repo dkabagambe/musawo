@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": "26.x"
+    "node": "20.x"
   },
   "scripts": {
     "dev": "next dev",
@@ -56,6 +56,7 @@
     "eslint": "^8",
     "eslint-config-next": "14.2.29",
     "framer-motion": "^11.18.2",
+    "fs.realpath": "^1.0.0",
     "idb": "8.0.2",
     "ioredis": "5.4.2",
     "leaflet": "1.9.4",
@@ -63,7 +64,7 @@
     "next": "14.2.35",
     "next-auth": "5.0.0-beta.32",
     "next-pwa": "5.6.0",
-    "next-themes": "0.4.6",
+    "next-themes": "^0.4.6",
     "otpauth": "9.5.2",
     "otplib": "^13.6.0",
     "postcss": "^8",
@@ -75,6 +76,7 @@
     "resend": "4.0.1",
     "sharp": "^0.35.5",
     "tailwindcss": "^3.4.1",
+    "ts-interface-checker": "^1.0.2",
     "typescript": "^5",
     "zod": "3.23.8"
   },
@@ -87,5 +89,11 @@
   },
   "prisma": {
     "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"
+  },
+  "allowScripts": {
+    "@prisma/client@5.22.0": true,
+    "@prisma/engines@5.22.0": true,
+    "esbuild@0.21.5": true,
+    "prisma@5.22.0": true
   }
 }

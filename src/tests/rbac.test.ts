@@ -2,7 +2,7 @@
  * RBAC unit tests.
  *
  * Validates the 6-role model from remarks.md:
- *   DIRECTOR, PRINCIPAL, ADMIN, ACADEMIC_REGISTRAR (dummy), INSTRUCTOR, STUDENT, SYSTEM_IT, ARCHIVED
+ *   DIRECTOR, PRINCIPAL, ADMIN, INSTRUCTOR, STUDENT, SYSTEM_IT, ARCHIVED
  *
  * These are pure logic tests - no DB, no HTTP, no mocks needed.
  */
@@ -111,30 +111,6 @@ describe("ADMIN", () => {
   it("CANNOT revoke certificates", () => expectForbidden("ADMIN", "certificates.revoke"));
   it("CANNOT view ledger", () => expectForbidden("ADMIN", "ledger.view"));
   it("CANNOT approve staff (Director only)", () => expectForbidden("ADMIN", "staff.create.approve"));
-});
-
-// ─── ACADEMIC_REGISTRAR (dummy/inactive) ─────────────────────────────────────
-
-describe("ACADEMIC_REGISTRAR (dummy, inactive)", () => {
-  it("can submit support tickets", () => expectAllowed("ACADEMIC_REGISTRAR", "support.submit"));
-  it("can view policies", () => expectAllowed("ACADEMIC_REGISTRAR", "policies.view"));
-
-  // All operational permissions explicitly denied
-  it("CANNOT view students", () => expectForbidden("ACADEMIC_REGISTRAR", "students.view"));
-  it("CANNOT create students", () => expectForbidden("ACADEMIC_REGISTRAR", "students.create"));
-  it("CANNOT view payments", () => expectForbidden("ACADEMIC_REGISTRAR", "payments.view"));
-  it("CANNOT view payments ledger", () => expectForbidden("ACADEMIC_REGISTRAR", "ledger.view"));
-  it("CANNOT view courses", () => expectForbidden("ACADEMIC_REGISTRAR", "courses.view"));
-  it("CANNOT view grades", () => expectForbidden("ACADEMIC_REGISTRAR", "grades.view"));
-  it("CANNOT view audit logs", () => expectForbidden("ACADEMIC_REGISTRAR", "audit.view"));
-  it("CANNOT view approvals", () => expectForbidden("ACADEMIC_REGISTRAR", "approvals.view"));
-  it("CANNOT take attendance", () => expectForbidden("ACADEMIC_REGISTRAR", "attendance.take"));
-  it("CANNOT view classes", () => expectForbidden("ACADEMIC_REGISTRAR", "classes.view"));
-  it("CANNOT view certificates", () => expectForbidden("ACADEMIC_REGISTRAR", "certificates.view"));
-  it("CANNOT decide approvals", () => expectForbidden("ACADEMIC_REGISTRAR", "approvals.decide"));
-  it("CANNOT view staff", () => expectForbidden("ACADEMIC_REGISTRAR", "staff.view"));
-  it("CANNOT manage equipment", () => expectForbidden("ACADEMIC_REGISTRAR", "equipment.manage"));
-  it("CANNOT view reports", () => expectForbidden("ACADEMIC_REGISTRAR", "reports.view"));
 });
 
 // ─── INSTRUCTOR ───────────────────────────────────────────────────────────────

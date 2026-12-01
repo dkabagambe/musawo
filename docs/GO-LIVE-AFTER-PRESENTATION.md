@@ -404,7 +404,7 @@ Support:
 
 Questions? Reply to this email.
 
-—Musawo Team
+--Musawo Team
 ```
 
 ### Step 24: Create Runbooks

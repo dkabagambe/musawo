@@ -125,7 +125,7 @@ export default async function AboutPage() {
                       <div className="w-8 h-0.5 bg-primary rounded-full mb-4" aria-hidden="true" />
                       <p className="text-gray-600 text-sm leading-relaxed flex-1">
                         To equip women and youth with practical, high-quality healthcare skills
-                        through innovative training, mentorship, and values-based education —
+                        through innovative training, mentorship, and values-based education --
                         producing competent caregivers who bring safe, compassionate, and
                         affordable care directly to patients, families and communities.
                       </p>
@@ -197,7 +197,7 @@ export default async function AboutPage() {
               </AnimateIn>
 
               <div className="relative">
-                {/* Vertical rule — only visible at sm+ */}
+                {/* Vertical rule -- only visible at sm+ */}
                 <div
                   className="absolute left-[31px] top-0 bottom-0 w-0.5 bg-border hidden sm:block"
                   aria-hidden="true"
