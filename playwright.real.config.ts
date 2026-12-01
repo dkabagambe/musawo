@@ -1,32 +1,23 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
-  testDir: './e2e/real',
-  testMatch: 'RT-production-test.spec.ts',
+  testDir: "./e2e/real/principal",
   fullyParallel: false,
-  forbidOnly: false,
+  forbidOnly: !!process.env.CI,
   retries: 0,
   workers: 1,
-  reporter: [
-    ['list'],
-    ['json', { outputFile: 'test-results/real-results.json' }]
-  ],
-  use: {
-    baseURL: 'https://mtc.ac.ug',
-    trace: 'on',
-    video: 'on',
-    screenshot: 'on',
-    headless: false,
-  },
-  outputDir: 'test-results/real-artifacts',
+  reporter: "list",
   timeout: 120000,
-  expect: {
-    timeout: 15000
+  use: {
+    baseURL: "https://www.mtc.ac.ug",
+    trace: "on",
+    video: "on",
+    screenshot: "on",
   },
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"] },
     },
   ],
 });
