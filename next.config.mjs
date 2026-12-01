@@ -39,8 +39,7 @@ const nextConfig = {
           "img-src 'self' data: blob: https://mtc.ac.ug https://*.mtc.ac.ug https://*.tile.openstreetmap.org https://tile.openstreetmap.org",
           "media-src 'self' https://iframe.mediadelivery.net https://video.bunnycdn.com",
           "frame-src https://iframe.mediadelivery.net https://www.openstreetmap.org",
-          "connect-src 'self'",
-          "upgrade-insecure-requests",
+          "connect-src 'self' https://mtc.ac.ug https://*.mtc.ac.ug",
         ].join("; "),
       },
     ];
