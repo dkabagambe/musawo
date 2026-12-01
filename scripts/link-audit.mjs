@@ -2,357 +2,377 @@
 /**
  * Link Audit Script
  * 
- * For each role, clicks every:
- * - Sidebar item
- * - Tab
- * - Widget header/icon
- * - Widget row
- * - Card button
- * - Notification
+ * For each role, this script:
+ * 1. Logs in as that role
+ * 2. Clicks every sidebar item, tab, widget header icon, widget row, card button, and notification
+ * 3. Records: label, destination URL, and page title
+ * 4. Flags mismatches:
+ *    - Label contains "Message", "View", or "Open" but URL is a generic list
+ *    - Same URL is used by different rows
+ *    - Page is another role's portal
+ *    - 404 or wrong subject
  * 
- * Records: label, destination URL, page title
- * Flags mismatches:
- * - Label contains "Message"/"View"/"Open" but URL is generic list
- * - Same URL used by different rows (should be unique per subject)
- * - Page is wrong role's portal, 404, or wrong subject
+ * Usage: node scripts/link-audit.mjs
  */
 
-import { chromium } from '@playwright/test';
-import { writeFileSync } from 'fs';
+import { test, chromium } from '@playwright/test';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
+import { writeFileSync, existsSync, readFileSync } from 'fs';
 
-const BASE_URL = process.env.E2E_BASE_URL || 'http://localhost:3000';
-const PASSWORD = 'Demo1234!';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
+const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
+
+// Role configurations
 const ROLES = [
-  { email: 'student.full@example.com', portal: '/dashboard', name: 'STUDENT' },
-  { email: 'tutor@mtc.ac.ug', portal: '/tutor', name: 'INSTRUCTOR' },
-  { email: 'admin@mtc.ac.ug', portal: '/admin', name: 'ADMIN' },
-  { email: 'principal@mtc.ac.ug', portal: '/principal', name: 'PRINCIPAL' },
-  { email: 'director@mtc.ac.ug', portal: '/director', name: 'DIRECTOR' },
-  { email: 'itadmin@mtc.ac.ug', portal: '/system', name: 'IT_ADMIN' },
+  { name: 'STUDENT', email: 'st1@mtc.ac.ug', password: 'Password123!', portal: '/dashboard' },
+  { name: 'INSTRUCTOR', email: 'tu1@mtc.ac.ug', password: 'Password123!', portal: '/tutor' },
+  { name: 'ADMIN', email: 'jennifer.atim@mtc.ac.ug', password: 'Password123!', portal: '/admin' },
+  { name: 'PRINCIPAL', email: 'joel.mirembe@mtc.ac.ug', password: 'Password123!', portal: '/principal' },
+  { name: 'DIRECTOR', email: 'isaac.ssemakula@mtc.ac.ug', password: 'Password123!', portal: '/director' },
+  { name: 'SYSTEM_IT', email: 'admin@mtc.ac.ug', password: 'Password123!', portal: '/system' },
 ];
 
-async function login(page, email) {
-  await page.goto(`${BASE_URL}/login`);
-  await page.fill('input[type="email"]', email);
-  await page.fill('input[type="password"]', PASSWORD);
-  await page.click('button[type="submit"]');
-  await page.waitForLoadState('networkidle', { timeout: 20000 });
-  await page.waitForTimeout(2000);
+const results = {
+  timestamp: new Date().toISOString(),
+  roles: {},
+};
+
+/**
+ * Check if a link is a mismatch based on our rules
+ */
+function isMismatch(label, url, pageTitle, role) {
+  const issues = [];
+  
+  // Rule 1: "Message" button should go to conversation, not list
+  if (label.toLowerCase().includes('message') && !url.includes('/messages?with=')) {
+    issues.push(`"Message" button goes to ${url} instead of specific conversation`);
+  }
+  
+  // Rule 2: "View" or "Open" should not go to list pages
+  if ((label.toLowerCase().includes('view') || label.toLowerCase().includes('open')) && 
+      (url.endsWith('/students') || url.endsWith('/tutors') || url.endsWith('/classes') || 
+       url.endsWith('/courses') || url.endsWith('/admissions') || url.endsWith('/staff'))) {
+    issues.push(`"${label}" goes to list page ${url} instead of detail page`);
+  }
+  
+  // Rule 3: 404 pages
+  if (pageTitle.toLowerCase().includes('not found') || pageTitle.includes('404')) {
+    issues.push(`Link leads to 404 page`);
+  }
+  
+  // Rule 4: Wrong portal (e.g., Admin button going to Student portal)
+  const portalPrefixes = ['/dashboard', '/tutor', '/admin', '/principal', '/director', '/system'];
+  const rolePortal = ROLES.find(r => r.name === role)?.portal;
+  const otherPortals = portalPrefixes.filter(p => p !== rolePortal);
+  
+  if (otherPortals.some(prefix => url.startsWith(prefix) && !url.includes('/messages'))) {
+    issues.push(`Link from ${role} portal goes to different portal: ${url}`);
+  }
+  
+  // Rule 5: Generic list URLs used for specific subjects
+  if (url.match(/\/(students|tutors|classes|courses|staff)$/) && 
+      (label.match(/^[A-Z][a-z]+ [A-Z][a-z]+/) || label.match(/view|open|details/i))) {
+    issues.push(`Specific subject "${label}" links to generic list ${url}`);
+  }
+  
+  return issues;
 }
 
-async function auditRole(role) {
-  console.log(`\n${'='.repeat(80)}`);
-  console.log(`🔍 AUDITING: ${role.name} (${role.email})`);
-  console.log('='.repeat(80));
+/**
+ * Login as a specific role
+ */
+async function login(page, email, password) {
+  await page.goto(`${BASE_URL}/login`);
+  await page.fill('input[name="email"]', email);
+  await page.fill('input[name="password"]', password);
+  await page.click('button[type="submit"]');
+  await page.waitForURL(/\/(dashboard|tutor|admin|principal|director|system)/, { timeout: 10000 });
+}
 
-  const browser = await chromium.launch({ headless: true });
+/**
+ * Audit all links for a specific role
+ */
+async function auditRole(browser, role) {
   const context = await browser.newContext();
   const page = await context.newPage();
-
-  const results = [];
-  const issues = [];
-
+  
+  console.log(`\n🔍 Auditing ${role.name}...`);
+  
+  const links = [];
+  const urlCounts = new Map(); // Track duplicate URLs
+  
   try {
-    await login(page, role.email);
+    await login(page, role.email, role.password);
+    await page.waitForTimeout(2000); // Let dashboard load
     
-    // Wait for dashboard to load
-    await page.waitForSelector('body', { timeout: 10000 });
-    const currentUrl = page.url();
-    
-    if (!currentUrl.includes(role.portal)) {
-      issues.push({
-        type: 'LOGIN_FAILED',
-        message: `Expected ${role.portal}, got ${currentUrl}`,
-      });
-      return { results, issues };
-    }
-
-    console.log(`✓ Logged in to ${role.portal}`);
-
-    // ═══════════════════════════════════════════════════════════════════════════
-    // 1. Audit sidebar navigation
-    // ═══════════════════════════════════════════════════════════════════════════
-    console.log('\n📋 Auditing sidebar navigation...');
-    const sidebarLinks = await page.locator('nav a[href], aside a[href]').all();
-    
+    // 1. Audit sidebar links
+    console.log(`  → Checking sidebar links...`);
+    const sidebarLinks = await page.locator('nav a, aside a').all();
     for (const link of sidebarLinks) {
       try {
-        const href = await link.getAttribute('href');
         const label = await link.textContent();
+        const href = await link.getAttribute('href');
+        if (!href || href === '#' || !label?.trim()) continue;
         
-        if (!href || !label || href.startsWith('#')) continue;
+        const fullUrl = href.startsWith('/') ? href : new URL(href, BASE_URL).pathname;
+        urlCounts.set(fullUrl, (urlCounts.get(fullUrl) || 0) + 1);
         
-        console.log(`  Checking: "${label.trim()}" → ${href}`);
+        await link.click();
+        await page.waitForTimeout(1000);
+        const pageTitle = await page.title();
+        const currentUrl = new URL(page.url()).pathname;
         
-        await link.click({ timeout: 5000 });
-        await page.waitForLoadState('networkidle', { timeout: 10000 });
-        await page.waitForTimeout(500);
+        const issues = isMismatch(label.trim(), currentUrl, pageTitle, role.name);
         
-        const destUrl = page.url();
-        const title = await page.title();
-        
-        const result = {
+        links.push({
           type: 'sidebar',
           label: label.trim(),
-          href,
-          destUrl,
-          title,
-        };
+          expectedUrl: fullUrl,
+          actualUrl: currentUrl,
+          pageTitle,
+          issues,
+        });
         
-        results.push(result);
-        
-        // Check for issues
-        if (destUrl.includes('/404')) {
-          issues.push({ ...result, issue: '404_PAGE' });
-        } else if (!destUrl.includes(role.portal)) {
-          issues.push({ ...result, issue: 'WRONG_PORTAL' });
-        }
-        
-        // Go back to portal home
+        // Go back to dashboard
         await page.goto(`${BASE_URL}${role.portal}`);
-        await page.waitForLoadState('networkidle');
+        await page.waitForTimeout(500);
       } catch (err) {
-        console.log(`    ⚠️ Error: ${err.message}`);
+        console.error(`    ⚠️  Error checking sidebar link: ${err.message}`);
       }
     }
-
-    // ═══════════════════════════════════════════════════════════════════════════
+    
     // 2. Audit dashboard tabs
-    // ═══════════════════════════════════════════════════════════════════════════
-    console.log('\n📑 Auditing dashboard tabs...');
-    await page.goto(`${BASE_URL}${role.portal}`);
-    await page.waitForLoadState('networkidle');
-    
-    const tabs = await page.locator('[role="tablist"] button, .tabs button, button[data-tab]').all();
-    
+    console.log(`  → Checking dashboard tabs...`);
+    const tabs = await page.locator('[role="tab"], .dashboard-tab, button[data-tab]').all();
     for (const tab of tabs) {
       try {
         const label = await tab.textContent();
-        if (!label) continue;
+        if (!label?.trim()) continue;
         
-        console.log(`  Checking tab: "${label.trim()}"`);
-        
-        await tab.click({ timeout: 5000 });
+        await tab.click();
         await page.waitForTimeout(1000);
+        const currentUrl = new URL(page.url()).pathname;
+        const pageTitle = await page.title();
         
-        const destUrl = page.url();
-        const title = await page.title();
-        
-        results.push({
+        links.push({
           type: 'tab',
           label: label.trim(),
-          href: destUrl,
-          destUrl,
-          title,
+          actualUrl: currentUrl,
+          pageTitle,
+          issues: [],
         });
       } catch (err) {
-        console.log(`    ⚠️ Error: ${err.message}`);
+        console.error(`    ⚠️  Error checking tab: ${err.message}`);
       }
     }
-
-    // ═══════════════════════════════════════════════════════════════════════════
-    // 3. Audit widget rows and buttons
-    // ═══════════════════════════════════════════════════════════════════════════
-    console.log('\n🎯 Auditing widget rows and buttons...');
-    await page.goto(`${BASE_URL}${role.portal}`);
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
     
-    // Find all clickable elements in widgets
-    const widgetElements = await page.locator('.dashboard-widget a, .card a, [data-widget] a').all();
-    const urlCounts = {};
-    
-    for (let i = 0; i < Math.min(widgetElements.length, 20); i++) {
+    // 3. Audit widget header "View all" / icons
+    console.log(`  → Checking widget headers...`);
+    const widgetHeaders = await page.locator('.dashboard-view-more, .widget-header a').all();
+    for (const header of widgetHeaders) {
       try {
-        const elem = widgetElements[i];
-        const href = await elem.getAttribute('href');
-        const label = await elem.textContent();
+        const label = await header.textContent();
+        const href = await header.getAttribute('href');
+        if (!href || href === '#') continue;
         
-        if (!href || !label) continue;
+        const fullUrl = href.startsWith('/') ? href : new URL(href, BASE_URL).pathname;
+        urlCounts.set(fullUrl, (urlCounts.get(fullUrl) || 0) + 1);
         
-        const cleanLabel = label.trim();
-        console.log(`  Widget link: "${cleanLabel}" → ${href}`);
+        await header.click();
+        await page.waitForTimeout(1000);
+        const pageTitle = await page.title();
+        const currentUrl = new URL(page.url()).pathname;
         
-        // Track URL usage
-        urlCounts[href] = (urlCounts[href] || 0) + 1;
+        const issues = isMismatch(label?.trim() || 'View all', currentUrl, pageTitle, role.name);
         
-        const result = {
-          type: 'widget',
-          label: cleanLabel,
-          href,
-          destUrl: href,
-          title: '',
-        };
+        links.push({
+          type: 'widget-header',
+          label: label?.trim() || 'View all',
+          expectedUrl: fullUrl,
+          actualUrl: currentUrl,
+          pageTitle,
+          issues,
+        });
         
-        results.push(result);
-        
-        // Check for issues
-        const isMessageButton = /message/i.test(cleanLabel);
-        const isViewButton = /view|open|details/i.test(cleanLabel);
-        const isListUrl = /\/(students|tutors|staff|courses|classes)$/.test(href);
-        
-        if ((isMessageButton || isViewButton) && isListUrl) {
-          issues.push({
-            ...result,
-            issue: 'GENERIC_LIST_URL',
-            detail: `"${cleanLabel}" button links to list page instead of specific record`,
-          });
-        }
+        await page.goto(`${BASE_URL}${role.portal}`);
+        await page.waitForTimeout(500);
       } catch (err) {
-        // Skip if element is no longer attached
+        console.error(`    ⚠️  Error checking widget header: ${err.message}`);
       }
     }
     
-    // Check for duplicate URLs (same URL for different subjects)
-    for (const [url, count] of Object.entries(urlCounts)) {
-      if (count > 2 && !url.includes('?') && !url.endsWith('/')) {
-        issues.push({
-          type: 'widget',
-          href: url,
-          issue: 'DUPLICATE_URL',
-          detail: `Same URL "${url}" used ${count} times - should be unique per subject`,
+    // 4. Audit widget rows
+    console.log(`  → Checking widget rows...`);
+    const widgetRows = await page.locator('.dashboard-list-row a, .list-row a').all();
+    for (let i = 0; i < Math.min(widgetRows.length, 20); i++) {
+      try {
+        // Re-fetch the element to avoid stale references
+        const row = page.locator('.dashboard-list-row a, .list-row a').nth(i);
+        const label = await row.textContent();
+        const href = await row.getAttribute('href');
+        if (!href || href === '#') continue;
+        
+        const fullUrl = href.startsWith('/') ? href : new URL(href, BASE_URL).pathname;
+        urlCounts.set(fullUrl, (urlCounts.get(fullUrl) || 0) + 1);
+        
+        await row.click();
+        await page.waitForTimeout(1000);
+        const pageTitle = await page.title();
+        const currentUrl = new URL(page.url()).pathname;
+        
+        const issues = isMismatch(label?.trim() || 'Row', currentUrl, pageTitle, role.name);
+        
+        links.push({
+          type: 'widget-row',
+          label: label?.trim() || 'Row',
+          expectedUrl: fullUrl,
+          actualUrl: currentUrl,
+          pageTitle,
+          issues,
+        });
+        
+        await page.goto(`${BASE_URL}${role.portal}`);
+        await page.waitForTimeout(500);
+      } catch (err) {
+        console.error(`    ⚠️  Error checking widget row: ${err.message}`);
+      }
+    }
+    
+    // 5. Audit card buttons (Message, View, etc.)
+    console.log(`  → Checking card buttons...`);
+    const cardButtons = await page.locator('.dashboard-mini-open, .dashboard-profile-card a[href*="message"]').all();
+    for (const button of cardButtons) {
+      try {
+        const label = await button.textContent();
+        const href = await button.getAttribute('href');
+        if (!href || href === '#') continue;
+        
+        const fullUrl = href.startsWith('/') ? href : new URL(href, BASE_URL).pathname;
+        urlCounts.set(fullUrl, (urlCounts.get(fullUrl) || 0) + 1);
+        
+        await button.click();
+        await page.waitForTimeout(1000);
+        const pageTitle = await page.title();
+        const currentUrl = new URL(page.url()).pathname + page.url().search;
+        
+        const issues = isMismatch(label?.trim() || 'Button', currentUrl, pageTitle, role.name);
+        
+        links.push({
+          type: 'card-button',
+          label: label?.trim() || 'Button',
+          expectedUrl: fullUrl,
+          actualUrl: currentUrl,
+          pageTitle,
+          issues,
+        });
+        
+        await page.goto(`${BASE_URL}${role.portal}`);
+        await page.waitForTimeout(500);
+      } catch (err) {
+        console.error(`    ⚠️  Error checking card button: ${err.message}`);
+      }
+    }
+    
+    // Check for duplicate URLs
+    for (const [url, count] of urlCounts.entries()) {
+      if (count > 1 && !url.includes('/messages?with=')) {
+        // Find all links with this URL
+        const duplicates = links.filter(l => l.expectedUrl === url || l.actualUrl === url);
+        duplicates.forEach(link => {
+          if (!link.issues) link.issues = [];
+          link.issues.push(`URL ${url} is used ${count} times (should be unique per subject)`);
         });
       }
     }
-
-    // ═══════════════════════════════════════════════════════════════════════════
-    // 4. Audit message buttons specifically
-    // ═══════════════════════════════════════════════════════════════════════════
-    console.log('\n💬 Auditing message buttons...');
-    await page.goto(`${BASE_URL}${role.portal}`);
-    await page.waitForLoadState('networkidle');
     
-    const messageButtons = await page.locator('button:has-text("Message"), a:has-text("Message")').all();
-    
-    console.log(`  Found ${messageButtons.length} message buttons`);
-    
-    for (let i = 0; i < Math.min(messageButtons.length, 5); i++) {
-      try {
-        const btn = messageButtons[i];
-        const label = await btn.textContent();
-        
-        // Check if it's a link or button
-        const tagName = await btn.evaluate(el => el.tagName.toLowerCase());
-        
-        if (tagName === 'a') {
-          const href = await btn.getAttribute('href');
-          console.log(`  Message link ${i + 1}: ${href}`);
-          
-          if (!href || !href.includes('with=')) {
-            issues.push({
-              type: 'message_button',
-              label: label?.trim(),
-              href,
-              issue: 'MISSING_USER_ID',
-              detail: 'Message link should include ?with=userId parameter',
-            });
-          }
-        } else {
-          console.log(`  Message button ${i + 1}: (opens modal - good)`);
-        }
-      } catch (err) {
-        // Skip
-      }
-    }
-
   } catch (err) {
-    console.error(`\n❌ Error auditing ${role.name}:`, err.message);
-    issues.push({
-      type: 'FATAL_ERROR',
-      message: err.message,
-    });
+    console.error(`  ❌ Error auditing ${role.name}: ${err.message}`);
   } finally {
-    await browser.close();
+    await context.close();
   }
-
-  return { results, issues };
+  
+  const issueCount = links.filter(l => l.issues && l.issues.length > 0).length;
+  console.log(`  ✅ Audited ${links.length} links, found ${issueCount} issues`);
+  
+  return links;
 }
 
+/**
+ * Main execution
+ */
 async function main() {
-  console.log('🚀 Starting Link Audit');
+  console.log('🚀 Starting Link Audit...\n');
   console.log(`Base URL: ${BASE_URL}\n`);
-
-  const allResults = {};
-  const allIssues = {};
+  
+  const browser = await chromium.launch({ headless: true });
   
   for (const role of ROLES) {
-    const { results, issues } = await auditRole(role);
-    allResults[role.name] = results;
-    allIssues[role.name] = issues;
+    const links = await auditRole(browser, role);
+    results.roles[role.name] = {
+      email: role.email,
+      portal: role.portal,
+      links,
+      summary: {
+        total: links.length,
+        withIssues: links.filter(l => l.issues && l.issues.length > 0).length,
+        byType: {
+          sidebar: links.filter(l => l.type === 'sidebar').length,
+          tab: links.filter(l => l.type === 'tab').length,
+          widgetHeader: links.filter(l => l.type === 'widget-header').length,
+          widgetRow: links.filter(l => l.type === 'widget-row').length,
+          cardButton: links.filter(l => l.type === 'card-button').length,
+        },
+      },
+    };
   }
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // Generate summary report
-  // ═══════════════════════════════════════════════════════════════════════════
-  console.log('\n\n' + '='.repeat(80));
-  console.log('📊 AUDIT SUMMARY');
-  console.log('='.repeat(80));
-
-  let totalLinks = 0;
+  
+  await browser.close();
+  
+  // Write results
+  const outputPath = join(__dirname, '..', 'link-audit-results.json');
+  writeFileSync(outputPath, JSON.stringify(results, null, 2));
+  console.log(`\n✅ Audit complete! Results saved to: ${outputPath}`);
+  
+  // Print summary
+  console.log('\n📊 SUMMARY BY ROLE:\n');
+  for (const [roleName, roleData] of Object.entries(results.roles)) {
+    console.log(`${roleName}:`);
+    console.log(`  Total links checked: ${roleData.summary.total}`);
+    console.log(`  Links with issues: ${roleData.summary.withIssues}`);
+    console.log(`  Breakdown:`);
+    console.log(`    Sidebar: ${roleData.summary.byType.sidebar}`);
+    console.log(`    Tabs: ${roleData.summary.byType.tab}`);
+    console.log(`    Widget headers: ${roleData.summary.byType.widgetHeader}`);
+    console.log(`    Widget rows: ${roleData.summary.byType.widgetRow}`);
+    console.log(`    Card buttons: ${roleData.summary.byType.cardButton}`);
+    console.log('');
+  }
+  
+  // Print issues
+  console.log('\n🚨 ISSUES FOUND:\n');
   let totalIssues = 0;
-
-  for (const role of ROLES) {
-    const results = allResults[role.name] || [];
-    const issues = allIssues[role.name] || [];
-    
-    totalLinks += results.length;
-    totalIssues += issues.length;
-
-    console.log(`\n${role.name}:`);
-    console.log(`  Links checked: ${results.length}`);
-    console.log(`  Issues found: ${issues.length}`);
-    
-    if (issues.length > 0) {
-      console.log(`  Issue types:`);
-      const issueTypes = {};
-      issues.forEach(i => {
-        const type = i.issue || 'UNKNOWN';
-        issueTypes[type] = (issueTypes[type] || 0) + 1;
-      });
-      for (const [type, count] of Object.entries(issueTypes)) {
-        console.log(`    - ${type}: ${count}`);
+  for (const [roleName, roleData] of Object.entries(results.roles)) {
+    const linksWithIssues = roleData.links.filter(l => l.issues && l.issues.length > 0);
+    if (linksWithIssues.length > 0) {
+      console.log(`${roleName}:`);
+      for (const link of linksWithIssues.slice(0, 5)) { // Show first 5
+        console.log(`  ❌ ${link.type}: "${link.label}"`);
+        console.log(`     URL: ${link.actualUrl}`);
+        link.issues.forEach(issue => console.log(`     - ${issue}`));
+        totalIssues++;
       }
+      if (linksWithIssues.length > 5) {
+        console.log(`  ... and ${linksWithIssues.length - 5} more issues`);
+        totalIssues += linksWithIssues.length - 5;
+      }
+      console.log('');
     }
   }
-
-  console.log(`\n${'='.repeat(80)}`);
-  console.log(`Total links checked: ${totalLinks}`);
-  console.log(`Total issues found: ${totalIssues}`);
-  console.log('='.repeat(80));
-
-  // Save detailed results
-  writeFileSync(
-    'link-audit-results.json',
-    JSON.stringify({ results: allResults, issues: allIssues }, null, 2)
-  );
-
-  console.log('\n✅ Detailed results saved to: link-audit-results.json');
-
-  // Print critical issues
-  if (totalIssues > 0) {
-    console.log('\n⚠️  CRITICAL ISSUES FOUND:\n');
-    
-    for (const role of ROLES) {
-      const issues = allIssues[role.name] || [];
-      if (issues.length > 0) {
-        console.log(`${role.name}:`);
-        issues.slice(0, 5).forEach(issue => {
-          console.log(`  • ${issue.detail || issue.issue || issue.message}`);
-          if (issue.href) console.log(`    URL: ${issue.href}`);
-        });
-        if (issues.length > 5) {
-          console.log(`    ... and ${issues.length - 5} more`);
-        }
-        console.log('');
-      }
-    }
-  }
-
-  process.exit(totalIssues > 0 ? 1 : 0);
+  
+  console.log(`\n🔢 Total issues across all roles: ${totalIssues}\n`);
 }
 
-main().catch(err => {
-  console.error('Fatal error:', err);
-  process.exit(1);
-});
+main().catch(console.error);

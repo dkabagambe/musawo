@@ -1,5 +1,6 @@
 import type { Permission } from "@/lib/rbac";
 import type { UserRole } from "@prisma/client";
+import { routes } from "@/lib/routes";
 
 export type DashboardTab =
   | "general"
@@ -77,7 +78,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 0,
     component: "task-list",
-    fullPageHref: "/dashboard/exams",
+    fullPageHref: routes.student.exams(),
     roles: ["STUDENT"],
   },
   {
@@ -87,7 +88,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 0,
     component: "status-list",
-    fullPageHref: "/dashboard/payments",
+    fullPageHref: routes.student.payments(),
     roles: ["STUDENT"],
   },
   {
@@ -97,7 +98,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 1,
     component: "class-list",
-    fullPageHref: "/dashboard/timetable",
+    fullPageHref: routes.student.timetable(),
     roles: ["STUDENT"],
   },
   {
@@ -107,7 +108,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 1,
     component: "course-cards",
-    fullPageHref: "/dashboard/courses",
+    fullPageHref: routes.student.courses(),
     roles: ["STUDENT"],
   },
   {
@@ -117,7 +118,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 0,
     component: "inbox-list",
-    fullPageHref: "/dashboard/notifications",
+    fullPageHref: routes.student.notifications(),
     roles: ["STUDENT"],
   },
   // Studies tab
@@ -128,7 +129,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "studies",
     defaultColumn: 0,
     component: "progress",
-    fullPageHref: "/dashboard/courses",
+    fullPageHref: routes.student.courses(),
     roles: ["STUDENT"],
   },
   {
@@ -138,7 +139,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "studies",
     defaultColumn: 1,
     component: "assignments-due",
-    fullPageHref: "/dashboard/assignments",
+    fullPageHref: routes.student.assignments(),
     roles: ["STUDENT"],
   },
   {
@@ -148,7 +149,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "studies",
     defaultColumn: 0,
     component: "results",
-    fullPageHref: "/dashboard/results",
+    fullPageHref: routes.student.results(),
     roles: ["STUDENT"],
   },
   {
@@ -158,7 +159,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "studies",
     defaultColumn: 1,
     component: "forum-activity",
-    fullPageHref: "/dashboard/forum",
+    fullPageHref: routes.student.forum(),
     roles: ["STUDENT"],
   },
   // Finance tab
@@ -169,7 +170,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "finance",
     defaultColumn: 0,
     component: "fee-summary",
-    fullPageHref: "/dashboard/payments",
+    fullPageHref: routes.student.payments(),
     roles: ["STUDENT"],
   },
   {
@@ -179,7 +180,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "finance",
     defaultColumn: 1,
     component: "payment-history",
-    fullPageHref: "/dashboard/payments",
+    fullPageHref: routes.student.payments(),
     roles: ["STUDENT"],
   },
   {
@@ -189,7 +190,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "finance",
     defaultColumn: 0,
     component: "receipts",
-    fullPageHref: "/dashboard/payments",
+    fullPageHref: routes.student.payments(),
     roles: ["STUDENT"],
   },
   {
@@ -199,7 +200,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "finance",
     defaultColumn: 1,
     component: "payment-action",
-    fullPageHref: "/dashboard/payments",
+    fullPageHref: routes.student.payments(),
     roles: ["STUDENT"],
   },
   // Classes tab
@@ -210,7 +211,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "classes",
     defaultColumn: 0,
     component: "timetable",
-    fullPageHref: "/dashboard/timetable",
+    fullPageHref: routes.student.timetable(),
     roles: ["STUDENT"],
   },
   {
@@ -220,7 +221,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "classes",
     defaultColumn: 1,
     component: "live-now",
-    fullPageHref: "/dashboard/classes",
+    fullPageHref: routes.student.classes(),
     roles: ["STUDENT"],
   },
   {
@@ -230,7 +231,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "classes",
     defaultColumn: 1,
     component: "recordings",
-    fullPageHref: "/dashboard/recordings",
+    fullPageHref: routes.student.recordings(),
     roles: ["STUDENT"],
   },
   {
@@ -240,7 +241,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "classes",
     defaultColumn: 0,
     component: "attendance",
-    fullPageHref: "/dashboard/attendance",
+    fullPageHref: routes.student.attendance(),
     roles: ["STUDENT"],
   },
 
@@ -254,7 +255,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 0,
     component: "task-list",
-    fullPageHref: "/tutor/exams",
+    fullPageHref: routes.tutor.exams(),
     roles: ["INSTRUCTOR"],
   },
   {
@@ -264,7 +265,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 0,
     component: "teacher-classes",
-    fullPageHref: "/tutor/classes",
+    fullPageHref: routes.tutor.classes(),
     roles: ["INSTRUCTOR"],
   },
   {
@@ -275,7 +276,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultColumn: 1,
     component: "student-cards",
     defaultSpan: 2,
-    fullPageHref: "/tutor/students",
+    fullPageHref: routes.tutor.students(),
     roles: ["INSTRUCTOR"],
   },
   {
@@ -285,7 +286,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 1,
     component: "course-cards",
-    fullPageHref: "/tutor/courses",
+    fullPageHref: routes.tutor.courses(),
     roles: ["INSTRUCTOR"],
   },
   {
@@ -306,7 +307,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "teaching",
     defaultColumn: 0,
     component: "teacher-classes",
-    fullPageHref: "/tutor/classes",
+    fullPageHref: routes.tutor.classes(),
     roles: ["INSTRUCTOR"],
   },
   {
@@ -316,7 +317,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "teaching",
     defaultColumn: 1,
     component: "course-cards",
-    fullPageHref: "/tutor/courses",
+    fullPageHref: routes.tutor.courses(),
     roles: ["INSTRUCTOR"],
   },
   {
@@ -326,7 +327,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "teaching",
     defaultColumn: 0,
     component: "attendance-overview",
-    fullPageHref: "/tutor/attendance",
+    fullPageHref: routes.tutor.attendance(),
     roles: ["INSTRUCTOR"],
   },
   {
@@ -336,7 +337,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "teaching",
     defaultColumn: 1,
     component: "recordings",
-    fullPageHref: "/tutor/classes",
+    fullPageHref: routes.tutor.classes(),
     roles: ["INSTRUCTOR"],
   },
   // Students tab
@@ -348,7 +349,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultColumn: 0,
     component: "student-cards",
     defaultSpan: 2,
-    fullPageHref: "/tutor/students",
+    fullPageHref: routes.tutor.students(),
     roles: ["INSTRUCTOR"],
   },
   {
@@ -358,7 +359,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "students",
     defaultColumn: 1,
     component: "student-progress-overview",
-    fullPageHref: "/tutor/students",
+    fullPageHref: routes.tutor.students(),
     roles: ["INSTRUCTOR"],
   },
   {
@@ -368,7 +369,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "students",
     defaultColumn: 0,
     component: "attendance-overview",
-    fullPageHref: "/tutor/attendance",
+    fullPageHref: routes.tutor.attendance(),
     roles: ["INSTRUCTOR"],
   },
   // Assessment tab
@@ -379,7 +380,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "assessment",
     defaultColumn: 0,
     component: "marking-queue",
-    fullPageHref: "/tutor/exams",
+    fullPageHref: routes.tutor.exams(),
     roles: ["INSTRUCTOR"],
   },
   {
@@ -389,7 +390,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "assessment",
     defaultColumn: 1,
     component: "results",
-    fullPageHref: "/tutor/exams",
+    fullPageHref: routes.tutor.exams(),
     roles: ["INSTRUCTOR"],
   },
   // Support tab
@@ -400,7 +401,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "support",
     defaultColumn: 0,
     component: "inbox-list",
-    fullPageHref: "/tutor/announcements",
+    fullPageHref: routes.tutor.announcements(),
     roles: ["INSTRUCTOR"],
   },
   {
@@ -410,7 +411,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "support",
     defaultColumn: 1,
     component: "inbox-list",
-    fullPageHref: "/tutor/announcements",
+    fullPageHref: routes.tutor.announcements(),
     roles: ["INSTRUCTOR"],
   },
 
@@ -427,7 +428,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 0,
     component: "principal-approvals-inbox",
-    fullPageHref: "/principal/approvals-inbox",
+    fullPageHref: routes.principal.approvalsInbox(),
     roles: ["PRINCIPAL"],
   },
   {
@@ -437,7 +438,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 0,
     component: "principal-live-classes",
-    fullPageHref: "/principal/timetable",
+    fullPageHref: routes.principal.timetable(),
     roles: ["PRINCIPAL"],
   },
   {
@@ -447,7 +448,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 1,
     component: "principal-admissions-awaiting",
-    fullPageHref: "/principal/admissions",
+    fullPageHref: routes.principal.admissions(),
     roles: ["PRINCIPAL"],
   },
   {
@@ -457,7 +458,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 1,
     component: "principal-results-awaiting",
-    fullPageHref: "/principal/results",
+    fullPageHref: routes.principal.results(),
     roles: ["PRINCIPAL"],
   },
   {
@@ -467,7 +468,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 0,
     component: "principal-alerts",
-    fullPageHref: "/principal/reports",
+    fullPageHref: routes.principal.reports(),
     roles: ["PRINCIPAL"],
   },
   {
@@ -477,7 +478,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 1,
     component: "principal-recent-admissions",
-    fullPageHref: "/principal/admissions",
+    fullPageHref: routes.principal.admissions(),
     roles: ["PRINCIPAL"],
   },
   // ── Academics tab ────────────────────────────────────────────────
@@ -488,7 +489,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "academics",
     defaultColumn: 0,
     component: "principal-enrolment-chart",
-    fullPageHref: "/principal/students",
+    fullPageHref: routes.principal.students(),
     roles: ["PRINCIPAL"],
   },
   {
@@ -498,7 +499,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "academics",
     defaultColumn: 1,
     component: "principal-class-monitor",
-    fullPageHref: "/principal/timetable",
+    fullPageHref: routes.principal.timetable(),
     roles: ["PRINCIPAL"],
   },
   {
@@ -508,7 +509,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "academics",
     defaultColumn: 0,
     component: "principal-attendance-alerts",
-    fullPageHref: "/principal/attendance",
+    fullPageHref: routes.principal.attendance(),
     roles: ["PRINCIPAL"],
   },
   {
@@ -518,7 +519,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "academics",
     defaultColumn: 1,
     component: "principal-upcoming-exams",
-    fullPageHref: "/principal/examinations",
+    fullPageHref: routes.principal.examinations(),
     roles: ["PRINCIPAL"],
   },
   {
@@ -528,7 +529,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "academics",
     defaultColumn: 0,
     component: "principal-draft-courses",
-    fullPageHref: "/principal/programmes",
+    fullPageHref: routes.principal.programmes(),
     roles: ["PRINCIPAL"],
   },
   // ── Approvals tab ────────────────────────────────────────────────
@@ -539,7 +540,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "approvals",
     defaultColumn: 0,
     component: "principal-approvals-inbox",
-    fullPageHref: "/principal/approvals-inbox",
+    fullPageHref: routes.principal.approvalsInbox(),
     roles: ["PRINCIPAL"],
   },
   {
@@ -549,7 +550,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "approvals",
     defaultColumn: 1,
     component: "principal-approval-tracking",
-    fullPageHref: "/principal/approval-tracking",
+    fullPageHref: routes.principal.approvalTracking(),
     roles: ["PRINCIPAL"],
   },
   // ── Reports tab ──────────────────────────────────────────────────
@@ -560,7 +561,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "reports",
     defaultColumn: 0,
     component: "principal-quick-exports",
-    fullPageHref: "/principal/reports",
+    fullPageHref: routes.principal.reports(),
     roles: ["PRINCIPAL"],
   },
   {
@@ -570,7 +571,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "reports",
     defaultColumn: 1,
     component: "principal-saved-reports",
-    fullPageHref: "/principal/reports",
+    fullPageHref: routes.principal.reports(),
     roles: ["PRINCIPAL"],
   },
   // Reports tab
@@ -581,7 +582,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "reports",
     defaultColumn: 0,
     component: "financial-reports",
-    fullPageHref: "/principal/reports",
+    fullPageHref: routes.principal.reports(),
     roles: ["PRINCIPAL"],
   },
   {
@@ -592,7 +593,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultColumn: 1,
     component: "staff-list",
     defaultSpan: 2,
-    fullPageHref: "/principal/reports",
+    fullPageHref: routes.principal.reports(),
     roles: ["PRINCIPAL"],
   },
 
@@ -613,7 +614,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 0,
     component: "director-todos",
-    fullPageHref: "/director/approvals",
+    fullPageHref: routes.director.approvals(),
     roles: ["DIRECTOR"],
   },
   {
@@ -624,7 +625,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultColumn: 0,
     component: "approval-list",
     defaultSpan: 2,
-    fullPageHref: "/director/approvals",
+    fullPageHref: routes.director.approvals(),
     roles: ["DIRECTOR"],
   },
   {
@@ -634,7 +635,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 0,
     component: "director-key-numbers",
-    fullPageHref: "/director/reports",
+    fullPageHref: routes.director.reports(),
     roles: ["DIRECTOR"],
   },
   {
@@ -644,7 +645,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 1,
     component: "director-alerts",
-    fullPageHref: "/director/audit",
+    fullPageHref: routes.director.audit(),
     roles: ["DIRECTOR"],
   },
   {
@@ -654,7 +655,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 1,
     component: "director-today",
-    fullPageHref: "/director/examinations",
+    fullPageHref: routes.director.examinations(),
     roles: ["DIRECTOR"],
   },
   {
@@ -664,7 +665,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 1,
     component: "director-recent-decisions",
-    fullPageHref: "/director/approvals",
+    fullPageHref: routes.director.approvals(),
     roles: ["DIRECTOR"],
   },
   {
@@ -674,7 +675,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 1,
     component: "revenue-summary",
-    fullPageHref: "/director/reports",
+    fullPageHref: routes.director.reports(),
     roles: ["DIRECTOR"],
   },
   // ── Academics tab ─────────────────────────────────────────────────
@@ -685,7 +686,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "academics",
     defaultColumn: 0,
     component: "director-enrolment-by-programme",
-    fullPageHref: "/director/students",
+    fullPageHref: routes.director.students(),
     roles: ["DIRECTOR"],
   },
   {
@@ -696,7 +697,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultColumn: 1,
     component: "recent-students-list",
     defaultSpan: 2,
-    fullPageHref: "/director/students",
+    fullPageHref: routes.director.students(),
     roles: ["DIRECTOR"],
   },
   {
@@ -706,7 +707,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "academics",
     defaultColumn: 0,
     component: "exam-submissions-list",
-    fullPageHref: "/director/examinations",
+    fullPageHref: routes.director.examinations(),
     roles: ["DIRECTOR"],
   },
   {
@@ -716,7 +717,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "academics",
     defaultColumn: 1,
     component: "director-certificates-awaiting",
-    fullPageHref: "/director/certificates",
+    fullPageHref: routes.director.certificates(),
     roles: ["DIRECTOR"],
   },
   {
@@ -726,7 +727,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "academics",
     defaultColumn: 0,
     component: "director-instructor-activity",
-    fullPageHref: "/director/instructors",
+    fullPageHref: routes.director.instructors(),
     roles: ["DIRECTOR"],
   },
   {
@@ -737,7 +738,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultColumn: 1,
     component: "graduand-list",
     defaultSpan: 2,
-    fullPageHref: "/director/graduates",
+    fullPageHref: routes.director.graduates(),
     roles: ["DIRECTOR"],
   },
   // ── Finance tab ───────────────────────────────────────────────────
@@ -749,7 +750,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultColumn: 0,
     component: "recent-payments-list",
     defaultSpan: 2,
-    fullPageHref: "/director/finance/payments",
+    fullPageHref: routes.director.payments(),
     roles: ["DIRECTOR"],
   },
   {
@@ -759,7 +760,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "finance",
     defaultColumn: 1,
     component: "revenue-summary",
-    fullPageHref: "/director/finance",
+    fullPageHref: routes.director.finance(),
     roles: ["DIRECTOR"],
   },
   {
@@ -769,7 +770,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "finance",
     defaultColumn: 0,
     component: "director-payment-proofs",
-    fullPageHref: "/director/approvals",
+    fullPageHref: routes.director.approvals(),
     roles: ["DIRECTOR"],
   },
   {
@@ -779,7 +780,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "finance",
     defaultColumn: 1,
     component: "director-finance-phase",
-    fullPageHref: "/director/finance",
+    fullPageHref: routes.director.finance(),
     roles: ["DIRECTOR"],
   },
   {
@@ -789,7 +790,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "finance",
     defaultColumn: 0,
     component: "director-fee-changes",
-    fullPageHref: "/director/approvals",
+    fullPageHref: routes.director.approvals(),
     roles: ["DIRECTOR"],
   },
   {
@@ -799,7 +800,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "finance",
     defaultColumn: 1,
     component: "financial-reports",
-    fullPageHref: "/director/finance",
+    fullPageHref: routes.director.finance(),
     roles: ["DIRECTOR"],
   },
   // ── Staff tab ─────────────────────────────────────────────────────
@@ -811,7 +812,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultColumn: 0,
     component: "staff-list",
     defaultSpan: 2,
-    fullPageHref: "/director/staff",
+    fullPageHref: routes.director.staff(),
     roles: ["DIRECTOR"],
   },
   {
@@ -822,7 +823,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultColumn: 1,
     component: "audit-list",
     defaultSpan: 2,
-    fullPageHref: "/director/audit",
+    fullPageHref: routes.director.audit(),
     roles: ["DIRECTOR"],
   },
   // ── Approvals tab ─────────────────────────────────────────────────
@@ -834,7 +835,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultColumn: 0,
     component: "approval-list",
     defaultSpan: 2,
-    fullPageHref: "/director/approvals",
+    fullPageHref: routes.director.approvals(),
     roles: ["DIRECTOR"],
   },
   {
@@ -844,7 +845,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "approvals",
     defaultColumn: 1,
     component: "director-recent-decisions",
-    fullPageHref: "/director/approvals",
+    fullPageHref: routes.director.approvals(),
     roles: ["DIRECTOR"],
   },
   // ── Reports tab ───────────────────────────────────────────────────
@@ -855,7 +856,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "reports",
     defaultColumn: 0,
     component: "financial-reports",
-    fullPageHref: "/director/reports",
+    fullPageHref: routes.director.reports(),
     roles: ["DIRECTOR"],
   },
   {
@@ -865,7 +866,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "reports",
     defaultColumn: 1,
     component: "director-academic-reports",
-    fullPageHref: "/director/reports",
+    fullPageHref: routes.director.reports(),
     roles: ["DIRECTOR"],
   },
 
@@ -879,7 +880,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 0,
     component: "hr-todos",
-    fullPageHref: "/admin/tutors",
+    fullPageHref: routes.admin.staff(),
     roles: ["ADMIN"],
   },
   {
@@ -890,7 +891,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultColumn: 0,
     component: "staff-list",
     defaultSpan: 2,
-    fullPageHref: "/admin/tutors",
+    fullPageHref: routes.admin.staff(),
     roles: ["ADMIN"],
   },
   {
@@ -900,7 +901,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 1,
     component: "admin-operations-overview",
-    fullPageHref: "/admin/timetable",
+    fullPageHref: routes.admin.timetable(),
     roles: ["ADMIN"],
   },
   // Staff tab
@@ -912,7 +913,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultColumn: 0,
     component: "staff-list",
     defaultSpan: 2,
-    fullPageHref: "/admin/tutors",
+    fullPageHref: routes.admin.staff(),
     roles: ["ADMIN"],
   },
   {
@@ -922,7 +923,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "leave",
     defaultColumn: 0,
     component: "leave-list",
-    fullPageHref: "/admin/leave",
+    fullPageHref: routes.admin.leave(),
     roles: ["ADMIN"],
   },
   {
@@ -932,7 +933,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "leave",
     defaultColumn: 1,
     component: "access-review-summary",
-    fullPageHref: "/admin/access-review",
+    fullPageHref: routes.admin.accessReview(),
     roles: ["ADMIN"],
   },
   // Support tab
@@ -944,7 +945,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultColumn: 0,
     component: "support-list",
     defaultSpan: 2,
-    fullPageHref: "/admin/support",
+    fullPageHref: routes.admin.support(),
     roles: ["ADMIN"],
   },
   {
@@ -954,7 +955,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "operations",
     defaultColumn: 1,
     component: "admin-operations-overview",
-    fullPageHref: "/admin/timetable",
+    fullPageHref: routes.admin.timetable(),
     roles: ["ADMIN"],
   },
   // Operations tab
@@ -965,7 +966,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "operations",
     defaultColumn: 0,
     component: "admin-operations-todos",
-    fullPageHref: "/admin/equipment",
+    fullPageHref: routes.admin.equipment(),
     roles: ["ADMIN"],
   },
 
@@ -991,7 +992,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 0,
     component: "admin-today",
-    fullPageHref: "/admin/timetable",
+    fullPageHref: routes.admin.timetable(),
     roles: ["ADMIN"],
   },
   {
@@ -1001,7 +1002,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 1,
     component: "admin-admissions-pending",
-    fullPageHref: "/admin/admissions",
+    fullPageHref: routes.admin.admissions(),
     roles: ["ADMIN"],
   },
   {
@@ -1011,7 +1012,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 1,
     component: "admin-payment-proofs",
-    fullPageHref: "/admin/payments/proofs",
+    fullPageHref: routes.admin.paymentProofs(),
     roles: ["ADMIN"],
   },
   {
@@ -1021,7 +1022,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 1,
     component: "admin-practical-sessions",
-    fullPageHref: "/admin/equipment",
+    fullPageHref: routes.admin.equipment(),
     roles: ["ADMIN"],
   },
   
@@ -1033,7 +1034,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "students",
     defaultColumn: 0,
     component: "admin-recent-students",
-    fullPageHref: "/admin/students",
+    fullPageHref: routes.admin.students(),
     roles: ["ADMIN"],
   },
   {
@@ -1043,7 +1044,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "students",
     defaultColumn: 0,
     component: "admin-pending-invitations",
-    fullPageHref: "/admin/invites",
+    fullPageHref: routes.admin.invites(),
     roles: ["ADMIN"],
   },
   {
@@ -1053,7 +1054,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "students",
     defaultColumn: 1,
     component: "admin-missing-documents",
-    fullPageHref: "/admin/documents",
+    fullPageHref: routes.admin.documents(),
     roles: ["ADMIN"],
   },
   {
@@ -1063,7 +1064,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "students",
     defaultColumn: 1,
     component: "admin-payment-holds",
-    fullPageHref: "/admin/students",
+    fullPageHref: routes.admin.students(),
     roles: ["ADMIN"],
   },
   {
@@ -1073,7 +1074,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "students",
     defaultColumn: 1,
     component: "admin-attendance-below-min",
-    fullPageHref: "/admin/attendance",
+    fullPageHref: routes.admin.attendance(),
     roles: ["ADMIN"],
   },
   
@@ -1086,7 +1087,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultColumn: 0,
     defaultSpan: 2,
     component: "admin-timetable-today",
-    fullPageHref: "/admin/timetable",
+    fullPageHref: routes.admin.timetable(),
     roles: ["ADMIN"],
   },
   {
@@ -1096,7 +1097,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "timetable",
     defaultColumn: 0,
     component: "admin-timetable-week",
-    fullPageHref: "/admin/timetable",
+    fullPageHref: routes.admin.timetable(),
     roles: ["ADMIN"],
   },
   {
@@ -1106,7 +1107,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "timetable",
     defaultColumn: 1,
     component: "admin-timetable-conflicts",
-    fullPageHref: "/admin/timetable",
+    fullPageHref: routes.admin.timetable(),
     roles: ["ADMIN"],
   },
   {
@@ -1116,7 +1117,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "timetable",
     defaultColumn: 1,
     component: "admin-rescheduled-classes",
-    fullPageHref: "/admin/timetable",
+    fullPageHref: routes.admin.timetable(),
     roles: ["ADMIN"],
   },
   
@@ -1128,7 +1129,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "finance",
     defaultColumn: 0,
     component: "admin-collections-month",
-    fullPageHref: "/admin/payments",
+    fullPageHref: routes.admin.finance(),
     roles: ["ADMIN"],
   },
   {
@@ -1138,7 +1139,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "finance",
     defaultColumn: 0,
     component: "admin-fee-statuses",
-    fullPageHref: "/admin/payments",
+    fullPageHref: routes.admin.finance(),
     roles: ["ADMIN"],
   },
   {
@@ -1148,7 +1149,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "finance",
     defaultColumn: 1,
     component: "admin-proofs-waiting",
-    fullPageHref: "/admin/payments/proofs",
+    fullPageHref: routes.admin.paymentProofs(),
     roles: ["ADMIN"],
   },
   {
@@ -1158,7 +1159,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "finance",
     defaultColumn: 1,
     component: "admin-outstanding-balances",
-    fullPageHref: "/admin/payments",
+    fullPageHref: routes.admin.finance(),
     roles: ["ADMIN"],
   },
 
@@ -1188,7 +1189,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 0,
     component: "system-critical-alerts",
-    fullPageHref: "/system/monitoring",
+    fullPageHref: routes.system.health(),
     roles: ["SYSTEM_IT"],
   },
   {
@@ -1198,7 +1199,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 1,
     component: "system-recent-deployments",
-    fullPageHref: "/system/releases",
+    fullPageHref: routes.system.settings(),
     roles: ["SYSTEM_IT"],
   },
   {
@@ -1208,7 +1209,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 1,
     component: "system-backup-status",
-    fullPageHref: "/system/data-safety",
+    fullPageHref: routes.system.settings(),
     roles: ["SYSTEM_IT"],
   },
   {
@@ -1218,7 +1219,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 0,
     component: "system-job-failures",
-    fullPageHref: "/system/logs",
+    fullPageHref: routes.system.audit(),
     roles: ["SYSTEM_IT"],
   },
   {
@@ -1228,7 +1229,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 1,
     component: "system-load-metrics",
-    fullPageHref: "/system/monitoring",
+    fullPageHref: routes.system.health(),
     roles: ["SYSTEM_IT"],
   },
   
@@ -1241,7 +1242,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultColumn: 0,
     defaultSpan: 2,
     component: "system-performance-metrics",
-    fullPageHref: "/system/monitoring",
+    fullPageHref: routes.system.health(),
     roles: ["SYSTEM_IT"],
   },
   {
@@ -1251,7 +1252,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "system",
     defaultColumn: 0,
     component: "system-error-rates",
-    fullPageHref: "/system/logs",
+    fullPageHref: routes.system.audit(),
     roles: ["SYSTEM_IT"],
   },
   {
@@ -1261,7 +1262,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "system",
     defaultColumn: 1,
     component: "system-resource-usage",
-    fullPageHref: "/system/monitoring",
+    fullPageHref: routes.system.health(),
     roles: ["SYSTEM_IT"],
   },
   {
@@ -1271,7 +1272,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "system",
     defaultColumn: 0,
     component: "system-database-health",
-    fullPageHref: "/system/data-safety",
+    fullPageHref: routes.system.settings(),
     roles: ["SYSTEM_IT"],
   },
   {
@@ -1281,7 +1282,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "system",
     defaultColumn: 1,
     component: "system-api-health",
-    fullPageHref: "/system/monitoring",
+    fullPageHref: routes.system.health(),
     roles: ["SYSTEM_IT"],
   },
   
@@ -1294,7 +1295,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultColumn: 0,
     defaultSpan: 2,
     component: "system-error-log",
-    fullPageHref: "/system/logs",
+    fullPageHref: routes.system.audit(),
     roles: ["SYSTEM_IT"],
   },
   {
@@ -1304,7 +1305,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "logs",
     defaultColumn: 0,
     component: "system-security-events",
-    fullPageHref: "/system/logs",
+    fullPageHref: routes.system.audit(),
     roles: ["SYSTEM_IT"],
   },
   {
@@ -1314,7 +1315,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "logs",
     defaultColumn: 1,
     component: "system-job-runs",
-    fullPageHref: "/system/logs",
+    fullPageHref: routes.system.audit(),
     roles: ["SYSTEM_IT"],
   },
   {
@@ -1324,7 +1325,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "logs",
     defaultColumn: 0,
     component: "system-deployment-log",
-    fullPageHref: "/system/releases",
+    fullPageHref: routes.system.settings(),
     roles: ["SYSTEM_IT"],
   },
   {
@@ -1334,7 +1335,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "logs",
     defaultColumn: 1,
     component: "system-integration-logs",
-    fullPageHref: "/system/logs",
+    fullPageHref: routes.system.audit(),
     roles: ["SYSTEM_IT"],
   },
 ];

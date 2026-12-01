@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
 import { teachingCourseWhere } from "@/lib/teaching/scope";
 import { formatCount } from "@/lib/dashboard/format";
+import { routes } from "@/lib/routes";
 import {
   ListRow,
   MiniCard,
@@ -140,7 +141,7 @@ async function TaskListBody({ userId, role, fullPageHref }: WidgetBodyProps) {
         {exams.map((exam) => (
           <ListRow
             key={exam.id}
-            href={`/dashboard/exams/${exam.id}`}
+            href={routes.student.exam(exam.id)}
             icon={<ClipboardList size={16} />}
             date={exam.startWindowAt ? fmtDay(exam.startWindowAt) : undefined}
           >
@@ -150,7 +151,7 @@ async function TaskListBody({ userId, role, fullPageHref }: WidgetBodyProps) {
         {assignments.map((a) => (
           <ListRow
             key={a.id}
-            href={`/dashboard/assignments/${a.id}`}
+            href={routes.student.assignment(a.id)}
             icon={<FileText size={16} />}
             date={a.dueDate ? fmtDay(a.dueDate) : undefined}
           >
@@ -188,7 +189,7 @@ async function TaskListBody({ userId, role, fullPageHref }: WidgetBodyProps) {
     pendingAttendance === 0
   )
     return <Empty>You are all caught up.</Empty>;
-  const href = fullPageHref ?? "/tutor/exams";
+  const href = fullPageHref ?? routes.tutor.exams();
   return (
     <>
       {pendingReviews > 0 && (
@@ -199,14 +200,14 @@ async function TaskListBody({ userId, role, fullPageHref }: WidgetBodyProps) {
         </ListRow>
       )}
       {pendingRecordings > 0 && (
-        <ListRow href="/tutor/classes" icon={<Video size={16} />}>
+        <ListRow href={routes.tutor.classes()} icon={<Video size={16} />}>
           {pendingRecordings === 1
             ? "1 recording pending upload"
             : `${pendingRecordings} recordings pending upload`}
         </ListRow>
       )}
       {pendingAttendance > 0 && (
-        <ListRow href="/tutor/attendance" icon={<ClipboardCheck size={16} />}>
+        <ListRow href={routes.tutor.attendance()} icon={<ClipboardCheck size={16} />}>
           Submit roll call for {pendingAttendance} completed class
           {pendingAttendance === 1 ? "" : "es"}
         </ListRow>
@@ -243,13 +244,13 @@ async function MetricsBody({ userId }: WidgetBodyProps) {
     {
       label: "Courses",
       value: courses,
-      href: "/tutor/courses",
+      href: routes.tutor.courses(),
       icon: <FileText size={18} />,
     },
     {
       label: "Students",
       value: students,
-      href: "/tutor/students",
+      href: routes.tutor.students(),
       icon: <Users size={18} />,
     },
     {
@@ -298,7 +299,7 @@ async function HoldsBody({ userId, fullPageHref }: WidgetBodyProps) {
   const active = allEnrolments.filter(
     (e) => e.status !== "PENDING_PAYMENT" && e.status !== "OVERDUE",
   );
-  const listHref = fullPageHref ?? "/dashboard/payments";
+  const listHref = fullPageHref ?? routes.student.payments();
 
   // Show holds first
   if (holds.length) {
@@ -379,7 +380,7 @@ async function ClassListBody({ userId, role, fullPageHref }: WidgetBodyProps) {
   const visible = upcoming.slice(0, 4);
   const href =
     fullPageHref ??
-    (role === "STUDENT" ? "/dashboard/timetable" : "/tutor/classes");
+    (role === "STUDENT" ? routes.student.timetable() : routes.tutor.classes());
   return (
     <>
       <div className="dashboard-mini-grid">
@@ -449,7 +450,7 @@ async function CourseCardsBody({
   if (!isStudent && !courses.length)
     return <Empty>No courses assigned yet.</Empty>;
   const href =
-    fullPageHref ?? (isStudent ? "/dashboard/courses" : "/tutor/courses");
+    fullPageHref ?? (isStudent ? routes.student.courses() : routes.tutor.courses());
   if (isStudent) {
     const courseIds = enrolments.map((e) => e.courseId);
     const allProgress = await db.lessonProgress.findMany({
@@ -537,7 +538,7 @@ async function InboxListBody({ userId, role, fullPageHref }: WidgetBodyProps) {
   const visible = announcements.slice(0, 5);
   const href =
     fullPageHref ??
-    (isStudent ? "/dashboard/notifications" : "/tutor/announcements");
+    (isStudent ? routes.student.notifications() : routes.tutor.announcements());
   return (
     <>
       {visible.map((a) => (
@@ -612,8 +613,8 @@ async function StudentCardsBody({
             email={canViewContacts ? (enr.user.email ?? undefined) : undefined}
             status={enr.status === "COMPLETED" ? "Completed" : "Active"}
             avatarUrl={enr.user.avatarUrl}
-            href={listHref}
-            messageHref={`/messages?with=${enr.userId}`}
+            href={routes.tutor.student(enr.userId)}
+            messageHref={routes.messages.with(enr.userId)}
           />
         ))}
       </div>
@@ -660,7 +661,7 @@ async function CourseProgressBody({ userId, fullPageHref }: WidgetBodyProps) {
     doneByCourse.set(cid, (doneByCourse.get(cid) ?? 0) + 1);
   });
   const visible = enrolments.slice(0, 5);
-  const href = fullPageHref ?? "/dashboard/courses";
+  const href = fullPageHref ?? routes.student.courses();
   return (
     <>
       {visible.map((enr) => {
@@ -837,7 +838,7 @@ async function FeeSummaryBody({ userId, fullPageHref }: WidgetBodyProps) {
   });
   if (!enrolments.length) return <Empty>No fee records yet.</Empty>;
   const visible = enrolments.slice(0, 5);
-  const listHref = fullPageHref ?? "/dashboard/payments";
+  const listHref = fullPageHref ?? routes.student.payments();
   return (
     <>
       {visible.map((enr) => {
@@ -896,7 +897,7 @@ async function PaymentHistoryBody({ userId, fullPageHref }: WidgetBodyProps) {
   });
   if (!payments.length) return <Empty>No payments recorded yet.</Empty>;
   const visible = payments.slice(0, 5);
-  const listHref = fullPageHref ?? "/dashboard/payments";
+  const listHref = fullPageHref ?? routes.student.payments();
   return (
     <>
       {visible.map((pay) => (
@@ -1486,7 +1487,7 @@ async function ApprovalListBody({ fullPageHref, role }: WidgetBodyProps) {
     return Math.floor((Date.now() - date.getTime()) / 86_400_000);
   }
 
-  const href = fullPageHref ?? "/director/approvals";
+  const href = fullPageHref ?? routes.director.approvals();
   return (
     <>
       {approvals.map((apr) => {
@@ -1520,7 +1521,7 @@ async function FinancialReportsBody({ fullPageHref }: WidgetBodyProps) {
     db.payment.count({ where: { status: "PENDING" } }),
     db.payment.count({ where: { status: "PENDING_APPROVAL" } }),
   ]);
-  const href = fullPageHref ?? "/director/finance";
+  const href = fullPageHref ?? routes.director.finance();
   return (
     <>
       <ListRow href={href} icon={<Wallet size={16} />}>
@@ -1546,7 +1547,7 @@ async function StaffListBody({ fullPageHref }: WidgetBodyProps) {
   });
   if (!staff.length) return <Empty>No staff accounts yet.</Empty>;
   const visible = staff.slice(0, 4);
-  const listHref = fullPageHref ?? "/admin/tutors";
+  const listHref = fullPageHref ?? routes.admin.staff();
   return (
     <>
       <div className="dashboard-profile-grid">
@@ -1556,8 +1557,8 @@ async function StaffListBody({ fullPageHref }: WidgetBodyProps) {
             name={displayName(s.name)}
             id={s.role.toLowerCase().replace(/_/g, " ")}
             email={s.email ?? undefined}
-            href={listHref}
-            messageHref={`/messages?with=${s.id}`}
+            href={routes.admin.staffMember(s.id)}
+            messageHref={routes.messages.with(s.id)}
             status="Active"
           />
         ))}
@@ -1609,7 +1610,7 @@ async function SystemStatusBody({ fullPageHref }: WidgetBodyProps) {
     db.course.count(),
     db.siteSetting.count(),
   ]);
-  const href = fullPageHref ?? "/system/settings";
+  const href = fullPageHref ?? routes.system.settings();
   return (
     <>
       <ListRow href={href} icon={<Users size={16} />}>
@@ -1634,7 +1635,7 @@ async function AuditListBody({ fullPageHref }: WidgetBodyProps) {
   });
   if (!logs.length) return <Empty>No audit entries yet.</Empty>;
   const visible = logs.slice(0, 5);
-  const href = fullPageHref ?? "/system/audit";
+  const href = fullPageHref ?? routes.system.audit();
   return (
     <>
       {visible.map((log) => (
@@ -1844,7 +1845,7 @@ async function PrincipalTodosBody({ fullPageHref }: WidgetBodyProps) {
   ]);
   const allClear =
     pendingResults === 0 && pendingApprovals === 0 && draftCourses === 0;
-  const href = fullPageHref ?? "/principal/results";
+  const href = fullPageHref ?? routes.principal.results();
   if (allClear) return <Empty>All caught up. No pending actions.</Empty>;
   return (
     <>
@@ -1854,12 +1855,12 @@ async function PrincipalTodosBody({ fullPageHref }: WidgetBodyProps) {
         </ListRow>
       )}
       {pendingApprovals > 0 && (
-        <ListRow href="/principal/approvals-inbox" icon={<ShieldCheck size={16} />}>
+        <ListRow href={routes.principal.approvalsInbox()} icon={<ShieldCheck size={16} />}>
           {formatCount(pendingApprovals, "approval")} pending your decision
         </ListRow>
       )}
       {draftCourses > 0 && (
-        <ListRow href="/principal/courses" icon={<FileText size={16} />}>
+        <ListRow href={routes.principal.courses()} icon={<FileText size={16} />}>
           {formatCount(draftCourses, "course")} in draft awaiting review
         </ListRow>
       )}
@@ -1885,7 +1886,7 @@ async function FinanceTodosBody({ fullPageHref }: WidgetBodyProps) {
     }),
   ]);
   const allClear = pendingProofs === 0 && pendingFeeRequests === 0;
-  const href = fullPageHref ?? "/admin/finance";
+  const href = fullPageHref ?? routes.admin.finance();
   if (allClear) return <Empty>All finance items processed.</Empty>;
   return (
     <>
@@ -1925,7 +1926,7 @@ async function DirectorTodosBody({ fullPageHref }: WidgetBodyProps) {
     }),
   ]);
   const allClear = pendingApprovals === 0 && pendingClaims === 0;
-  const href = fullPageHref ?? "/director/approvals";
+  const href = fullPageHref ?? routes.director.approvals();
   if (allClear) return <Empty>All caught up. No pending actions.</Empty>;
   return (
     <>
@@ -1935,7 +1936,7 @@ async function DirectorTodosBody({ fullPageHref }: WidgetBodyProps) {
         </ListRow>
       )}
       {pendingClaims > 0 && (
-        <ListRow href="/director/finance" icon={<Receipt size={16} />}>
+        <ListRow href={routes.director.finance()} icon={<Receipt size={16} />}>
           {formatCount(pendingClaims, "payment claim")} awaiting verification
         </ListRow>
       )}
@@ -1954,7 +1955,7 @@ async function HrTodosBody({ fullPageHref }: WidgetBodyProps) {
       .catch(() => 0),
   ]);
   const allClear = pendingInvites === 0 && openTickets === 0;
-  const href = fullPageHref ?? "/admin/staff";
+  const href = fullPageHref ?? routes.admin.staff();
   if (allClear) return <Empty>All caught up. No pending actions.</Empty>;
   return (
     <>
@@ -1964,7 +1965,7 @@ async function HrTodosBody({ fullPageHref }: WidgetBodyProps) {
         </ListRow>
       )}
       {openTickets > 0 && (
-        <ListRow href="/admin/support" icon={<ClipboardList size={16} />}>
+        <ListRow href={routes.admin.support()} icon={<ClipboardList size={16} />}>
           {formatCount(openTickets, "open support ticket")}
         </ListRow>
       )}
@@ -1982,23 +1983,23 @@ async function AdminOperationsTodosBody({ fullPageHref }: WidgetBodyProps) {
     }),
     db.practicalSession.count({ where: { startsAt: { gte: new Date() } } }),
   ]);
-  const href = fullPageHref ?? "/admin/support";
+  const href = fullPageHref ?? routes.admin.support();
   if (openTickets + pendingInvites + upcomingPracticals === 0)
     return <Empty>No operational actions pending.</Empty>;
   return (
     <>
       {openTickets > 0 && (
-        <ListRow href="/admin/support" icon={<ClipboardList size={16} />}>
+        <ListRow href={routes.admin.support()} icon={<ClipboardList size={16} />}>
           {formatCount(openTickets, "ticket")} awaiting response
         </ListRow>
       )}
       {pendingInvites > 0 && (
-        <ListRow href="/admin/students" icon={<Users size={16} />}>
+        <ListRow href={routes.admin.students()} icon={<Users size={16} />}>
           {formatCount(pendingInvites, "invite")} pending acceptance
         </ListRow>
       )}
       {upcomingPracticals > 0 && (
-        <ListRow href="/admin/equipment" icon={<ClipboardCheck size={16} />}>
+        <ListRow href={routes.admin.equipment()} icon={<ClipboardCheck size={16} />}>
           {formatCount(upcomingPracticals, "practical session")} need
           preparation
         </ListRow>
@@ -2032,19 +2033,19 @@ async function AdminOperationsOverviewBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
       <ListRow
-        href={fullPageHref ?? "/admin/timetable"}
+        href={fullPageHref ?? routes.admin.timetable()}
         icon={<Calendar size={16} />}
       >
         {formatCount(venueCount, "venue")} available
       </ListRow>
-      <ListRow href="/admin/timetable" icon={<ClipboardList size={16} />}>
+      <ListRow href={routes.admin.timetable()} icon={<ClipboardList size={16} />}>
         {formatCount(bookingCount, "room booking")} upcoming
       </ListRow>
-      <ListRow href="/admin/equipment" icon={<ClipboardCheck size={16} />}>
+      <ListRow href={routes.admin.equipment()} icon={<ClipboardCheck size={16} />}>
         {formatCount(missingEquipment, "practical session")} need equipment
       </ListRow>
       {notice && (
-        <ListRow href="/admin/notices" icon={<ClipboardCheck size={16} />}>
+        <ListRow href={routes.admin.notices()} icon={<ClipboardCheck size={16} />}>
           Latest notice: {notice.title}
         </ListRow>
       )}
@@ -2060,10 +2061,10 @@ async function AdminOperationsOverviewBody({ fullPageHref }: WidgetBodyProps) {
 async function AdminNeedsAttentionBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
-      <ListRow href="/admin/admissions" icon={<Users size={16} />}>
+      <ListRow href={routes.admin.admissions()} icon={<Users size={16} />}>
         Placeholder: Applications to process
       </ListRow>
-      <ListRow href="/admin/invites" icon={<Mail size={16} />}>
+      <ListRow href={routes.admin.invites()} icon={<Mail size={16} />}>
         Placeholder: Invitations not accepted
       </ListRow>
       <ViewMoreLink href={fullPageHref ?? "/admin"}>View all</ViewMoreLink>
@@ -2074,10 +2075,10 @@ async function AdminNeedsAttentionBody({ fullPageHref }: WidgetBodyProps) {
 async function AdminTodayBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
-      <ListRow href="/admin/timetable" icon={<Calendar size={16} />}>
+      <ListRow href={routes.admin.timetable()} icon={<Calendar size={16} />}>
         Placeholder: Today&apos;s classes
       </ListRow>
-      <ViewMoreLink href={fullPageHref ?? "/admin/timetable"}>View timetable</ViewMoreLink>
+      <ViewMoreLink href={fullPageHref ?? routes.admin.timetable()}>View timetable</ViewMoreLink>
     </>
   );
 }
@@ -2085,10 +2086,10 @@ async function AdminTodayBody({ fullPageHref }: WidgetBodyProps) {
 async function AdminAdmissionsPendingBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
-      <ListRow href="/admin/admissions" icon={<Users size={16} />}>
+      <ListRow href={routes.admin.admissions()} icon={<Users size={16} />}>
         Placeholder: Admissions awaiting Principal
       </ListRow>
-      <ViewMoreLink href={fullPageHref ?? "/admin/admissions"}>View all</ViewMoreLink>
+      <ViewMoreLink href={fullPageHref ?? routes.admin.admissions()}>View all</ViewMoreLink>
     </>
   );
 }
@@ -2096,10 +2097,10 @@ async function AdminAdmissionsPendingBody({ fullPageHref }: WidgetBodyProps) {
 async function AdminPaymentProofsBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
-      <ListRow href="/admin/payments/proofs" icon={<CreditCard size={16} />}>
+      <ListRow href={routes.admin.paymentProofs()} icon={<CreditCard size={16} />}>
         Placeholder: Payment proofs in progress
       </ListRow>
-      <ViewMoreLink href={fullPageHref ?? "/admin/payments/proofs"}>View all</ViewMoreLink>
+      <ViewMoreLink href={fullPageHref ?? routes.admin.paymentProofs()}>View all</ViewMoreLink>
     </>
   );
 }
@@ -2107,10 +2108,10 @@ async function AdminPaymentProofsBody({ fullPageHref }: WidgetBodyProps) {
 async function AdminPracticalSessionsBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
-      <ListRow href="/admin/equipment" icon={<Wrench size={16} />}>
+      <ListRow href={routes.admin.equipment()} icon={<Wrench size={16} />}>
         Placeholder: Practical sessions needing equipment
       </ListRow>
-      <ViewMoreLink href={fullPageHref ?? "/admin/equipment"}>View all</ViewMoreLink>
+      <ViewMoreLink href={fullPageHref ?? routes.admin.equipment()}>View all</ViewMoreLink>
     </>
   );
 }
@@ -2127,11 +2128,11 @@ async function AdminRecentStudentsBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
       {students.map((s) => (
-        <ListRow key={s.id} href={`/admin/students/${s.id}`} icon={<Users size={16} />}>
+        <ListRow key={s.id} href={routes.admin.student(s.id)} icon={<Users size={16} />}>
           {s.name}
         </ListRow>
       ))}
-      <ViewMoreLink href={fullPageHref ?? "/admin/students"}>View all students</ViewMoreLink>
+      <ViewMoreLink href={fullPageHref ?? routes.admin.students()}>View all students</ViewMoreLink>
     </>
   );
 }
@@ -2139,10 +2140,10 @@ async function AdminRecentStudentsBody({ fullPageHref }: WidgetBodyProps) {
 async function AdminPendingInvitationsBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
-      <ListRow href="/admin/invites" icon={<Mail size={16} />}>
+      <ListRow href={routes.admin.invites()} icon={<Mail size={16} />}>
         Placeholder: Pending invitations
       </ListRow>
-      <ViewMoreLink href={fullPageHref ?? "/admin/invites"}>View all</ViewMoreLink>
+      <ViewMoreLink href={fullPageHref ?? routes.admin.invites()}>View all</ViewMoreLink>
     </>
   );
 }
@@ -2150,10 +2151,10 @@ async function AdminPendingInvitationsBody({ fullPageHref }: WidgetBodyProps) {
 async function AdminMissingDocumentsBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
-      <ListRow href="/admin/documents" icon={<FileText size={16} />}>
+      <ListRow href={routes.admin.documents()} icon={<FileText size={16} />}>
         Placeholder: Missing documents
       </ListRow>
-      <ViewMoreLink href={fullPageHref ?? "/admin/documents"}>View all</ViewMoreLink>
+      <ViewMoreLink href={fullPageHref ?? routes.admin.documents()}>View all</ViewMoreLink>
     </>
   );
 }
@@ -2161,7 +2162,7 @@ async function AdminMissingDocumentsBody({ fullPageHref }: WidgetBodyProps) {
 async function AdminPaymentHoldsBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
-      <ListRow href="/admin/students" icon={<AlertCircle size={16} />}>
+      <ListRow href={routes.admin.students()} icon={<AlertCircle size={16} />}>
         Placeholder: Students on payment hold
       </ListRow>
       <ViewMoreLink href={fullPageHref ?? "/admin/students"}>View all</ViewMoreLink>
@@ -2172,10 +2173,10 @@ async function AdminPaymentHoldsBody({ fullPageHref }: WidgetBodyProps) {
 async function AdminAttendanceBelowMinBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
-      <ListRow href="/admin/attendance" icon={<AlertCircle size={16} />}>
+      <ListRow href={routes.admin.attendance()} icon={<AlertCircle size={16} />}>
         Placeholder: Attendance below minimum
       </ListRow>
-      <ViewMoreLink href={fullPageHref ?? "/admin/attendance"}>View all</ViewMoreLink>
+      <ViewMoreLink href={fullPageHref ?? routes.admin.attendance()}>View all</ViewMoreLink>
     </>
   );
 }
@@ -2184,7 +2185,7 @@ async function AdminAttendanceBelowMinBody({ fullPageHref }: WidgetBodyProps) {
 async function AdminTimetableTodayBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
-      <ListRow href="/admin/timetable" icon={<Calendar size={16} />}>
+      <ListRow href={routes.admin.timetable()} icon={<Calendar size={16} />}>
         Placeholder: Today&apos;s timetable
       </ListRow>
       <ViewMoreLink href={fullPageHref ?? "/admin/timetable"}>View full timetable</ViewMoreLink>
@@ -2195,10 +2196,10 @@ async function AdminTimetableTodayBody({ fullPageHref }: WidgetBodyProps) {
 async function AdminTimetableWeekBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
-      <ListRow href="/admin/timetable" icon={<Calendar size={16} />}>
+      <ListRow href={routes.admin.timetable()} icon={<Calendar size={16} />}>
         Placeholder: This week by instructor
       </ListRow>
-      <ViewMoreLink href={fullPageHref ?? "/admin/timetable"}>View timetable</ViewMoreLink>
+      <ViewMoreLink href={fullPageHref ?? routes.admin.timetable()}>View timetable</ViewMoreLink>
     </>
   );
 }
@@ -2206,7 +2207,7 @@ async function AdminTimetableWeekBody({ fullPageHref }: WidgetBodyProps) {
 async function AdminTimetableConflictsBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
-      <ListRow href="/admin/timetable" icon={<AlertCircle size={16} />}>
+      <ListRow href={routes.admin.timetable()} icon={<AlertCircle size={16} />}>
         Placeholder: Timetable conflicts
       </ListRow>
       <ViewMoreLink href={fullPageHref ?? "/admin/timetable"}>View all</ViewMoreLink>
@@ -2217,7 +2218,7 @@ async function AdminTimetableConflictsBody({ fullPageHref }: WidgetBodyProps) {
 async function AdminRescheduledClassesBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
-      <ListRow href="/admin/timetable" icon={<Calendar size={16} />}>
+      <ListRow href={routes.admin.timetable()} icon={<Calendar size={16} />}>
         Placeholder: Rescheduled classes
       </ListRow>
       <ViewMoreLink href={fullPageHref ?? "/admin/timetable"}>View all</ViewMoreLink>
@@ -2229,7 +2230,7 @@ async function AdminRescheduledClassesBody({ fullPageHref }: WidgetBodyProps) {
 async function AdminCollectionsMonthBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
-      <ListRow href="/admin/payments" icon={<CreditCard size={16} />}>
+      <ListRow href={routes.admin.finance()} icon={<CreditCard size={16} />}>
         Placeholder: Collections this month
       </ListRow>
       <ViewMoreLink href={fullPageHref ?? "/admin/payments"}>View details</ViewMoreLink>
@@ -2240,7 +2241,7 @@ async function AdminCollectionsMonthBody({ fullPageHref }: WidgetBodyProps) {
 async function AdminFeeStatusesBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
-      <ListRow href="/admin/payments" icon={<CreditCard size={16} />}>
+      <ListRow href={routes.admin.finance()} icon={<CreditCard size={16} />}>
         Placeholder: Fee statuses by phase
       </ListRow>
       <ViewMoreLink href={fullPageHref ?? "/admin/payments"}>View all</ViewMoreLink>
@@ -2251,10 +2252,10 @@ async function AdminFeeStatusesBody({ fullPageHref }: WidgetBodyProps) {
 async function AdminProofsWaitingBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
-      <ListRow href="/admin/payments/proofs" icon={<FileText size={16} />}>
+      <ListRow href={routes.admin.paymentProofs()} icon={<FileText size={16} />}>
         Placeholder: Proofs waiting at each step
       </ListRow>
-      <ViewMoreLink href={fullPageHref ?? "/admin/payments/proofs"}>View all</ViewMoreLink>
+      <ViewMoreLink href={fullPageHref ?? routes.admin.paymentProofs()}>View all</ViewMoreLink>
     </>
   );
 }
@@ -2262,7 +2263,7 @@ async function AdminProofsWaitingBody({ fullPageHref }: WidgetBodyProps) {
 async function AdminOutstandingBalancesBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
-      <ListRow href="/admin/payments" icon={<AlertCircle size={16} />}>
+      <ListRow href={routes.admin.finance()} icon={<AlertCircle size={16} />}>
         Placeholder: Outstanding balances
       </ListRow>
       <ViewMoreLink href={fullPageHref ?? "/admin/payments"}>View all</ViewMoreLink>
@@ -2294,20 +2295,20 @@ async function AdminOperationsOverviewBodyOld({ fullPageHref }: WidgetBodyProps)
   return (
     <>
       <ListRow
-        href={fullPageHref ?? "/admin/timetable"}
+        href={fullPageHref ?? routes.admin.timetable()}
         icon={<Calendar size={16} />}
       >
         {formatCount(venueCount, "venue")} available
       </ListRow>
-      <ListRow href="/admin/timetable" icon={<ClipboardList size={16} />}>
+      <ListRow href={routes.admin.timetable()} icon={<ClipboardList size={16} />}>
         {formatCount(bookingCount, "room booking")} upcoming
       </ListRow>
-      <ListRow href="/admin/equipment" icon={<ClipboardCheck size={16} />}>
+      <ListRow href={routes.admin.equipment()} icon={<ClipboardCheck size={16} />}>
         {formatCount(missingEquipment, "practical session")} need equipment
       </ListRow>
       {notice && (
         <ListRow
-          href="/admin/notices"
+          href={routes.admin.notices()}
           icon={<FileText size={16} />}
           date={fmtDay(notice.sentAt)}
         >
@@ -2355,7 +2356,7 @@ async function AccessReviewSummaryBody({ fullPageHref }: WidgetBodyProps) {
       >
         {formatCount(reviewable.length, "staff account")} in review scope
       </ListRow>
-      <ListRow href="/admin/access-review" icon={<AlertCircle size={16} />}>
+      <ListRow href={routes.admin.accessReview()} icon={<AlertCircle size={16} />}>
         {formatCount(stale, "account")} need review
       </ListRow>
     </>
@@ -2367,7 +2368,7 @@ async function SystemTodosBody({ fullPageHref }: WidgetBodyProps) {
   const [unconfigured] = await Promise.all([
     db.siteSetting.count({ where: { value: "" } }).catch(() => 0),
   ]);
-  const href = fullPageHref ?? "/system/settings";
+  const href = fullPageHref ?? routes.system.settings();
   if (unconfigured === 0) return <Empty>All settings configured.</Empty>;
   return (
     <ListRow href={href} icon={<Settings size={16} />}>
@@ -2394,7 +2395,7 @@ async function UpcomingClassesOverviewBody({ fullPageHref }: WidgetBodyProps) {
     },
   });
   if (!classes.length) return <Empty>No classes scheduled.</Empty>;
-  const href = fullPageHref ?? "/principal/students";
+  const href = fullPageHref ?? routes.principal.students();
   return (
     <>
       {classes.map((cls) => {
@@ -2469,7 +2470,7 @@ async function ExamSubmissionsListBody({ fullPageHref }: WidgetBodyProps) {
   });
   if (!attempts.length) return <Empty>No exam submissions yet.</Empty>;
   const visible = attempts.slice(0, 5);
-  const href = fullPageHref ?? "/principal/results";
+  const href = fullPageHref ?? routes.principal.results();
   return (
     <>
       {visible.map((a) => (
@@ -2518,7 +2519,7 @@ async function RecentPaymentsListBody({ fullPageHref }: WidgetBodyProps) {
   });
   if (!payments.length) return <Empty>No payments recorded yet.</Empty>;
   const visible = payments.slice(0, 5);
-  const href = fullPageHref ?? "/director/finance";
+  const href = fullPageHref ?? routes.director.finance();
   return (
     <>
       {visible.map((p) => (
@@ -2557,7 +2558,7 @@ async function RevenueSummaryBody({ fullPageHref }: WidgetBodyProps) {
       where: { status: { in: ["SUBMITTED", "UNDER_REVIEW"] } },
     }),
   ]);
-  const href = fullPageHref ?? "/director/finance";
+  const href = fullPageHref ?? routes.director.finance();
   const outstandingUgx = Math.max(
     0,
     (outstanding._sum.totalAmountUgx ?? 0) -
@@ -2742,26 +2743,26 @@ async function DirectorKeyNumbersBody({ fullPageHref }: WidgetBodyProps) {
   const href = fullPageHref ?? "/director/reports";
   return (
     <>
-      <ListRow href="/director/students" icon={<Users size={16} />}>
+      <ListRow href={routes.director.students()} icon={<Users size={16} />}>
         {activeStudents.toLocaleString()} active students
       </ListRow>
-      <ListRow href="/director/students" icon={<GraduationCap size={16} />}>
+      <ListRow href={routes.director.students()} icon={<GraduationCap size={16} />}>
         {thisIntake.toLocaleString()} enrolments this month
       </ListRow>
       {passRate !== null && (
-        <ListRow href="/director/examinations" icon={<CheckCircle2 size={16} />}>
+        <ListRow href={routes.director.examinations()} icon={<CheckCircle2 size={16} />}>
           Pass rate: {passRate}%
         </ListRow>
       )}
       {attendanceRate !== null && (
-        <ListRow href="/director/reports" icon={<Calendar size={16} />}>
+        <ListRow href={routes.director.reports()} icon={<Calendar size={16} />}>
           Attendance rate: {attendanceRate}%
         </ListRow>
       )}
-      <ListRow href="/director/finance" icon={<Wallet size={16} />}>
+      <ListRow href={routes.director.finance()} icon={<Wallet size={16} />}>
         Collected: {fmtUGX(revCollected._sum.amount ?? 0)}
       </ListRow>
-      <ListRow href="/director/finance" icon={<AlertCircle size={16} />}>
+      <ListRow href={routes.director.finance()} icon={<AlertCircle size={16} />}>
         Outstanding: {fmtUGX(outstandingUgx)}
       </ListRow>
     </>
@@ -2800,12 +2801,12 @@ async function DirectorAlertsBody({ fullPageHref }: WidgetBodyProps) {
         </ListRow>
       )}
       {failedPaymentChecks > 0 && (
-        <ListRow href="/director/finance" icon={<AlertCircle size={16} />}>
+        <ListRow href={routes.director.finance()} icon={<AlertCircle size={16} />}>
           {formatCount(failedPaymentChecks, "rejected payment claim")}
         </ListRow>
       )}
       {pendingProofs > 0 && (
-        <ListRow href="/director/approvals" icon={<Receipt size={16} />}>
+        <ListRow href={routes.director.approvals()} icon={<Receipt size={16} />}>
           {formatCount(pendingProofs, "payment proof")} awaiting your review
         </ListRow>
       )}
@@ -2853,7 +2854,7 @@ async function DirectorTodayBody({ fullPageHref }: WidgetBodyProps) {
       {liveClasses.map((cls) => (
         <ListRow
           key={cls.id}
-          href="/director/reports"
+          href={routes.director.reports()}
           icon={<Video size={16} />}
           date={cls.status === "LIVE" ? "Live now" : fmtTime(cls.scheduledAt)}
         >
@@ -2903,7 +2904,7 @@ async function DirectorRecentDecisionsBody({ fullPageHref }: WidgetBodyProps) {
     include: { initiator: { select: { name: true } } },
   });
   if (!decisions.length) return <Empty>No decisions recorded yet.</Empty>;
-  const href = fullPageHref ?? "/director/approvals";
+  const href = fullPageHref ?? routes.director.approvals();
   return (
     <>
       {decisions.map((d) => {
@@ -3016,7 +3017,7 @@ async function DirectorCertificatesAwaitingBody({ fullPageHref }: WidgetBodyProp
   return (
     <>
       {pending > 0 && (
-        <ListRow href="/director/approvals" icon={<ShieldCheck size={16} />}>
+        <ListRow href={routes.director.approvals()} icon={<ShieldCheck size={16} />}>
           {formatCount(pending, "certificate batch")} awaiting your approval
         </ListRow>
       )}
@@ -3043,7 +3044,7 @@ async function DirectorPaymentProofsBody({ fullPageHref }: WidgetBodyProps) {
     },
   });
   if (!proofs.length) return <Empty>No payment proofs awaiting review.</Empty>;
-  const href = fullPageHref ?? "/director/approvals";
+  const href = fullPageHref ?? routes.director.approvals();
   function ageDays(date: Date) {
     return Math.floor((Date.now() - date.getTime()) / 86_400_000);
   }
@@ -3095,7 +3096,7 @@ async function DirectorFinanceByPhaseBody({ fullPageHref }: WidgetBodyProps) {
   const totalFeesUgx = totalFees._sum.totalAmountUgx ?? 0;
   const totalPaidUgx = totalPaid._sum.paidAmountUgx ?? 0;
   const outstandingUgx = Math.max(0, totalFeesUgx - totalPaidUgx);
-  const href = fullPageHref ?? "/director/finance";
+  const href = fullPageHref ?? routes.director.finance();
   return (
     <>
       <ListRow href={href} icon={<Wallet size={16} />}>
@@ -3128,7 +3129,7 @@ async function DirectorFeeChangesBody({ fullPageHref }: WidgetBodyProps) {
     WAIVER: "Fee waiver",
     REFUND: "Refund",
   };
-  const href = fullPageHref ?? "/director/approvals";
+  const href = fullPageHref ?? routes.director.approvals();
   function ageDays(date: Date) {
     return Math.floor((Date.now() - date.getTime()) / 86_400_000);
   }
@@ -3171,18 +3172,18 @@ async function DirectorAcademicReportsBody({ fullPageHref }: WidgetBodyProps) {
   const href = fullPageHref ?? "/director/reports";
   return (
     <>
-      <ListRow href="/director/students" icon={<Users size={16} />}>
+      <ListRow href={routes.director.students()} icon={<Users size={16} />}>
         {totalActive.toLocaleString()} active enrolments
       </ListRow>
-      <ListRow href="/director/graduates" icon={<GraduationCap size={16} />}>
+      <ListRow href={routes.director.graduates()} icon={<GraduationCap size={16} />}>
         {totalGraduated.toLocaleString()} completed
       </ListRow>
       {overallPass !== null && (
-        <ListRow href="/director/examinations" icon={<CheckCircle2 size={16} />}>
+        <ListRow href={routes.director.examinations()} icon={<CheckCircle2 size={16} />}>
           Overall pass rate: {overallPass}%
         </ListRow>
       )}
-      <ListRow href="/director/courses" icon={<FileText size={16} />}>
+      <ListRow href={routes.director.courses()} icon={<FileText size={16} />}>
         {formatCount(coursesPublished, "course")} published
       </ListRow>
       <ViewMoreLink href={href}>Full reports</ViewMoreLink>
@@ -3457,7 +3458,7 @@ async function PrincipalResultsAwaitingBody({ fullPageHref }: WidgetBodyProps) {
     take: 5,
   });
   
-  const href = fullPageHref ?? "/principal/results";
+  const href = fullPageHref ?? routes.principal.results();
   if (!results.length) {
     return <p className="dashboard-widget-empty">No results awaiting review</p>;
   }
