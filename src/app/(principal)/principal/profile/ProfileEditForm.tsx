@@ -189,6 +189,7 @@ export default function ProfileEditForm({
         <div>
           <label className="label">Current password</label>
           <input
+            name="currentPassword"
             className="input"
             type="password"
             autoComplete="current-password"
