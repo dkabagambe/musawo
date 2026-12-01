@@ -87,4 +87,34 @@ Problem seen: the push to GitHub was blocked by a leaked Resend key, and login f
 4. After the presentation: docs/GO-LIVE-AFTER-PRESENTATION.md listing the exact steps to switch to production (APP_ENV=production, wipe sample data, bootstrap:prod with the real emails, 2FA forced, paid hosting decision because Vercel's free plan is non-commercial, rotate every secret that was shared, restore drill, real fees and merchant codes).
 5. Final: update docs/PRESENTATION-STATUS.md with one honest table (section, status, evidence) and list anything NOT RUN.
 
-START WITH PR1 ONLY. Stop after PR1 and wait for "next".
+## START WITH PR1 ONLY. Stop after PR1 and wait for "next".
+
+REAL ACTION TEST for TUTOR and STUDENTS. Do not infer anything from code. Every row of your report must come from a browser interaction you performed in THIS run. If you cannot do a step, mark it BLOCKED with the reason; never write PASS for something you did not do. Do NOT fix anything in this pass: test, record, report, stop.
+
+SETUP
+
+- Target: https://www.mtc.ac.ug (live). Accounts: tutor@mtc.ac.ug, tutor1@mtc.ac.ug, student1@ (fully paid), student2@ (50 percent paid), student3@ (overdue hold), student4@ (completed), all @mtc.ac.ug. Password only from the environment variable PRESENTATION_PASSWORD; never print or log it.
+- Use Playwright with several browser contexts at once (tutor plus student1, student2 and student3 online together), headed or with video: set video: 'on' and trace: 'on'. One worker. Save files to e2e/real/ and artifacts to test-results/real/. Prefix everything you create with "RT-" so it can be removed afterwards.
+- If a login is locked by the rate limiter, wait and note it as a finding.
+
+TUTOR (tutor@) with STUDENTS, in this order. For every step record: expected, actual, URL, page title, screenshot file name, console errors, failed network requests (4xx or 5xx), time taken, result.
+
+1. Login as each account; dashboard loads; every sidebar item and tab opens without error; widgets show data.
+2. Timetable: today's and this week's classes are real; reschedule an RT- class and check that a student sees the change and a notification.
+3. GO LIVE: open a class, press Start class. Before starting, confirm the join link is hidden from the student. After starting, student1 and student2 press "Request to join". Check the tutor's waiting room shows their real names. Admit student1 only: the Meet link appears for student1 and NOT for student2. Admit all enrolled. student3 (overdue) and an enrolled-elsewhere student must be refused with the right message.
+4. Speak rights: student1 raises a hand ("Request to speak"), the tutor grants it, the student's status updates within 10 seconds, the tutor revokes it, it updates again.
+5. Presentation panel: the tutor uploads a PDF, students see it view-only (no download, print or copy), a student cannot upload.
+6. ROLL CALL at the start: mark Present, Late, Absent, Excused and "Mark all present", save with a timestamp. Self check-in window: the tutor opens it, a student presses "I am here" and is marked present.
+7. Breakaway groups for a class: create groups of 5 randomly, then by name, reshuffle, move a student, open a group thread, submit a group assignment once, check that a student sees only their own group.
+8. STOP CLASS: the status becomes ended, admission closes, joining again is refused. ROLL CALL at the end. Download attendance as CSV and PDF at three moments (before class, during, after) and open the files: names, registration numbers, course unit, status at start and end, minutes.
+9. Recording: the tutor adds a recording link; student1 plays it inside the platform (no download, watermark with name and number, speed, resume position after reload); a student not enrolled cannot open it; the "Recording pending" state shows before the link is added.
+10. Messages: the tutor opens Message on student1, then on student2 (two different conversations with the right names), sends a message; each student sees the unread badge and the message within 15 seconds, replies, the tutor sees the reply. A student cannot message another tutor's student.
+11. Materials: the tutor uploads a PDF and adds a video link; student1 reads them in the protected viewer (try to download, print, right-click, and request the raw file URL without a signature: must fail); after a redeploy or after 10 minutes open them again (storage must persist).
+12. Assignments: create, publish, student submits with a file, tutor grades with feedback and returns, student sees the grade.
+13. Exam: the tutor creates an exam with a start time, duration and per-question minutes; students see the waiting screen and countdown; questions appear one at a time, forward only; refresh mid-exam keeps the clock; auto-submit at time up; auto-marked scores; the tutor sees live progress and downloads results and the question paper; the tutor submits marks for the Principal's review but cannot publish.
+14. Announcement to a class reaches the students (and not others). Profile photo upload by the tutor and by a student: logout, login, still there. Widget rearranging: move a widget to the top, reload, order persists.
+15. STUDENT STATES: student2 (50 percent) sees locked items with the exact unlock message and cannot open the final exam; student3 (hold) is blocked with the reason and a link to My Fees; student4 downloads their certificate and the public verification link confirms it; student1 opens every sidebar item without error.
+16. Mobile at 390px: student1 joins a class, opens a material, takes the exam; the tutor takes roll call.
+
+REPORT
+Write docs/REAL-TEST-REPORT.md: one table with every step number and sub-check, result (PASS, FAIL, BLOCKED), evidence file names, and for each FAIL: what happened versus what was expected, the URL, the console or network error, and your best root-cause hypothesis with the file. Add a count (PASS, FAIL, BLOCKED), the slowest pages, and a list of data you created. Do not delete anything yet. Commit the report and the test files (not test-results), push, and STOP. Wait for me to say "fix".
