@@ -109,7 +109,6 @@ const SETTINGS: Array<{ key: string; value: string; description?: string }> = [
   { key: "role.label.SYSTEM_IT",          value: "IT Admin" },
   { key: "role.label.INSTRUCTOR",         value: "Instructor" },
   { key: "role.label.STUDENT",            value: "Student" },
-  { key: "feature.SHOW_DEMO_BANNER",      value: "false", description: "Demo banner hidden in production" },
   { key: "feature.DEV_PAGES_ENABLED",     value: "false", description: "Dev pages disabled in production" },
   // Rate-limit
   { key: "auth.rateLimit.account.maxFailures", value: "5" },

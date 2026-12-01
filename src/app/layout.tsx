@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
-import DemoBanner from "@/components/ui/DemoBanner";
 
 // Font variables defined in CSS via @font-face or system fallback
 const jakarta = { variable: "--font-jakarta" };
@@ -66,7 +65,6 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <DemoBanner />
           {children}
         </ThemeProvider>
       </body>
