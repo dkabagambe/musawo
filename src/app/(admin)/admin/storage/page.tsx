@@ -14,11 +14,14 @@ export default async function AdminStoragePage() {
 
   // Get closed intakes that may have storage to clear
   const closedIntakes = await db.intake.findMany({
-    where: { status: "CLOSED" },
+    where: { 
+      endDate: { lt: new Date() },
+      isOpen: false 
+    },
     orderBy: { endDate: "desc" },
     take: 10,
     include: {
-      course: { select: { title: true, code: true } },
+      course: { select: { title: true, courseCode: true } },
       _count: { select: { enrolments: true } },
     },
   });
@@ -114,7 +117,7 @@ export default async function AdminStoragePage() {
           <StorageClearingForm
             intakes={closedIntakes.map((i) => ({
               id: i.id,
-              name: `${i.course.code} ${i.course.title} - ${i.name}`,
+              name: `${i.course.courseCode} ${i.course.title} - ${i.label}`,
               endDate: i.endDate.toISOString(),
               studentCount: i._count.enrolments,
             }))}

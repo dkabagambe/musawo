@@ -28,21 +28,21 @@ export default async function AdminAnnouncementsPage() {
   // Fetch courses and intakes for targeting
   const [courses, intakes, announcements] = await Promise.all([
     db.course.findMany({
-      where: { status: "ACTIVE" },
-      select: { id: true, title: true, code: true },
-      orderBy: { code: "asc" },
+      where: { status: "PUBLISHED" },
+      select: { id: true, title: true, courseCode: true },
+      orderBy: { courseCode: "asc" },
     }),
     db.intake.findMany({
-      where: { current: true },
-      select: { id: true, year: true, semester: true },
-      orderBy: [{ year: "desc" }, { semester: "desc" }],
+      where: { isOpen: true },
+      select: { id: true, label: true },
+      orderBy: { startDate: "desc" },
     }),
     db.announcement.findMany({
       where: { createdById: session.user.id },
       include: {
         createdBy: { select: { name: true } },
-        targetCourse: { select: { code: true } },
-        targetIntake: { select: { year: true, semester: true } },
+        targetCourse: { select: { courseCode: true } },
+        targetIntake: { select: { label: true } },
       },
       orderBy: { createdAt: "desc" },
       take: 50,

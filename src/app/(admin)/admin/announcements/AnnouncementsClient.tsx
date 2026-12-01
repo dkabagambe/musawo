@@ -7,13 +7,12 @@ import { useRouter } from "next/navigation";
 type Course = {
   id: string;
   title: string;
-  code: string;
+  courseCode: string;
 };
 
 type Intake = {
   id: string;
-  year: number;
-  semester: number;
+  label: string;
 };
 
 type Announcement = {
@@ -24,8 +23,8 @@ type Announcement = {
   status: string;
   createdAt: string;
   createdBy: { name: string };
-  targetCourse: { code: string } | null;
-  targetIntake: { year: number; semester: number } | null;
+  targetCourse: { courseCode: string } | null;
+  targetIntake: { label: string } | null;
 };
 
 interface Props {
@@ -229,7 +228,7 @@ export default function AnnouncementsClient({
                 <option value="">Select a course</option>
                 {courses.map((course) => (
                   <option key={course.id} value={course.id}>
-                    {course.code} - {course.title}
+                    {course.courseCode} - {course.title}
                   </option>
                 ))}
               </select>
@@ -248,7 +247,7 @@ export default function AnnouncementsClient({
                 <option value="">Select an intake</option>
                 {intakes.map((intake) => (
                   <option key={intake.id} value={intake.id}>
-                    {intake.year} Semester {intake.semester}
+                    {intake.label}
                   </option>
                 ))}
               </select>
@@ -301,8 +300,8 @@ export default function AnnouncementsClient({
                     <h3 className="font-semibold text-gray-900">{announcement.title}</h3>
                     <p className="text-xs text-gray-500 mt-1">
                       {announcement.audienceType.replace("_", " ")}
-                      {announcement.targetCourse && ` - ${announcement.targetCourse.code}`}
-                      {announcement.targetIntake && ` - ${announcement.targetIntake.year} S${announcement.targetIntake.semester}`}
+                      {announcement.targetCourse && ` - ${announcement.targetCourse.courseCode}`}
+                      {announcement.targetIntake && ` - ${announcement.targetIntake.label}`}
                       {" · "}
                       {new Date(announcement.createdAt).toLocaleString("en-UG")}
                     </p>

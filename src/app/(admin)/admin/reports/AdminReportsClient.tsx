@@ -6,13 +6,12 @@ import { Download, FileText } from "lucide-react";
 type Course = {
   id: string;
   title: string;
-  code: string;
+  courseCode: string;
 };
 
 type Intake = {
   id: string;
-  year: number;
-  semester: number;
+  label: string;
 };
 
 interface Props {
@@ -152,7 +151,7 @@ export default function AdminReportsClient({ courses, intakes }: Props) {
               <option value="">All Courses</option>
               {courses.map((course) => (
                 <option key={course.id} value={course.id}>
-                  {course.code} - {course.title}
+                  {course.courseCode} - {course.title}
                 </option>
               ))}
             </select>
@@ -168,7 +167,7 @@ export default function AdminReportsClient({ courses, intakes }: Props) {
               <option value="">All Intakes</option>
               {intakes.map((intake) => (
                 <option key={intake.id} value={intake.id}>
-                  {intake.year} Semester {intake.semester}
+                  {intake.label}
                 </option>
               ))}
             </select>
