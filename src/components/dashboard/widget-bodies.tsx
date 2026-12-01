@@ -298,7 +298,7 @@ async function HoldsBody({ userId, fullPageHref }: WidgetBodyProps) {
   const active = allEnrolments.filter(
     (e) => e.status !== "PENDING_PAYMENT" && e.status !== "OVERDUE",
   );
-  const href = fullPageHref ?? "/dashboard/payments";
+  const listHref = fullPageHref ?? "/dashboard/payments";
 
   // Show holds first
   if (holds.length) {
@@ -306,14 +306,14 @@ async function HoldsBody({ userId, fullPageHref }: WidgetBodyProps) {
     return (
       <>
         {visible.map((enr) => (
-          <ListRow key={enr.id} href={href} icon={<AlertCircle size={16} />}>
+          <ListRow key={enr.id} href={`${listHref}/${enr.id}`} icon={<AlertCircle size={16} />}>
             {enr.status === "OVERDUE"
               ? `Overdue payment: ${enr.course.title}`
               : `Complete payment for ${enr.course.title}`}
           </ListRow>
         ))}
         {holds.length > visible.length && (
-          <ViewMoreLink href={href}>
+          <ViewMoreLink href={listHref}>
             View {holds.length - visible.length} more
           </ViewMoreLink>
         )}
@@ -332,13 +332,13 @@ async function HoldsBody({ userId, fullPageHref }: WidgetBodyProps) {
         else if (pct < 75) phase = "Next 25% due";
         else if (pct < 100) phase = "Final 25% due";
         return (
-          <ListRow key={enr.id} href={href} icon={<Wallet size={16} />}>
+          <ListRow key={enr.id} href={`${listHref}/${enr.id}`} icon={<Wallet size={16} />}>
             {enr.course.title}: {pct}% paid ({phase})
           </ListRow>
         );
       })}
       {active.length > visible.length && (
-        <ViewMoreLink href={href}>
+        <ViewMoreLink href={listHref}>
           View {active.length - visible.length} more
         </ViewMoreLink>
       )}
@@ -541,7 +541,7 @@ async function InboxListBody({ userId, role, fullPageHref }: WidgetBodyProps) {
   return (
     <>
       {visible.map((a) => (
-        <ListRow key={a.id} href={href} date={fmtDay(a.createdAt)}>
+        <ListRow key={a.id} href={`${href}/${a.id}`} date={fmtDay(a.createdAt)}>
           {a.pinned ? `📌 ${a.title}` : a.title}
         </ListRow>
       ))}
@@ -599,7 +599,7 @@ async function StudentCardsBody({
       (a.user.name ?? "").localeCompare(b.user.name ?? ""),
   );
   const visible = sorted.slice(0, 4);
-  const href = fullPageHref ?? "/tutor/students";
+  const listHref = fullPageHref ?? "/tutor/students";
   return (
     <>
       <div className="dashboard-profile-grid">
@@ -612,12 +612,13 @@ async function StudentCardsBody({
             email={canViewContacts ? (enr.user.email ?? undefined) : undefined}
             status={enr.status === "COMPLETED" ? "Completed" : "Active"}
             avatarUrl={enr.user.avatarUrl}
-            href={href}
+            href={listHref}
+            messageHref={`/messages?with=${enr.userId}`}
           />
         ))}
       </div>
       {sorted.length > visible.length && (
-        <ViewMoreLink href={href}>
+        <ViewMoreLink href={listHref}>
           View {sorted.length - visible.length} more
         </ViewMoreLink>
       )}
@@ -702,16 +703,16 @@ async function ExamListBody({ userId, fullPageHref }: WidgetBodyProps) {
   });
   if (!exams.length) return <Empty>No published exams yet.</Empty>;
   const visible = exams.slice(0, 5);
-  const href = fullPageHref ?? "/dashboard/gradebook";
+  const listHref = fullPageHref ?? "/dashboard/gradebook";
   return (
     <>
       {visible.map((exam) => (
-        <ListRow key={exam.id} href={href}>
+        <ListRow key={exam.id} href={`${listHref}/${exam.id}`}>
           {exam.title}
         </ListRow>
       ))}
       {exams.length > visible.length && (
-        <ViewMoreLink href={href}>
+        <ViewMoreLink href={listHref}>
           View {exams.length - visible.length} more
         </ViewMoreLink>
       )}
@@ -736,7 +737,7 @@ async function ResultsBody({ userId, fullPageHref }: WidgetBodyProps) {
   });
   if (!attempts.length) return <Empty>No results yet.</Empty>;
   const visible = attempts.slice(0, 5);
-  const href = fullPageHref ?? "/dashboard/results";
+  const listHref = fullPageHref ?? "/dashboard/results";
   return (
     <>
       {visible.map((att) => {
@@ -746,7 +747,7 @@ async function ResultsBody({ userId, fullPageHref }: WidgetBodyProps) {
         return (
           <ListRow
             key={att.id}
-            href={href}
+            href={`${listHref}/${att.id}`}
             icon={
               att.passed ? (
                 <CheckCircle2 size={16} />
@@ -760,7 +761,7 @@ async function ResultsBody({ userId, fullPageHref }: WidgetBodyProps) {
         );
       })}
       {attempts.length > visible.length && (
-        <ViewMoreLink href={href}>
+        <ViewMoreLink href={listHref}>
           View {attempts.length - visible.length} more
         </ViewMoreLink>
       )}
@@ -785,13 +786,13 @@ async function LogBookBody({ userId, fullPageHref }: WidgetBodyProps) {
       <Empty>Your log book is empty. Attend live classes to build it.</Empty>
     );
   const visible = attendance.slice(0, 5);
-  const href = fullPageHref ?? "/dashboard/courses";
+  const listHref = fullPageHref ?? "/dashboard/courses";
   return (
     <>
       {visible.map((att) => (
         <ListRow
           key={att.id}
-          href={href}
+          href={`${listHref}/${att.liveClass.course.slug ?? att.id}`}
           icon={<CheckCircle2 size={16} />}
           date={att.joinedAt ? fmtDay(att.joinedAt) : undefined}
         >
@@ -799,7 +800,7 @@ async function LogBookBody({ userId, fullPageHref }: WidgetBodyProps) {
         </ListRow>
       ))}
       {attendance.length > visible.length && (
-        <ViewMoreLink href={href}>
+        <ViewMoreLink href={listHref}>
           View {attendance.length - visible.length} more
         </ViewMoreLink>
       )}
@@ -836,7 +837,7 @@ async function FeeSummaryBody({ userId, fullPageHref }: WidgetBodyProps) {
   });
   if (!enrolments.length) return <Empty>No fee records yet.</Empty>;
   const visible = enrolments.slice(0, 5);
-  const href = fullPageHref ?? "/dashboard/payments";
+  const listHref = fullPageHref ?? "/dashboard/payments";
   return (
     <>
       {visible.map((enr) => {
@@ -857,14 +858,14 @@ async function FeeSummaryBody({ userId, fullPageHref }: WidgetBodyProps) {
         }
         const balance = enr.totalAmountUgx - enr.paidAmountUgx;
         return (
-          <ListRow key={enr.id} href={href} icon={<Wallet size={16} />}>
+          <ListRow key={enr.id} href={`${listHref}/${enr.id}`} icon={<Wallet size={16} />}>
             {enr.course.title}: {phaseLabel}
             {balance > 0 ? ` - balance ${fmtUGX(balance)}` : " (cleared)"}
           </ListRow>
         );
       })}
       {enrolments.length > visible.length && (
-        <ViewMoreLink href={href}>
+        <ViewMoreLink href={listHref}>
           View {enrolments.length - visible.length} more
         </ViewMoreLink>
       )}
@@ -895,16 +896,16 @@ async function PaymentHistoryBody({ userId, fullPageHref }: WidgetBodyProps) {
   });
   if (!payments.length) return <Empty>No payments recorded yet.</Empty>;
   const visible = payments.slice(0, 5);
-  const href = fullPageHref ?? "/dashboard/payments";
+  const listHref = fullPageHref ?? "/dashboard/payments";
   return (
     <>
       {visible.map((pay) => (
-        <ListRow key={pay.id} href={href} date={fmtDay(pay.createdAt)}>
+        <ListRow key={pay.id} href={`${listHref}/${pay.id}`} date={fmtDay(pay.createdAt)}>
           {fmtUGX(pay.amount)} ({pay.status.toLowerCase()})
         </ListRow>
       ))}
       {payments.length > visible.length && (
-        <ViewMoreLink href={href}>
+        <ViewMoreLink href={listHref}>
           View {payments.length - visible.length} more
         </ViewMoreLink>
       )}
@@ -965,7 +966,7 @@ async function PaymentActionBody({ userId, fullPageHref }: WidgetBodyProps) {
     take: 5,
   });
   if (!enrolments.length) return <Empty>No outstanding payments.</Empty>;
-  const href = fullPageHref ?? "/dashboard/payments/claim";
+  const listHref = fullPageHref ?? "/dashboard/payments/claim";
   return (
     <>
       {enrolments.map((enr) => {
@@ -974,7 +975,7 @@ async function PaymentActionBody({ userId, fullPageHref }: WidgetBodyProps) {
           enr.paidPercent >= 75 ? "Final 25%" :
           enr.paidPercent >= 50 ? "Next 25%" : "First 50%";
         return (
-          <ListRow key={enr.id} href={href} icon={<Wallet size={16} />}>
+          <ListRow key={enr.id} href={`${listHref}/${enr.id}`} icon={<Wallet size={16} />}>
             {enr.course.title}: pay {phase} ({fmtUGX(balance)} remaining)
           </ListRow>
         );
@@ -1012,13 +1013,13 @@ async function TimetableBody({ userId, fullPageHref }: WidgetBodyProps) {
         const date = new Date(cls.scheduledAt);
         const end = new Date(date.getTime() + cls.durationMin * 60_000);
         return (
-          <ListRow key={cls.id} href={href} date={fmtDay(date)}>
+          <ListRow key={cls.id} href={`${listHref}/${cls.id}`} date={fmtDay(date)}>
             {cls.title} ({fmtTime(date)} to {fmtTime(end)})
           </ListRow>
         );
       })}
       {upcoming.length > visible.length && (
-        <ViewMoreLink href={href}>
+        <ViewMoreLink href={listHref}>
           View {upcoming.length - visible.length} more
         </ViewMoreLink>
       )}
@@ -1224,11 +1225,11 @@ async function LiveNowBody({ userId, fullPageHref }: WidgetBodyProps) {
     take: 5,
   });
   if (!live.length) return <Empty>No classes live right now.</Empty>;
-  const href = fullPageHref ?? "/dashboard/classes";
+  const listHref = fullPageHref ?? "/dashboard/classes";
   return (
     <>
       {live.map((cls) => (
-        <ListRow key={cls.id} href={href} icon={<Video size={16} />}>
+        <ListRow key={cls.id} href={`${listHref}/${cls.id}`} icon={<Video size={16} />}>
           {cls.title} ({cls.course.title})
         </ListRow>
       ))}
@@ -1311,16 +1312,16 @@ async function MarkingQueueBody({ userId, fullPageHref }: WidgetBodyProps) {
   });
   if (!attempts.length) return <Empty>No submissions awaiting review.</Empty>;
   const visible = attempts.slice(0, 5);
-  const href = fullPageHref ?? "/tutor/exams";
+  const listHref = fullPageHref ?? "/tutor/exams";
   return (
     <>
       {visible.map((att) => (
-        <ListRow key={att.id} href={href} icon={<ClipboardCheck size={16} />}>
+        <ListRow key={att.id} href={`${listHref}/${att.id}`} icon={<ClipboardCheck size={16} />}>
           {att.user.name ?? "Student"} - {att.exam.title}
         </ListRow>
       ))}
       {attempts.length > visible.length && (
-        <ViewMoreLink href={href}>
+        <ViewMoreLink href={listHref}>
           View {attempts.length - visible.length} more
         </ViewMoreLink>
       )}
@@ -1347,16 +1348,16 @@ async function ApplicationListBody({ fullPageHref }: WidgetBodyProps) {
   });
   if (!applications.length) return <Empty>No applications yet.</Empty>;
   const visible = applications.slice(0, 5);
-  const href = fullPageHref ?? "/registrar/applications";
+  const listHref = fullPageHref ?? "/registrar/applications";
   return (
     <>
       {visible.map((app) => (
-        <ListRow key={app.id} href={href} date={fmtDay(app.createdAt)}>
+        <ListRow key={app.id} href={`${listHref}/${app.id}`} date={fmtDay(app.createdAt)}>
           {app.fullName} ({app.status.toLowerCase()})
         </ListRow>
       ))}
       {applications.length > visible.length && (
-        <ViewMoreLink href={href}>
+        <ViewMoreLink href={listHref}>
           View {applications.length - visible.length} more
         </ViewMoreLink>
       )}
@@ -1383,17 +1384,17 @@ async function PendingStudentsBody({ fullPageHref }: WidgetBodyProps) {
   });
   if (!students.length) return <Empty>No students pending acceptance.</Empty>;
   const visible = students.slice(0, 5);
-  const href = fullPageHref ?? "/registrar/students";
+  const listHref = fullPageHref ?? "/registrar/students";
   return (
     <>
       {visible.map((stu) => (
-        <ListRow key={stu.id} href={href} icon={<Users size={16} />}>
+        <ListRow key={stu.id} href={`${listHref}/${stu.id}`} icon={<Users size={16} />}>
           {stu.name} (
           {stu.status === "DETAILS_DISPUTED" ? "details disputed" : "pending"})
         </ListRow>
       ))}
       {students.length > visible.length && (
-        <ViewMoreLink href={href}>
+        <ViewMoreLink href={listHref}>
           View {students.length - visible.length} more
         </ViewMoreLink>
       )}
@@ -1414,11 +1415,11 @@ async function GraduandListBody({ fullPageHref }: WidgetBodyProps) {
   });
   if (!enrolments.length) return <Empty>No graduands yet.</Empty>;
   const visible = enrolments.slice(0, 5);
-  const href = fullPageHref ?? "/registrar/graduands";
+  const listHref = fullPageHref ?? "/registrar/graduands";
   return (
     <>
       {visible.map((enr) => (
-        <ListRow key={enr.id} href={href} icon={<GraduationCap size={16} />}>
+        <ListRow key={enr.id} href={`${listHref}/${enr.id}`} icon={<GraduationCap size={16} />}>
           {(enr.user.name ?? "Student").trim().split(/\s+/).join(" ")} -{" "}
           {enr.course.title}
         </ListRow>
@@ -1584,16 +1585,16 @@ async function SupportListBody({ fullPageHref }: WidgetBodyProps) {
   });
   if (!tickets.length) return <Empty>No open support tickets.</Empty>;
   const visible = tickets.slice(0, 5);
-  const href = fullPageHref ?? "/deputy/complaints";
+  const listHref = fullPageHref ?? "/deputy/complaints";
   return (
     <>
       {visible.map((t) => (
-        <ListRow key={t.id} href={href} date={fmtDay(t.createdAt)}>
+        <ListRow key={t.id} href={`${listHref}/${t.id}`} date={fmtDay(t.createdAt)}>
           {t.subject} ({t.status.toLowerCase().replace("_", " ")})
         </ListRow>
       ))}
       {tickets.length > visible.length && (
-        <ViewMoreLink href={href}>
+        <ViewMoreLink href={listHref}>
           View {tickets.length - visible.length} more
         </ViewMoreLink>
       )}
@@ -1730,7 +1731,7 @@ async function StudentProgressOverviewBody({
     const key = `${p.userId}:${p.lesson.block.courseId}`;
     doneMap.set(key, (doneMap.get(key) ?? 0) + 1);
   });
-  const href = fullPageHref ?? "/tutor/students";
+  const listHref = fullPageHref ?? "/tutor/students";
   return (
     <>
       {enrolments.slice(0, 5).map((enr) => {
@@ -1741,7 +1742,7 @@ async function StudentProgressOverviewBody({
         const done = doneMap.get(`${enr.user.id}:${enr.courseId}`) ?? 0;
         const pct = total > 0 ? Math.round((done / total) * 100) : 0;
         return (
-          <ListRow key={enr.id} href={href} icon={<ClipboardList size={16} />}>
+          <ListRow key={enr.id} href={`${listHref}/${enr.id}`} icon={<ClipboardList size={16} />}>
             {displayName(enr.user.name)} - {pct}% complete
           </ListRow>
         );
@@ -2324,11 +2325,11 @@ async function LeaveListBody({ fullPageHref }: WidgetBodyProps) {
     take: 5,
   });
   if (!requests.length) return <Empty>No leave requests submitted.</Empty>;
-  const href = fullPageHref ?? "/admin/leave";
+  const listHref = fullPageHref ?? "/admin/leave";
   return (
     <>
       {requests.map((request) => (
-        <ListRow key={request.id} href={href} date={fmtDay(request.startsAt)}>
+        <ListRow key={request.id} href={`${listHref}/${request.id}`} date={fmtDay(request.startsAt)}>
           {request.user.name}: {request.status.toLowerCase()} leave
         </ListRow>
       ))}
@@ -2437,17 +2438,17 @@ async function RecentStudentsListBody({ fullPageHref }: WidgetBodyProps) {
   });
   if (!students.length) return <Empty>No students yet.</Empty>;
   const visible = students.slice(0, 5);
-  const href = fullPageHref ?? "/registrar/students";
+  const listHref = fullPageHref ?? "/registrar/students";
   return (
     <>
       {visible.map((s) => (
-        <ListRow key={s.id} href={href} date={fmtDay(s.createdAt)}>
+        <ListRow key={s.id} href={`${listHref}/${s.id}`} date={fmtDay(s.createdAt)}>
           {displayName(s.name)}
           {s.studentNumber ? ` - ${s.studentNumber}` : ""}
         </ListRow>
       ))}
       {students.length > visible.length && (
-        <ViewMoreLink href={href}>
+        <ViewMoreLink href={listHref}>
           View {students.length - visible.length} more
         </ViewMoreLink>
       )}
@@ -2621,17 +2622,17 @@ async function RecentGraduatesListBody({ fullPageHref }: WidgetBodyProps) {
   });
   if (!grads.length) return <Empty>No graduates yet.</Empty>;
   const visible = grads.slice(0, 5);
-  const href = fullPageHref ?? "/board/graduates";
+  const listHref = fullPageHref ?? "/board/graduates";
   return (
     <>
       {visible.map((g) => (
-        <ListRow key={g.id} href={href} icon={<GraduationCap size={16} />}>
+        <ListRow key={g.id} href={`${listHref}/${g.id}`} icon={<GraduationCap size={16} />}>
           {displayName(g.user.name)} - {g.course.title}
         </ListRow>
       ))}
       {grads.length > grads.length - visible.length &&
         grads.length > visible.length && (
-          <ViewMoreLink href={href}>
+          <ViewMoreLink href={listHref}>
             View {grads.length - visible.length} more
           </ViewMoreLink>
         )}
@@ -2651,11 +2652,11 @@ async function CourseEnrolmentsBody({ fullPageHref }: WidgetBodyProps) {
     orderBy: { createdAt: "asc" },
   });
   if (!courses.length) return <Empty>No published courses yet.</Empty>;
-  const href = fullPageHref ?? "/board/reports";
+  const listHref = fullPageHref ?? "/board/reports";
   return (
     <>
       {courses.map((c) => (
-        <ListRow key={c.slug} href={href} icon={<FileText size={16} />}>
+        <ListRow key={c.slug} href={`${listHref}/${c.slug}`} icon={<FileText size={16} />}>
           {c.title} - {formatCount(c._count.enrolments, "enrolment")}
         </ListRow>
       ))}
@@ -3570,7 +3571,7 @@ async function PrincipalEnrolmentChartBody({ fullPageHref }: WidgetBodyProps) {
   
   const courseMap = new Map(courses.map((c) => [c.id, c]));
   
-  const href = fullPageHref ?? "/principal/students";
+  const listHref = fullPageHref ?? "/principal/students";
   if (!enrolments.length) {
     return <p className="dashboard-widget-empty">No enrolments</p>;
   }
@@ -3580,12 +3581,12 @@ async function PrincipalEnrolmentChartBody({ fullPageHref }: WidgetBodyProps) {
       {enrolments.slice(0, 5).map((enrol) => {
         const course = enrol.courseId ? courseMap.get(enrol.courseId) : null;
         return (
-          <ListRow key={enrol.courseId ?? "null"} href={href} icon={<GraduationCap size={16} />}>
+          <ListRow key={enrol.courseId ?? "null"} href={listHref} icon={<GraduationCap size={16} />}>
             {course?.courseCode ?? "Unknown"}: {enrol._count.id} students
           </ListRow>
         );
       })}
-      <ViewMoreLink href={href}>View all students</ViewMoreLink>
+      <ViewMoreLink href={listHref}>View all students</ViewMoreLink>
     </>
   );
 }
@@ -3601,7 +3602,7 @@ async function PrincipalClassMonitorBody({ fullPageHref }: WidgetBodyProps) {
     take: 5,
   });
   
-  const href = fullPageHref ?? "/principal/timetable";
+  const listHref = fullPageHref ?? "/principal/timetable";
   if (!liveClasses.length) {
     return <p className="dashboard-widget-empty">No live classes</p>;
   }
@@ -3609,7 +3610,7 @@ async function PrincipalClassMonitorBody({ fullPageHref }: WidgetBodyProps) {
   return (
     <>
       {liveClasses.map((cls) => (
-        <ListRow key={cls.id} href={href} icon={<Video size={16} />}>
+        <ListRow key={cls.id} href={`${listHref}/${cls.id}`} icon={<Video size={16} />}>
           {cls.course?.title ?? "Class"} - {cls.tutor?.name ?? "No instructor"}
         </ListRow>
       ))}
