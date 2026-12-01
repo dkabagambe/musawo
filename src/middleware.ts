@@ -127,21 +127,19 @@ export default auth(function middleware(req: NextRequest) {
   const { pathname, hostname } = req.nextUrl;
 
   // ─── Domain redirects ──────────────────────────────────────────────────────
-  // Redirect all Vercel preview domains to production domain mtc.ac.ug
+  // Redirect all Vercel preview domains to production domain www.mtc.ac.ug
+  // Note: Vercel is configured to redirect mtc.ac.ug -> www.mtc.ac.ug (308)
+  // so we must use www as the canonical domain here to avoid a redirect loop
   if (hostname && (hostname.includes(".vercel.app") || hostname.includes("onrender.com"))) {
     const url = req.nextUrl.clone();
     url.protocol = "https:";
-    url.hostname = "mtc.ac.ug";
+    url.hostname = "www.mtc.ac.ug";
     url.port = "";
     return NextResponse.redirect(url, { status: 301 });
   }
 
-  // Redirect www to non-www
-  if (hostname === "www.mtc.ac.ug") {
-    const url = req.nextUrl.clone();
-    url.hostname = "mtc.ac.ug";
-    return NextResponse.redirect(url, { status: 301 });
-  }
+  // No www redirect needed here - Vercel handles mtc.ac.ug -> www.mtc.ac.ug
+  // Removed the www -> non-www redirect that was causing the loop
 
   // Demo gate (HTTP Basic Auth) - checked before everything else
   const gated = demoGate(req);
