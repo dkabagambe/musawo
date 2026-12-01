@@ -17,7 +17,18 @@
           "value": "(?<host>.*\\.vercel\\.app)"
         }
       ],
-      "destination": "https://www.mtc.ac.ug/:path*",
+      "destination": "https://mtc.ac.ug/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.mtc.ac.ug"
+        }
+      ],
+      "destination": "https://mtc.ac.ug/:path*",
       "permanent": true
     }
   ],

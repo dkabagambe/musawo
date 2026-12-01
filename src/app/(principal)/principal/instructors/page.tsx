@@ -39,11 +39,21 @@ export default async function PrincipalInstructorsPage({ searchParams }: Props) 
 
   return (
     <div className="max-w-5xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold">Instructors</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          {instructors.length} instructor{instructors.length !== 1 ? "s" : ""}
-        </p>
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">Instructors</h1>
+          <p className="text-sm text-gray-500 mt-1">
+            {instructors.length} instructor{instructors.length !== 1 ? "s" : ""}
+          </p>
+        </div>
+        {can(session.user.role, "staff.invite") && (
+          <a
+            href="/principal/invite-instructor"
+            className="btn-primary text-sm no-underline"
+          >
+            + Invite Instructor
+          </a>
+        )}
       </div>
 
       <form method="GET" className="flex gap-3 mb-6">

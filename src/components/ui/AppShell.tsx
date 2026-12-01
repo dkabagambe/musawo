@@ -470,14 +470,14 @@ export function Sidebar({
                 onError={() => setAvatarError(true)}
               />
             ) : (
-              <span className="font-semibold leading-none select-none">
+              <span className="font-semibold leading-none select-none" data-testid="user-initials">
                 {getInitials(userName)}
               </span>
             )}
           </span>
           <span className="portal-user-copy">
             <strong>{userName}</strong>
-            <small>{role}</small>
+            <small data-testid="role-badge">{role}</small>
           </span>
           <ChevronDown className="portal-user-chevron" size={16} />
         </button>

@@ -8,9 +8,9 @@
 ### 1. ✅ Middleware Domain Redirects
 **File:** `src/middleware.ts`
 
-- All `.vercel.app` domains → `mtc.ac.ug` (301 redirect)
-- All `.onrender.com` domains → `mtc.ac.ug` (301 redirect)
-- `www.mtc.ac.ug` → `mtc.ac.ug` (301 redirect)
+- All `.vercel.app` domains → `https://mtc.ac.ug` (301 redirect)
+- All `.onrender.com` domains → `https://mtc.ac.ug` (301 redirect)
+- `www.mtc.ac.ug` → `https://mtc.ac.ug` (301 redirect)
 
 ### 2. ✅ Vercel Configuration
 **File:** `vercel.json`
@@ -32,6 +32,8 @@ Added redirect rules:
   }
 ]
 ```
+
+The middleware also redirects Vercel, Render, and `www.mtc.ac.ug` hosts to the apex domain, preserving the path and query string.
 
 ## How It Works
 
@@ -92,12 +94,12 @@ Ensure on Vercel dashboard:
 After deployment:
 
 ```bash
-# Should redirect to mtc.ac.ug
+# Should redirect to mtc.ac.ug and preserve the path and query string
 curl -I https://musawo-six.vercel.app
 # Expected: HTTP/1.1 301 Moved Permanently
 # Location: https://mtc.ac.ug/
 
-# Should redirect to non-www
+# Should redirect www to the canonical apex domain
 curl -I https://www.mtc.ac.ug
 # Expected: HTTP/1.1 301 Moved Permanently
 # Location: https://mtc.ac.ug/

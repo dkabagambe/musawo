@@ -3421,7 +3421,9 @@ async function PrincipalAdmissionsAwaitingBody({ fullPageHref }: WidgetBodyProps
     take: 5,
   });
   
-  const href = fullPageHref ?? "/principal/admissions";
+  // Link to approvals-inbox detail pages, not /principal/admissions/{id}
+  const detailHref = "/principal/approvals-inbox";
+  const listHref = fullPageHref ?? "/principal/admissions";
   if (!admissions.length) {
     return <p className="dashboard-widget-empty">No admissions awaiting approval</p>;
   }
@@ -3431,13 +3433,13 @@ async function PrincipalAdmissionsAwaitingBody({ fullPageHref }: WidgetBodyProps
       {admissions.map((adm) => (
         <ListRow
           key={adm.id}
-          href={`${href}/${adm.id}`}
+          href={`${detailHref}/${adm.id}`}
           icon={<Users size={16} />}
         >
           {adm.student?.name ?? "Student application"}
         </ListRow>
       ))}
-      <ViewMoreLink href={href}>View all admissions</ViewMoreLink>
+      <ViewMoreLink href={listHref}>View all admissions</ViewMoreLink>
     </>
   );
 }
@@ -3458,7 +3460,9 @@ async function PrincipalResultsAwaitingBody({ fullPageHref }: WidgetBodyProps) {
     take: 5,
   });
   
-  const href = fullPageHref ?? routes.principal.results();
+  // Link to approvals-inbox detail pages, not /principal/results/{id}
+  const detailHref = "/principal/approvals-inbox";
+  const listHref = fullPageHref ?? routes.principal.results();
   if (!results.length) {
     return <p className="dashboard-widget-empty">No results awaiting review</p>;
   }
@@ -3468,13 +3472,13 @@ async function PrincipalResultsAwaitingBody({ fullPageHref }: WidgetBodyProps) {
       {results.map((result) => (
         <ListRow
           key={result.id}
-          href={`${href}/${result.id}`}
+          href={`${detailHref}/${result.id}`}
           icon={<ClipboardCheck size={16} />}
         >
           {result.course?.title ?? "Results"} from {result.initiator?.name ?? "Instructor"}
         </ListRow>
       ))}
-      <ViewMoreLink href={href}>View all results</ViewMoreLink>
+      <ViewMoreLink href={listHref}>View all results</ViewMoreLink>
     </>
   );
 }
