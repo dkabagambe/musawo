@@ -1,183 +1,249 @@
 # PRINCIPAL REAL TEST REPORT
-Generated: 2026-12-01T14:50:00Z
-Target: https://www.mtc.ac.ug (also tested https://mtc.ac.ug)
+
+Generated: 2026-12-01T23:15:26.663Z
+Target: https://www.mtc.ac.ug
 Account: principal@mtc.ac.ug
 
-## CRITICAL BLOCKER
-
-**ALL TESTS BLOCKED** due to site accessibility issue.
-
-### Issue: Redirect Loop
-Both https://www.mtc.ac.ug and https://mtc.ac.ug have a redirect loop:
-- https://mtc.ac.ug → https://www.mtc.ac.ug (308)
-- https://www.mtc.ac.ug → https://mtc.ac.ug (301)
-- This repeats indefinitely
-
-```bash
-$ curl -L -sI https://mtc.ac.ug/ | grep -E "^HTTP|^location"
-HTTP/2 308 
-location: https://www.mtc.ac.ug/
-HTTP/2 301 
-location: https://mtc.ac.ug/
-HTTP/2 308 
-location: https://www.mtc.ac.ug/
-HTTP/2 301 
-location: https://mtc.ac.ug/
-# ... repeats
-```
-
-**Root Cause**: DNS/CDN redirect configuration issue. The site redirects www→non-www→www in an infinite loop.
-
-**Impact**: Cannot access the site with Playwright (or any automated browser) to perform any tests.
-
-**Required Fix**: Fix the redirect configuration in Vercel/DNS to either:
-1. Redirect www.mtc.ac.ug → mtc.ac.ug permanently, OR
-2. Redirect mtc.ac.ug → www.mtc.ac.ug permanently
-   
-Choose ONE canonical domain and stick with it.
-
 ## Summary
-- **PASS**: 0
-- **FAIL**: 0
-- **BLOCKED**: ALL (site inaccessible)
-- **TOTAL**: 0 tests run
 
-## Planned Test Coverage
+| Result  | Count |
+|---------|-------|
+| PASS    | 57 |
+| FAIL    | 9 |
+| BLOCKED | 6 |
+| TOTAL   | 72 |
 
-The following tests were prepared but could not be executed:
+## Results Table
 
-### PART A: TAB NAVIGATION (Steps A1-A3)
-| Step | Sub-check | Result | Reason |
-|------|-----------|--------|---------|
-| A1 | Read sidebar and compare with principal.md | **BLOCKED** | Cannot access site - redirect loop |
-| A2 | Open every sidebar item and verify destinations | **BLOCKED** | Cannot access site - redirect loop |
-| A3 | Verify approval counts match | **BLOCKED** | Cannot access site - redirect loop |
+| Step | Sub-check | Result | Time | Evidence |
+|------|-----------|--------|------|----------|
+| A1 | sidebar vs principal.md | **FAIL** | 1370ms | RT-principal-A1-1796165836187.png |
+| A2 | nav: Dashboard | **PASS** | 6254ms | RT-principal-A2-1796165849491.png |
+| A2 | nav: Approvals Inbox9 | **FAIL** | 20025ms | RT-principal-A2-1796165869991.png |
+| A2 | nav: Approval Tracking | **PASS** | 4457ms | RT-principal-A2-1796165874715.png |
+| A2 | nav: Reports and Analytics | **PASS** | 4400ms | RT-principal-A2-1796165879322.png |
+| A2 | nav: Audit Logs | **FAIL** | 20082ms | RT-principal-A2-1796165899671.png |
+| A3 | approval count consistency | **FAIL** | 132416ms | RT-principal-A3-1796166035949.png |
+| B4a | initials=NS role=Principal | **FAIL** | 61013ms | RT-principal-B4a-1796166100421.png |
+| B4b | photo upload and nav persistence | **PASS** | 8603ms | RT-principal-B4b-1796166113202.png |
+| B4c | phone and theme change | **PASS** | 1135ms | RT-principal-B4c-1796166118302.png |
+| B4d | email+name locked | **PASS** | 11749ms | RT-principal-B4d-1796166151581.png |
+| B4e | password requires current | **BLOCKED** | 1030ms | RT-principal-B4e-1796166156550.png |
+| B4f | 2FA section and director reset | **PASS** | 1931ms | RT-principal-B4f-1796166161928.png |
+| B5 | admissions workflow | **BLOCKED** | 0ms | RT-principal-B5-1796166166144.png |
+| B6 | students CRUD | **PASS** | 7081ms | RT-principal-B6-1796166177127.png |
+| B7 | instructors management | **FAIL** | 783ms | RT-principal-B7-1796166182758.png |
+| B8 | user management | **PASS** | 1032ms | RT-principal-B8-1796166187278.png |
+| B9a | programme draft and director | **PASS** | 65322ms | RT-principal-B9a-1796166257044.png |
+| B9b-dept | Departments page | **PASS** | 958ms | RT-principal-B9b-dept-1796166264654.png |
+| B9b-courses | Courses page | **PASS** | 921ms | RT-principal-B9b-courses-1796166265807.png |
+| B9b-classes | Classes page | **PASS** | 1031ms | RT-principal-B9b-classes-1796166267080.png |
+| B9b-terms | Terms page | **PASS** | 1069ms | RT-principal-B9b-terms-1796166268650.png |
+| B9b-calendar | Calendar page | **PASS** | 1157ms | RT-principal-B9b-calendar-1796166270049.png |
+| B9b-timetable | Timetable page | **PASS** | 1056ms | RT-principal-B9b-timetable-1796166272216.png |
+| B9c | timetable session | **BLOCKED** | 1170ms | RT-principal-B9c-1796166278133.png |
+| B10a | attendance page | **FAIL** | 944ms | RT-principal-B10a-1796166283365.png |
+| B10b | class monitor | **BLOCKED** | 2021ms | RT-principal-B10b-1796166289256.png |
+| B11a | exam create button disabled | **FAIL** | 35555ms | RT-principal-B11a-1796166328871.png |
+| B11b | results page | **PASS** | 1025ms | RT-principal-B11b-1796166334975.png |
+| B12a | certificates page | **PASS** | 941ms | RT-principal-B12a-1796166339829.png |
+| B12b | student4 cert verify | **BLOCKED** | 30814ms | RT-principal-B12b-1796166374406.png |
+| B12c | learning materials | **PASS** | 901ms | RT-principal-B12c-1796166379497.png |
+| B12d | forum moderation | **PASS** | 1227ms | RT-principal-B12d-1796166385036.png |
+| B13a | finance and fees | **PASS** | 1029ms | RT-principal-B13a-1796166390451.png |
+| B13b | payment proof chain | **BLOCKED** | 30861ms | RT-principal-B13b-1796166425412.png |
+| B13c | cannot approve payment | **PASS** | 301ms | RT-principal-B13c-1796166430231.png |
+| B13d | equipment | **PASS** | 977ms | RT-principal-B13d-1796166434891.png |
+| B13e | storage | **PASS** | 901ms | RT-principal-B13e-1796166440632.png |
+| B13f | support | **PASS** | 986ms | RT-principal-B13f-1796166445945.png |
+| B15a | announcements | **FAIL** | 897ms | RT-principal-B15a-1796166450931.png |
+| B15b | messages | **PASS** | 1064ms | RT-principal-B15b-1796166456461.png |
+| B15c | notifications | **PASS** | 32466ms | RT-principal-B15c-1796166494223.png |
+| B16a | reports page | **PASS** | 969ms | RT-principal-B16a-1796166500426.png |
+| B16b | audit logs append-only | **PASS** | 1945ms | RT-principal-B16b-1796166506797.png |
+| C17a | cannot approve payment | **PASS** | 332ms | RT-principal-C17a-1796166512491.png |
+| C17a | cannot approve results | **PASS** | 263ms | RT-principal-C17a-1796166513639.png |
+| C17a | cannot approve certificate | **PASS** | 253ms | RT-principal-C17a-1796166514617.png |
+| C17a | cannot approve fee change | **PASS** | 270ms | RT-principal-C17a-1796166515436.png |
+| C17b | admin blocked from /principal | **PASS** | 5289ms | RT-principal-C17b-1796166526713.png |
+| C17b | admin blocked from /principal/students | **PASS** | 5317ms | RT-principal-C17b-1796166532557.png |
+| C17b | admin blocked from /principal/results | **PASS** | 4960ms | RT-principal-C17b-1796166538023.png |
+| C17b | admin blocked from /principal/finance | **PASS** | 4935ms | RT-principal-C17b-1796166543424.png |
+| C17b | tutor blocked from /principal | **PASS** | 4203ms | RT-principal-C17b-1796166548085.png |
+| C17b | tutor blocked from /principal/students | **PASS** | 4620ms | RT-principal-C17b-1796166553135.png |
+| C17b | tutor blocked from /principal/results | **PASS** | 4166ms | RT-principal-C17b-1796166557706.png |
+| C17b | tutor blocked from /principal/finance | **PASS** | 4427ms | RT-principal-C17b-1796166562532.png |
+| C17b | student2 blocked from /principal | **PASS** | 4568ms | RT-principal-C17b-1796166567478.png |
+| C17b | student2 blocked from /principal/students | **PASS** | 4636ms | RT-principal-C17b-1796166572494.png |
+| C17b | student2 blocked from /principal/results | **PASS** | 4931ms | RT-principal-C17b-1796166577828.png |
+| C17b | student2 blocked from /principal/finance | **PASS** | 5308ms | RT-principal-C17b-1796166583527.png |
+| C17c | hard-delete student | **PASS** | 326ms | RT-principal-C17c-1796166589448.png |
+| C17c | hard-delete result | **PASS** | 250ms | RT-principal-C17c-1796166591083.png |
+| C17c | hard-delete payment | **PASS** | 255ms | RT-principal-C17c-1796166592002.png |
+| C17c | hard-delete certificate | **PASS** | 289ms | RT-principal-C17c-1796166592850.png |
+| C18 | General widget order persists | **PASS** | 67858ms | RT-principal-C18-1796166666707.png |
+| C18 | Academics widget order persists | **PASS** | 67192ms | RT-principal-C18-1796166734268.png |
+| C18 | Approvals widget order persists | **PASS** | 67225ms | RT-principal-C18-1796166801779.png |
+| C18 | Reports widget order persists | **PASS** | 67555ms | RT-principal-C18-1796166869575.png |
+| C19 | mobile 390px: /principal | **PASS** | 11034ms | RT-principal-C19-1796166889075.png |
+| C19 | mobile 390px: /principal/approvals-inbox | **PASS** | 10832ms | RT-principal-C19-1796166900205.png |
+| C19 | mobile 390px: /principal/students | **PASS** | 10829ms | RT-principal-C19-1796166911123.png |
+| C19 | mobile 390px: /principal/reports | **PASS** | 10686ms | RT-principal-C19-1796166922184.png |
 
-### PART B: REAL ACTIONS (Steps B4-B16)
-| Step | Sub-check | Result | Reason |
-|------|-----------|--------|---------|
-| B4 | Profile - Upload photo and verify persistence | **BLOCKED** | Cannot access site - redirect loop |
-| B4 | Profile - Try changing email and full name (must be refused) | **BLOCKED** | Cannot access site - redirect loop |
-| B4 | 2FA - Enrol and use backup code | **BLOCKED** | Cannot access site - redirect loop |
-| B4 | 2FA - Director resets Principal's 2FA | **BLOCKED** | Cannot access site - redirect loop |
-| B5 | Admissions - Admin creates, Principal approves | **BLOCKED** | Cannot access site - redirect loop |
-| B6 | Students - search, filters, edit, archive, export | **BLOCKED** | Cannot access site - redirect loop |
-| B7 | Instructors - invite, assign, performance view | **BLOCKED** | Cannot access site - redirect loop |
-| B8 | User Management - roles, invites, deactivate | **BLOCKED** | Cannot access site - redirect loop |
-| B9 | Academic structure - programmes, departments, courses, classes, terms, calendar, timetable | **BLOCKED** | Cannot access site - redirect loop |
-| B10 | Attendance - filters, below minimum, edit with reason | **BLOCKED** | Cannot access site - redirect loop |
-| B11 | Examinations - create, live monitoring, results submission | **BLOCKED** | Cannot access site - redirect loop |
-| B12 | Certificates - eligibility, issuance request, materials, forum | **BLOCKED** | Cannot access site - redirect loop |
-| B13 | Finance - payment proofs, holds, fee changes | **BLOCKED** | Cannot access site - redirect loop |
-| B14 | Equipment - approve requests, Storage - clearing | **BLOCKED** | Cannot access site - redirect loop |
-| B15 | Communication - announcements, messages, notifications | **BLOCKED** | Cannot access site - redirect loop |
-| B16 | Reports - exports, audit logs | **BLOCKED** | Cannot access site - redirect loop |
+## Failures Detail
 
-### PART C: PERMISSIONS AND RULES (Steps C17-C19)
-| Step | Sub-check | Result | Reason |
-|------|-----------|--------|---------|
-| C17 | Principal cannot approve Director-level items | **BLOCKED** | Cannot access site - redirect loop |
-| C17 | Principal cannot approve own items | **BLOCKED** | Cannot access site - redirect loop |
-| C17 | Principal cannot hard delete critical data | **BLOCKED** | Cannot access site - redirect loop |
-| C17 | Principal cannot edit audit logs | **BLOCKED** | Cannot access site - redirect loop |
-| C17 | Other roles get 403 on Principal URLs | **BLOCKED** | Cannot access site - redirect loop |
-| C18 | Widget customization persists after reload | **BLOCKED** | Cannot access site - redirect loop |
-| C19 | Mobile responsiveness at 390px | **BLOCKED** | Cannot access site - redirect loop |
+### A1 - sidebar vs principal.md
+- **Expected**: Sidebar matches principal.md groups and labels with no wrong-portal links
+- **Actual**: 6 items. Missing: [Students, Admissions, Instructors, User Management, Academic Programmes, Departments, Courses and Subjects, Classes and Groups, Terms, Academic Calendar, Timetable, Attendance, Examinations, Results and Grading, Certificates, Learning Materials, Discussion Forum, Finance and Fees, Equipment, Storage, Support, Announcements, Messages, Notifications, Profile and Settings]. Extra: [none]. Wrong portal: [none]. Dup URLs: [none]
+- **URL**: https://www.mtc.ac.ug/principal?tab=general
+- **Page title**: Principal Overview | Musawo Training Center
+- **Failure reason**: Sidebar does not match principal.md specification
+- **Root cause**: Review sidebar component label map and route definitions
+- **Console errors**: none
+- **Network errors**: none
+- **Evidence**: RT-principal-A1-1796165836187.png
 
-## Test Infrastructure Created
+### A2 - nav: Approvals Inbox9
+- **Expected**: Approvals Inbox9 opens without error
+- **Actual**: Error: page.goto: Timeout 20000ms exceeded.
+Call log:
+[2m  - navigating to "https://www.mtc.ac.ug/principal/approvals-inbox", waiting until "networkidle"[22m
 
-Despite the blocker, the following test infrastructure was successfully created:
+- **URL**: https://www.mtc.ac.ug/principal/approvals-inbox
+- **Page title**: 
+- **Failure reason**: page.goto: Timeout 20000ms exceeded.
+Call log:
+[2m  - navigating to "https://www.mtc.ac.ug/principal/approvals-inbox", waiting until "networkidle"[22m
 
-### Files Created
-1. `/home/daniel/websites/musawo/e2e/real/principal/RT-principal-real-test.spec.ts` - Comprehensive test suite
-2. `/home/daniel/websites/musawo/playwright.real.config.ts` - Playwright configuration for real tests
-3. `/home/daniel/websites/musawo/docs/PRINCIPAL-REAL-TEST-REPORT.md` - This report
+- **Root cause**: Route may not exist: https://www.mtc.ac.ug/principal/approvals-inbox
+- **Console errors**: Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid leaking sensitive details. A digest property is included on this error instance which may provide additional details about the nature of the error.
+- **Network errors**: none
+- **Evidence**: RT-principal-A2-1796165869991.png
 
-### Test Structure
-- Multi-context setup (Principal, Admin, Director, Tutor, Student2)
-- Video and trace recording enabled
-- Screenshot capture for every test step
-- Error tracking (console and network)
-- Performance monitoring (slowest pages)
-- Comprehensive report generation
+### A2 - nav: Audit Logs
+- **Expected**: Audit Logs opens without error
+- **Actual**: Error: page.goto: Timeout 20000ms exceeded.
+Call log:
+[2m  - navigating to "https://www.mtc.ac.ug/principal/audit", waiting until "networkidle"[22m
 
-### Accounts Configured
-```json
-{
-  "director@mtc.ac.ug": "Director@2026",
-  "principal@mtc.ac.ug": "Principal@2026",
-  "admin@mtc.ac.ug": "Admin@2026",
-  "itadmin@mtc.ac.ug": "Makeit@2026",
-  "tutor@mtc.ac.ug": "Joelm@2026",
-  "tutor1@mtc.ac.ug": "Tutor@2026",
-  "student1@mtc.ac.ug": "Default@2026",
-  "student2@mtc.ac.ug": "Default@2027",
-  "student3@mtc.ac.ug": "Default@2028",
-  "student4@mtc.ac.ug": "Default@2029"
-}
-```
+- **URL**: https://www.mtc.ac.ug/principal/audit
+- **Page title**: Audit Log - Principal | Musawo Training Center
+- **Failure reason**: page.goto: Timeout 20000ms exceeded.
+Call log:
+[2m  - navigating to "https://www.mtc.ac.ug/principal/audit", waiting until "networkidle"[22m
 
-## Performance
-Cannot measure - site inaccessible
+- **Root cause**: Route may not exist: https://www.mtc.ac.ug/principal/audit
+- **Console errors**: none
+- **Network errors**: none
+- **Evidence**: RT-principal-A2-1796165899671.png
 
-## Created Test Data (RT- prefix)
-None - tests did not run
+### A3 - approval count consistency
+- **Expected**: Badge = widget = inbox; director count is its own query
+- **Actual**: Principal badge=0 widget=0 inbox=?; Director badge=N/A
+- **URL**: https://www.mtc.ac.ug/principal/approvals-inbox
+- **Page title**: 
+- **Failure reason**: Counts differ - shared query or stale cache
+- **Root cause**: Review approval count API and dashboard widget query
+- **Console errors**: Failed to load resource: the server responded with a status of 404 (); Failed to load resource: the server responded with a status of 404 (); Failed to load resource: the server responded with a status of 404 (); Failed to load resource: the server responded with a status of 404 (); Failed to load resource: the server responded with a status of 404 (); Failed to load resource: the server responded with a status of 404 (); Failed to load resource: the server responded with a status of 404 (); Error: An error occurred in the Server Components render. The specific message is omitted in production builds to avoid leaking sensitive details. A digest property is included on this error instance which may provide additional details about the nature of the error.
+- **Network errors**: GET https://www.mtc.ac.ug/principal/admissions/cmx0mabpx006aip4hs26zkrpm?_rsc=d2uri - 404; GET https://www.mtc.ac.ug/principal/admissions/cmx0m89wd007893blgxcgi8hk?_rsc=d2uri - 404; GET https://www.mtc.ac.ug/principal/results/cmx0m8cnq007k93blv0l3arvg?_rsc=d2uri - 404; GET https://www.mtc.ac.ug/principal/admissions/cmx0maafx0063ip4hgmz03t8r?_rsc=d2uri - 404; GET https://www.mtc.ac.ug/principal/admissions/cmx0ma956005wip4hjrxhn20c?_rsc=d2uri - 404; GET https://www.mtc.ac.ug/principal/admissions/cmx0ma7sd005pip4hzxu5z9le?_rsc=d2uri - 404; GET https://www.mtc.ac.ug/principal/admissions/cmx0ma6hr005iip4hrm76yzzo?_rsc=d2uri - 404
+- **Evidence**: RT-principal-A3-1796166035949.png
 
-## Sidebar Structure
-Cannot extract - site inaccessible
+### B4a - initials=NS role=Principal
+- **Expected**: Initials=NS (first+last only), role label=Principal (title-case)
+- **Actual**: initials="" roleLabel=""
+- **URL**: https://www.mtc.ac.ug/principal?tab=general
+- **Page title**: Principal Overview | Musawo Training Center
+- **Failure reason**: initials wrong=true role wrong=true
+- **Root cause**: Title (Dr./Nurse) must be excluded from initials; role label must be title-case
+- **Console errors**: Failed to load resource: the server responded with a status of 404 (); Failed to load resource: the server responded with a status of 404 (); Failed to load resource: the server responded with a status of 404 (); Failed to load resource: the server responded with a status of 404 (); Failed to load resource: the server responded with a status of 404 (); Failed to load resource: the server responded with a status of 404 (); Failed to load resource: the server responded with a status of 404 ()
+- **Network errors**: GET https://www.mtc.ac.ug/principal/admissions/cmx0mabpx006aip4hs26zkrpm?_rsc=d2uri - 404; GET https://www.mtc.ac.ug/principal/admissions/cmx0m89wd007893blgxcgi8hk?_rsc=d2uri - 404; GET https://www.mtc.ac.ug/principal/results/cmx0m8cnq007k93blv0l3arvg?_rsc=d2uri - 404; GET https://www.mtc.ac.ug/principal/admissions/cmx0maafx0063ip4hgmz03t8r?_rsc=d2uri - 404; GET https://www.mtc.ac.ug/principal/admissions/cmx0ma956005wip4hjrxhn20c?_rsc=d2uri - 404; GET https://www.mtc.ac.ug/principal/admissions/cmx0ma7sd005pip4hzxu5z9le?_rsc=d2uri - 404; GET https://www.mtc.ac.ug/principal/admissions/cmx0ma6hr005iip4hrm76yzzo?_rsc=d2uri - 404
+- **Evidence**: RT-principal-B4a-1796166100421.png
 
-## Label vs Destination Mismatches
-Cannot verify - site inaccessible
+### B7 - instructors management
+- **Expected**: Invite instructor and performance view available
+- **Actual**: inviteFound=false, perfView=false
+- **URL**: https://www.mtc.ac.ug/principal/instructors
+- **Page title**: Instructors - Principal | Musawo Training Center
+- **Failure reason**: Invite button not found
+- **Root cause**: Check /principal/instructors page
+- **Console errors**: none
+- **Network errors**: none
+- **Evidence**: RT-principal-B7-1796166182758.png
 
-## Next Steps
+### B10a - attendance page
+- **Expected**: Attendance page with filters, table, export
+- **Actual**: is404=false, filter=false, table=false, export=true
+- **URL**: https://www.mtc.ac.ug/principal/attendance
+- **Page title**: Attendance - Principal | Musawo Training Center
+- **Failure reason**: No data table
+- **Root cause**: N/A
+- **Console errors**: none
+- **Network errors**: none
+- **Evidence**: RT-principal-B10a-1796166283365.png
 
-1. **URGENT**: Fix the redirect loop on mtc.ac.ug/www.mtc.ac.ug
-   - File: Likely Vercel configuration or Next.js middleware
-   - Check: `next.config.js`, `middleware.ts`, Vercel project settings
-   - Verify DNS CNAME records
+### B11a - exam create button disabled
+- **Expected**: Create Exam submit button enabled after filling title+duration
+- **Actual**: Submit button is disabled - additional required fields not filled (course/class assignment needed)
+- **URL**: https://www.mtc.ac.ug/principal/examinations/create
+- **Page title**: Create Exam - Principal | Musawo Training Center
+- **Failure reason**: Create Exam button remains disabled after title+duration filled
+- **Root cause**: Check /principal/examinations/create for required field validation - course/class must be selected before submit enables
+- **Console errors**: none
+- **Network errors**: none
+- **Evidence**: RT-principal-B11a-1796166328871.png
 
-2. Once site is accessible, run:
-   ```bash
-   cd /home/daniel/websites/musawo
-   npx playwright test --config=playwright.real.config.ts --reporter=list
-   ```
+### B15a - announcements
+- **Expected**: Announcements page with create for all/course/class
+- **Actual**: is404=false, createBtn=false
+- **URL**: https://www.mtc.ac.ug/principal/announcements
+- **Page title**: Announcements - Principal | Musawo Training Center
+- **Failure reason**: N/A
+- **Root cause**: N/A
+- **Console errors**: none
+- **Network errors**: none
+- **Evidence**: RT-principal-B15a-1796166450931.png
 
-3. Review generated screenshots, videos, and traces in `test-results/real/`
+## Blocked Items
 
-4. Address any FAIL results with root cause fixes
+- **B4e - password requires current**: Field not found. Password section missing current field
+- **B5 - admissions workflow**: TEST_STUDENT_EMAIL not set. Cannot verify email delivery without TEST_STUDENT_EMAIL
+- **B9c - timetable session**: Not found. 
+- **B10b - class monitor**: liveLinkOnDash=false, observeBtn=false. No live class running or no observer button
+- **B12b - student4 cert verify**: hasCert=false, verifyLink=none. No cert for student4
+- **B13b - payment proof chain**: No payment proofs in inbox. None seeded or pending
 
-5. Re-run until all tests PASS
+## Slowest Pages (over 1 second)
 
-## Evidence
-- Test file: `e2e/real/principal/RT-principal-real-test.spec.ts`
-- Config: `playwright.real.config.ts`
-- Redirect loop verification: See curl output above
+- 132416ms https://www.mtc.ac.ug/principal/approvals-inbox
+- 67858ms https://www.mtc.ac.ug/principal?tab=general
+- 67555ms https://www.mtc.ac.ug/principal?tab=reports
+- 67225ms https://www.mtc.ac.ug/principal?tab=approvals
+- 67192ms https://www.mtc.ac.ug/principal?tab=academics
+- 65322ms https://www.mtc.ac.ug/principal/programmes
+- 61013ms https://www.mtc.ac.ug/principal?tab=general
+- 35555ms https://www.mtc.ac.ug/principal/examinations/create
+- 32466ms https://www.mtc.ac.ug/principal/notifications
+- 30861ms https://www.mtc.ac.ug/principal/approvals-inbox
 
-## Technical Details
+## RT- Records Created
 
-### Redirect Loop Diagnosis
-```
-Server: Vercel
-DNS: Both mtc.ac.ug and www.mtc.ac.ug resolve
-Problem: Circular redirects between the two domains
-Error: ERR_TOO_MANY_REDIRECTS
-```
+- RT-Test Programme 2026 (RT-TP1) - draft submitted
 
-### Browser Error
-```
-Error: page.goto: net::ERR_TOO_MANY_REDIRECTS at https://mtc.ac.ug/
-Error: page.goto: net::ERR_TOO_MANY_REDIRECTS at https://www.mtc.ac.ug/
-```
+## Sidebar Items vs Destination (from A1)
 
-### Suggested Fix Locations
-1. `vercel.json` - Check redirects configuration
-2. `next.config.js` - Check async redirects()
-3. `middleware.ts` - Check for redirect logic
-4. Vercel Dashboard → Project Settings → Domains → ensure only ONE is primary
+| Group | Label | URL |
+|-------|-------|-----|
+| - |  | https://www.mtc.ac.ug/ |
+| - | Dashboard | https://www.mtc.ac.ug/principal |
+| - | Approvals Inbox9 | https://www.mtc.ac.ug/principal/approvals-inbox |
+| - | Approval Tracking | https://www.mtc.ac.ug/principal/approval-tracking |
+| - | Reports and Analytics | https://www.mtc.ac.ug/principal/reports |
+| - | Audit Logs | https://www.mtc.ac.ug/principal/audit |
 
-## Conclusion
+## Notes
 
-The Principal real action test suite is fully implemented and ready to run, but **all tests are BLOCKED** due to a site accessibility issue (redirect loop). Once the redirect configuration is fixed, the tests can be executed to verify all Principal functionality according to presentation.md line 126 requirements.
-
-**STATUS**: BLOCKED - Waiting for site accessibility fix
-**NEXT ACTION**: Fix redirect loop, then run tests
+- All results come from live browser interactions against https://www.mtc.ac.ug
+- Video and trace recordings saved in test-results/real/
+- Screenshots prefixed RT-principal-
+- Do not delete test data until "fix" instruction received
+- TEST_STUDENT_EMAIL: NOT SET - email delivery tests BLOCKED
