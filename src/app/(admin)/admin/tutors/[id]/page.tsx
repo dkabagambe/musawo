@@ -28,12 +28,12 @@ export default async function AdminInstructorDetailPage({
       updatedAt: true,
       _count: {
         select: {
-          coursesTaught: true,
-          coTutorCourses: true,
+          taughtCourses: true,
+          coTaughtCourses: true,
           liveClasses: true,
         },
       },
-      coursesTaught: {
+      taughtCourses: {
         select: {
           id: true,
           title: true,
@@ -41,7 +41,7 @@ export default async function AdminInstructorDetailPage({
           status: true,
         },
       },
-      coTutorCourses: {
+      coTaughtCourses: {
         select: {
           course: {
             select: {
@@ -96,7 +96,7 @@ export default async function AdminInstructorDetailPage({
     },
   });
 
-  const totalCourses = instructor._count.coursesTaught + instructor._count.coTutorCourses;
+  const totalCourses = instructor._count.taughtCourses + instructor._count.coTaughtCourses;
 
   const STATUS_BADGE: Record<string, string> = {
     SCHEDULED: "badge-info",
@@ -184,7 +184,7 @@ export default async function AdminInstructorDetailPage({
           <p className="text-sm text-gray-500">No courses assigned.</p>
         ) : (
           <div className="space-y-2">
-            {instructor.coursesTaught.map((course) => (
+            {instructor.taughtCourses.map((course) => (
               <div key={course.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded">
                 <div>
                   <p className="font-medium">{course.title}</p>
@@ -198,7 +198,7 @@ export default async function AdminInstructorDetailPage({
                 </span>
               </div>
             ))}
-            {instructor.coTutorCourses.map(({ course }) => (
+            {instructor.coTaughtCourses.map(({ course }) => (
               <div key={course.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded">
                 <div>
                   <p className="font-medium">{course.title} <span className="text-xs text-gray-500">(Co-tutor)</span></p>

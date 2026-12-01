@@ -81,7 +81,7 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
       orderBy: { title: "asc" },
     }),
     db.intake.findMany({
-      where: { status: "ACTIVE" },
+      where: { isOpen: true },
       select: { id: true, label: true },
       orderBy: { startDate: "desc" },
     }),

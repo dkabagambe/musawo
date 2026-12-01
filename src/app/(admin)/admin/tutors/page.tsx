@@ -23,12 +23,12 @@ export default async function AdminInstructorsPage() {
       avatarUrl: true,
       _count: {
         select: {
-          coursesTaught: true, // main tutor
-          coTutorCourses: true, // co-tutor
+          taughtCourses: true, // main tutor
+          coTaughtCourses: true, // co-tutor
           liveClasses: true, // classes held
         },
       },
-      coursesTaught: {
+      taughtCourses: {
         select: {
           id: true,
           title: true,
@@ -74,7 +74,7 @@ export default async function AdminInstructorsPage() {
       ) : (
         <div className="space-y-3">
           {instructors.map((instructor) => {
-            const totalCourses = instructor._count.coursesTaught + instructor._count.coTutorCourses;
+            const totalCourses = instructor._count.taughtCourses + instructor._count.coTaughtCourses;
             const held = instructor._count.liveClasses;
             const scheduled = scheduledMap[instructor.id] || 0;
 
@@ -104,11 +104,11 @@ export default async function AdminInstructorsPage() {
                       <p className="text-sm text-gray-500">{instructor.phone}</p>
                     )}
 
-                    {instructor.coursesTaught.length > 0 && (
+                    {instructor.taughtCourses.length > 0 && (
                       <div className="mt-2">
                         <p className="text-xs text-gray-400 mb-1">Courses taught:</p>
                         <div className="flex flex-wrap gap-2">
-                          {instructor.coursesTaught.map((course) => (
+                          {instructor.taughtCourses.map((course) => (
                             <span
                               key={course.id}
                               className="text-xs px-2 py-1 rounded bg-accent/10 text-accent"

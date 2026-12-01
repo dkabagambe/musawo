@@ -23,13 +23,13 @@ export default async function AdminReportsPage() {
   // Get filter options
   const [courses, intakes] = await Promise.all([
     db.course.findMany({
-      where: { status: "ACTIVE" },
-      select: { id: true, title: true, code: true },
-      orderBy: { code: "asc" },
+      where: { status: "PUBLISHED" },
+      select: { id: true, title: true, courseCode: true },
+      orderBy: { courseCode: "asc" },
     }),
     db.intake.findMany({
-      select: { id: true, year: true, semester: true },
-      orderBy: [{ year: "desc" }, { semester: "desc" }],
+      select: { id: true, label: true, startDate: true },
+      orderBy: { startDate: "desc" },
     }),
   ]);
 
