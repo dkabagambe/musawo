@@ -127,12 +127,12 @@ export default auth(function middleware(req: NextRequest) {
   const { pathname, hostname } = req.nextUrl;
 
   // ─── Domain redirects ──────────────────────────────────────────────────────
-  // Keep the paid apex domain canonical across deployment and custom domains.
+  // Redirect deployment URLs to production domain only.
+  // Let both apex and www work to avoid redirect loops.
   if (
     hostname &&
     (hostname.endsWith(".vercel.app") ||
-      hostname.endsWith(".onrender.com") ||
-      hostname === "www.mtc.ac.ug")
+      hostname.endsWith(".onrender.com"))
   ) {
     const url = req.nextUrl.clone();
     url.protocol = "https:";
