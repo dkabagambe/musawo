@@ -95,7 +95,19 @@ Do not infer anything from code. Every row of your report must come from a brows
 
 SETUP
 
-- Target: https://www.mtc.ac.ug (live). Accounts: tutor@mtc.ac.ug, tutor1@mtc.ac.ug, student1@ (fully paid), student2@ (50 percent paid), student3@ (overdue hold), student4@ (completed), all @mtc.ac.ug. Password only from the environment variable PRESENTATION_PASSWORD; never print or log it.
+- Target: https://www.mtc.ac.ug (live). Accounts: tutor@mtc.ac.ug, tutor1@mtc.ac.ug, student1@ (fully paid), student2@ (50 percent paid), student3@ (overdue hold), student4@ (completed), all @mtc.ac.ug. Credentials:
+  | Email | Password |
+  |---|---|
+  | director@mtc.ac.ug | Director@2026 |
+  | principal@mtc.ac.ug | Principal@2026 |
+  | admin@mtc.ac.ug | Admin@2026 |
+  | itadmin@mtc.ac.ug | Makeit@2026 |
+  | tutor@mtc.ac.ug | Joelm@2026 |
+  | tutor1@mtc.ac.ug | Tutor@2026 |
+  | student1@mtc.ac.ug | Default@2026 |
+  | student2@mtc.ac.ug | Default@2027 |
+  | student3@mtc.ac.ug | Default@2028 |
+  | student4@mtc.ac.ug | Default@2029 |
 - Use Playwright with several browser contexts at once (tutor plus student1, student2 and student3 online together), headed or with video: set video: 'on' and trace: 'on'. One worker. Save files to e2e/real/ and artifacts to test-results/real/. Prefix everything you create with "RT-" so it can be removed afterwards.
 - If a login is locked by the rate limiter, wait and note it as a finding.
 
@@ -127,7 +139,19 @@ Do not infer anything from code. Every row of your report must come from a brows
 
 SETUP
 
-- Target: https://www.mtc.ac.ug (live, warmed up). Accounts @mtc.ac.ug: principal@ (acts), admin@, director@, itadmin@, tutor@, tutor1@, student1@ (fully paid), student2@ (50 percent), student3@ (overdue hold), student4@ (completed). Password only from the environment variable PRESENTATION_PASSWORD; never print or log it.
+- Target: https://www.mtc.ac.ug (live, warmed up). Accounts @mtc.ac.ug: principal@ (acts), admin@, director@, itadmin@, tutor@, tutor1@, student1@ (fully paid), student2@ (50 percent), student3@ (overdue hold), student4@ (completed). Credentials:
+  | Email | Password |
+  |---|---|
+  | director@mtc.ac.ug | Director@2026 |
+  | principal@mtc.ac.ug | Principal@2026 |
+  | admin@mtc.ac.ug | Admin@2026 |
+  | itadmin@mtc.ac.ug | Makeit@2026 |
+  | tutor@mtc.ac.ug | Joelm@2026 |
+  | tutor1@mtc.ac.ug | Tutor@2026 |
+  | student1@mtc.ac.ug | Default@2026 |
+  | student2@mtc.ac.ug | Default@2027 |
+  | student3@mtc.ac.ug | Default@2028 |
+  | student4@mtc.ac.ug | Default@2029 |
 - Playwright, several browser contexts at once (principal plus the other role needed for each flow), video 'on', trace 'on', one worker. Save tests to e2e/real/principal/ and artifacts to test-results/real/. Prefix everything you create with "RT-" so it can be cleaned up. Do NOT use student5@ (reserved for the live demo): for the admission test use the address in the environment variable TEST_STUDENT_EMAIL; if it is missing, mark email delivery BLOCKED.
 - For every step record: expected, actual, URL, page title, screenshot file, console errors, failed network requests (4xx or 5xx), time in ms, result.
 
@@ -156,7 +180,20 @@ Do not infer anything from code. Every row of your report must come from a brows
 
 SETUP
 
-- Target: https://www.mtc.ac.ug (live, warmed up). Accounts @mtc.ac.ug: director@ (acts), principal@, admin@, itadmin@, tutor@, tutor1@, student1@ (fully paid), student2@ (50 percent), student3@ (overdue hold), student4@ (completed). Password only from the environment variable PRESENTATION_PASSWORD; never print or log it. Do NOT use student5@ (reserved for the live demo); for email delivery use TEST_STUDENT_EMAIL (BLOCKED if missing).
+- Target: https://www.mtc.ac.ug (live, warmed up). Accounts @mtc.ac.ug: director@ (acts), principal@, admin@, itadmin@, tutor@, tutor1@, student1@ (fully paid), student2@ (50 percent), student3@ (overdue hold), student4@ (completed). Credentials:
+  | Email | Password |
+  |---|---|
+  | director@mtc.ac.ug | Director@2026 |
+  | principal@mtc.ac.ug | Principal@2026 |
+  | admin@mtc.ac.ug | Admin@2026 |
+  | itadmin@mtc.ac.ug | Makeit@2026 |
+  | tutor@mtc.ac.ug | Joelm@2026 |
+  | tutor1@mtc.ac.ug | Tutor@2026 |
+  | student1@mtc.ac.ug | Default@2026 |
+  | student2@mtc.ac.ug | Default@2027 |
+  | student3@mtc.ac.ug | Default@2028 |
+  | student4@mtc.ac.ug | Default@2029 |
+  Do NOT use student5@ (reserved for the live demo); for email delivery use TEST_STUDENT_EMAIL (BLOCKED if missing).
 - IMPORTANT: do not enrol or change 2FA on the live director@ and principal@ accounts. Run every 2FA and re-authentication step on a local production build (npm run build && npm start with TOTP_REQUIRED=true) or a preview deployment, then restore state with npm run reset-2fa.
 - Playwright, several browser contexts at once (director plus the role that prepares each item), video 'on', trace 'on', one worker. Tests in e2e/real/director/, artifacts in test-results/real/. Prefix everything you create with "RT-".
 - For every step record: expected, actual, URL, page title, screenshot file, console errors, failed network requests (4xx or 5xx), time in ms, result.
@@ -178,3 +215,32 @@ PART C: THE RULES (must be REFUSED; test with direct API calls and with the UI) 
 
 REPORT
 Write docs/DIRECTOR-REAL-TEST-REPORT.md: one table with every step and sub-check (number, result PASS, FAIL or BLOCKED, evidence file names). For each FAIL: what happened versus expected, URL, console or network error, and your best root-cause hypothesis with the file. Add counts, the slowest pages, every RT- record created, and the label-versus-destination mismatches from Part A. Do not delete anything yet. Commit the report and the test files (not test-results), push, and STOP. Wait for me to say "fix".
+
+### REAL ACTION TEST for the ADMIN dashboard (every tab, every action).
+
+Do not infer anything from code. Every row of your report must come from a browser interaction you performed in THIS run. If you cannot do a step, mark it BLOCKED with the reason; never write PASS for something you did not do. Do NOT fix anything in this pass: test, record, report, stop.
+
+SETUP
+
+- Target: https://www.mtc.ac.ug (live, warmed up). Accounts @mtc.ac.ug: admin@ (acts), principal@, director@, itadmin@, tutor@, tutor1@, student1@ (fully paid), student2@ (50 percent), student3@ (overdue hold), student4@ (completed). Password only from the environment variable PRESENTATION_PASSWORD; never print or log it. Do NOT use student5@ (reserved for the live demo); for the admission and email tests use TEST_STUDENT_EMAIL (email steps BLOCKED if missing).
+- Playwright, several browser contexts at once (admin plus the role that continues each chain), video 'on', trace 'on', one worker. Tests in e2e/real/admin/, artifacts in test-results/real/. Prefix everything you create with "RT-".
+- For every step record: expected, actual, URL, page title, screenshot file, console errors, failed network requests (4xx or 5xx), time in ms, result.
+
+PART A: EVERY TAB OPENS AND MATCHES ITS LABEL
+
+1. Read the real Admin sidebar and dashboard tabs and compare with admin.md (groups People, Academics, Teaching, Finance, Operations, Communication, Reports, Support and Account; tabs General, Students, Timetable, Finance): items missing, extra, duplicated or in the wrong group, a "General" wrapper still present, "Announcements" and "Notices" both existing, horizontal scrollbar in the sidebar.
+2. Open every sidebar item, dashboard tab, widget header icon, widget row and button ("View", "Open", "Message", "Resend", "View more"), and notification. For each: label, destination URL, page title, and whether the destination matches the label and the subject. KNOWN BUG to confirm or clear: on the Staff widget every "Message" button opens /admin/tutors instead of a conversation with that person; check the same pattern on Students, timetable and approval widgets. Flag 404s, empty pages, errors, pages over 1 second warm, horizontal scroll at 390px, links to /principal, /director, /system or removed portals, and two different rows pointing to the same URL.
+3. Known defects to confirm or clear: duplicate widgets (two "To Dos", "Operations" and "Today's Operations" identical), support tickets shown to the Admin that belong to the IT Admin (she must see only her own tickets), raw role keys ("system it", "director") instead of labels, duplicate people with reversed names (for example "Atim Jennifer" tutor3@ and "Jennifer Atim" tutor1@), role label "Admin" not "ADMINISTRATION", avatar initials "RN" not "R", banner and demo wording gone, email addresses readable in dark mode (contrast), Student Documents page is real (not "Coming Soon").
+
+PART B: REAL ACTIONS, ONE FLOW PER AREA (check the other person's screen every time)
+Identity 4. Profile: upload a photo (shows in sidebar, top bar and cards, survives logout and login), change phone and theme, try changing email and full name (refused by the UI and by a direct API call), change password needs the current password.
+Admissions and students 5. Admissions inbox: submit an application from the public Apply form (context: anonymous; consent box required with the exact consent text; the "How did you hear" options are CHW, VHT, Friend or family, Social media, Radio or TV, Poster or flyer, Other). The Admin sees it, clicks Create student with the data prefilled; the registration number follows the per-course, per-year sequence (check two students of the same course and one of another course); duplicate email and duplicate phone are blocked; a professional-course applicant without a professional registration number is blocked; CSV bulk import with a preview and a bad row. 6. The record goes to the Principal as an admission approval and there is NO login yet; the Principal rejects once with a reason (the Admin sees status and reason), then approves (context: principal); only then does the student email arrive at TEST_STUDENT_EMAIL (headers show SPF, DKIM and DMARC pass), the link sets a password and the student logs in; statuses on the Admin screen follow the chain (application received, record created, awaiting Principal, approved, invitation sent, accepted). 7. Invitations: list with days waiting; Resend (the old link stops working), revoke; send a password reset link to an ACTIVE RT- student; the Admin never sees or sets a password and cannot change an email; each action is audited and the student is notified; rate limits apply. 8. Students: search, every filter, pagination, a detail page; edit phone, address and emergency contact; change a registration number, email or full name only with a reason (audited); deactivate, archive and restore; export CSV (audit entry); the payment phase is shown view only. 9. Student Documents: upload an ID copy, a certificate and a photo to an RT- student; view, replace, archive; wrong type and oversize files are refused; open through a signed URL, check it expires; redeploy or wait 10 minutes and open them again (storage must persist); the Missing documents report; only Admin, Principal and Director can view, a student and a tutor cannot; every view and upload creates an audit entry.
+Academics and coordination 10. Programmes: view only (no create, edit or archive buttons; direct write returns 403); request a change from the Principal. Courses: edit administrative fields only. Classes and Groups: allocate 30 students in bulk to an RT- class, view the roster with photos, move a student with a reason, export the class list; default group size 5. Terms: view and maintain; prepare the clearing list for a closed intake. 11. Instructors: view and maintain records (contacts, courses, availability, classes held versus scheduled); she cannot create, deactivate or change the role of an instructor account (UI and API). 12. Timetable and coordination matrix: for each block, which lecturer, when and where, by week; create, move and cancel an RT- session; trigger an instructor conflict, a venue conflict and a class conflict (each blocked); the tutor, the students and the Principal see the change and get a notification; venues and skills lab booking; a practical session with equipment needs.
+Teaching administration 13. Attendance: filter by class, course, instructor, student; classes held without a roll call are flagged; a tutor runs a live class and takes roll call (context: tutor), the Admin sees it; correct a record with a reason (audited); students below the minimum; download a roll call list with names, registration numbers and course unit at any time; export. 14. Examinations: build the exam timetable, venues, rooms, the candidate list (a student with an unapproved payment phase is excluded), the invigilator list; reschedule and see notifications; she cannot write questions or mark. 15. Results and Grading: the tutor submits marks (context: tutor); the Admin checks completeness (missing marks, absent students, outliers), returns an incomplete submission with a comment (the tutor sees it), prepares the sheet and sends it to the Principal (context: principal); she cannot publish or change released marks (UI and direct API). Certificate Lists: the list of students who meet every requirement for student4@ and a not-eligible student with the reason; send to the Principal; she cannot issue a certificate.
+Finance (view only) and operations 16. Payments: fee phases in percent, each student's phases paid, outstanding balances, records, holds; there is NO edit, verify, approve or delete control anywhere and every payment write API returns 403 for the Admin; collections and outstanding reports (CSV and PDF, audited); a student fee statement PDF; receipt printing only after approval. 17. Payment Proofs: collect a proof for student2@ (student, phase, transaction ID, amount, date and time, method MTN or Airtel, screenshot of 5 MB or less); the automatic checks run and the flags show (duplicate transaction ID, duplicate image, amount against the phase); import a mobile money statement CSV for suggested matches; Send to Principal; the Principal forwards, the Director approves (contexts: principal, director) and student2's content unlocks; the Admin sees the status at each step; a rejection shows the reason and she can correct and resubmit; she cannot mark anything verified. 18. Equipment: view and prepare equipment per practical session (needed, available, missing), create a request with quantities, reason and a quote; send to the Principal; the Principal approves one and forwards another to the Director; history; sessions needing equipment show on the dashboard. Storage: prepare the previous-semester clearing list with sizes and send it to the Principal to confirm.
+Communication and support 19. Announcements: one list for administrative notices and announcements; create for a class, an intake and staff; an institution-wide one waits for the Principal's approval (context: principal) and is not delivered before; recipients see it in the Inbox and notifications and non-recipients do not. Messages: Message opens separate conversations for two different people with the right names; delivery within 15 seconds; she cannot read other people's conversations. Notifications: every item opens the right page and counts match the bell. 20. Reports: student lists, registration reports by course and intake, class lists, attendance summaries, results summaries, applications funnel, documents missing; every filter; CSV and PDF export (audited); numbers equal the dashboard and a direct database count. 21. Support: the Admin submits a ticket to the IT Admin and sees only her own tickets and replies; the IT Admin answers (context: itadmin) and she is notified; she cannot see anyone else's ticket.
+
+PART C: THE RULES (must be REFUSED; test with direct API calls and with the UI) 22. The Admin cannot approve anything, cannot edit, verify or delete payments, cannot publish results, cannot issue certificates, cannot create Director, Principal or Instructor accounts, cannot see or set a password, cannot read other people's messages, cannot see the audit logs or system settings, cannot hard delete (only archive with a reason), cannot change a programme; principal, director, itadmin, tutor and student accounts get 403 on every Admin URL and API where the role differs; the Admin gets 403 on Principal, Director and IT-only routes. 23. Widgets: "Edit My Widgets" on every dashboard tab: move to top, up, down, bottom, hide, show, reset; reload; order persists; works at 390px; no duplicate widget ids. 24. Mobile at 390px: dashboard, Admissions, Create student, Payment Proofs, Timetable and Student Documents; no horizontal scroll; every action reachable.
+
+REPORT
+Write docs/ADMIN-REAL-TEST-REPORT.md: one table with every step and sub-check (number, result PASS, FAIL or BLOCKED, evidence file names). For each FAIL: what happened versus expected, URL, console or network error, and your best root-cause hypothesis with the file. Add counts, the slowest pages, every RT- record created, and the label-versus-destination mismatches from Part A. Do not delete anything yet. Commit the report and the test files (not test-results), push, and STOP. Wait for me to say "fix".
