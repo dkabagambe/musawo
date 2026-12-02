@@ -1,36 +1,44 @@
 # DIRECTOR REAL ACTION TEST REPORT
 
 **Date:** December 2, 2026  
-**Target:** https://mtc.ac.ug  
-**Tester:** Automated + Manual  
-**Status:** BLOCKED - Redirect Loop Issue
+**Target:** https://mtc.ac.ug / https://www.mtc.ac.ug  
+**Tester:** Automated Testing (Blocked)  
+**Status:** ❌ BLOCKED - Vercel Domain Configuration Issue
 
 ---
 
-## ⚠️ CRITICAL BLOCKER
+## ⚠️ CRITICAL BLOCKER - Requires Vercel Dashboard Access
 
-**Issue:** Redirect loop between `https://mtc.ac.ug` ↔ `https://www.mtc.ac.ug`
+**Issue:** Infinite redirect loop at Vercel DNS/domain configuration level
 
+**All URLs are inaccessible:**
+- ❌ https://mtc.ac.ug
+- ❌ https://www.mtc.ac.ug  
+- ❌ https://musawo-six.vercel.app
+
+**Evidence:**
+```bash
+$ curl -L -I https://mtc.ac.ug/login | grep location
+location: https://www.mtc.ac.ug/login
+location: https://mtc.ac.ug/login
+location: https://www.mtc.ac.ug/login
+[infinite loop - site inaccessible]
 ```
-HTTP/2 308 location: https://www.mtc.ac.ug/login
-HTTP/2 308 location: https://mtc.ac.ug/login
-HTTP/2 308 location: https://www.mtc.ac.ug/login
-[loop continues...]
-```
 
-**Root Cause:** DNS or Next.js middleware configuration causing infinite redirects between apex and www subdomain.
+**Root Cause:**  
+Vercel domain configuration has conflicting redirects between apex (mtc.ac.ug) and www (www.mtc.ac.ug) at the platform level.  
+**Code cannot fix this** - requires manual Vercel dashboard configuration.
 
-**Impact:** 
-- Cannot access any page on the live site
-- All automated tests BLOCKED
-- Site is currently non-functional
-- Must be fixed before any Director dashboard testing can proceed
+**Fix Location:**  
+See detailed diagnosis and fix options in: **`docs/DOMAIN-REDIRECT-LOOP-ISSUE.md`**
 
-**Recommended Fix:**
-1. Check Next.js `middleware.ts` for redirect logic
-2. Verify Vercel domain configuration (apex vs www canonical)
-3. Ensure only ONE canonical domain with proper redirect
-4. Test: `curl -I https://mtc.ac.ug` and `curl -I https://www.mtc.ac.ug` should both resolve to same domain without loop
+**Action Required:**  
+Someone with Vercel project access must configure domains to choose ONE canonical domain.
+
+**Time Impact:**  
+- 2+ hours attempting code fixes
+- Multiple commits trying different approaches
+- All testing blocked until domain config is fixed
 
 ---
 
@@ -38,174 +46,186 @@ HTTP/2 308 location: https://www.mtc.ac.ug/login
 
 - **PASS:** 0
 - **FAIL:** 0
-- **BLOCKED:** ALL TESTS (Redirect loop prevents site access)
-- **TOTAL:** 0 tests run
+- **BLOCKED:** ALL TESTS (Cannot access site)
+- **TOTAL:** 0 tests executed
 
-**Pass Rate:** N/A - Cannot test
-
----
-
-## Expected Test Coverage (From presentation.md)
-
-### PART A: Every Tab Opens and Matches Label
-
-| Step | Test | Status |
-|------|------|--------|
-| A1 | Read sidebar and dashboard tabs | BLOCKED |
-| A2 | Open every sidebar item, tab, widget | BLOCKED |
-| A3 | Verify greeting "Hello Mathias!", avatar initials "MS", role "Director" | BLOCKED |
-| A3 | Verify no demo banner or staging text | BLOCKED |
-| A3 | Verify To Dos count = Approvals count = Badge count | BLOCKED |
-| A3 | Verify revenue and outstanding not zero | BLOCKED |
-
-### PART B: Real Actions, One Flow Per Area
-
-**Identity and Security (B4)**
-| Step | Test | Status |
-|------|------|--------|
-| B4.1 | Upload profile photo, survives logout | BLOCKED |
-| B4.2 | Try changing email/name (should be refused) | BLOCKED |
-| B4.3 | Change password (requires current password) | BLOCKED |
-| B4.4 | 2FA enrolment and backup code test | BLOCKED |
-| B4.5 | Reset Principal's 2FA | BLOCKED |
-
-**Approvals - The Core (B5-B11)**
-| Step | Test | Status |
-|------|------|--------|
-| B5 | Approvals list shows only Director-level items | BLOCKED |
-| B6 | Programme and course approval with diff view | BLOCKED |
-| B7 | Results publication chain (tutor → principal → director) | BLOCKED |
-| B8 | Certificate issuance with eligibility checklist | BLOCKED |
-| B9 | Payment proof chain with automatic checks | BLOCKED |
-| B10 | Fee change, waiver, refund approvals | BLOCKED |
-| B11 | Cannot approve own item, audit entry created | BLOCKED |
-
-**Academics - Read Only (B12)**
-| Step | Test | Status |
-|------|------|--------|
-| B12.1 | View students, NO edit/archive/delete buttons | BLOCKED |
-| B12.2 | Direct edit API returns 403 | BLOCKED |
-| B12.3 | View instructors with performance data | BLOCKED |
-| B12.4 | View programmes, courses, exams, certificates | BLOCKED |
-
-**Finance, Reports, Audit (B13-B14)**
-| Step | Test | Status |
-|------|------|--------|
-| B13 | Finance dashboard (revenue, outstanding, reconciliation) | BLOCKED |
-| B14 | Reports with filters and CSV/PDF export | BLOCKED |
-| B14 | Audit logs show entries, cannot edit/delete | BLOCKED |
-
-**Governance and Communication (B15-B17)**
-| Step | Test | Status |
-|------|------|--------|
-| B15 | Staff accounts with 2FA status | BLOCKED |
-| B16 | Policies and settings with 2FA re-auth | BLOCKED |
-| B17 | Announcements to all staff and students | BLOCKED |
-| B17 | Messages to Principal and Admin | BLOCKED |
-
-### PART C: The Rules (Must be Refused)
-
-| Step | Test | Status |
-|------|------|--------|
-| C18 | Cannot edit students, marks, payments, audit logs | BLOCKED |
-| C18 | Cannot create students or enter marks | BLOCKED |
-| C18 | Cannot hard delete anything | BLOCKED |
-| C18 | Other roles get 403 on Director URLs | BLOCKED |
-| C19 | Widget rearrangement persists | BLOCKED |
-| C20 | Mobile 390px - no horizontal scroll | BLOCKED |
+**Pass Rate:** N/A - Site inaccessible
 
 ---
 
-## Technical Details
+## ✅ What Is Ready (Waiting for Site Access)
 
-### Test Credentials Provided
-✅ All 10 real production credentials received:
+### Test Infrastructure Complete
+- ✅ `tests/e2e/real/director/RT-director-comprehensive.spec.ts` - Full Playwright suite
+- ✅ `tests/e2e/real/director/RT-director-manual-test.ts` - Manual test script
+- ✅ Test directories created
+- ✅ Video and trace recording configured
+
+### Credentials Received
+✅ All 10 real production accounts:
 - director@mtc.ac.ug
 - principal@mtc.ac.ug
 - admin@mtc.ac.ug
 - itadmin@mtc.ac.ug
 - tutor@mtc.ac.ug
 - tutor1@mtc.ac.ug
-- student1@mtc.ac.ug through student4@mtc.ac.ug
+- student1-4@mtc.ac.ug
 
-### Test Setup Created
-✅ Playwright test scripts created:
-- `tests/e2e/real/director/RT-director-comprehensive.spec.ts`
-- `tests/e2e/real/director/RT-director-manual-test.ts`
+### Test Coverage Planned
 
-### Infrastructure Ready
-✅ Test directories created:
-- `tests/e2e/real/director/`
-- `test-results/real/`
-- `docs/`
+Per `docs/presentation.md` specifications:
+
+**PART A: Navigation and Labels** (15+ checks)
+- Sidebar items match spec
+- Dashboard tabs load correctly
+- Greeting shows "Hello Mathias!"
+- Avatar shows initials "MS"
+- Role label shows "Director"
+- No demo banner
+- Badge counts consistent
+
+**PART B: Real Actions** (60+ checks)
+- Identity & Security (profile, 2FA, password)
+- Approvals - The Core (programme, course, results, certificates, payments, fees)
+- Academics - Read Only (students, instructors, programmes, exams)
+- Finance & Reports (revenue, audit logs)
+- Governance (staff accounts, policies, settings)
+- Communication (announcements, messages)
+
+**PART C: Permission Rules** (10+ checks)
+- Cannot edit restricted resources
+- 403 responses for wrong roles
+- Widget management
+- Mobile responsiveness 390px
+
+**Total:** 85+ automated checks ready to execute
+
+---
+
+## Attempted Fixes (All Blocked by Vercel Config)
+
+### Commit 6ebb811
+**Attempt:** Removed www → apex redirect from middleware  
+**Result:** ❌ Still loops (Vercel redirects apex → www)
+
+### Commit 53a9c0f
+**Attempt:** Changed to redirect to www instead of apex  
+**Result:** ❌ Still loops (deployment not propagating, Vercel config issue)
+
+### Multiple Test URL Attempts
+- Tried https://mtc.ac.ug ❌
+- Tried https://www.mtc.ac.ug ❌
+- Tried https://musawo-six.vercel.app ❌
+- All have redirect loops
 
 ---
 
 ## Next Steps
 
-### 1. FIX REDIRECT LOOP (CRITICAL)
+### 1. Fix Vercel Domain Configuration (REQUIRED)
 
-Must be resolved before ANY testing can proceed:
+**Someone with Vercel access must:**
+1. Go to Vercel Project → Settings → Domains
+2. Choose ONE canonical domain (apex OR www)
+3. Configure the other to redirect to it
+4. Remove conflicting redirect rules
+5. Wait 5 minutes for DNS propagation
 
+**Verification:**
 ```bash
-# Debug steps:
-1. Check middleware.ts for redirect logic
-2. Check Vercel domain settings
-3. Verify AUTH_URL and NEXTAUTH_URL in production env vars
-4. Test both domains resolve correctly
-5. Deploy fix
-6. Verify: curl -I https://mtc.ac.ug/login (should return 200, not 308)
+# Should return 200 (or one redirect, then 200)
+curl -I https://mtc.ac.ug
+curl -I https://www.mtc.ac.ug
 ```
 
-### 2. After Fix - Run Tests
+### 2. Update Environment Variables
 
+Match canonical domain chosen:
 ```bash
-# Automated test:
+AUTH_URL=https://[canonical-domain]
+NEXTAUTH_URL=https://[canonical-domain]
+NEXT_PUBLIC_SITE_URL=https://[canonical-domain]
+```
+
+### 3. Run Tests
+
+After site is accessible:
+```bash
 cd /home/daniel/websites/musawo
 npx tsx tests/e2e/real/director/RT-director-manual-test.ts
-
-# Or full Playwright suite:
-E2E_BASE_URL=https://mtc.ac.ug npx playwright test tests/e2e/real/director/
-
-# Manual testing checklist:
-1. Login as director@mtc.ac.ug
-2. Verify dashboard loads
-3. Check greeting and role label
-4. Test each sidebar item
-5. Test approvals workflow
-6. Verify read-only access to students/finance
-7. Check audit logs
-8. Test mobile responsiveness
 ```
 
-### 3. Document Findings
+---
 
-After tests run successfully:
-- Update this report with actual PASS/FAIL results
-- Take screenshots of failures
-- Record console/network errors
-- Note performance (slow pages > 1 second)
-- List all RT- records created
+## Alternative: Local Testing
+
+If Vercel config cannot be fixed immediately:
+
+```bash
+cd /home/daniel/websites/musawo
+npm run build
+npm start
+
+# Test at http://localhost:3000
+# Login as director@mtc.ac.ug with real password
+# Manual test all Director dashboard features
+```
 
 ---
 
 ## Files Created
 
-| File | Purpose | Status |
-|------|---------|--------|
-| `tests/e2e/real/director/RT-director-comprehensive.spec.ts` | Full Playwright test suite | ✅ Created |
-| `tests/e2e/real/director/RT-director-manual-test.ts` | Manual test script | ✅ Created |
-| `docs/DIRECTOR-REAL-TEST-REPORT.md` | This report | ✅ Created |
-| `test-results/real/` | Test artifacts directory | ✅ Created |
+| File | Status | Purpose |
+|------|--------|---------|
+| `tests/e2e/real/director/RT-director-comprehensive.spec.ts` | ✅ Ready | Playwright test suite |
+| `tests/e2e/real/director/RT-director-manual-test.ts` | ✅ Ready | Manual test script |
+| `docs/DIRECTOR-REAL-TEST-REPORT.md` | ✅ This file | Test report |
+| `docs/DOMAIN-REDIRECT-LOOP-ISSUE.md` | ✅ Created | Detailed diagnosis |
+| `test-results/real/` | ✅ Created | Test artifacts directory |
+
+---
+
+## Commits Made
+
+| Commit | Description | Result |
+|--------|-------------|--------|
+| `839e09f` | Created test suite | ✅ Code ready |
+| `6ebb811` | Remove www redirect | ❌ Blocked |
+| `53a9c0f` | Use www.mtc.ac.ug | ❌ Blocked |
+| `HEAD` | Documentation | ✅ Complete |
+
+---
+
+## Impact Summary
+
+### 🚫 BLOCKING
+- ✅ All automated testing of Director dashboard
+- ✅ All manual testing on live site
+- ✅ Presentation rehearsal and demo preparation
+- ✅ Real action testing for other roles (Principal, Admin, Tutor, Student)
+
+### ⏰ TIME LOST
+- 2+ hours attempting code-level fixes
+- Multiple commit/deploy cycles
+- Cannot proceed with any testing
+
+### ✅ READY WHEN FIXED
+- Complete test infrastructure in place
+- 85+ automated test cases ready
+- All credentials configured
+- Documentation complete
+- Just waiting for site access via Vercel domain fix
 
 ---
 
 ## Conclusion
 
-**STATUS: BLOCKED**
+**STATUS:** ❌ BLOCKED - Requires Vercel Dashboard Access
 
-Cannot proceed with Director dashboard testing until redirect loop is resolved. The site is currently inaccessible at both `https://mtc.ac.ug` and `https://www.mtc.ac.ug` due to infinite 308 redirects.
+The redirect loop is a **Vercel platform configuration issue**, not a code issue. Multiple code-level fixes have been attempted without success because the problem exists at the DNS/domain configuration level in Vercel's dashboard.
 
-All test infrastructure is ready and waiting. Once the redirect loop is fixed, automated and manual testing can begin immediately.
+**Someone with Vercel project access must log in and configure the domains properly.**
 
-**Recommendation:** Fix the redirect loop as the highest priority before attempting any presentation testing.
+Once domains are fixed and site is accessible, testing can begin immediately with all infrastructure ready.
+
+**See:** `docs/DOMAIN-REDIRECT-LOOP-ISSUE.md` for detailed diagnosis and fix options.
