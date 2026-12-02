@@ -222,7 +222,20 @@ Do not infer anything from code. Every row of your report must come from a brows
 
 SETUP
 
-- Target: https://www.mtc.ac.ug (live, warmed up). Accounts @mtc.ac.ug: admin@ (acts), principal@, director@, itadmin@, tutor@, tutor1@, student1@ (fully paid), student2@ (50 percent), student3@ (overdue hold), student4@ (completed). Password only from the environment variable PRESENTATION_PASSWORD; never print or log it. Do NOT use student5@ (reserved for the live demo); for the admission and email tests use TEST_STUDENT_EMAIL (email steps BLOCKED if missing).
+- Target: https://www.mtc.ac.ug (live, warmed up). Accounts @mtc.ac.ug: admin@ (acts), principal@, director@, itadmin@, tutor@, tutor1@, student1@ (fully paid), student2@ (50 percent), student3@ (overdue hold), student4@ (completed). Credentials:
+  | Email | Password |
+  |---|---|
+  | director@mtc.ac.ug | Director@2026 |
+  | principal@mtc.ac.ug | Principal@2026 |
+  | admin@mtc.ac.ug | Admin@2026 |
+  | itadmin@mtc.ac.ug | Makeit@2026 |
+  | tutor@mtc.ac.ug | Joelm@2026 |
+  | tutor1@mtc.ac.ug | Tutor@2026 |
+  | student1@mtc.ac.ug | Default@2026 |
+  | student2@mtc.ac.ug | Default@2027 |
+  | student3@mtc.ac.ug | Default@2028 |
+  | student4@mtc.ac.ug | Default@2029 |
+  Do NOT use student5@ (reserved for the live demo); for the admission and email tests use TEST_STUDENT_EMAIL (email steps BLOCKED if missing).
 - Playwright, several browser contexts at once (admin plus the role that continues each chain), video 'on', trace 'on', one worker. Tests in e2e/real/admin/, artifacts in test-results/real/. Prefix everything you create with "RT-".
 - For every step record: expected, actual, URL, page title, screenshot file, console errors, failed network requests (4xx or 5xx), time in ms, result.
 
