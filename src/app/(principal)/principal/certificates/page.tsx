@@ -65,7 +65,7 @@ export default async function PrincipalCertificatesPage({ searchParams }: Props)
               id: true,
               title: true,
               courseId: true,
-              passMark: true,
+              passPercent: true,
             },
           },
         },
@@ -131,7 +131,7 @@ export default async function PrincipalCertificatesPage({ searchParams }: Props)
       const passedExams = courseExamAttempts.filter((a) => {
         if (!a.score || !a.maxScore || a.maxScore === 0) return false;
         const percentage = (a.score / a.maxScore) * 100;
-        return percentage >= (a.exam.passMark || 50);
+        return percentage >= (a.exam.passPercent || 60);
       });
       // We'll use the _count from the course include, but that doesn't exist
       // So let's just check if they passed at least 1 exam (simplified for now)

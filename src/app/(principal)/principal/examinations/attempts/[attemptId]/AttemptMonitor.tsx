@@ -119,8 +119,8 @@ export default function AttemptMonitor({ attempt, timeRemaining: initialTimeRema
         return <span className="badge badge-danger">🔴 IN PROGRESS</span>;
       case "SUBMITTED":
         return <span className="badge badge-success">✅ SUBMITTED</span>;
-      case "SCORED":
-        return <span className="badge badge-info">📊 SCORED</span>;
+      case "MARKED":
+        return <span className="badge badge-info">📊 MARKED</span>;
       default:
         return <span className="badge badge-secondary">{attempt.status}</span>;
     }

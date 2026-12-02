@@ -8,7 +8,6 @@ interface Props {
 
 const ROLE_OPTIONS: Array<{ value: string; label: string }> = [
   { value: "INSTRUCTOR", label: "Instructor / Teaching Staff" },
-  { value: "ACADEMIC_REGISTRAR", label: "Academic Registrar" },
   { value: "PRINCIPAL", label: "Principal" },
   { value: "SYSTEM_IT", label: "IT Admin" },
 ];
@@ -208,7 +207,7 @@ export default function InviteStaffForm({ courses, roleLabels }: Props) {
               value={csvText}
               onChange={(e) => setCsvText(e.target.value)}
               placeholder={
-                "grace@example.com,INSTRUCTOR\nsamuel@example.com,ACADEMIC_REGISTRAR"
+                "grace@example.com,INSTRUCTOR\nsamuel@example.com,SYSTEM_IT"
               }
             />
           </div>

@@ -58,7 +58,6 @@ const ACCOUNTS: Account[] = [
   { role: "DIRECTOR", email: "director@mtc.ac.ug", home: "/director", forbidden: "/dashboard" },
   { role: "PRINCIPAL", email: "principal@mtc.ac.ug", home: "/principal", forbidden: "/director" },
   { role: "ADMIN", email: "admin@mtc.ac.ug", home: "/admin", forbidden: "/director" },
-  { role: "ACADEMIC_REGISTRAR", email: "registrar@mtc.ac.ug", home: "/registrar", forbidden: "/dashboard" },
   { role: "INSTRUCTOR", email: "tutor@mtc.ac.ug", home: "/tutor", forbidden: "/director" },
   { role: "SYSTEM_IT", email: "itadmin@mtc.ac.ug", home: "/system", forbidden: "/dashboard" },
   { role: "STUDENT", email: "student.full@example.com", home: "/dashboard", forbidden: "/director" },

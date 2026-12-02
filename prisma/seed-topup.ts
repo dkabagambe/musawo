@@ -904,7 +904,7 @@ async function main() {
       { actorId: director.id, action: AuditAction.APPROVAL_APPROVED, entityType: "ApprovalRequest", entityId: "demo-ap-1", metadata: JSON.stringify({ decision: "APPROVED", type: "ADMISSION" }), createdAt: daysAgo(2) },
       { actorId: director.id, action: AuditAction.APPROVAL_APPROVED, entityType: "ApprovalRequest", entityId: "demo-ap-2", metadata: JSON.stringify({ decision: "REJECTED", type: "REFUND", comment: "Does not meet refund criteria" }), createdAt: daysAgo(1) },
       { actorId: schoolAdmin.id, action: AuditAction.ROLE_CHANGED, entityType: "User", entityId: tutor.id, metadata: JSON.stringify({ role: "INSTRUCTOR", assignedBy: "ADMIN" }), createdAt: daysAgo(30) },
-      { actorId: principal.id, action: AuditAction.SETTINGS_CHANGED, entityType: "SiteSetting", entityId: "feature.ACADEMIC_REGISTRAR_ACTIVE", metadata: JSON.stringify({ from: "false", to: "false" }), createdAt: daysAgo(10) },
+      { actorId: principal.id, action: AuditAction.SETTINGS_CHANGED, entityType: "SiteSetting", entityId: "policy.paymentPhase1Percent", metadata: JSON.stringify({ from: "40", to: "50" }), createdAt: daysAgo(10) },
     ];
 
     for (const e of auditEntries) {

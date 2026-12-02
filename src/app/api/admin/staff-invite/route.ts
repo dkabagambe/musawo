@@ -15,7 +15,6 @@ import { can } from "@/lib/rbac";
 const INVITABLE_ROLES: UserRole[] = [
   "ADMIN",
   "PRINCIPAL",
-  "ACADEMIC_REGISTRAR",
   "INSTRUCTOR",
   "SYSTEM_IT",
 ];
@@ -25,7 +24,6 @@ const InviteSchema = z.object({
   role: z.enum([
     "ADMIN",
     "PRINCIPAL",
-    "ACADEMIC_REGISTRAR",
     "INSTRUCTOR",
     "SYSTEM_IT",
   ] as [string, ...string[]]),

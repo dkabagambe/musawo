@@ -28,7 +28,6 @@ export default async function DirectorStaffPage() {
   const ROLE_COLORS: Record<string, string> = {
     DIRECTOR:           "badge-danger",
     SYSTEM_IT:         "badge-warning",
-    ACADEMIC_REGISTRAR: "badge-info",
     INSTRUCTOR:        "badge-success",
     ADMIN:             "badge-info",
     PRINCIPAL:         "badge-info",

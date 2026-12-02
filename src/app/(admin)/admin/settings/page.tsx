@@ -48,7 +48,6 @@ export default async function SettingsPage() {
         "role.label.DIRECTOR",
         "role.label.PRINCIPAL",
         "role.label.ADMIN",
-        "role.label.ACADEMIC_REGISTRAR",
         "role.label.INSTRUCTOR",
         "role.label.STUDENT",
         "role.label.SYSTEM_IT",

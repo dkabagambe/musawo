@@ -1,7 +1,7 @@
 /**
  * POST /api/grades/change-request
  *
- * An INSTRUCTOR or ACADEMIC_REGISTRAR requests a change to a released grade.
+ * An INSTRUCTOR requests a change to a released grade.
  * Creates an ApprovalRequest of type MARKS_CHANGE.
  * The PRINCIPAL (or delegated DEPUTY_PRINCIPAL) approves via PATCH /api/approvals/[id].
  *

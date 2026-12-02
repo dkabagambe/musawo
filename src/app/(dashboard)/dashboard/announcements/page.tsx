@@ -62,7 +62,7 @@ export default async function AnnouncementsPage() {
 
   const ROLE_LABEL: Record<string, string> = {
     DIRECTOR: "Director", PRINCIPAL: "Principal", ADMIN: "Admin",
-    ACADEMIC_REGISTRAR: "Registrar", INSTRUCTOR: "Instructor",
+    INSTRUCTOR: "Instructor",
     STUDENT: "Student", SYSTEM_IT: "IT Admin",
   };
 

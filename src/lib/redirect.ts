@@ -49,8 +49,7 @@ export function getHomePathForRole(role: string | undefined | null): string {
     case "ADMIN_LEGACY":       return "/admin";
     case "TEACHING_ASSISTANT":
     case "TUTOR":              return "/tutor";
-    case "REGISTRAR":
-    case "ACADEMIC_REGISTRAR": return "/admin"; // Legacy registrar now maps to admin
+    case "REGISTRAR":          return "/admin"; // Legacy registrar now maps to admin
     default:                   return "/dashboard";
   }
 }

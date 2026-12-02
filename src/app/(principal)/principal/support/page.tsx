@@ -26,7 +26,7 @@ export default async function PrincipalSupportPage({ searchParams }: Props) {
     take: 100,
     include: {
       user: { select: { name: true, email: true } },
-      assignedUser: { select: { name: true } },
+      assignee: { select: { name: true } },
       replies: {
         orderBy: { createdAt: "asc" },
         include: {
@@ -70,7 +70,7 @@ export default async function PrincipalSupportPage({ searchParams }: Props) {
         <AllTicketsView tickets={allTickets.map((t) => ({
           ...t,
           createdAt: t.createdAt.toISOString(),
-          assignedTo: t.assignedUser ? { name: t.assignedUser.name } : null,
+          assignedTo: t.assignee ? { name: t.assignee.name } : null,
           replies: t.replies.map((r) => ({
             ...r,
             createdAt: r.createdAt.toISOString(),

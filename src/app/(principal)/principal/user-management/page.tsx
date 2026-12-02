@@ -16,7 +16,6 @@ const ROLE_LABELS: Record<string, string> = {
   DIRECTOR:            "Director",
   PRINCIPAL:           "Principal",
   ADMIN:               "Admin",
-  ACADEMIC_REGISTRAR:  "Academic Registrar",
   INSTRUCTOR:          "Instructor",
   STUDENT:             "Student",
   SYSTEM_IT:           "IT Admin",

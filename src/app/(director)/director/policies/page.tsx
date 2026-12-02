@@ -18,7 +18,6 @@ const POLICY_KEYS = [
   { key: "policy.mtnMomoMerchantCode",        label: "MTN MoMo merchant code", type: "text", default: "" },
   { key: "policy.airtelMoneyMerchantCode",    label: "Airtel Money merchant code", type: "text", default: "" },
   { key: "policy.storageRetentionDays",       label: "Storage retention (days, after intake ends)", type: "number", default: "120" },
-  { key: "feature.ACADEMIC_REGISTRAR_ACTIVE", label: "Academic Registrar portal active", type: "bool", default: "false" },
   { key: "approval.maxSuperAdminAccounts",    label: "Max Director accounts", type: "number", default: "2" },
 ] as const;
 

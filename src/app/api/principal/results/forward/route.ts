@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
       include: {
         course: { select: { title: true, courseCode: true } },
         attempts: {
-          where: { status: "SCORED" },
+          where: { status: "MARKED" },
           include: {
             user: { select: { name: true, studentNumber: true } },
           },

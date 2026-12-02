@@ -31,13 +31,6 @@ const DEMO_ACCOUNTS = [
     icon: "📋",
   },
   {
-    label: "Academic Registrar (dummy/inactive)",
-    email: "registrar@mtc.ac.ug",
-    role: "ACADEMIC_REGISTRAR",
-    landing: "/registrar",
-    icon: "🔒",
-  },
-  {
     label: "IT Admin (Daniel Kabagambe)",
     email: "itadmin@mtc.ac.ug",
     role: "SYSTEM_IT",

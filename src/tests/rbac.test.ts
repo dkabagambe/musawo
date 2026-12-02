@@ -341,7 +341,7 @@ describe("No removed role keys in RBAC or permission checks", () => {
 describe("Live class access", () => {
   it("only STUDENT accounts use the enrolled-student join permission", () => {
     expect(can("STUDENT", "classes.join")).toBe(true);
-    const staffRoles: UserRole[] = ["DIRECTOR", "PRINCIPAL", "ADMIN", "ACADEMIC_REGISTRAR", "INSTRUCTOR", "SYSTEM_IT"];
+    const staffRoles: UserRole[] = ["DIRECTOR", "PRINCIPAL", "ADMIN", "INSTRUCTOR", "SYSTEM_IT"];
     for (const role of staffRoles) {
       expect(can(role, "classes.join")).toBe(false);
     }

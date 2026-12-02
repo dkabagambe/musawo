@@ -54,7 +54,6 @@ export default async function ITSupportTicketPage({
     ADMIN: "Admin",
     PRINCIPAL: "Principal",
     DIRECTOR: "Director",
-    ACADEMIC_REGISTRAR: "Academic Registrar",
     SYSTEM_IT: "IT Admin",
   };
 

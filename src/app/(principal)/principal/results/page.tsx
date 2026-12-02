@@ -59,10 +59,10 @@ export default async function PrincipalResultsPage({ searchParams }: Props) {
     take: 50,
   });
 
-  // Fetch scored results (ready for publication)
+  // Fetch scored results (ready for publication) - Using MARKED status instead of SCORED
   const scoredResults = await db.examAttempt.findMany({
     where: {
-      status: "SCORED",
+      status: "MARKED",
       ...(courseId ? { exam: { courseId } } : {}),
     },
     include: {
