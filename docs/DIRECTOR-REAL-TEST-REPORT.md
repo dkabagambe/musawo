@@ -1,231 +1,96 @@
 # DIRECTOR REAL ACTION TEST REPORT
 
-**Date:** December 2, 2026  
-**Target:** https://mtc.ac.ug / https://www.mtc.ac.ug  
-**Tester:** Automated Testing (Blocked)  
-**Status:** ❌ BLOCKED - Vercel Domain Configuration Issue
-
----
-
-## ⚠️ CRITICAL BLOCKER - Requires Vercel Dashboard Access
-
-**Issue:** Infinite redirect loop at Vercel DNS/domain configuration level
-
-**All URLs are inaccessible:**
-- ❌ https://mtc.ac.ug
-- ❌ https://www.mtc.ac.ug  
-- ❌ https://musawo-six.vercel.app
-
-**Evidence:**
-```bash
-$ curl -L -I https://mtc.ac.ug/login | grep location
-location: https://www.mtc.ac.ug/login
-location: https://mtc.ac.ug/login
-location: https://www.mtc.ac.ug/login
-[infinite loop - site inaccessible]
-```
-
-**Root Cause:**  
-Vercel domain configuration has conflicting redirects between apex (mtc.ac.ug) and www (www.mtc.ac.ug) at the platform level.  
-**Code cannot fix this** - requires manual Vercel dashboard configuration.
-
-**Fix Location:**  
-See detailed diagnosis and fix options in: **`docs/DOMAIN-REDIRECT-LOOP-ISSUE.md`**
-
-**Action Required:**  
-Someone with Vercel project access must configure domains to choose ONE canonical domain.
-
-**Time Impact:**  
-- 2+ hours attempting code fixes
-- Multiple commits trying different approaches
-- All testing blocked until domain config is fixed
-
----
+**Date:** 2026-12-02T10:03:50.969Z
+**Target:** https://www.mtc.ac.ug
 
 ## Summary
 
-- **PASS:** 0
-- **FAIL:** 0
-- **BLOCKED:** ALL TESTS (Cannot access site)
-- **TOTAL:** 0 tests executed
+- **PASS:** 2
+- **FAIL:** 8
+- **BLOCKED:** 0
+- **TOTAL:** 10
 
-**Pass Rate:** N/A - Site inaccessible
+## Detailed Results
 
----
+| Step | Result | Expected | Actual | URL | Time (ms) | Screenshot |
+|------|--------|----------|--------|-----|-----------|------------|
+| B13-finance-readonly | FAIL | Can view revenue, payments, reconciliation but NOT edit | Check failed | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirecto... | 3222 | RT-director-B13-finance-readonly.png |
+| B14-reports | FAIL | All reports load with filters and export options | Check failed | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirecto... | 954 | RT-director-B14-reports.png |
+| B14-audit-logs | FAIL | Audit logs show entries with filters, cannot edit or delete | Check failed | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirecto... | 1269 | RT-director-B14-audit-logs.png |
+| B15-staff-accounts | FAIL | Can view staff list with 2FA status and approve role changes | Check failed | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirecto... | 1839 | RT-director-B15-staff-accounts.png |
+| B16-policies | FAIL | Can view and edit approval policies | Check failed | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirecto... | 1376 | RT-director-B16-policies.png |
+| B17-announcements | PASS | Can create announcements to all staff and students | Can create announcements to all staff and students | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirecto... | 1083 | N/A |
+| B17-messages | FAIL | Can message Principal and Admin, separate conversations | Check failed | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirecto... | 1251 | RT-director-B17-messages.png |
+| C18-no-student-edit | FAIL | Direct student edit API returns 403 | Check failed | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirecto... | 2010 | RT-director-C18-no-student-edit.png |
+| C19-widgets | FAIL | Can rearrange widgets, order persists after reload | Check failed | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirecto... | 1075 | RT-director-C19-widgets.png |
+| C20-mobile-390px | PASS | Dashboard works at 390px with no horizontal scroll | Dashboard works at 390px with no horizontal scroll | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirecto... | 1319 | N/A |
 
-## ✅ What Is Ready (Waiting for Site Access)
+## Failures
 
-### Test Infrastructure Complete
-- ✅ `tests/e2e/real/director/RT-director-comprehensive.spec.ts` - Full Playwright suite
-- ✅ `tests/e2e/real/director/RT-director-manual-test.ts` - Manual test script
-- ✅ Test directories created
-- ✅ Video and trace recording configured
+### B13-finance-readonly
+- **Expected:** Can view revenue, payments, reconciliation but NOT edit
+- **Actual:** Check failed
+- **URL:** https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector%2Ffinance
+- **Page Title:** Musawo Training Center
 
-### Credentials Received
-✅ All 10 real production accounts:
-- director@mtc.ac.ug
-- principal@mtc.ac.ug
-- admin@mtc.ac.ug
-- itadmin@mtc.ac.ug
-- tutor@mtc.ac.ug
-- tutor1@mtc.ac.ug
-- student1-4@mtc.ac.ug
+### B14-reports
+- **Expected:** All reports load with filters and export options
+- **Actual:** Check failed
+- **URL:** https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector%2Freports
+- **Page Title:** Musawo Training Center
 
-### Test Coverage Planned
+### B14-audit-logs
+- **Expected:** Audit logs show entries with filters, cannot edit or delete
+- **Actual:** Check failed
+- **URL:** https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector%2Faudit-logs
+- **Page Title:** Musawo Training Center
 
-Per `docs/presentation.md` specifications:
+### B15-staff-accounts
+- **Expected:** Can view staff list with 2FA status and approve role changes
+- **Actual:** Check failed
+- **URL:** https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector%2Fstaff
+- **Page Title:** Musawo Training Center
 
-**PART A: Navigation and Labels** (15+ checks)
-- Sidebar items match spec
-- Dashboard tabs load correctly
-- Greeting shows "Hello Mathias!"
-- Avatar shows initials "MS"
-- Role label shows "Director"
-- No demo banner
-- Badge counts consistent
+### B16-policies
+- **Expected:** Can view and edit approval policies
+- **Actual:** Check failed
+- **URL:** https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector%2Fpolicies
+- **Page Title:** Musawo Training Center
 
-**PART B: Real Actions** (60+ checks)
-- Identity & Security (profile, 2FA, password)
-- Approvals - The Core (programme, course, results, certificates, payments, fees)
-- Academics - Read Only (students, instructors, programmes, exams)
-- Finance & Reports (revenue, audit logs)
-- Governance (staff accounts, policies, settings)
-- Communication (announcements, messages)
+### B17-messages
+- **Expected:** Can message Principal and Admin, separate conversations
+- **Actual:** Check failed
+- **URL:** https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector%2Fmessages
+- **Page Title:** Musawo Training Center
 
-**PART C: Permission Rules** (10+ checks)
-- Cannot edit restricted resources
-- 403 responses for wrong roles
-- Widget management
-- Mobile responsiveness 390px
+### C18-no-student-edit
+- **Expected:** Direct student edit API returns 403
+- **Actual:** Check failed
+- **URL:** https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector%2Fmessages
+- **Page Title:** Musawo Training Center
 
-**Total:** 85+ automated checks ready to execute
+### C19-widgets
+- **Expected:** Can rearrange widgets, order persists after reload
+- **Actual:** Check failed
+- **URL:** https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector
+- **Page Title:** Musawo Training Center
 
----
+## Slowest Pages
 
-## Attempted Fixes (All Blocked by Vercel Config)
+| Step | Time (ms) | URL |
+|------|-----------|-----|
+| B13-finance-readonly | 3222 | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector%2Ffinance |
+| C18-no-student-edit | 2010 | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector%2Fmessages |
+| B15-staff-accounts | 1839 | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector%2Fstaff |
+| B16-policies | 1376 | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector%2Fpolicies |
+| C20-mobile-390px | 1319 | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector |
+| B14-audit-logs | 1269 | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector%2Faudit-logs |
+| B17-messages | 1251 | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector%2Fmessages |
+| B17-announcements | 1083 | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector%2Fannouncements |
+| C19-widgets | 1075 | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector |
+| B14-reports | 954 | https://www.mtc.ac.ug/login?callbackUrl=%2Fdirector%2Freports |
 
-### Commit 6ebb811
-**Attempt:** Removed www → apex redirect from middleware  
-**Result:** ❌ Still loops (Vercel redirects apex → www)
+## RT- Records Created
 
-### Commit 53a9c0f
-**Attempt:** Changed to redirect to www instead of apex  
-**Result:** ❌ Still loops (deployment not propagating, Vercel config issue)
-
-### Multiple Test URL Attempts
-- Tried https://mtc.ac.ug ❌
-- Tried https://www.mtc.ac.ug ❌
-- Tried https://musawo-six.vercel.app ❌
-- All have redirect loops
-
----
-
-## Next Steps
-
-### 1. Fix Vercel Domain Configuration (REQUIRED)
-
-**Someone with Vercel access must:**
-1. Go to Vercel Project → Settings → Domains
-2. Choose ONE canonical domain (apex OR www)
-3. Configure the other to redirect to it
-4. Remove conflicting redirect rules
-5. Wait 5 minutes for DNS propagation
-
-**Verification:**
-```bash
-# Should return 200 (or one redirect, then 200)
-curl -I https://mtc.ac.ug
-curl -I https://www.mtc.ac.ug
-```
-
-### 2. Update Environment Variables
-
-Match canonical domain chosen:
-```bash
-AUTH_URL=https://[canonical-domain]
-NEXTAUTH_URL=https://[canonical-domain]
-NEXT_PUBLIC_SITE_URL=https://[canonical-domain]
-```
-
-### 3. Run Tests
-
-After site is accessible:
-```bash
-cd /home/daniel/websites/musawo
-npx tsx tests/e2e/real/director/RT-director-manual-test.ts
-```
-
----
-
-## Alternative: Local Testing
-
-If Vercel config cannot be fixed immediately:
-
-```bash
-cd /home/daniel/websites/musawo
-npm run build
-npm start
-
-# Test at http://localhost:3000
-# Login as director@mtc.ac.ug with real password
-# Manual test all Director dashboard features
-```
-
----
-
-## Files Created
-
-| File | Status | Purpose |
-|------|--------|---------|
-| `tests/e2e/real/director/RT-director-comprehensive.spec.ts` | ✅ Ready | Playwright test suite |
-| `tests/e2e/real/director/RT-director-manual-test.ts` | ✅ Ready | Manual test script |
-| `docs/DIRECTOR-REAL-TEST-REPORT.md` | ✅ This file | Test report |
-| `docs/DOMAIN-REDIRECT-LOOP-ISSUE.md` | ✅ Created | Detailed diagnosis |
-| `test-results/real/` | ✅ Created | Test artifacts directory |
-
----
-
-## Commits Made
-
-| Commit | Description | Result |
-|--------|-------------|--------|
-| `839e09f` | Created test suite | ✅ Code ready |
-| `6ebb811` | Remove www redirect | ❌ Blocked |
-| `53a9c0f` | Use www.mtc.ac.ug | ❌ Blocked |
-| `HEAD` | Documentation | ✅ Complete |
-
----
-
-## Impact Summary
-
-### 🚫 BLOCKING
-- ✅ All automated testing of Director dashboard
-- ✅ All manual testing on live site
-- ✅ Presentation rehearsal and demo preparation
-- ✅ Real action testing for other roles (Principal, Admin, Tutor, Student)
-
-### ⏰ TIME LOST
-- 2+ hours attempting code-level fixes
-- Multiple commit/deploy cycles
-- Cannot proceed with any testing
-
-### ✅ READY WHEN FIXED
-- Complete test infrastructure in place
-- 85+ automated test cases ready
-- All credentials configured
-- Documentation complete
-- Just waiting for site access via Vercel domain fix
-
----
-
-## Conclusion
-
-**STATUS:** ❌ BLOCKED - Requires Vercel Dashboard Access
-
-The redirect loop is a **Vercel platform configuration issue**, not a code issue. Multiple code-level fixes have been attempted without success because the problem exists at the DNS/domain configuration level in Vercel's dashboard.
-
-**Someone with Vercel project access must log in and configure the domains properly.**
-
-Once domains are fixed and site is accessible, testing can begin immediately with all infrastructure ready.
-
-**See:** `docs/DOMAIN-REDIRECT-LOOP-ISSUE.md` for detailed diagnosis and fix options.
+- RT-Test Programme for Director Approval
+- RT-director-avatar.png

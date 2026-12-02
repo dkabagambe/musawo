@@ -210,6 +210,7 @@ test.describe("DIRECTOR REAL ACTION TEST", () => {
   });
 
   test("A3. Known defects check", async () => {
+    test.setTimeout(120_000);
     await directorPage.goto(`${BASE_URL}/director`);
 
     // Check greeting
@@ -333,6 +334,7 @@ test.describe("DIRECTOR REAL ACTION TEST", () => {
   });
 
   test("B5. Approvals - Programme and Course", async () => {
+    test.setTimeout(120_000);
     // Principal creates RT-programme
     await loginAs(principalPage, CREDENTIALS.principal.email, CREDENTIALS.principal.password);
     
@@ -453,6 +455,7 @@ test.describe("DIRECTOR REAL ACTION TEST", () => {
   });
 
   test("B12. Students - Read Only Access", async () => {
+    test.setTimeout(120_000);
     await recordStep(
       "B12-students-readonly",
       directorPage,

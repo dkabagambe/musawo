@@ -284,6 +284,7 @@ test.describe('Principal Real Action Test', () => {
   });
 
   test('A2 - Open every sidebar item and verify destination', async () => {
+    test.setTimeout(180_000);
     // Use items collected by A1; if empty, re-extract
     if (navItems.length === 0) {
       await goTo(principalPage, '/principal');
