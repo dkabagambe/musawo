@@ -127,8 +127,8 @@ export default auth(function middleware(req: NextRequest) {
   const { pathname, hostname } = req.nextUrl;
 
   // ─── Domain redirects ──────────────────────────────────────────────────────
-  // Redirect deployment URLs to production domain only.
-  // Let both apex and www work to avoid redirect loops.
+  // Redirect deployment URLs to production domain.
+  // Use www.mtc.ac.ug to match Vercel domain configuration.
   if (
     hostname &&
     (hostname.endsWith(".vercel.app") ||
@@ -136,7 +136,7 @@ export default auth(function middleware(req: NextRequest) {
   ) {
     const url = req.nextUrl.clone();
     url.protocol = "https:";
-    url.hostname = "mtc.ac.ug";
+    url.hostname = "www.mtc.ac.ug";
     url.port = "";
     return NextResponse.redirect(url, { status: 301 });
   }

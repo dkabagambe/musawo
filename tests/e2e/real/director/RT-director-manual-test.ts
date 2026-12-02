@@ -7,7 +7,7 @@ import { chromium, Page } from "playwright";
 import * as fs from "fs";
 import * as path from "path";
 
-const BASE_URL = "https://mtc.ac.ug";
+const BASE_URL = "https://www.mtc.ac.ug";
 const CREDENTIALS = {
   director: { email: "director@mtc.ac.ug", password: "Director@2026" },
   principal: { email: "principal@mtc.ac.ug", password: "Principal@2026" },
