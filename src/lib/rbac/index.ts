@@ -198,6 +198,10 @@ export type Permission =
   | "support.submit"            // every role can submit
   | "support.manage"            // SYSTEM_IT manages/replies
 
+  // Forum
+  | "forum.moderate"            // Principal moderates discussion forums
+  | "forum.post"                // Students and instructors can post
+
   // Equipment
   | "equipment.manage"          // Admin manages; Principal approves
 
@@ -306,6 +310,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     // Support
     "support.submit",
     "support.view",
+    // Forum
+    "forum.moderate",
     // Graduands
     "graduands.prepare",
     "transcripts.generate",
@@ -391,6 +397,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     // Support
     "support.submit",
     "support.view",
+    // Forum
+    "forum.moderate",
     // Equipment (Principal approves equipment requests)
     "equipment.manage",
     // Venues and timetable
@@ -479,6 +487,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "policies.view",
     // Support
     "support.submit",
+    // Forum
+    "forum.moderate",
     // User management
     "invites.resend",
     "password_reset.send",
@@ -512,6 +522,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "policies.view",
     "support.submit",
     "marks.change.request",
+    "forum.moderate",  // Instructors can moderate their own course forums
+    "forum.post",
   ],
 
   // ── STUDENT: own learning only ─────────────────────────────────────────────
@@ -528,6 +540,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "transcripts.view",
     "policies.view",
     "attendance.view",
+    "forum.post",
   ],
 
   // ── SYSTEM_IT: technical only, no student or finance data ─────────────────
