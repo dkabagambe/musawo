@@ -1426,7 +1426,7 @@ async function GraduandListBody({ fullPageHref }: WidgetBodyProps) {
         </ListRow>
       ))}
       {enrolments.length > visible.length && (
-        <ViewMoreLink href={href}>
+        <ViewMoreLink href={listHref}>
           View {enrolments.length - visible.length} more
         </ViewMoreLink>
       )}
