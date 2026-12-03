@@ -25,7 +25,16 @@ export default async function MyProgrammesPage() {
           blocks: {
             select: {
               id: true,
-              lessons: { select: { id: true, completedAt: true }, where: { isFree: false } },
+              lessons: {
+                select: {
+                  id: true,
+                  progress: {
+                    select: { completedAt: true },
+                    where: { userId: session.user.id },
+                  },
+                },
+                where: { isFree: false },
+              },
             },
           },
         },
@@ -63,7 +72,7 @@ export default async function MyProgrammesPage() {
             // Calculate overall progress: completed lessons / total lessons
             const totalLessons = e.course.blocks.reduce((sum, block) => sum + block.lessons.length, 0);
             const completedLessons = e.course.blocks.reduce(
-              (sum, block) => sum + block.lessons.filter((l) => l.completedAt).length,
+              (sum, block) => sum + block.lessons.filter((l) => l.progress.length > 0 && l.progress[0].completedAt).length,
               0
             );
             const progressPercent = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
