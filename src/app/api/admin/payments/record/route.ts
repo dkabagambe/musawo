@@ -9,7 +9,7 @@ import { auth } from "@/lib/auth/server";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import { z } from "zod";
-import { logAudit } from "@/lib/audit";
+import { audit } from "@/lib/audit";
 
 const recordPaymentSchema = z.object({
   studentId: z.string().cuid(),
@@ -138,12 +138,12 @@ export async function POST(request: NextRequest) {
     });
 
     // Audit log
-    await logAudit({
-      userId: session.user.id,
+    await audit({
+      actorId: session.user.id,
       action: "PAYMENT_CONFIRMED",
       entityType: "PAYMENT",
       entityId: payment.id,
-      details: {
+      metadata: {
         studentId: enrolment.userId,
         studentName: enrolment.user.name,
         course: enrolment.course.title,

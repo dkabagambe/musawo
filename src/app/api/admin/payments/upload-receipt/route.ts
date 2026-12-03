@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
       action: "STUDENT_DOCUMENT_UPLOADED",
       entityType: "PAYMENT_RECEIPT",
       entityId: receiptId,
-      details: {
+      metadata: {
         filename: file.name,
         fileSize: file.size,
         fileType: file.type,
