@@ -29,8 +29,7 @@ export default async function RecordPaymentPage({ searchParams }: Props) {
   const students = await db.user.findMany({
     where: {
       role: "STUDENT",
-      status: { in: ["ACTIVE", "PENDING_ACCEPTANCE"] },
-      enrolments: { some: {} },
+      status: { in: ["ACTIVE", "PENDING_ACCEPTANCE", "PENDING_VERIFICATION"] },
     },
     select: {
       id: true,

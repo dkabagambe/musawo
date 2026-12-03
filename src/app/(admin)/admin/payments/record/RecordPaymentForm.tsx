@@ -188,7 +188,7 @@ export default function RecordPaymentForm({ students, selectedStudent }: Props) 
 
       {selectedStudentData && selectedStudentData.enrolments.length === 0 && (
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800">
-          This student has no active enrolments.
+          ⚠️ This student has no active enrolments. Please enroll them in a course first before recording a payment.
         </div>
       )}
 
