@@ -11,7 +11,6 @@ function pctToUnlockedBlockOrder(pct: number): number {
   if (pct >= 100) return 9999;
   if (pct >= 75)  return 3;
   if (pct >= 50)  return 2;
-  if (pct >= 25)  return 1;
   return 0;
 }
 
@@ -262,7 +261,7 @@ export async function reverseVerifiedPayment(
   let newStatus: string;
   if (newPct >= 100) {
     newStatus = "ACTIVE";
-  } else if (newPct >= 25) {
+  } else if (newPct >= 50) {
     newStatus = "PARTIALLY_PAID";
   } else {
     newStatus = "PENDING_PAYMENT";

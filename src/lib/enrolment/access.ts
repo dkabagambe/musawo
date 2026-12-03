@@ -392,7 +392,7 @@ export function getStepperState(
   return {
     registered:  "done",
     paid:        pct > 0 ? "done" : "active",
-    learning:    pct >= 25 && hasCompletedLessons ? "done" : pct >= 25 ? "active" : "locked",
+    learning:    pct >= 50 && hasCompletedLessons ? "done" : pct >= 50 ? "active" : "locked",
     exams:       hasPassedExam ? "done" : pct >= 50 ? "active" : "locked",
     certificate: hasCertificate ? "done" : enrolment?.status === "COMPLETED" ? "active" : "locked",
   };
