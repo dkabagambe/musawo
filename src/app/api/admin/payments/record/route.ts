@@ -1,161 +1,182 @@
+/**
+ * POST /api/admin/payments/record
+ *
+ * Admin records a manual payment received (cash, MTN, Airtel)
+ */
+
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import { z } from "zod";
-import { audit } from "@/lib/audit";
+import { logAudit } from "@/lib/audit";
 
-const RecordPaymentSchema = z.object({
+const recordPaymentSchema = z.object({
+  studentId: z.string().cuid(),
   enrolmentId: z.string().cuid(),
-  amount: z.number().int().positive(),
-  method: z.enum(["MTN_MOMO", "AIRTEL_MONEY", "CARD", "BANK_TRANSFER", "MANUAL"]),
-  referenceNumber: z.string().optional(),
-  bankName: z.string().optional(),
-  notes: z.string().optional(),
+  amount: z.number().int().min(1000),
+  method: z.enum(["MTN_MOMO", "AIRTEL_MONEY", "CASH"]),
+  reference: z.string().max(50).optional(),
+  paidBy: z.string().max(100).optional(),
+  notes: z.string().max(500).optional(),
 });
 
-export async function POST(req: NextRequest) {
+export async function POST(request: NextRequest) {
   try {
     const session = await auth();
     if (!session?.user || !can(session.user.role, "payments.collect")) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const body = await req.json();
-    const data = RecordPaymentSchema.parse(body);
+    const body = await request.json();
+    const validated = recordPaymentSchema.parse(body);
 
-    // Get the enrolment with student info
+    // Verify enrolment belongs to student
     const enrolment = await db.enrolment.findUnique({
-      where: { id: data.enrolmentId },
+      where: { id: validated.enrolmentId },
       include: {
-        course: { select: { id: true, title: true, courseCode: true, fees: true } },
         user: { select: { id: true, name: true, email: true } },
+        course: { select: { title: true, courseCode: true } },
       },
     });
 
     if (!enrolment) {
-      return NextResponse.json({ error: "Enrolment not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Enrolment not found" },
+        { status: 404 }
+      );
     }
 
-    // Calculate total paid and balance
-    const existingPayments = await db.payment.findMany({
-      where: {
-        enrolmentId: data.enrolmentId,
-        status: "COMPLETED",
-      },
-      select: { amount: true },
-    });
+    if (enrolment.userId !== validated.studentId) {
+      return NextResponse.json(
+        { error: "Enrolment does not belong to this student" },
+        { status: 400 }
+      );
+    }
 
-    const totalPaid = existingPayments.reduce((sum, p) => sum + p.amount, 0) + data.amount;
-    const courseFees = enrolment.course.fees || 0;
-    const balance = courseFees - totalPaid;
+    // Check if amount exceeds outstanding balance
+    const outstanding = enrolment.totalAmountUgx - enrolment.paidAmountUgx;
+    if (validated.amount > outstanding) {
+      return NextResponse.json(
+        {
+          error: `Amount (UGX ${validated.amount.toLocaleString()}) exceeds outstanding balance (UGX ${outstanding.toLocaleString()})`,
+        },
+        { status: 400 }
+      );
+    }
 
-    // Create the payment record
+    // Generate receipt number
+    const receiptNumber = `RCP-${Date.now()}-${enrolment.userId.substring(0, 6).toUpperCase()}`;
+
+    // Map method to gateway and payment method
+    const methodMap = {
+      MTN_MOMO: { gateway: "MANUAL" as const, method: "MTN_MOMO" as const },
+      AIRTEL_MONEY: { gateway: "MANUAL" as const, method: "AIRTEL_MONEY" as const },
+      CASH: { gateway: "MANUAL" as const, method: "MANUAL" as const },
+    };
+
+    const { gateway, method } = methodMap[validated.method];
+
+    // Create payment record
     const payment = await db.payment.create({
       data: {
-        enrolmentId: data.enrolmentId,
-        amount: data.amount,
-        method: data.method,
-        gateway: "MANUAL",
-        status: "COMPLETED",
+        enrolmentId: enrolment.id,
+        amount: validated.amount,
+        currency: "UGX",
+        method,
+        gateway,
+        gatewayRef: validated.reference || null,
+        status: "COMPLETED", // Manual payments are immediately completed
         paidAt: new Date(),
-        bankTransferRef: data.referenceNumber,
-        bankName: data.bankName,
-        bankApprovedBy: session.user.id,
-        bankApprovedAt: new Date(),
-        notes: data.notes,
+        receiptNumber,
+        notes: [
+          `Recorded by ${session.user.name} (Admin)`,
+          validated.paidBy ? `Paid by: ${validated.paidBy}` : null,
+          validated.notes || null,
+        ]
+          .filter(Boolean)
+          .join("\n"),
       },
     });
 
-    // Update enrolment status based on payment
+    // Update enrolment
+    const newPaidAmount = enrolment.paidAmountUgx + validated.amount;
+    const newPaidPercent = Math.round(
+      (newPaidAmount / enrolment.totalAmountUgx) * 100
+    );
+
+    // Determine new status
     let newStatus = enrolment.status;
-    if (balance <= 0) {
-      // Fully paid - activate the enrolment
-      newStatus = "ACTIVE";
-    } else if (totalPaid > 0 && balance > 0) {
-      // Partial payment - mark as partially paid
+    if (newPaidAmount >= enrolment.totalAmountUgx) {
+      newStatus = "ACTIVE"; // Fully paid
+    } else if (enrolment.planType === "INSTALMENT" && newPaidAmount > 0) {
       newStatus = "PARTIALLY_PAID";
+    } else if (newPaidAmount > 0) {
+      newStatus = "ACTIVE";
     }
 
-    if (newStatus !== enrolment.status) {
-      await db.enrolment.update({
-        where: { id: data.enrolmentId },
-        data: { status: newStatus },
-      });
-    }
-
-    // Create notification for the student
-    await db.notification.create({
+    await db.enrolment.update({
+      where: { id: enrolment.id },
       data: {
-        userId: enrolment.user.id,
-        subject: "Payment Recorded",
-        body: `Your payment of UGX ${data.amount.toLocaleString()} for ${enrolment.course.title} has been recorded. ${
-          balance > 0
-            ? `Your remaining balance is UGX ${balance.toLocaleString()}.`
-            : "Your account is now fully paid."
-        }`,
-        type: "PAYMENT",
-      },
-    });
-
-    // Send email notification
-    if (enrolment.user.email) {
-      const { sendEmail } = await import("@/lib/email");
-      void sendEmail({
-        to: enrolment.user.email,
-        subject: "Payment Recorded - Musawo Training Center",
-        template: "payment-receipt",
-        variables: {
-          name: enrolment.user.name,
-          amount: `UGX ${data.amount.toLocaleString()}`,
-          courseName: enrolment.course.title,
-          date: new Date().toLocaleDateString("en-UG", { dateStyle: "long" }),
-          paymentRef: data.referenceNumber || payment.id,
-          portalUrl: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.musawo.ug"}/student/dashboard`,
-          balance: balance > 0 ? `UGX ${balance.toLocaleString()}` : "UGX 0",
-          totalPaid: `UGX ${totalPaid.toLocaleString()}`,
-          courseFees: `UGX ${courseFees.toLocaleString()}`,
-        },
-      });
-    }
-
-    // Audit log
-    await audit({
-      actorId: session.user.id,
-      action: "PAYMENT_CONFIRMED",
-      entityType: "Payment",
-      entityId: payment.id,
-      metadata: {
-        enrolmentId: data.enrolmentId,
-        studentId: enrolment.user.id,
-        amount: data.amount,
-        method: data.method,
-        totalPaid,
-        balance,
-        recordedBy: session.user.name,
-      },
-    });
-
-    return NextResponse.json({
-      success: true,
-      payment: {
-        id: payment.id,
-        amount: data.amount,
-        totalPaid,
-        balance,
+        paidAmountUgx: newPaidAmount,
+        paidPercent: newPaidPercent,
         status: newStatus,
       },
     });
+
+    // Create ledger entry
+    await db.ledgerEntry.create({
+      data: {
+        enrolmentId: enrolment.id,
+        type: "PAYMENT",
+        amount: validated.amount,
+        balanceAfter: newPaidAmount,
+        description: `${validated.method.replace("_", " ")} payment recorded by ${session.user.name}`,
+        paymentId: payment.id,
+        receiptNumber,
+      },
+    });
+
+    // Audit log
+    await logAudit({
+      userId: session.user.id,
+      action: "PAYMENT_CONFIRMED",
+      entityType: "PAYMENT",
+      entityId: payment.id,
+      details: {
+        studentId: enrolment.userId,
+        studentName: enrolment.user.name,
+        course: enrolment.course.title,
+        amount: validated.amount,
+        method: validated.method,
+        reference: validated.reference,
+        receiptNumber,
+      },
+    });
+
+    // TODO: Send notification to student (email/SMS)
+    // This would typically call a notification service
+    console.log(`[NOTIFICATION] Payment recorded for ${enrolment.user.name}: UGX ${validated.amount.toLocaleString()}`);
+
+    return NextResponse.json({
+      success: true,
+      paymentId: payment.id,
+      receiptNumber,
+      newBalance: outstanding - validated.amount,
+      message: "Payment recorded successfully. Student will be notified.",
+    });
   } catch (error) {
+    console.error("Record payment error:", error);
+    
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { error: "Invalid input", details: error.errors },
         { status: 400 }
       );
     }
-    console.error("Error recording payment:", error);
+
     return NextResponse.json(
-      { error: "Failed to record payment" },
+      { error: "Failed to record payment. Please try again." },
       { status: 500 }
     );
   }

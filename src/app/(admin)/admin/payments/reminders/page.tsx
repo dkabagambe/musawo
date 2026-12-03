@@ -43,7 +43,6 @@ export default async function PaymentRemindersPage() {
           id: true,
           title: true,
           courseCode: true,
-          fees: true,
         },
       },
       intake: {
@@ -59,10 +58,6 @@ export default async function PaymentRemindersPage() {
         },
         orderBy: { number: "asc" },
       },
-      payments: {
-        where: { status: "COMPLETED" },
-        select: { amount: true },
-      },
     },
     orderBy: [
       { status: "desc" }, // OVERDUE first
@@ -73,14 +68,13 @@ export default async function PaymentRemindersPage() {
   // Calculate balances and filter
   const studentsWithBalance = overdueEnrolments
     .map((enrolment) => {
-      const totalPaid = enrolment.payments.reduce((sum, p) => sum + p.amount, 0);
-      const balance = (enrolment.course.fees || 0) - totalPaid;
+      const balance = enrolment.totalAmountUgx - enrolment.paidAmountUgx;
       
       if (balance <= 0 || enrolment.instalments.length === 0) return null;
 
       const firstOverdueInstalment = enrolment.instalments[0]!;
       const daysOverdue = Math.floor(
-        (now.getTime() - new Date(firstOverdueInstalment.dueDate).getTime()) / (1000 * 60 * 60 * 24)
+        (now.getTime() - new Date(firstOverdueInstalment.dueDate!).getTime()) / (1000 * 60 * 60 * 24)
       );
 
       return {

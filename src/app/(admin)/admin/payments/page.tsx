@@ -20,8 +20,8 @@ interface Props {
 
 export default async function AdminPaymentsPage({ searchParams }: Props) {
   const session = await auth();
-  // Admin has VIEW-ONLY access to payments - no edit, verify, or delete
-  if (!session?.user || !can(session.user.role, "finance.view"))
+  // Admin can view payments and collect proof of payment
+  if (!session?.user || !can(session.user.role, "payments.view"))
     redirect("/403");
 
   const page = Math.max(1, Number(searchParams.page ?? 1));
@@ -69,10 +69,19 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
           <h1 className="text-2xl font-bold">Payments</h1>
           <div className="flex gap-2">
             <Link
-              href="/admin/payments/proofs"
-              className="btn-primary text-sm no-underline"
+              href="/admin/payments/record"
+              className="btn-primary text-sm no-underline inline-flex items-center gap-2"
             >
-              Submit Payment Proof
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              Record Payment
+            </Link>
+            <Link
+              href="/admin/payments/proofs"
+              className="btn-secondary text-sm no-underline"
+            >
+              Submit Bank Proof
             </Link>
             <a
               href="/api/admin/payments/export"
@@ -84,10 +93,10 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
           </div>
         </div>
         <p className="text-sm text-gray-500">
-          View-only access to payment records. Submit payment proofs for approval.
+          Record manual payments or submit bank transfer proofs for approval.
         </p>
-        <div className="mt-2 px-3 py-2 bg-warning/10 border border-warning/30 rounded-xl text-sm text-gray-700">
-          <strong>Note:</strong> Admin cannot edit, verify, or delete payments. All proof submissions go through Principal and Director approval.
+        <div className="mt-2 px-3 py-2 bg-blue-50 border border-blue-200 rounded-xl text-sm text-gray-700">
+          <strong>💰 Record Payment:</strong> Click "Record Payment" to immediately record cash or mobile money payments received from students.
         </div>
       </div>
 

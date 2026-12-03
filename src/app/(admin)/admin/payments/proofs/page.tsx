@@ -15,7 +15,7 @@ interface Props {
 export default async function AdminPaymentProofsPage({ searchParams }: Props) {
   const session = await auth();
   if (!session?.user) redirect("/login");
-  if (!can(session.user.role, "finance.proof.collect")) redirect("/403");
+  if (!can(session.user.role, "payments.collect")) redirect("/403");
 
   const tab = searchParams.tab ?? "submit";
 
@@ -26,9 +26,15 @@ export default async function AdminPaymentProofsPage({ searchParams }: Props) {
     take: 200,
     include: {
       enrolments: {
-        where: { status: "ACTIVE" },
+        where: { status: { in: ["PENDING_PAYMENT", "ACTIVE", "PARTIALLY_PAID"] } },
         include: {
-          course: { select: { id: true, title: true, fee: true } },
+          course: { select: { id: true, title: true } },
+        },
+        select: {
+          id: true,
+          totalAmountUgx: true,
+          paidAmountUgx: true,
+          course: { select: { id: true, title: true } },
         },
       },
     },
@@ -97,12 +103,13 @@ export default async function AdminPaymentProofsPage({ searchParams }: Props) {
             students={students.map((s) => ({
               id: s.id,
               name: s.name,
-              email: s.email,
+              email: s.email ?? "",
               enrolments: s.enrolments.map((e) => ({
                 id: e.id,
                 courseId: e.course.id,
                 courseTitle: e.course.title,
-                courseFee: e.course.fee,
+                courseFee: e.totalAmountUgx,
+                balance: e.totalAmountUgx - e.paidAmountUgx,
               })),
             }))}
           />
