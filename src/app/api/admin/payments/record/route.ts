@@ -17,7 +17,7 @@ const RecordPaymentSchema = z.object({
 export async function POST(req: NextRequest) {
   try {
     const session = await auth();
-    if (!session?.user || !can(session.user.role, "payments.edit")) {
+    if (!session?.user || !can(session.user.role, "payments.collect")) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -70,10 +70,10 @@ export async function POST(req: NextRequest) {
     // Update enrolment status based on payment
     let newStatus = enrolment.status;
     if (balance <= 0) {
-      // Fully paid
+      // Fully paid - activate the enrolment
       newStatus = "ACTIVE";
-    } else if (totalPaid > 0 && enrolment.status === "PENDING_PAYMENT") {
-      // Partial payment - activate if first payment
+    } else if (totalPaid > 0 && balance > 0) {
+      // Partial payment - mark as partially paid
       newStatus = "PARTIALLY_PAID";
     }
 
@@ -97,6 +97,27 @@ export async function POST(req: NextRequest) {
         type: "PAYMENT",
       },
     });
+
+    // Send email notification
+    if (enrolment.user.email) {
+      const { sendEmail } = await import("@/lib/email");
+      void sendEmail({
+        to: enrolment.user.email,
+        subject: "Payment Recorded - Musawo Training Center",
+        template: "payment-receipt",
+        variables: {
+          name: enrolment.user.name,
+          amount: `UGX ${data.amount.toLocaleString()}`,
+          courseName: enrolment.course.title,
+          date: new Date().toLocaleDateString("en-UG", { dateStyle: "long" }),
+          paymentRef: data.referenceNumber || payment.id,
+          portalUrl: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.musawo.ug"}/student/dashboard`,
+          balance: balance > 0 ? `UGX ${balance.toLocaleString()}` : "UGX 0",
+          totalPaid: `UGX ${totalPaid.toLocaleString()}`,
+          courseFees: `UGX ${courseFees.toLocaleString()}`,
+        },
+      });
+    }
 
     // Audit log
     await audit({

@@ -233,7 +233,7 @@ export default async function AdminStudentDetailPage({ params }: Props) {
                   )}
 
                   {/* Record Payment Button */}
-                  {can(session.user.role, "payments.edit") && balance > 0 && (
+                  {can(session.user.role, "payments.collect") && balance > 0 && (
                     <div className="pt-2">
                       <RecordPaymentForm
                         enrolmentId={enrolment.id}

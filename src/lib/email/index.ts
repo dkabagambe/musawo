@@ -116,12 +116,31 @@ function renderTemplate(
       <p><a href="{{reviewUrl}}" style="background:#0B6B5D;color:#fff;padding:10px 22px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600;">Review application</a></p>
     `,
     "payment-receipt": `
-      <h2>Payment received - {{courseName}}</h2>
+      <h2>Payment Received - {{courseName}}</h2>
       <p>Dear {{name}},</p>
       <p>We have received your payment of <strong>{{amount}}</strong> on {{date}}.</p>
-      <p>Reference: <strong>{{paymentRef}}</strong></p>
-      <p>You can now access your course. <a href="{{portalUrl}}">Go to your dashboard</a></p>
-      <p>We do not provide accommodation. Contact us at info@mtc.ac.ug or +256 709 184 468 if you have questions.</p>
+      <p><strong>Reference:</strong> {{paymentRef}}</p>
+      
+      <div style="background:#F3F4F6;border-radius:8px;padding:16px;margin:24px 0;">
+        <h3 style="margin-top:0;font-size:16px;color:#0B6B5D;">Payment Summary</h3>
+        <table style="width:100%;border-collapse:collapse;">
+          <tr>
+            <td style="padding:4px 0;color:#6B7280;">Course Fees:</td>
+            <td style="padding:4px 0;text-align:right;font-weight:600;">{{courseFees}}</td>
+          </tr>
+          <tr>
+            <td style="padding:4px 0;color:#6B7280;">Total Paid:</td>
+            <td style="padding:4px 0;text-align:right;font-weight:600;color:#059669;">{{totalPaid}}</td>
+          </tr>
+          <tr style="border-top:2px solid #D1D5DB;">
+            <td style="padding:8px 0 4px 0;color:#111827;font-weight:600;">Balance:</td>
+            <td style="padding:8px 0 4px 0;text-align:right;font-weight:700;font-size:18px;color:#DC2626;">{{balance}}</td>
+          </tr>
+        </table>
+      </div>
+      
+      <p>You can now access your course. <a href="{{portalUrl}}" style="background:#0B6B5D;color:#fff;padding:10px 22px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600;">Go to your dashboard</a></p>
+      <p style="font-size:14px;color:#6B7280;">We do not provide accommodation. Contact us at info@mtc.ac.ug or +256 709 184 468 if you have questions.</p>
     `,
     "class-reminder": `
       <h2>Reminder: Live class in {{timeUntil}}</h2>
