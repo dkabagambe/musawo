@@ -857,37 +857,20 @@ async function main() {
     console.log(`  ℹ  Practical sessions already seeded (${practicalCount})`);
   }
 
-  // ── Notifications top-up ──────────────────────────────────────
+  // ── Notifications ──────────────────────────────────────────────
+  // Notifications are now generated dynamically by the system based on actual events:
+  // - Payment confirmations (via payment API routes)
+  // - Exam results (via exam marking workflow)
+  // - Class reminders (via live class creation/updates)
+  // - Approval requests (via approval workflow)
+  // - Assignment submissions (via assignment API)
+  // - Announcements (via announcement creation)
+  // - Support ticket updates (via support API)
+  // 
+  // Hardcoded seed notifications have been removed to prevent fake/test data.
+  // All notifications in the system are now real, event-driven data.
   const notifCount = await prisma.notification.count();
-  if (notifCount < 20) {
-    console.log("  📋 Adding notifications for all roles…");
-    const activeStudents = await prisma.user.findMany({ where: { role: UserRole.STUDENT }, take: 8 });
-    const notifs = [
-      { userId: principal.id, type: "APPROVAL_NEEDED", subject: "9 approvals pending", body: "You have 9 approval requests awaiting your decision in the Approvals Inbox.", readAt: null },
-      { userId: tutor.id, type: "CLASS_REMINDER", subject: "Live class starts in 30 minutes", body: "MHC Block 5 live class starts in 30 minutes. Your students are waiting.", readAt: null },
-      { userId: tutor2.id, type: "CLASS_REMINDER", subject: "BHC live class now live", body: "Your BHC First Aid live session is now active. Students are joining.", readAt: null },
-      { userId: tutor3.id, type: "ASSIGNMENT_SUBMITTED", subject: "New assignment submission", body: "A student submitted the Personal Care Reflection Journal. Please review.", readAt: null },
-      { userId: schoolAdmin.id, type: "APPLICATION_SUBMITTED", subject: "5 new applications", body: "5 new course applications have been submitted and are awaiting your review in Admissions.", readAt: null },
-      ...(activeStudents.slice(0, 5).map((s, i) => ({
-        userId: s.id,
-        type: i % 2 === 0 ? "CLASS_REMINDER" : "PAYMENT_REMINDER",
-        subject: i % 2 === 0 ? "Live class in 1 hour" : "Payment due soon",
-        body: i % 2 === 0 ? "A live class you are enrolled in starts in 1 hour. Check your timetable." : "Your next fee instalment is due in 7 days. Pay via MTN MoMo or Airtel Money.",
-        readAt: null as Date | null,
-      }))),
-    ];
-
-    for (const n of notifs) {
-      const exists = await prisma.notification.findFirst({ where: { userId: n.userId, subject: n.subject } });
-      if (exists) continue;
-      await prisma.notification.create({
-        data: { userId: n.userId, channel: "IN_APP", type: n.type, subject: n.subject, body: n.body, readAt: n.readAt },
-      });
-    }
-    console.log(`  ✓ Notifications (${await prisma.notification.count()} total)`);
-  } else {
-    console.log(`  ℹ  Notifications already seeded (${notifCount})`);
-  }
+  console.log(`  ℹ  Notifications: ${notifCount} (dynamically generated from real events)`)
 
   // ── Audit log top-up ──────────────────────────────────────────
   const auditCount = await prisma.auditLog.count();

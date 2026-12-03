@@ -33,6 +33,14 @@ async function main() {
     'Action required: pay 50% to start your course',
     'Reminder: pay 75% to unlock',
     'Your current payment claim is under review',
+    // From seed-topup.ts (removed Dec 3, 2026)
+    '9 approvals pending',
+    'Live class starts in 30 minutes',
+    'live class now live',
+    'New assignment submission',
+    '5 new applications',
+    'Live class in 1 hour',
+    'Payment due soon',
   ];
 
   // Count existing notifications
