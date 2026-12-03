@@ -28,15 +28,33 @@ async function WidgetBodyAsync({
   widget: MergedWidget;
   bodyProps: WidgetBodyProps;
 }) {
-  const Body = WIDGET_COMPONENTS[widget.component];
-  const content = Body
-    ? await Body(bodyProps)
-    : <p className="dashboard-widget-empty">No content available.</p>;
-  return (
-    <Widget title={widget.title} href={widget.fullPageHref}>
-      {content}
-    </Widget>
-  );
+  try {
+    const Body = WIDGET_COMPONENTS[widget.component];
+    if (!Body) {
+      console.error(`Widget component not found: ${widget.component} for widget ${widget.id}`);
+      return (
+        <Widget title={widget.title} href={widget.fullPageHref}>
+          <p className="dashboard-widget-empty">Widget component not configured.</p>
+        </Widget>
+      );
+    }
+    
+    const content = await Body(bodyProps);
+    return (
+      <Widget title={widget.title} href={widget.fullPageHref}>
+        {content}
+      </Widget>
+    );
+  } catch (error) {
+    console.error(`Error rendering widget ${widget.id} (${widget.component}):`, error);
+    return (
+      <Widget title={widget.title} href={widget.fullPageHref}>
+        <p className="dashboard-widget-empty text-danger">
+          Unable to load widget. Please refresh the page.
+        </p>
+      </Widget>
+    );
+  }
 }
 
 function WidgetWithSuspense({

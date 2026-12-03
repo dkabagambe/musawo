@@ -95,34 +95,48 @@ export async function PUT(request: Request) {
       can(session.user.role, widget.requiredPermission),
   );
   const allowedById = new Map(allowed.map((widget) => [widget.id, widget]));
-  const normalized = body.widgets.map((item, index) => {
-    const widget = item.id ? allowedById.get(item.id) : undefined;
-    if (
-      !widget ||
-      typeof item.visible !== "boolean" ||
-      !Number.isInteger(item.column) ||
-      item.column! < 0 ||
-      item.column! > 1
-    )
-      return null;
-    const position = Number.isInteger(item.position)
-      ? Math.max(0, Math.min(100, item.position!))
-      : index;
-    return {
-      widgetId: widget.id,
-      visible: item.visible,
-      column: item.column!,
-      position,
-    };
-  });
-  if (
-    normalized.some((item) => item === null) ||
-    normalized.length !== allowed.length ||
-    new Set(normalized.map((item) => item!.widgetId)).size !== normalized.length
-  ) {
+  const normalized = body.widgets
+    .map((item, index) => {
+      const widget = item.id ? allowedById.get(item.id) : undefined;
+      if (!widget) {
+        console.warn(`Unknown widget ID: ${item.id}`);
+        return null;
+      }
+      if (typeof item.visible !== "boolean") {
+        console.warn(`Invalid visible value for widget ${item.id}`);
+        return null;
+      }
+      if (!Number.isInteger(item.column) || item.column! < 0 || item.column! > 1) {
+        console.warn(`Invalid column value for widget ${item.id}: ${item.column}`);
+        return null;
+      }
+      const position = Number.isInteger(item.position)
+        ? Math.max(0, Math.min(100, item.position!))
+        : index;
+      return {
+        widgetId: widget.id,
+        visible: item.visible,
+        column: item.column!,
+        position,
+      };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null);
+
+  // Check for duplicates
+  const uniqueIds = new Set(normalized.map((item) => item.widgetId));
+  if (uniqueIds.size !== normalized.length) {
+    console.error("Duplicate widget IDs detected");
     return NextResponse.json(
-      { error: "Widgets must match the permitted widgets for this tab" },
-      { status: 403 },
+      { error: "Duplicate widgets detected" },
+      { status: 400 },
+    );
+  }
+
+  // Allow partial updates - only update widgets that were sent
+  if (normalized.length === 0) {
+    return NextResponse.json(
+      { error: "No valid widgets to update" },
+      { status: 400 },
     );
   }
   await db.$transaction(
@@ -132,14 +146,14 @@ export async function PUT(request: Request) {
           userId_tab_widgetId: {
             userId: session.user.id,
             tab,
-            widgetId: item!.widgetId,
+            widgetId: item.widgetId,
           },
         },
-        create: { userId: session.user.id, tab, ...item! },
+        create: { userId: session.user.id, tab, ...item },
         update: {
-          visible: item!.visible,
-          column: item!.column,
-          position: item!.position,
+          visible: item.visible,
+          column: item.column,
+          position: item.position,
         },
       }),
     ),

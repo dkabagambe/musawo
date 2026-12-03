@@ -874,8 +874,12 @@ export function WidgetCustomizer({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ tab, widgets: next }),
       });
-      if (!response.ok)
-        throw new Error("Your widget settings could not be saved.");
+      
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ error: "Unknown error" }));
+        throw new Error(errorData.error || "Your widget settings could not be saved.");
+      }
+      
       setItems(next);
       preferenceContext.update(next);
       onSave?.(next);
@@ -884,11 +888,14 @@ export function WidgetCustomizer({
       setSavedToast(true);
       setTimeout(() => setSavedToast(false), 2500);
     } catch (caught) {
+      console.error("Widget save error:", caught);
       setError(
         caught instanceof Error
           ? caught.message
           : "Your widget settings could not be saved.",
       );
+      // Revert the items on error
+      setItems(items);
     } finally {
       setSaving(false);
     }
