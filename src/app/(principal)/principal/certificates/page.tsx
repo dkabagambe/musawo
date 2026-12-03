@@ -70,7 +70,7 @@ export default async function PrincipalCertificatesPage({ searchParams }: Props)
           },
         },
       },
-      attendances: {
+      attendance: {
         where: {
           markedPresent: true,
           ...(courseId ? { liveClass: { courseId } } : {}),
@@ -138,7 +138,7 @@ export default async function PrincipalCertificatesPage({ searchParams }: Props)
       const allExamsPassed = passedExams.length > 0;
 
       // 2. Check attendance (minimum 75%)
-      const courseAttendances = student.attendances.filter(
+      const courseAttendances = student.attendance.filter(
         (a) => a.liveClass.courseId === courseId
       );
       const totalClassesHeld = liveClassCountMap[courseId] || 0;
@@ -230,7 +230,7 @@ export default async function PrincipalCertificatesPage({ searchParams }: Props)
     },
     orderBy: { createdAt: "desc" },
     include: {
-      requestedBy: { select: { name: true } },
+      initiator: { select: { name: true } },
     },
   });
 

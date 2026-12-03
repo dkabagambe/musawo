@@ -89,7 +89,7 @@ export default async function PrincipalResultsPage({ searchParams }: Props) {
       status: { in: ["SUBMITTED", "IN_REVIEW"] },
     },
     include: {
-      requestedBy: { select: { name: true } },
+      initiator: { select: { name: true } },
       exam: {
         select: {
           id: true,

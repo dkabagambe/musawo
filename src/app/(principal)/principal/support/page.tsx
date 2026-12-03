@@ -30,7 +30,7 @@ export default async function PrincipalSupportPage({ searchParams }: Props) {
       replies: {
         orderBy: { createdAt: "asc" },
         include: {
-          user: { select: { name: true } },
+          author: { select: { name: true } },
         },
       },
     },
@@ -74,7 +74,7 @@ export default async function PrincipalSupportPage({ searchParams }: Props) {
           replies: t.replies.map((r) => ({
             ...r,
             createdAt: r.createdAt.toISOString(),
-            author: { name: r.user.name },
+            author: { name: r.author.name },
           })),
         }))} />
       )}
