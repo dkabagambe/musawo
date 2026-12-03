@@ -149,6 +149,37 @@ Added forum permissions to the RBAC system:
 
 ---
 
+## 5. Finance Forward/Return Forbidden Error (FIXED ✅)
+
+### Issue
+On the Finance & Fees page, when clicking "Forward to Director" or "Return to Admin" buttons on payment proofs, the action was blocked with a "Forbidden" error.
+
+### Root Cause
+The API routes were checking for `approvals.review` permission which didn't exist in the RBAC system.
+
+### Fix
+Added the missing permission and granted it to PRINCIPAL role:
+
+#### A. `src/lib/rbac/index.ts`
+1. **Added new permission**: `approvals.review` - "Principal reviews and forwards to Director"
+2. **Granted to PRINCIPAL role**: Added to PRINCIPAL permissions list
+
+#### B. API Routes Fixed
+1. **`src/app/api/principal/finance/proofs/[id]/forward/route.ts`**
+   - Fixed audit function call: `auditLog` → `audit`
+   - Added missing import: `import { audit } from "@/lib/audit"`
+
+2. **`src/app/api/principal/finance/proofs/[id]/return/route.ts`**
+   - Fixed audit function call: `auditLog` → `audit`
+   - Added missing import: `import { audit } from "@/lib/audit"`
+
+### Additional Fix
+**Results Page Prisma Error**: Changed `orderBy: { updatedAt: "desc" }` to `orderBy: { submittedAt: "desc" }` because ExamAttempt model doesn't have an `updatedAt` field.
+
+**Commit:** `5842e4d` - "Fix finance forward/return forbidden errors and results page Prisma error"
+
+---
+
 ## Testing Checklist
 
 ### Principal Dashboard Tabs
@@ -157,7 +188,7 @@ Added forum permissions to the RBAC system:
 - [x] Programmes - Working
 - [x] Terms (Semesters/Intakes) - Working, now shows correct intake months
 - [x] Admissions - Working
-- [x] Results & Grading - **FIXED** (was crashing with Prisma error)
+- [x] Results & Grading - **FIXED** (Prisma errors fixed)
 - [x] Certificates - **FIXED** (was crashing with Prisma error)
 - [x] Learning Materials - Working
 - [x] Discussion Forum - **FIXED** (was showing 403 error)
@@ -166,6 +197,7 @@ Added forum permissions to the RBAC system:
 - [x] Calendar - Working
 - [x] Support - **FIXED** (was crashing with Prisma error)
 - [x] Messages - Working
+- [x] Finance & Fees - **FIXED** (Forward/Return buttons now working)
 
 ### Payment System
 - [x] 0% paid → No content access
@@ -189,6 +221,8 @@ All fixes have been pushed to the main branch:
 3. **Commit `a436c04`** - Fix intakes to use official three months: NOVEMBER, APRIL, AUGUST
 4. **Commit `9fcc94f`** - Add forum permissions to RBAC system
 5. **Commit `31b9a21`** - Add script to fix existing intake labels in database
+6. **Commit `882bb5a`** - Update documentation with database fix script info
+7. **Commit `5842e4d`** - Fix finance forward/return forbidden errors and results page Prisma error
 
 ---
 
