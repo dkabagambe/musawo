@@ -40,6 +40,7 @@ export default function RecordPaymentForm({ students, selectedStudent }: Props) 
     reference: "",
     paidBy: "",
     notes: "",
+    receiptFile: null as File | null,
   });
 
   const selectedStudentData = students.find((s) => s.id === formData.studentId);
@@ -66,6 +67,11 @@ export default function RecordPaymentForm({ students, selectedStudent }: Props) 
       
       return updated;
     });
+  }
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0] ?? null;
+    setFormData((prev) => ({ ...prev, receiptFile: file }));
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -100,6 +106,7 @@ export default function RecordPaymentForm({ students, selectedStudent }: Props) 
         reference: "",
         paidBy: "",
         notes: "",
+        receiptFile: null,
       });
 
       // Refresh after 2 seconds
@@ -280,6 +287,25 @@ export default function RecordPaymentForm({ students, selectedStudent }: Props) 
               maxLength={500}
               placeholder="Any additional notes for this payment..."
             />
+          </div>
+
+          {/* Optional Receipt Upload */}
+          <div>
+            <label className="label">Receipt Image (Optional)</label>
+            <input
+              type="file"
+              accept="image/*,application/pdf"
+              onChange={handleFileChange}
+              className="input"
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              Upload a photo of the receipt if available (optional)
+            </p>
+            {formData.receiptFile && (
+              <p className="text-xs text-green-600 mt-1">
+                ✓ File selected: {formData.receiptFile.name}
+              </p>
+            )}
           </div>
 
           {/* Submit */}

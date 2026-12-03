@@ -77,12 +77,6 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
               </svg>
               Record Payment
             </Link>
-            <Link
-              href="/admin/payments/proofs"
-              className="btn-secondary text-sm no-underline"
-            >
-              Submit Bank Proof
-            </Link>
             <a
               href="/api/admin/payments/export"
               className="btn-outline text-sm no-underline"

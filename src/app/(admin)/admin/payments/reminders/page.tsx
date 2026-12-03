@@ -73,9 +73,11 @@ export default async function PaymentRemindersPage() {
       if (balance <= 0 || enrolment.instalments.length === 0) return null;
 
       const firstOverdueInstalment = enrolment.instalments[0]!;
-      const daysOverdue = Math.floor(
-        (now.getTime() - new Date(firstOverdueInstalment.dueDate!).getTime()) / (1000 * 60 * 60 * 24)
-      );
+      const daysOverdue = firstOverdueInstalment.dueDate
+        ? Math.floor(
+            (now.getTime() - new Date(firstOverdueInstalment.dueDate).getTime()) / (1000 * 60 * 60 * 24)
+          )
+        : 0;
 
       return {
         studentId: enrolment.user.id,
@@ -83,9 +85,9 @@ export default async function PaymentRemindersPage() {
         studentName: enrolment.user.name,
         studentEmail: enrolment.user.email,
         enrolmentId: enrolment.id,
-        courseCode: enrolment.course.courseCode,
+        courseCode: enrolment.course.courseCode ?? "",
         courseName: enrolment.course.title,
-        intakeLabel: enrolment.intake.label,
+        intakeLabel: enrolment.intake?.label ?? "N/A",
         balance,
         instalmentNumber: firstOverdueInstalment.number,
         instalmentAmount: firstOverdueInstalment.amount,
