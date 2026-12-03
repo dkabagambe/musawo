@@ -175,7 +175,7 @@ const NAV: Array<{ item: NavItem; permission: Parameters<typeof can>[1] }> = [
   {
     item: {
       href: "/admin/payments/import",
-      label: "Import Payments",
+      label: "Upload Receipts",
       icon: <FileText className="w-4 h-4" />,
       group: "Finance",
     },

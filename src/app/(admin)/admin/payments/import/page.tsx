@@ -1,8 +1,8 @@
 /**
  * /admin/payments/import
  *
- * Bulk payment import from CSV file.
- * Admin uploads CSV with payment records and system processes them in batch.
+ * Upload payment receipts (images or PDFs).
+ * Admin uploads receipt files for record-keeping.
  */
 
 import { auth } from "@/lib/auth/server";
@@ -12,7 +12,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import BulkPaymentImportClient from "./BulkPaymentImportClient";
 
 export const metadata = {
-  title: "Import Payments - Admin",
+  title: "Upload Receipt - Admin",
 };
 
 export const dynamic = "force-dynamic";
@@ -25,8 +25,8 @@ export default async function BulkPaymentImportPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <PageHeader
-        title="Import Payments from CSV"
-        subtitle="Upload a CSV file to record multiple student payments at once"
+        title="Upload Payment Receipt"
+        subtitle="Upload payment receipt images or PDFs for record-keeping"
       />
       <BulkPaymentImportClient adminName={session.user.name} />
     </div>
