@@ -1474,7 +1474,7 @@ async function main() {
     create: {
       id: "intake-running",
       courseId: courses["medical-home-caregiver"].id,
-      label: "Intake 6 - August 2026",
+      label: "November 2026 Intake",
       startDate: monthsAgo(3),
       endDate: weeksFrom(9),
       seats: 40,
@@ -1488,7 +1488,7 @@ async function main() {
     create: {
       id: "intake-upcoming",
       courseId: courses["medical-home-caregiver"].id,
-      label: "Intake 7 - November 2026",
+      label: "April 2027 Intake",
       startDate: weeksFrom(3),
       endDate: weeksFrom(15),
       seats: 40,
@@ -1502,7 +1502,7 @@ async function main() {
     create: {
       id: "intake-basic",
       courseId: courses["basic-home-caregiver"].id,
-      label: "Intake 4 - September 2026",
+      label: "August 2026 Intake",
       startDate: monthsAgo(2),
       endDate: weeksFrom(6),
       seats: 30,
@@ -3194,7 +3194,7 @@ async function main() {
           initiatorId: principal.id,
           amount: 920000,
           reason:
-            "Proposed MHC fee increase from UGX 850,000 to UGX 920,000 effective Intake 8 (February 2027) to cover increased instructor costs.",
+            "Proposed MHC fee increase from UGX 850,000 to UGX 920,000 effective April 2027 intake to cover increased instructor costs.",
           approvalToken: approvalToken(),
           createdAt: daysAgo(4),
         },
@@ -4105,7 +4105,7 @@ async function main() {
         type: ApprovalRequestType.STORAGE_CLEARING,
         status: ApprovalRequestStatus.SUBMITTED,
         initiatorId: schoolAdmin.id,
-        reason: "Storage clearing request: Intake 5 (March-August 2026)\nFiles to be cleared: Recordings from 18 live classes (total 12.4 GB), lecture slides (340 MB), uploaded notes (180 MB)\nTotal: ~13 GB\nReason: Intake 6 begins next month and server storage is at 84%.\nNote: Marks, attendance records and certificates will NOT be deleted. Only media files and slides.",
+        reason: "Storage clearing request: August 2026 Intake\nFiles to be cleared: Recordings from 18 live classes (total 12.4 GB), lecture slides (340 MB), uploaded notes (180 MB)\nTotal: ~13 GB\nReason: Next intake begins next month and server storage is at 84%.\nNote: Marks, attendance records and certificates will NOT be deleted. Only media files and slides.",
         approvalToken: approvalToken(),
         createdAt: daysAgo(1),
       },
@@ -4128,7 +4128,7 @@ async function main() {
         fileName: "Week 1 Lecture Notes.pdf",
         sizeBytes: 2_450_000,
         courseTitle: "Medical Home Caregiver",
-        intakeLabel: "March 2026 Cohort",
+        intakeLabel: "November 2026 Cohort",
       },
       {
         type: "lesson_notes",
@@ -4137,7 +4137,7 @@ async function main() {
         fileName: "Week 2 Anatomy Slides.pdf",
         sizeBytes: 4_120_000,
         courseTitle: "Medical Home Caregiver",
-        intakeLabel: "March 2026 Cohort",
+        intakeLabel: "November 2026 Cohort",
       },
       {
         type: "class_presentation",
@@ -4146,7 +4146,7 @@ async function main() {
         fileName: "Block 3 Presentation Slides.pdf",
         sizeBytes: 8_900_000,
         courseTitle: "Medical Home Caregiver",
-        intakeLabel: "March 2026 Cohort",
+        intakeLabel: "November 2026 Cohort",
       },
       {
         type: "recording_link",
@@ -4155,7 +4155,7 @@ async function main() {
         fileName: "Recording: Patient Assessment Class",
         sizeBytes: 0,
         courseTitle: "Medical Home Caregiver",
-        intakeLabel: "March 2026 Cohort",
+        intakeLabel: "November 2026 Cohort",
       },
       {
         type: "recording_link",
@@ -4164,7 +4164,7 @@ async function main() {
         fileName: "Recording: Wound Care Practical",
         sizeBytes: 0,
         courseTitle: "Medical Home Caregiver",
-        intakeLabel: "March 2026 Cohort",
+        intakeLabel: "November 2026 Cohort",
       },
     ];
 

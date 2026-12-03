@@ -40,6 +40,8 @@ export default function SemestersClient({ intakes, courses, canEdit }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const INTAKE_MONTHS = ["NOVEMBER", "APRIL", "AUGUST"];
+
   const [formData, setFormData] = useState({
     courseId: "",
     label: "",
@@ -286,6 +288,9 @@ export default function SemestersClient({ intakes, courses, canEdit }: Props) {
                   className="input w-full"
                   placeholder="November 2026 Cohort"
                 />
+                <p className="text-xs text-gray-500 mt-1">
+                  ℹ️ Official intakes: <strong>November, April, August</strong>
+                </p>
               </div>
 
               <div className="grid md:grid-cols-2 gap-4">
