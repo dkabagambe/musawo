@@ -23,7 +23,7 @@ type Announcement = {
   status: string;
   createdAt: string;
   createdBy: { name: string };
-  targetCourse: { courseCode: string } | null;
+  course: { courseCode: string } | null;
   targetIntake: { label: string } | null;
 };
 
@@ -300,7 +300,7 @@ export default function AnnouncementsClient({
                     <h3 className="font-semibold text-gray-900">{announcement.title}</h3>
                     <p className="text-xs text-gray-500 mt-1">
                       {announcement.audienceType.replace("_", " ")}
-                      {announcement.targetCourse && ` - ${announcement.targetCourse.courseCode}`}
+                      {announcement.course && ` - ${announcement.course.courseCode}`}
                       {announcement.targetIntake && ` - ${announcement.targetIntake.label}`}
                       {" · "}
                       {new Date(announcement.createdAt).toLocaleString("en-UG")}

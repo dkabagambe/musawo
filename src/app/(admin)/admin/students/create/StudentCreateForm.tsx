@@ -14,11 +14,6 @@ interface Intake {
   label: string;
 }
 
-interface District {
-  id: string;
-  name: string;
-}
-
 interface Application {
   id: string;
   fullName: string;
@@ -39,14 +34,12 @@ interface Props {
   application: Application | null;
   courses: Course[];
   intakes: Intake[];
-  districts: District[];
 }
 
 export default function StudentCreateForm({
   application,
   courses,
   intakes,
-  districts,
 }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -206,19 +199,14 @@ export default function StudentCreateForm({
 
         <div>
           <label className="label">District</label>
-          <select
+          <input
+            type="text"
             name="district"
             value={formData.district}
             onChange={handleChange}
             className="input"
-          >
-            <option value="">Select district...</option>
-            {districts.map((d) => (
-              <option key={d.id} value={d.name}>
-                {d.name}
-              </option>
-            ))}
-          </select>
+            placeholder="Enter district name"
+          />
         </div>
 
         <div>

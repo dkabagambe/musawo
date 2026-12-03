@@ -1007,7 +1007,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
   {
     id: "admin-payment-proofs",
     title: "Payment Proofs in Progress",
-    requiredPermission: "finance.proof.collect",
+    requiredPermission: "payments.collect",
     defaultTab: "general",
     defaultColumn: 1,
     component: "admin-payment-proofs",

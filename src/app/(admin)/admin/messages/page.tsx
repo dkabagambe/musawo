@@ -27,14 +27,10 @@ export default async function AdminMessagesPage() {
       select: { id: true, name: true, email: true },
       orderBy: { name: "asc" },
     }),
-    db.student.findMany({
-      where: { status: "ACTIVE" },
-      select: {
-        id: true,
-        userId: true,
-        user: { select: { name: true, email: true } },
-      },
-      orderBy: { user: { name: "asc" } },
+    db.user.findMany({
+      where: { role: "STUDENT", status: "ACTIVE" },
+      select: { id: true, name: true, email: true },
+      orderBy: { name: "asc" },
     }),
   ]);
 
@@ -46,11 +42,7 @@ export default async function AdminMessagesPage() {
       />
       <AdminMessagesClient
         instructors={instructors}
-        students={students.map((s) => ({
-          id: s.userId,
-          name: s.user.name,
-          email: s.user.email,
-        }))}
+        students={students}
       />
     </main>
   );

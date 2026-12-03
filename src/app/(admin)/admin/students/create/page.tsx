@@ -31,20 +31,16 @@ export default async function AdminStudentCreatePage({ searchParams }: Props) {
   }
 
   // Get courses and intakes for the form
-  const [courses, intakes, districts] = await Promise.all([
+  const [courses, intakes] = await Promise.all([
     db.course.findMany({
       where: { status: "PUBLISHED" },
       select: { id: true, title: true, courseCode: true },
       orderBy: { title: "asc" },
     }),
     db.intake.findMany({
-      where: { status: "ACTIVE" },
+      where: { isOpen: true },
       select: { id: true, label: true },
       orderBy: { startDate: "desc" },
-    }),
-    db.district.findMany({
-      select: { id: true, name: true },
-      orderBy: { name: "asc" },
     }),
   ]);
 
@@ -72,7 +68,6 @@ export default async function AdminStudentCreatePage({ searchParams }: Props) {
         application={application}
         courses={courses}
         intakes={intakes}
-        districts={districts}
       />
     </div>
   );

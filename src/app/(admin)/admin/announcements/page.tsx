@@ -41,7 +41,7 @@ export default async function AdminAnnouncementsPage() {
       where: { createdById: session.user.id },
       include: {
         createdBy: { select: { name: true } },
-        targetCourse: { select: { courseCode: true } },
+        course: { select: { courseCode: true } },
         targetIntake: { select: { label: true } },
       },
       orderBy: { createdAt: "desc" },
