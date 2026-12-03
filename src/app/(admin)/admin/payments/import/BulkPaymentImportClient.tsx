@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Upload, Download, AlertCircle, CheckCircle2, X, Loader2 } from "lucide-react";
+import { Upload, AlertCircle, CheckCircle2, X, Loader2 } from "lucide-react";
 
 interface ImportResult {
   success: boolean;
@@ -75,32 +75,14 @@ export default function BulkPaymentImportClient({ adminName }: { adminName: stri
     }
   }
 
-  function downloadTemplate() {
-    const template = `studentNumber,amount,method,referenceNumber,bankName,notes
-S2024001,100000,MTN_MOMO,TXN123456,,First installment
-S2024002,150000,BANK_TRANSFER,REF789,Stanbic Bank,Full payment
-S2024003,50000,AIRTEL_MONEY,AIR456,,Partial payment`;
-
-    const blob = new Blob([template], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "payment-import-template.csv";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }
-
   return (
     <div className="space-y-6">
       {/* Instructions */}
       <div className="card">
         <h2 className="text-lg font-semibold mb-3">Instructions</h2>
         <ol className="list-decimal list-inside space-y-2 text-sm text-gray-700">
-          <li>Download the CSV template below</li>
-          <li>Fill in student payment details (one student per row)</li>
-          <li>Upload the completed CSV file</li>
+          <li>Prepare your CSV file with student payment details (one student per row)</li>
+          <li>Upload the CSV file below</li>
           <li>Review the results and fix any errors if needed</li>
         </ol>
 
@@ -115,14 +97,6 @@ S2024003,50000,AIRTEL_MONEY,AIR456,,Partial payment`;
             <li><strong>notes</strong> (optional) - Internal notes</li>
           </ul>
         </div>
-
-        <button
-          onClick={downloadTemplate}
-          className="btn-outline mt-4 inline-flex items-center gap-2"
-        >
-          <Download className="w-4 h-4" />
-          Download CSV Template
-        </button>
       </div>
 
       {/* Upload Section */}
