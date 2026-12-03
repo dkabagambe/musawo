@@ -477,6 +477,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     // Announcements (administrative; institution-wide requires Principal approval)
     "announcements.send.own",
     "announcements.manage",
+    // Messaging (Admin can message instructors and students)
+    "messaging.students.own",
     // Staff (manage below-Admin accounts)
     "staff.view",
     "staff.create.initiate",

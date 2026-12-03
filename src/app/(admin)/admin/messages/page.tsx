@@ -17,7 +17,7 @@ export const metadata = { title: "Messages - Admin" };
 
 export default async function AdminMessagesPage() {
   const session = await auth();
-  if (!session?.user || !can(session.user.role, "messages.send"))
+  if (!session?.user || !can(session.user.role, "messaging.students.own"))
     redirect("/403");
 
   // Get instructors and students the Admin can message

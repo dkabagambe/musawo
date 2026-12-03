@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminAnnouncementsPage() {
   const session = await auth();
-  if (!session?.user || !can(session.user.role, "announcements.create"))
+  if (!session?.user || !can(session.user.role, "announcements.manage"))
     redirect("/403");
 
   // Fetch courses and intakes for targeting
