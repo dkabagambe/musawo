@@ -586,86 +586,91 @@ export function WidgetOrderSyncer({
 
   useEffect(() => {
     if (!loaded) return;
-
-    // Merge server metadata with context overrides
-    const merged = widgetMeta.map((meta) => {
-      const pref = preferences.get(meta.id);
-      return {
-        id: meta.id,
-        position: pref?.position ?? meta.position,
-        column: pref?.column ?? meta.column,
-        columnPinned: pref != null,
-        visible: pref ? pref.visible : meta.visible,
-      };
-    });
-
-    // Sort by position, then assign to columns using same height-balancing as server
-    const visible = merged
-      .filter((w) => w.visible)
-      .sort((a, b) => a.position - b.position);
-
-    const heights = [0, 0];
-    const assignments: Array<{ id: string; col: number; order: number }> = [];
-
-    for (const w of visible) {
-      const preferred = Math.max(0, Math.min(1, w.column));
-      const col = w.columnPinned
-        ? preferred
-        : heights[0] <= heights[1] ? 0 : 1;
-      const order = assignments.filter((a) => a.col === col).length;
-      assignments.push({ id: w.id, col, order });
-      heights[col] += 148;
-    }
-
-    // Find the grid container - look for the nearest .dashboard-widget-grid
-    // that contains widgets with our widget IDs
-    const grids = Array.from(document.querySelectorAll<HTMLElement>(".dashboard-widget-grid"));
-    let grid: HTMLElement | null = null;
+    if (!widgetMeta || widgetMeta.length === 0) return;
     
-    for (const candidate of grids) {
-      const widgetNodes = candidate.querySelectorAll<HTMLElement>("[data-widget-id]");
-      const candidateIds = Array.from(widgetNodes).map((n) => n.getAttribute("data-widget-id"));
-      // Check if this grid contains our widgets
-      if (widgetMeta.some((w) => candidateIds.includes(w.id))) {
-        grid = candidate;
-        break;
+    try {
+      // Merge server metadata with context overrides
+      const merged = widgetMeta.map((meta) => {
+        const pref = preferences.get(meta.id);
+        return {
+          id: meta.id,
+          position: pref?.position ?? meta.position,
+          column: pref?.column ?? meta.column,
+          columnPinned: pref != null,
+          visible: pref ? pref.visible : meta.visible,
+        };
+      });
+
+      // Sort by position, then assign to columns using same height-balancing as server
+      const visible = merged
+        .filter((w) => w.visible)
+        .sort((a, b) => a.position - b.position);
+
+      const heights = [0, 0];
+      const assignments: Array<{ id: string; col: number; order: number }> = [];
+
+      for (const w of visible) {
+        const preferred = Math.max(0, Math.min(1, w.column));
+        const col = w.columnPinned
+          ? preferred
+          : heights[0] <= heights[1] ? 0 : 1;
+        const order = assignments.filter((a) => a.col === col).length;
+        assignments.push({ id: w.id, col, order });
+        heights[col] += 148;
       }
-    }
 
-    if (!grid) return;
+      // Find the grid container - look for the nearest .dashboard-widget-grid
+      // that contains widgets with our widget IDs
+      const grids = Array.from(document.querySelectorAll<HTMLElement>(".dashboard-widget-grid"));
+      let grid: HTMLElement | null = null;
+      
+      for (const candidate of grids) {
+        const widgetNodes = candidate.querySelectorAll<HTMLElement>("[data-widget-id]");
+        const candidateIds = Array.from(widgetNodes).map((n) => n.getAttribute("data-widget-id"));
+        // Check if this grid contains our widgets
+        if (widgetMeta.some((w) => candidateIds.includes(w.id))) {
+          grid = candidate;
+          break;
+        }
+      }
 
-    const cols = Array.from(grid.querySelectorAll<HTMLElement>(":scope > .dashboard-widget-column"));
-    if (cols.length < 2) return;
+      if (!grid) return;
 
-    // Handle hidden widgets first — set display:none so they don't occupy space
-    const hiddenIds = merged.filter((w) => !w.visible).map((w) => w.id);
-    for (const id of hiddenIds) {
-      // Look for the widget only within our grid
-      const el = grid.querySelector<HTMLElement>(`[data-widget-id="${id}"]`);
-      if (el) el.style.display = "none";
-    }
+      const cols = Array.from(grid.querySelectorAll<HTMLElement>(":scope > .dashboard-widget-column"));
+      if (cols.length < 2) return;
 
-    // Group assignments by column and sort by order within each column
-    const col0 = assignments.filter((a) => a.col === 0).sort((a, b) => a.order - b.order);
-    const col1 = assignments.filter((a) => a.col === 1).sort((a, b) => a.order - b.order);
+      // Handle hidden widgets first — set display:none so they don't occupy space
+      const hiddenIds = merged.filter((w) => !w.visible).map((w) => w.id);
+      for (const id of hiddenIds) {
+        // Look for the widget only within our grid
+        const el = grid.querySelector<HTMLElement>(`[data-widget-id="${CSS.escape(id)}"]`);
+        if (el) el.style.display = "none";
+      }
 
-    // Move each visible widget node into its target column in position order
-    // Process column 0
-    for (const { id } of col0) {
-      const el = grid.querySelector<HTMLElement>(`[data-widget-id="${id}"]`);
-      if (!el) continue;
-      el.style.display = "";
-      el.style.order = "";           // clear any stale order style
-      cols[0].appendChild(el);       // moves to end of column in order
-    }
+      // Group assignments by column and sort by order within each column
+      const col0 = assignments.filter((a) => a.col === 0).sort((a, b) => a.order - b.order);
+      const col1 = assignments.filter((a) => a.col === 1).sort((a, b) => a.order - b.order);
 
-    // Process column 1
-    for (const { id } of col1) {
-      const el = grid.querySelector<HTMLElement>(`[data-widget-id="${id}"]`);
-      if (!el) continue;
-      el.style.display = "";
-      el.style.order = "";           // clear any stale order style
-      cols[1].appendChild(el);       // moves to end of column in order
+      // Move each visible widget node into its target column in position order
+      // Process column 0
+      for (const { id } of col0) {
+        const el = grid.querySelector<HTMLElement>(`[data-widget-id="${CSS.escape(id)}"]`);
+        if (!el) continue;
+        el.style.display = "";
+        el.style.order = "";           // clear any stale order style
+        cols[0]?.appendChild(el);       // moves to end of column in order
+      }
+
+      // Process column 1
+      for (const { id } of col1) {
+        const el = grid.querySelector<HTMLElement>(`[data-widget-id="${CSS.escape(id)}"]`);
+        if (!el) continue;
+        el.style.display = "";
+        el.style.order = "";           // clear any stale order style
+        cols[1]?.appendChild(el);       // moves to end of column in order
+      }
+    } catch (error) {
+      console.error("WidgetOrderSyncer error:", error);
     }
   }, [loaded, preferences, widgetMeta]);
 
