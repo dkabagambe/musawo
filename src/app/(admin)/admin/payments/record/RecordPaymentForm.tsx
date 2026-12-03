@@ -186,14 +186,15 @@ export default function RecordPaymentForm({ students, selectedStudent }: Props) 
         </div>
       )}
 
+      {/* Show warning if no enrolments */}
       {selectedStudentData && selectedStudentData.enrolments.length === 0 && (
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800">
           ⚠️ This student has no active enrolments. Please enroll them in a course first before recording a payment.
         </div>
       )}
 
-      {/* Payment Details */}
-      {selectedEnrolment && (
+      {/* Payment Details - Show when student is selected */}
+      {selectedStudentData && (
         <>
           <div className="grid md:grid-cols-2 gap-4">
             {/* Amount */}
@@ -213,9 +214,12 @@ export default function RecordPaymentForm({ students, selectedStudent }: Props) 
                 step="1000"
                 required
                 placeholder="e.g. 500000"
+                disabled={!selectedEnrolment}
               />
               <p className="text-xs text-gray-500 mt-1">
-                Outstanding balance: UGX {balance.toLocaleString()}
+                {selectedEnrolment 
+                  ? `Outstanding balance: UGX ${balance.toLocaleString()}`
+                  : "Select a course first"}
               </p>
             </div>
 
@@ -312,7 +316,7 @@ export default function RecordPaymentForm({ students, selectedStudent }: Props) 
           <div className="flex gap-3 pt-2">
             <button
               type="submit"
-              disabled={loading || !formData.studentId || !formData.enrolmentId || !formData.amount}
+              disabled={loading || !formData.studentId || !formData.enrolmentId || !formData.amount || selectedStudentData?.enrolments.length === 0}
               className="btn-primary"
             >
               {loading ? "Recording..." : "Record Payment"}
