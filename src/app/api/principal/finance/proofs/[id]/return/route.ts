@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
+import { audit } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
 
@@ -69,18 +70,17 @@ export async function POST(
     });
 
     // Audit log
-    await auditLog({
-      action: "APPROVAL_REJECTED",
+    await audit({
       actorId: session.user.id,
-      entityType: "approval_request",
+      action: "APPROVAL_REJECTED",
+      entityType: "ApprovalRequest",
       entityId: approval.id,
-      details: {
+      metadata: {
         type: "PAYMENT_PROOF",
         returnedToAdmin: true,
         reason: body.reason.trim(),
         initiator: approval.initiator.name,
       },
-      ipAddress: req.headers.get("x-forwarded-for") ?? req.headers.get("x-real-ip") ?? "",
     });
 
     // TODO: Notify Admin

@@ -120,7 +120,7 @@ export default async function PrincipalResultsPage({ searchParams }: Props) {
         },
       },
     },
-    orderBy: { updatedAt: "desc" },
+    orderBy: { submittedAt: "desc" },
     take: 50,
   });
 

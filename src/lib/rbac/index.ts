@@ -178,6 +178,7 @@ export type Permission =
 
   // Approvals
   | "approvals.view"
+  | "approvals.review"          // Principal reviews and forwards to Director
   | "approvals.decide"          // Director final approval/rejection
 
   // Intakes
@@ -384,6 +385,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "intakes.manage",
     // Approvals
     "approvals.view",
+    "approvals.review",
     // Audit (full view)
     "audit.view",
     "audit.view.full",
