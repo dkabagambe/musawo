@@ -170,7 +170,25 @@ const NAV: Array<{ item: NavItem; permission: Parameters<typeof can>[1] }> = [
       icon: <CreditCard className="w-4 h-4" />,
       group: "Finance",
     },
-    permission: "finance.totals.view",
+    permission: "payments.view",
+  },
+  {
+    item: {
+      href: "/admin/payments/import",
+      label: "Import Payments",
+      icon: <FileText className="w-4 h-4" />,
+      group: "Finance",
+    },
+    permission: "payments.collect",
+  },
+  {
+    item: {
+      href: "/admin/payments/reminders",
+      label: "Payment Reminders",
+      icon: <Bell className="w-4 h-4" />,
+      group: "Finance",
+    },
+    permission: "payments.view",
   },
   {
     item: {
@@ -179,7 +197,7 @@ const NAV: Array<{ item: NavItem; permission: Parameters<typeof can>[1] }> = [
       icon: <FileText className="w-4 h-4" />,
       group: "Finance",
     },
-    permission: "finance.proof.collect",
+    permission: "payments.collect",
   },
   // ── Operations ────────────────────────────────────────────────────
   {
