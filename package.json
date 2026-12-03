@@ -28,6 +28,7 @@
     "seed:neon": "./seed-neon.sh",
     "seed:presentation": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' scripts/seed-presentation.ts",
     "seed:presentation:enrolled": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' scripts/seed-presentation-with-enrollments.ts",
+    "clear-seed-notifications": "tsx scripts/clear-seed-notifications.ts",
     "warmup": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' scripts/warmup.ts",
     "db:seed-topup": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' prisma/seed-topup.ts",
     "bootstrap:prod": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' scripts/bootstrap-prod.ts",

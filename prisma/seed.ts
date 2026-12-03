@@ -3204,126 +3204,18 @@ async function main() {
   }
 
   // ── Notifications ──────────────────────────────────────────────
-  const existingNotifications = await prisma.notification.count();
-  if (existingNotifications === 0) {
-    const notifData: Array<{
-      userId: string;
-      channel: "IN_APP";
-      type: string;
-      subject: string;
-      body: string;
-      readAt: Date | null;
-    }> = [
-      {
-        userId: students["75"].id,
-        channel: "IN_APP",
-        type: "EXAM_RESULT",
-        subject: "Exam result available",
-        body: "Your Block 2 Infection Control assessment result is now available. Please visit Results.",
-        readAt: null,
-      },
-      {
-        userId: students["full"].id,
-        channel: "IN_APP",
-        type: "CLASS_REMINDER",
-        subject: "Live class in 24 hours",
-        body: "Block 4 Vital Signs Workshop starts tomorrow at 6pm EAT. Join link: meet.google.com/demo",
-        readAt: null,
-      },
-      {
-        userId: students["overdue"].id,
-        channel: "IN_APP",
-        type: "PAYMENT_REMINDER",
-        subject: "Instalment overdue",
-        body: "Your second instalment of UGX 283,334 was due 14 days ago. Please pay to retain access.",
-        readAt: null,
-      },
-      {
-        userId: students["new"].id,
-        channel: "IN_APP",
-        type: "WELCOME",
-        subject: "Welcome to Musawo Training Center!",
-        body: "Welcome, Harriet! Your account has been created. Please complete your first payment to unlock your course.",
-        readAt: daysAgo(2),
-      },
-      {
-        userId: students["completed"].id,
-        channel: "IN_APP",
-        type: "CERTIFICATE_READY",
-        subject: "Your certificate is ready",
-        body: "Congratulations! Your Medical Home Care certificate (MTC-2026-MHC-00001) is ready to download.",
-        readAt: daysAgo(20),
-      },
-      {
-        userId: principal.id,
-        channel: "IN_APP",
-        type: "CLAIM_SUBMITTED",
-        subject: "New payment claim submitted",
-        body: "A new manual payment claim has been submitted by Harriet Namutebi. Please review.",
-        readAt: null,
-      },
-      {
-        userId: director.id,
-        channel: "IN_APP",
-        type: "APPROVAL_NEEDED",
-        subject: "4 approvals awaiting your decision",
-        body: "There are 4 approval requests pending in your inbox: 2 refunds, 1 waiver, 1 fee change.",
-        readAt: null,
-      },
-      {
-        userId: tutor.id,
-        channel: "IN_APP",
-        type: "EXAM_REVIEW",
-        subject: "Exam submission pending review",
-        body: "Ronald Mugisha submitted Block 2 exam 5 days ago and has a short-answer question awaiting your marking.",
-        readAt: null,
-      },
-      {
-        userId: tutor.id,
-        channel: "IN_APP",
-        type: "TAB_SWITCH_ALERT",
-        subject: "Tab-switch alert: Block 1 Introduction Quiz",
-        body: "Harriet Namutebi (student) switched tabs 3 times during the Block 1 quiz. Review may be needed.",
-        readAt: null,
-      },
-      {
-        userId: tutor.id,
-        channel: "IN_APP",
-        type: "ASSIGNMENT_SUBMITTED",
-        subject: "New assignment submission",
-        body: "Ronald Mugisha submitted the Personal Care Reflection Journal assignment.",
-        readAt: null,
-      },
-      // Payment reminders for students with outstanding balances
-      {
-        userId: students["new"].id,
-        channel: "IN_APP",
-        type: "PAYMENT_REMINDER",
-        subject: "Action required: pay 50% to start your course",
-        body: "Your enrolment for Medical Home Caregiver is confirmed. Pay 50% of tuition to unlock course content and begin your studies. Use MTN MoMo or Airtel Money and submit your payment claim from the Payments page.",
-        readAt: null,
-      },
-      {
-        userId: students["25"].id,
-        channel: "IN_APP",
-        type: "PAYMENT_REMINDER",
-        subject: "Reminder: pay 75% to unlock Block 2 and practicals",
-        body: "You have paid 25% of your fees. Paying 75% will unlock Block 2, Block 3 and practical booking for Medical Home Caregiver. Submit your next payment when ready.",
-        readAt: null,
-      },
-      {
-        userId: students["50"].id,
-        channel: "IN_APP",
-        type: "PAYMENT_REMINDER",
-        subject: "Reminder: pay 75% to unlock the next block",
-        body: "You have paid 50% of your fees. Your current payment claim is under review. Once verified, paying up to 75% will unlock Block 2, Block 3 and practical booking.",
-        readAt: null,
-      },
-    ];
-
-    await prisma.notification.createMany({ data: notifData });
-    console.log("  ✓ Notifications (13)");
-  }
+  // Notifications are now generated dynamically by the system based on actual events:
+  // - Payment confirmations
+  // - Exam results
+  // - Class reminders
+  // - Approval requests
+  // - etc.
+  // 
+  // Seed notifications are disabled to prevent fake/test data in production.
+  // const existingNotifications = await prisma.notification.count();
+  // if (existingNotifications === 0) {
+  //   console.log("  ✓ Notifications (skipped - generated dynamically)");
+  // }
 
   // ── Assignments ────────────────────────────────────────────────
   const existingAssignments = await prisma.assignment.count();
