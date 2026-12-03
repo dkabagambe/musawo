@@ -8,7 +8,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { can } from "@/lib/rbac";
-import { logAudit } from "@/lib/audit";
+import { audit } from "@/lib/audit";
 
 export async function POST(request: NextRequest) {
   try {
@@ -56,8 +56,8 @@ export async function POST(request: NextRequest) {
     const receiptId = `RCPT-${timestamp}`;
 
     // Log the upload in audit trail
-    await logAudit({
-      userId: session.user.id,
+    await audit({
+      actorId: session.user.id,
       action: "STUDENT_DOCUMENT_UPLOADED",
       entityType: "PAYMENT_RECEIPT",
       entityId: receiptId,
