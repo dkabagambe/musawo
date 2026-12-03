@@ -105,7 +105,15 @@ Added guidance on intake creation form:
 - Added help text: "ℹ️ Official intakes: **November, April, August**"
 - Shows under the Intake Label field
 
-**Commit:** `a436c04` - "Fix intakes to use official three months: NOVEMBER, APRIL, AUGUST"
+#### C. Database Records Fixed
+Created and ran script to update existing database records:
+- `scripts/fix-intake-labels.mjs` - Executed successfully ✅
+- Updated 3 existing intake records in the database
+- All intake labels now show correct official months
+
+**Commits:** 
+- `a436c04` - "Fix intakes to use official three months: NOVEMBER, APRIL, AUGUST"
+- `31b9a21` - "Add script to fix existing intake labels in database"
 
 ---
 
@@ -180,6 +188,7 @@ All fixes have been pushed to the main branch:
 2. **Commit `1caefac`** - Enforce 50/25/25 payment rule throughout the system  
 3. **Commit `a436c04`** - Fix intakes to use official three months: NOVEMBER, APRIL, AUGUST
 4. **Commit `9fcc94f`** - Add forum permissions to RBAC system
+5. **Commit `31b9a21`** - Add script to fix existing intake labels in database
 
 ---
 
