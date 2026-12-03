@@ -6,7 +6,8 @@ import { Upload, AlertCircle, CheckCircle2, X, Loader2, FileText, Image as Image
 interface UploadResult {
   success: boolean;
   message: string;
-  receiptUrl?: string;
+  receiptId?: string;
+  filename?: string;
 }
 
 export default function BulkPaymentImportClient({ adminName }: { adminName: string }) {
@@ -205,16 +206,6 @@ export default function BulkPaymentImportClient({ adminName }: { adminName: stri
             <div className="flex-1">
               <h3 className="font-semibold text-success mb-2">Receipt Uploaded Successfully!</h3>
               <p className="text-sm text-gray-700">{result.message}</p>
-              {result.receiptUrl && (
-                <a 
-                  href={result.receiptUrl} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-sm text-primary hover:underline mt-2 inline-block"
-                >
-                  View uploaded receipt →
-                </a>
-              )}
             </div>
           </div>
         </div>
