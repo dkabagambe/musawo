@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, DollarSign } from "lucide-react";
+import RecordPaymentForm from "./RecordPaymentForm";
 
 export const metadata = { title: "Student Detail - Admin" };
 export const dynamic = "force-dynamic";
@@ -22,8 +23,13 @@ export default async function AdminStudentDetailPage({ params }: Props) {
     include: {
       enrolments: {
         include: {
-          course: { select: { title: true, courseCode: true } },
+          course: { select: { title: true, courseCode: true, fees: true } },
           intake: { select: { label: true } },
+          payments: {
+            where: { status: "COMPLETED" },
+            select: { amount: true, paidAt: true, method: true },
+            orderBy: { paidAt: "desc" },
+          },
         },
       },
     },
@@ -124,39 +130,123 @@ export default async function AdminStudentDetailPage({ params }: Props) {
       </div>
 
       <div className="card">
-        <h2 className="font-semibold text-lg mb-4">Enrolments</h2>
+        <h2 className="font-semibold text-lg mb-4">Enrolments & Payments</h2>
         {student.enrolments.length === 0 ? (
           <p className="text-sm text-gray-500">No enrolments found.</p>
         ) : (
-          <div className="space-y-3">
-            {student.enrolments.map((enrolment) => (
-              <div key={enrolment.id} className="border border-border rounded-lg p-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-medium">
-                      {enrolment.course.title} ({enrolment.course.courseCode})
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {enrolment.intake.label} &middot; Enrolled{" "}
-                      {new Date(enrolment.enrolmentDate).toLocaleDateString("en-UG")}
-                    </p>
+          <div className="space-y-4">
+            {student.enrolments.map((enrolment) => {
+              const courseFees = enrolment.course.fees || 0;
+              const totalPaid = enrolment.payments.reduce((sum, p) => sum + p.amount, 0);
+              const balance = courseFees - totalPaid;
+
+              return (
+                <div key={enrolment.id} className="border border-border rounded-lg p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1">
+                      <p className="font-medium">
+                        {enrolment.course.title} ({enrolment.course.courseCode})
+                      </p>
+                      <p className="text-xs text-gray-500 mt-0.5">
+                        {enrolment.intake.label} &middot; Enrolled{" "}
+                        {new Date(enrolment.enrolmentDate).toLocaleDateString("en-UG")}
+                      </p>
+                    </div>
+                    <span
+                      className={`badge text-xs whitespace-nowrap ${
+                        enrolment.status === "ACTIVE"
+                          ? "badge-success"
+                          : enrolment.status === "PENDING_PAYMENT"
+                          ? "badge-warning"
+                          : enrolment.status === "COMPLETED"
+                          ? "badge-info"
+                          : enrolment.status === "PARTIALLY_PAID"
+                          ? "badge-warning"
+                          : "badge-danger"
+                      }`}
+                    >
+                      {enrolment.status.replace(/_/g, " ")}
+                    </span>
                   </div>
-                  <span
-                    className={`badge text-xs ${
-                      enrolment.status === "ACTIVE"
-                        ? "badge-success"
-                        : enrolment.status === "PENDING"
-                        ? "badge-warning"
-                        : enrolment.status === "COMPLETED"
-                        ? "badge-info"
-                        : "badge-danger"
-                    }`}
-                  >
-                    {enrolment.status}
-                  </span>
+
+                  {/* Payment Summary */}
+                  <div className="bg-surface rounded-lg p-3 space-y-1.5 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Course Fees:</span>
+                      <span className="font-medium">UGX {courseFees.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Total Paid:</span>
+                      <span className="font-medium text-success">
+                        UGX {totalPaid.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="flex justify-between pt-1.5 border-t border-border">
+                      <span className="text-gray-500 font-medium">Balance:</span>
+                      <span
+                        className={`font-bold ${
+                          balance > 0 ? "text-danger" : "text-success"
+                        }`}
+                      >
+                        UGX {balance.toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Recent Payments */}
+                  {enrolment.payments.length > 0 && (
+                    <div>
+                      <p className="text-xs font-medium text-gray-500 mb-2">
+                        Recent Payments ({enrolment.payments.length})
+                      </p>
+                      <div className="space-y-1.5">
+                        {enrolment.payments.slice(0, 3).map((payment, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-center justify-between text-xs bg-white rounded px-2 py-1.5"
+                          >
+                            <div className="flex items-center gap-2">
+                              <DollarSign className="w-3 h-3 text-success" />
+                              <span className="text-gray-600">
+                                {payment.paidAt
+                                  ? new Date(payment.paidAt).toLocaleDateString("en-UG")
+                                  : "N/A"}
+                              </span>
+                              <span className="text-gray-400">&middot;</span>
+                              <span className="text-gray-500">
+                                {payment.method.replace(/_/g, " ")}
+                              </span>
+                            </div>
+                            <span className="font-medium">
+                              UGX {payment.amount.toLocaleString()}
+                            </span>
+                          </div>
+                        ))}
+                        {enrolment.payments.length > 3 && (
+                          <p className="text-xs text-gray-400 text-center pt-1">
+                            +{enrolment.payments.length - 3} more payment
+                            {enrolment.payments.length - 3 !== 1 ? "s" : ""}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Record Payment Button */}
+                  {can(session.user.role, "payments.edit") && balance > 0 && (
+                    <div className="pt-2">
+                      <RecordPaymentForm
+                        enrolmentId={enrolment.id}
+                        courseName={enrolment.course.title}
+                        courseFees={courseFees}
+                        totalPaid={totalPaid}
+                        studentName={student.name}
+                      />
+                    </div>
+                  )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
