@@ -62,10 +62,9 @@ export async function POST(
       where: { id: proofId },
       data: {
         status: "REJECTED",
-        decidedBy: session.user.id,
-        decisionComment: body.reason.trim(),
+        decidedById: session.user.id,
+        decisionNote: body.reason.trim(),
         decidedAt: new Date(),
-        updatedAt: new Date(),
       },
     });
 

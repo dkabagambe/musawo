@@ -56,9 +56,8 @@ export async function POST(
       data: {
         status: "IN_REVIEW",
         reviewerId: session.user.id,
-        reviewerComment: body.comment?.trim() || null,
+        reviewNote: body.comment?.trim() || null,
         reviewedAt: new Date(),
-        updatedAt: new Date(),
       },
     });
 
