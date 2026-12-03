@@ -140,6 +140,11 @@ export type Permission =
   | "transcripts.view"
   | "transcripts.generate"
 
+  // Learning Materials
+  | "materials.view"        // View learning materials
+  | "materials.upload"      // Upload new materials
+  | "materials.manage"      // Manage and archive materials
+
   // Announcements
   | "announcements.send.all"    // Principal institution-wide
   | "announcements.send.own"    // Instructor to own classes
@@ -316,6 +321,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     // Graduands
     "graduands.prepare",
     "transcripts.generate",
+    // Learning Materials
+    "materials.view",
     // Storage dashboard (section 10)
     "storage.view",
   ],
@@ -372,6 +379,10 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "graduates.view",
     "transcripts.view",
     "transcripts.generate",
+    // Learning Materials
+    "materials.view",
+    "materials.upload",
+    "materials.manage",
     // Announcements (institution-wide)
     "announcements.send.all",
     "announcements.manage",
@@ -491,6 +502,10 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "support.submit",
     // Forum
     "forum.moderate",
+    // Learning Materials
+    "materials.view",
+    "materials.upload",
+    "materials.manage",
     // User management
     "invites.resend",
     "password_reset.send",
@@ -526,6 +541,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "marks.change.request",
     "forum.moderate",  // Instructors can moderate their own course forums
     "forum.post",
+    "materials.view",   // View own course materials
+    "materials.upload", // Upload materials for own courses
   ],
 
   // ── STUDENT: own learning only ─────────────────────────────────────────────
