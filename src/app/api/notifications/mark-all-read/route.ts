@@ -14,9 +14,12 @@ export async function POST(_req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const result = await db.notification.updateMany({
-    where: { userId: session.user.id, readAt: null },
+    where: { userId: session.user.id, channel: "IN_APP", readAt: null },
     data: { readAt: new Date() },
   });
+  const unreadCount = await db.notification.count({
+    where: { userId: session.user.id, channel: "IN_APP", readAt: null },
+  });
 
-  return NextResponse.json({ updated: result.count });
+  return NextResponse.json({ updated: result.count, unreadCount });
 }

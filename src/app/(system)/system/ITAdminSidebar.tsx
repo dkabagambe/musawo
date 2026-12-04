@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Monitor,
   AlertTriangle,
@@ -126,6 +126,11 @@ export default function ITAdminSidebar({
   const [openGroups, setOpenGroups] = useState<Set<string>>(
     new Set(NAV_GROUPS.filter((g) => g.defaultOpen).map((g) => g.label))
   );
+  const [avatarError, setAvatarError] = useState(false);
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [userAvatarUrl]);
 
   function toggleGroup(label: string) {
     setOpenGroups((prev) => {
@@ -239,13 +244,15 @@ export default function ITAdminSidebar({
       {/* User Section */}
       <div className="p-3 border-t border-gray-200 dark:border-gray-700 space-y-2">
         <div className="flex items-center gap-3 px-3 py-2">
-          {userAvatarUrl ? (
+          {userAvatarUrl && !avatarError ? (
             <Image
               src={userAvatarUrl}
               alt={userName}
               width={32}
               height={32}
               className="rounded-full"
+              unoptimized
+              onError={() => setAvatarError(true)}
             />
           ) : (
             <div className="w-8 h-8 bg-gray-300 dark:bg-gray-600 rounded-full flex items-center justify-center text-gray-700 dark:text-gray-300 font-medium text-sm">

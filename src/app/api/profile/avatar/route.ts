@@ -70,55 +70,55 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Image could not be processed. Please try a different file." }, { status: 400 });
   }
 
-  // Store in database (not S3 - ephemeral filesystem per spec)
+  const avatarUrl = `/api/avatar/${session.user.id}?v=${Date.now()}`;
+
   try {
-    await db.userAvatar.upsert({
-      where: { userId: session.user.id },
-      create: {
-        userId: session.user.id,
-        contentType: "image/webp",
-        bytes: processedFull,
-        thumbBytes: processedThumb,
-        sizeBytes: processedFull.length + processedThumb.length,
-      },
-      update: {
-        contentType: "image/webp",
-        bytes: processedFull,
-        thumbBytes: processedThumb,
-        sizeBytes: processedFull.length + processedThumb.length,
-        updatedAt: new Date(),
-      },
+    await db.$transaction(async (transaction) => {
+      await transaction.userAvatar.upsert({
+        where: { userId: session.user.id },
+        create: {
+          userId: session.user.id,
+          contentType: "image/webp",
+          bytes: processedFull,
+          thumbBytes: processedThumb,
+          sizeBytes: processedFull.length + processedThumb.length,
+        },
+        update: {
+          contentType: "image/webp",
+          bytes: processedFull,
+          thumbBytes: processedThumb,
+          sizeBytes: processedFull.length + processedThumb.length,
+          updatedAt: new Date(),
+        },
+      });
+      await transaction.user.update({
+        where: { id: session.user.id },
+        data: { avatarUrl },
+      });
     });
   } catch (err) {
-    console.error("Avatar database write failed:", err);
+    console.error("Avatar save transaction failed:", err);
     return NextResponse.json({ error: "Failed to save avatar. Please try again." }, { status: 500 });
   }
-
-  // Build a proxy URL
-  const avatarUrl = `/api/avatar/${session.user.id}`;
-
-  await db.user.update({
-    where: { id: session.user.id },
-    data: { avatarUrl },
-  });
 
   return NextResponse.json({ avatarUrl });
 }
 
-export async function DELETE(req: NextRequest) {
+export async function DELETE(_req: NextRequest) {
   const session = await auth();
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
-    await db.userAvatar.delete({
-      where: { userId: session.user.id },
-    });
-    await db.user.update({
-      where: { id: session.user.id },
-      data: { avatarUrl: null },
-    });
-  } catch {
-    // Already deleted or never existed
+    await db.$transaction([
+      db.userAvatar.deleteMany({ where: { userId: session.user.id } }),
+      db.user.update({
+        where: { id: session.user.id },
+        data: { avatarUrl: null },
+      }),
+    ]);
+  } catch (error) {
+    console.error("Avatar removal failed:", error);
+    return NextResponse.json({ error: "Failed to remove avatar. Please try again." }, { status: 500 });
   }
 
   return NextResponse.json({ success: true });

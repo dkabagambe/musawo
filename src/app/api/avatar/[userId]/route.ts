@@ -59,7 +59,7 @@ export async function GET(
       return new NextResponse(null, { status: 304 });
     }
 
-    return new Response(Buffer.from(imageBytes).buffer as ArrayBuffer, {
+    return new Response(new Uint8Array(imageBytes), {
       headers: {
         "Content-Type": avatar.contentType,
         "Cache-Control": "private, max-age=3600, must-revalidate",
@@ -68,6 +68,6 @@ export async function GET(
     });
   } catch (err) {
     console.error("Avatar fetch failed:", err);
-    return new NextResponse("Not found", { status: 404 });
+    return new NextResponse("Could not load avatar", { status: 500 });
   }
 }

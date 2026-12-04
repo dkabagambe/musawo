@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Megaphone, MessageSquare, Pin } from "lucide-react";
 import Link from "next/link";
+import { notifyNotificationCountChanged } from "@/lib/notifications/client";
 
 interface AnnouncementData {
   id: string;
@@ -30,19 +31,32 @@ interface Props {
 export default function AnnouncementsClient({ announcements, courses }: Props) {
   const [filter, setFilter] = useState<string>("all");
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
+  const [error, setError] = useState("");
+  const [markingId, setMarkingId] = useState<string | null>(null);
 
   async function markRead(id: string) {
-    if (readIds.has(id)) return;
-    setReadIds((prev) => new Set([...Array.from(prev), id]));
-    // Mark the corresponding notification as read by notifying the notifications endpoint.
-    // We POST to mark-read without an id to cover all — this is acceptable since visiting
-    // the announcements page counts as "seen". A per-announcement approach would need a
-    // dedicated endpoint; using bulk mark-read on first open is the existing pattern.
-    await fetch("/api/notifications/mark-read", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ type: "ANNOUNCEMENT" }), // mark-read handler ignores unknown fields
-    }).catch(() => {});
+    if (readIds.has(id) || markingId) return;
+    setMarkingId(id);
+    setError("");
+    try {
+      const response = await fetch("/api/notifications/mark-read", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          types: ["ANNOUNCEMENT", "COURSE_ANNOUNCEMENT"],
+          announcementId: id,
+        }),
+      });
+      const data: { error?: string } = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Could not mark announcement as read");
+      setReadIds((previous) => new Set([...Array.from(previous), id]));
+      notifyNotificationCountChanged();
+    } catch (cause) {
+      console.error("Could not mark announcement as read:", cause);
+      setError(cause instanceof Error ? cause.message : "Could not mark announcement as read");
+    } finally {
+      setMarkingId(null);
+    }
   }
 
   const filtered = announcements.filter((a) => {
@@ -65,6 +79,8 @@ export default function AnnouncementsClient({ announcements, courses }: Props) {
           </p>
         </div>
       </div>
+
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
 
       {/* Course filter */}
       {courses.length > 0 && (

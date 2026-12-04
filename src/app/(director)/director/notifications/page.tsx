@@ -13,12 +13,12 @@ export default async function DirectorNotificationsPage() {
 
   const [notifications, unreadCount] = await Promise.all([
     db.notification.findMany({
-      where: { userId: session.user.id },
+      where: { userId: session.user.id, channel: "IN_APP" },
       orderBy: { createdAt: "desc" },
       take: 60,
     }),
     db.notification.count({
-      where: { userId: session.user.id, readAt: null },
+      where: { userId: session.user.id, channel: "IN_APP", readAt: null },
     }),
   ]);
 

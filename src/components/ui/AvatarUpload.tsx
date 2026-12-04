@@ -11,17 +11,18 @@
  *   3. The user drags/resizes the crop handle, then clicks "Save photo".
  *   4. The cropped canvas is converted to a Blob and sent to
  *      POST /api/profile/avatar (multipart/form-data, field "avatar").
- *   5. The server (sharp) re-normalises to 256×256 JPEG and stores it in S3.
+ *   5. The server normalizes it to WebP and stores the image in the database.
  *
  * Props:
- *   userId    - current user's ID (used only for the initial img src)
+ *   userId    - current user's ID
  *   avatarUrl - initial value from the DB (can be null)
  *   size      - "sm" (40px) | "md" (56px, default) | "lg" (96px)
  *   name      - user's display name (fallback initial)
  */
 
-import { useRef, useState, useCallback } from "react";
+import { useRef, useState, useCallback, useEffect } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import ReactCrop, {
   centerCrop,
   makeAspectCrop,
@@ -102,6 +103,7 @@ export default function AvatarUpload({
   name,
   size = "md",
 }: AvatarUploadProps) {
+  const router = useRouter();
   // Displayed avatar (after save)
   const [preview, setPreview] = useState<string | null>(avatarUrl ?? null);
 
@@ -121,6 +123,10 @@ export default function AvatarUpload({
   const inputRef  = useRef<HTMLInputElement>(null);
   const imageRef  = useRef<HTMLImageElement>(null);
 
+  useEffect(() => {
+    setPreview(avatarUrl ?? null);
+  }, [avatarUrl]);
+
   const sz      = SIZES[size];
   const initial = getInitials(name);
 
@@ -132,11 +138,15 @@ export default function AvatarUpload({
       const res = await fetch("/api/profile/avatar", { method: "DELETE" });
       if (res.ok) {
         setPreview(null);
+        setError("");
+        router.refresh();
       } else {
-        setError("Failed to remove photo.");
+        const data = await res.json() as { error?: string };
+        setError(data.error ?? "Failed to remove photo.");
       }
-    } catch {
-      setError("Network error.");
+    } catch (cause) {
+      console.error("Avatar removal request failed:", cause);
+      setError("Could not remove photo. Please try again.");
     } finally {
       setUploading(false);
     }
@@ -214,11 +224,14 @@ export default function AvatarUpload({
       if (!res.ok) {
         setError(data.error ?? "Upload failed. Please try again.");
       } else {
-        setPreview(`${data.avatarUrl}?t=${Date.now()}`);
+        if (!data.avatarUrl) throw new Error("Avatar upload response did not include a URL");
+        setPreview(data.avatarUrl);
         closeModal();
+        router.refresh();
       }
-    } catch {
-      setError("Network error. Please try again.");
+    } catch (cause) {
+      console.error("Avatar upload request failed:", cause);
+      setError(cause instanceof Error ? cause.message : "Could not upload photo. Please try again.");
     } finally {
       setUploading(false);
     }
@@ -303,7 +316,7 @@ export default function AvatarUpload({
       <input
         ref={inputRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept="image/jpeg,image/png,image/webp,image/gif"
         className="sr-only"
         aria-hidden="true"
         onChange={onFileChange}

@@ -1,8 +1,7 @@
 import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { can } from "@/lib/rbac";
-import Link from "next/link";
+import NotificationInbox from "@/components/notifications/NotificationInbox";
 export const dynamic = "force-dynamic";
 
 
@@ -21,6 +20,7 @@ export default async function AdminNotificationsPage({ searchParams }: Props) {
   const notifications = await db.notification.findMany({
     where: {
       userId: session.user.id,
+      channel: "IN_APP",
       ...(showUnread ? { readAt: null } : {}),
     },
     orderBy: { createdAt: "desc" },
@@ -28,60 +28,22 @@ export default async function AdminNotificationsPage({ searchParams }: Props) {
   });
 
   const unreadCount = await db.notification.count({
-    where: { userId: session.user.id, readAt: null },
+    where: { userId: session.user.id, channel: "IN_APP", readAt: null },
   });
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold">Notifications</h1>
-          {unreadCount > 0 && (
-            <p className="text-sm text-warning mt-1">{unreadCount} unread</p>
-          )}
-        </div>
-        <div className="flex gap-2">
-          <Link
-            href={showUnread ? "/admin/notifications" : "/admin/notifications?unread=1"}
-            className="btn-outline text-sm no-underline"
-          >
-            {showUnread ? "Show all" : `Unread (${unreadCount})`}
-          </Link>
-        </div>
-      </div>
-
-      {notifications.length === 0 ? (
-        <div className="card text-center py-16">
-          <p className="text-3xl mb-3">🔔</p>
-          <p className="text-gray-500 text-sm">
-            {showUnread ? "No unread notifications." : "No notifications yet."}
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          {notifications.map((n) => (
-            <div
-              key={n.id}
-              className={`card ${!n.readAt ? "border-l-4 border-l-primary bg-primary/5" : ""}`}
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  {n.subject && (
-                    <p className="font-semibold text-sm">{n.subject}</p>
-                  )}
-                  <p className="text-sm text-gray-700 mt-0.5">{n.body}</p>
-                  <p className="text-xs text-gray-400 mt-1">
-                    {new Date(n.createdAt).toLocaleString("en-UG")}
-                  </p>
-                </div>
-                {!n.readAt && (
-                  <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-2" aria-label="Unread" />
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+    <NotificationInbox
+      initialNotifications={notifications.map((notification) => ({
+        id: notification.id,
+        type: notification.type,
+        subject: notification.subject,
+        body: notification.body,
+        readAt: notification.readAt?.toISOString() ?? null,
+        createdAt: notification.createdAt.toISOString(),
+      }))}
+      initialUnreadCount={unreadCount}
+      filterHref="/admin/notifications"
+      showUnread={showUnread}
+    />
   );
 }

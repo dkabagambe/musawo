@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Bell, CheckCheck, Check, Settings } from "lucide-react";
+import { notifyNotificationCountChanged } from "@/lib/notifications/client";
 
 type Notif = {
   id: string;
@@ -54,31 +55,42 @@ export default function NotificationsClient({
   const [showPrefs, setShowPrefs] = useState(false);
   const [marking, setMarking] = useState<string | null>(null);
   const [savingPrefs, setSavingPrefs] = useState(false);
+  const [error, setError] = useState("");
 
   const unread = notifications.filter((n) => !n.readAt).length;
 
   async function markOne(id: string) {
     setMarking(id);
+    setError("");
     try {
       const res = await fetch("/api/notifications/mark-read", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id }),
       });
-      if (res.ok) {
-        setNotifications((ns) =>
-          ns.map((n) => (n.id === id ? { ...n, readAt: new Date().toISOString() } : n))
-        );
-      }
+      const data: { unreadCount?: unknown; error?: string } = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Could not mark notification as read");
+      setNotifications((ns) => ns.map((n) => (n.id === id ? { ...n, readAt: new Date().toISOString() } : n)));
+      notifyNotificationCountChanged();
+    } catch (cause) {
+      console.error("Failed to mark notification as read:", cause);
+      setError(cause instanceof Error ? cause.message : "Could not mark notification as read");
     } finally {
       setMarking(null);
     }
   }
 
   async function markAll() {
-    const res = await fetch("/api/notifications/mark-all-read", { method: "POST" });
-    if (res.ok) {
+    setError("");
+    try {
+      const res = await fetch("/api/notifications/mark-all-read", { method: "POST" });
+      const data: { error?: string } = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Could not mark notifications as read");
       setNotifications((ns) => ns.map((n) => ({ ...n, readAt: n.readAt ?? new Date().toISOString() })));
+      notifyNotificationCountChanged();
+    } catch (cause) {
+      console.error("Failed to mark notifications as read:", cause);
+      setError(cause instanceof Error ? cause.message : "Could not mark notifications as read");
     }
   }
 
@@ -132,6 +144,8 @@ export default function NotificationsClient({
           </button>
         </div>
       </div>
+
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
 
       {/* Preferences panel */}
       {showPrefs && (

@@ -296,6 +296,10 @@ export function Sidebar({
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
 
+  useEffect(() => {
+    setAvatarError(false);
+  }, [userAvatarUrl]);
+
   const grouped = useMemo(() => {
     const map = new Map<string, NavItem[]>();
     nav.forEach((item) => {

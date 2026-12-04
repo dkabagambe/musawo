@@ -18,9 +18,9 @@ function getHeroPhoto(pathname: string): {
     };
   }
   return {
-    src: "/assets/images/hero-login.webp",
-    alt: "Healthcare worker checking a patient's blood pressure during training",
-    objectPosition: "25% center",
+    src: "/assets/images/hero-classroom-session-2.jpg",
+    alt: "Healthcare trainees and their instructor at Musawo Training Center",
+    objectPosition: "center center",
   };
 }
 
@@ -29,7 +29,7 @@ export default function AuthLayoutClient({ children }: { children: React.ReactNo
   const { src: heroSrc, alt: heroAlt, objectPosition } = getHeroPhoto(pathname);
 
   return (
-    <div className="min-h-screen bg-white flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-white dark:bg-[#0f172a] flex flex-col lg:flex-row">
       {/* ─── LEFT HALF ─── Desktop only */}
       <div className="hidden lg:block lg:w-1/2 relative overflow-hidden flex-shrink-0">
         <Image

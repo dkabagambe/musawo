@@ -7,25 +7,32 @@ import { DASHBOARD_WIDGETS, type DashboardTab } from "@/lib/dashboard/widgets";
 
 const TABS = new Set<DashboardTab>([
   "general",
+  "overview",
   "studies",
   "finance",
   "classes",
   "teaching",
   "students",
   "assessment",
+  "communication",
   "support",
+  "timetable",
   "materials",
+  "learning",
   "admissions",
   "academics",
+  "operations",
   "approvals",
   "reports",
   "payments",
   "reconciliation",
   "staff",
+  "leave",
   "settings",
   "audit",
   "system",
   "logs",
+  "policies",
 ]);
 
 export async function GET(request: Request) {

@@ -12,7 +12,7 @@ export default async function TutorNotificationsPage() {
 
   const [notifications, prefs] = await Promise.all([
     db.notification.findMany({
-      where: { userId: session.user.id },
+      where: { userId: session.user.id, channel: "IN_APP" },
       orderBy: { createdAt: "desc" },
       take: 60,
     }),

@@ -6,7 +6,7 @@ import {
   type DashboardTab,
   type DashboardWidgetDefinition,
 } from "@/lib/dashboard/widgets";
-import { Widget, WidgetSkeleton, WidgetOrderSyncer } from "@/components/ui/DashboardWidgets";
+import { Widget, WidgetSkeleton } from "@/components/ui/DashboardWidgets";
 import { balanceDashboardColumns } from "@/lib/dashboard/format";
 import {
   WIDGET_COMPONENTS,
@@ -60,21 +60,12 @@ async function WidgetBodyAsync({
 function WidgetWithSuspense({
   widget,
   bodyProps,
-  order,
 }: {
   widget: MergedWidget;
   bodyProps: WidgetBodyProps;
-  order: number;
 }) {
   return (
-    <div
-      data-widget-id={widget.id}
-      data-widget-col={widget.column}
-      // Initial server-side order within the column so the page looks right
-      // before JavaScript loads. The WidgetOrderSyncer overrides this on the
-      // client as soon as preferences are known.
-      style={{ order }}
-    >
+    <div>
       <Suspense fallback={<WidgetSkeleton rows={3} />}>
         {/* @ts-ignore async server component */}
         <WidgetBodyAsync widget={widget} bodyProps={bodyProps} />
@@ -142,25 +133,6 @@ export async function DashboardTabBody({
 
   const bodyProps: WidgetBodyProps = { userId, role };
 
-  // Metadata passed to the client syncer -- serializable, no React nodes.
-  const widgetMeta = halfWidgets.map((w) => ({
-    id: w.id,
-    position: w.position,
-    column: w.column,
-    visible: w.visible,
-  }));
-
-  // Build a column → widget-ids map so the syncer knows which column each
-  // widget was assigned to server-side (for the initial order attribute).
-  const leftIds = left.map((e) => e.widget.id);
-  const rightIds = right.map((e) => e.widget.id);
-
-  const colOf = (id: string) => (leftIds.includes(id) ? 0 : 1);
-  const orderIn = (id: string, col: number) => {
-    const list = col === 0 ? leftIds : rightIds;
-    return list.indexOf(id);
-  };
-
   return (
     <div className="dashboard-widget-grid">
       {wideWidgets.map((w) => (
@@ -168,25 +140,18 @@ export async function DashboardTabBody({
           <WidgetWithSuspense
             widget={w}
             bodyProps={{ ...bodyProps, fullPageHref: w.fullPageHref }}
-            order={0}
           />
         </div>
       ))}
 
       {halfWidgets.length > 0 && (
         <>
-          {/* WidgetOrderSyncer watches the preference context and applies
-              `style.order` / `style.display` to each [data-widget-id] node
-              immediately when preferences change -- no server round-trip needed. */}
-          <WidgetOrderSyncer widgetMeta={widgetMeta} />
-
           <div className="dashboard-widget-column">
             {left.map((entry) => (
               <WidgetWithSuspense
                 key={entry.widget.id}
                 widget={entry.widget}
                 bodyProps={{ ...bodyProps, fullPageHref: entry.widget.fullPageHref }}
-                order={orderIn(entry.widget.id, 0)}
               />
             ))}
           </div>
@@ -196,7 +161,6 @@ export async function DashboardTabBody({
                 key={entry.widget.id}
                 widget={entry.widget}
                 bodyProps={{ ...bodyProps, fullPageHref: entry.widget.fullPageHref }}
-                order={orderIn(entry.widget.id, 1)}
               />
             ))}
           </div>

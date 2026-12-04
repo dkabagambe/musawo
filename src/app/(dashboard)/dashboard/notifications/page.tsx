@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Bell, CheckCircle2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { notifyNotificationCountChanged } from "@/lib/notifications/client";
 
 interface Notification {
   id: string;
@@ -95,36 +96,76 @@ export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState("all");
+  const [error, setError] = useState("");
 
-  const load = useCallback(() => {
-    fetch("/api/notifications")
-      .then((r) => r.json())
-      .then((data) => { setNotifications(data.notifications ?? []); setLoading(false); })
-      .catch(() => setLoading(false));
+  const load = useCallback(async () => {
+    setError("");
+    try {
+      const response = await fetch("/api/notifications", { cache: "no-store" });
+      if (!response.ok) throw new Error("Could not load notifications");
+      const data: { notifications?: Notification[] } = await response.json();
+      if (!Array.isArray(data.notifications)) throw new Error("Invalid notifications response");
+      setNotifications(data.notifications);
+    } catch (cause) {
+      console.error("Could not load notifications:", cause);
+      setError(cause instanceof Error ? cause.message : "Could not load notifications");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => { load(); }, [load]);
 
   async function markRead(id: string) {
-    setNotifications((prev) =>
-      prev.map((n) => n.id === id ? { ...n, readAt: new Date().toISOString() } : n)
-    );
-    await fetch("/api/notifications/mark-read", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id }),
-    }).catch(() => {});
+    setError("");
+    try {
+      const response = await fetch("/api/notifications/mark-read", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const data: { error?: string } = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Could not mark notification as read");
+      setNotifications((previous) =>
+        previous.map((notification) =>
+          notification.id === id
+            ? { ...notification, readAt: new Date().toISOString() }
+            : notification,
+        ),
+      );
+      notifyNotificationCountChanged();
+      return true;
+    } catch (cause) {
+      console.error("Could not mark notification as read:", cause);
+      setError(cause instanceof Error ? cause.message : "Could not mark notification as read");
+      return false;
+    }
   }
 
   async function markAllRead() {
-    setNotifications((prev) => prev.map((n) => ({ ...n, readAt: n.readAt ?? new Date().toISOString() })));
-    await fetch("/api/notifications/mark-all-read", { method: "POST" }).catch(() => {});
+    setError("");
+    try {
+      const response = await fetch("/api/notifications/mark-all-read", { method: "POST" });
+      const data: { error?: string } = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Could not mark notifications as read");
+      setNotifications((previous) =>
+        previous.map((notification) => ({
+          ...notification,
+          readAt: notification.readAt ?? new Date().toISOString(),
+        })),
+      );
+      notifyNotificationCountChanged();
+    } catch (cause) {
+      console.error("Could not mark notifications as read:", cause);
+      setError(cause instanceof Error ? cause.message : "Could not mark notifications as read");
+    }
   }
 
-  function handleClick(n: Notification) {
-    if (!n.readAt) void markRead(n.id);
+  async function handleClick(n: Notification) {
     const href = notificationHref(n);
-    if (href) router.push(href);
+    if (!href) return;
+    if (!n.readAt && !(await markRead(n.id))) return;
+    router.push(href);
   }
 
   const unread = notifications.filter((n) => !n.readAt);
@@ -153,6 +194,8 @@ export default function NotificationsPage() {
           </button>
         )}
       </div>
+
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
 
       {/* Category filter */}
       <div className="flex gap-2 flex-wrap">
@@ -226,8 +269,8 @@ export default function NotificationsPage() {
                 key={n.id}
                 role={href ? "button" : undefined}
                 tabIndex={href ? 0 : undefined}
-                onClick={() => handleClick(n)}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") handleClick(n); }}
+                onClick={() => void handleClick(n)}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") void handleClick(n); }}
                 className={`bg-white rounded-2xl border p-5 transition-colors ${
                   href ? "cursor-pointer hover:shadow-md" : ""
                 } ${isUnread ? "border-accent/30" : "border-border"}`}

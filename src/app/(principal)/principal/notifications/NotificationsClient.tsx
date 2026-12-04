@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { notifyNotificationCountChanged } from "@/lib/notifications/client";
 
 type Notification = {
   id: string;
@@ -36,46 +37,49 @@ export default function NotificationsClient({
   const [notifications, setNotifications] = useState(initialNotifications);
   const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
   const [marking, setMarking] = useState(false);
+  const [error, setError] = useState("");
 
   async function markAllRead() {
     if (marking) return;
     setMarking(true);
+    setError("");
     try {
       const res = await fetch("/api/notifications/mark-all-read", {
         method: "POST",
       });
-      if (res.ok) {
-        // Update UI immediately
-        setNotifications((prev) =>
-          prev.map((n) => ({ ...n, readAt: n.readAt || new Date() }))
-        );
-        setUnreadCount(0);
-        // Refresh server data
-        router.refresh();
-      }
+      const data: { unreadCount?: unknown; error?: string } = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Could not mark notifications as read");
+      if (typeof data.unreadCount !== "number") throw new Error("Invalid notification response");
+      setNotifications((prev) => prev.map((n) => ({ ...n, readAt: n.readAt || new Date() })));
+      setUnreadCount(data.unreadCount);
+      notifyNotificationCountChanged();
+      router.refresh();
     } catch (error) {
       console.error("Failed to mark notifications as read:", error);
+      setError(error instanceof Error ? error.message : "Could not mark notifications as read");
     } finally {
       setMarking(false);
     }
   }
 
   async function markOneRead(id: string) {
+    setError("");
     try {
       const res = await fetch("/api/notifications/mark-read", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id }),
       });
-      if (res.ok) {
-        setNotifications((prev) =>
-          prev.map((n) => (n.id === id ? { ...n, readAt: new Date() } : n))
-        );
-        setUnreadCount((prev) => Math.max(0, prev - 1));
-        router.refresh();
-      }
+      const data: { unreadCount?: unknown; error?: string } = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Could not mark notification as read");
+      if (typeof data.unreadCount !== "number") throw new Error("Invalid notification response");
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, readAt: new Date() } : n)));
+      setUnreadCount(data.unreadCount);
+      notifyNotificationCountChanged();
+      router.refresh();
     } catch (error) {
       console.error("Failed to mark notification as read:", error);
+      setError(error instanceof Error ? error.message : "Could not mark notification as read");
     }
   }
 
@@ -98,6 +102,8 @@ export default function NotificationsClient({
           </button>
         )}
       </div>
+
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
 
       {notifications.length === 0 ? (
         <div className="card py-16 text-center">
