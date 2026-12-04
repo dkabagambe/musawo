@@ -25,6 +25,7 @@ import {
   ChevronDown,
   ChevronRight,
   LogOut,
+  X,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { getInitials } from "@/lib/utils/initials";
@@ -33,6 +34,8 @@ import Image from "next/image";
 interface ITAdminSidebarProps {
   userName: string;
   userAvatarUrl?: string | null;
+  mobileOpen: boolean;
+  onMobileClose: () => void;
 }
 
 interface NavGroup {
@@ -113,7 +116,12 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-export default function ITAdminSidebar({ userName, userAvatarUrl }: ITAdminSidebarProps) {
+export default function ITAdminSidebar({
+  userName,
+  userAvatarUrl,
+  mobileOpen,
+  onMobileClose,
+}: ITAdminSidebarProps) {
   const pathname = usePathname();
   const [openGroups, setOpenGroups] = useState<Set<string>>(
     new Set(NAV_GROUPS.filter((g) => g.defaultOpen).map((g) => g.label))
@@ -132,19 +140,32 @@ export default function ITAdminSidebar({ userName, userAvatarUrl }: ITAdminSideb
   }
 
   return (
-    <aside className="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
+    <aside
+      id="it-admin-sidebar"
+      className={`fixed inset-y-0 left-0 z-50 flex h-screen w-64 shrink-0 flex-col border-r border-gray-200 bg-white transition-transform duration-200 dark:border-gray-700 dark:bg-gray-800 md:visible md:static md:translate-x-0 ${
+        mobileOpen ? "visible translate-x-0" : "invisible -translate-x-full"
+      }`}
+    >
       {/* Header */}
       <div className="p-4 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 bg-blue-600 rounded flex items-center justify-center text-white font-semibold text-sm">
             M
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
               Musawo LMS
             </div>
             <div className="text-xs text-gray-500 dark:text-gray-400">IT Admin</div>
           </div>
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={onMobileClose}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-gray-300 dark:hover:bg-gray-700 md:hidden"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
       </div>
 
@@ -191,6 +212,7 @@ export default function ITAdminSidebar({ userName, userAvatarUrl }: ITAdminSideb
                       <Link
                         key={item.href}
                         href={item.href}
+                        onClick={onMobileClose}
                         className={`flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${
                           isActive
                             ? "bg-blue-600 text-white font-medium"
@@ -241,6 +263,7 @@ export default function ITAdminSidebar({ userName, userAvatarUrl }: ITAdminSideb
           <ThemeToggle />
           <Link
             href="/api/auth/signout"
+            onClick={onMobileClose}
             className="flex-1 flex items-center justify-center gap-2 px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md transition-colors"
           >
             <LogOut className="w-4 h-4" />

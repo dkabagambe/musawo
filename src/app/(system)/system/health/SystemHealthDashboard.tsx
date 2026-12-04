@@ -61,10 +61,10 @@ const STATUS_ICON: Record<ServiceStatus, React.ReactNode> = {
 };
 
 const STATUS_BG: Record<ServiceStatus, string> = {
-  ok: "bg-green-50 border-green-200",
-  degraded: "bg-amber-50 border-amber-200",
-  error: "bg-red-50 border-red-200",
-  unconfigured: "bg-gray-50 border-gray-200",
+  ok: "bg-green-50 border-green-200 dark:bg-green-950/40 dark:border-green-800",
+  degraded: "bg-amber-50 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800",
+  error: "bg-red-50 border-red-200 dark:bg-red-950/40 dark:border-red-800",
+  unconfigured: "bg-gray-50 border-gray-200 dark:bg-gray-800 dark:border-gray-700",
 };
 
 const STATUS_LABEL: Record<ServiceStatus, string> = {
@@ -111,7 +111,7 @@ export default function SystemHealthDashboard() {
 
   if (loading && !data) {
     return (
-      <div className="flex items-center gap-2 text-gray-400 py-16 justify-center">
+      <div className="flex items-center gap-2 py-16 justify-center text-gray-400 dark:text-gray-500">
         <Loader2 className="w-5 h-5 animate-spin" />
         Loading system status...
       </div>
@@ -119,15 +119,15 @@ export default function SystemHealthDashboard() {
   }
 
   if (error && !data) {
-    return <p className="text-red-600 bg-red-50 rounded-xl p-4 text-sm">{error}</p>;
+    return <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300">{error}</p>;
   }
 
   if (!data) return null;
 
   const overallColor =
-    data.status === "ok" ? "text-green-700 bg-green-50 border-green-200" :
-    data.status === "degraded" ? "text-amber-700 bg-amber-50 border-amber-200" :
-    "text-red-700 bg-red-50 border-red-200";
+    data.status === "ok" ? "text-green-700 bg-green-50 border-green-200 dark:text-green-200 dark:bg-green-950/40 dark:border-green-800" :
+    data.status === "degraded" ? "text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-200 dark:bg-amber-950/40 dark:border-amber-800" :
+    "text-red-700 bg-red-50 border-red-200 dark:text-red-200 dark:bg-red-950/40 dark:border-red-800";
 
   return (
     <div className="space-y-6">
@@ -158,22 +158,22 @@ export default function SystemHealthDashboard() {
 
       {/* Services grid */}
       <div>
-        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">Services</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Services</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {data.services.map((svc) => (
             <div key={svc.name} className={`rounded-xl border p-4 flex items-start gap-3 ${STATUS_BG[svc.status]}`}>
               <div className="flex-shrink-0 mt-0.5">{STATUS_ICON[svc.status]}</div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm">{svc.name}</p>
+                <p className="font-medium text-sm text-gray-900 dark:text-gray-100">{svc.name}</p>
                 <p className={`text-xs font-medium ${
-                  svc.status === "ok" ? "text-green-700" :
-                  svc.status === "degraded" ? "text-amber-700" :
-                  svc.status === "error" ? "text-red-700" : "text-gray-500"
+                  svc.status === "ok" ? "text-green-700 dark:text-green-300" :
+                  svc.status === "degraded" ? "text-amber-700 dark:text-amber-300" :
+                  svc.status === "error" ? "text-red-700 dark:text-red-300" : "text-gray-500 dark:text-gray-400"
                 }`}>
                   {STATUS_LABEL[svc.status]}
                   {svc.latencyMs != null && ` - ${svc.latencyMs}ms`}
                 </p>
-                {svc.detail && <p className="text-xs text-gray-500 mt-0.5">{svc.detail}</p>}
+                {svc.detail && <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{svc.detail}</p>}
               </div>
             </div>
           ))}
@@ -182,7 +182,7 @@ export default function SystemHealthDashboard() {
 
       {/* Current load */}
       <div>
-        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">Current Load</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Current Load</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="card text-center">
             <p className="text-2xl font-bold text-primary">
@@ -203,7 +203,7 @@ export default function SystemHealthDashboard() {
 
       {/* Last backup */}
       <div>
-        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">Last Backup</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Last Backup</h2>
         {data.lastBackup ? (
           <div className={`card flex items-start gap-3 ${data.lastBackup.overdue ? "border-red-200 bg-red-50" : ""}`}>
             {data.lastBackup.status === "SUCCESS"
@@ -230,7 +230,7 @@ export default function SystemHealthDashboard() {
 
       {/* App info */}
       <div>
-        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">Application</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Application</h2>
         <div className="card">
           <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3 text-sm">
             <div>

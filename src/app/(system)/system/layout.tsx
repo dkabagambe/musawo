@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
-import ITAdminSidebar from "./ITAdminSidebar";
+import ITAdminShell from "./ITAdminShell";
 
 const TABS = ["general", "system", "logs"] as const;
 
@@ -16,14 +16,8 @@ export default async function SystemLayout({ children }: { children: React.React
   });
   
   return (
-    <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
-      {/* IT Admin Custom Sidebar */}
-      <ITAdminSidebar userName={name} userAvatarUrl={dbUser?.avatarUrl ?? null} />
-      
-      {/* Main Content */}
-      <main className="flex-1 overflow-y-auto">
-        {children}
-      </main>
-    </div>
+    <ITAdminShell userName={name} userAvatarUrl={dbUser?.avatarUrl ?? null}>
+      {children}
+    </ITAdminShell>
   );
 }
