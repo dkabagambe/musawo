@@ -636,6 +636,12 @@ export function WidgetOrderSyncer({
 
       if (!grid) return;
 
+      const widgetsById = new Map<string, HTMLElement>();
+      grid.querySelectorAll<HTMLElement>("[data-widget-id]").forEach((element) => {
+        const id = element.getAttribute("data-widget-id");
+        if (id) widgetsById.set(id, element);
+      });
+
       const cols = Array.from(grid.querySelectorAll<HTMLElement>(":scope > .dashboard-widget-column"));
       if (cols.length < 2) return;
 
@@ -643,7 +649,7 @@ export function WidgetOrderSyncer({
       const hiddenIds = merged.filter((w) => !w.visible).map((w) => w.id);
       for (const id of hiddenIds) {
         // Look for the widget only within our grid
-        const el = grid.querySelector<HTMLElement>(`[data-widget-id="${CSS.escape(id)}"]`);
+        const el = widgetsById.get(id);
         if (el) el.style.display = "none";
       }
 
@@ -654,7 +660,7 @@ export function WidgetOrderSyncer({
       // Move each visible widget node into its target column in position order
       // Process column 0
       for (const { id } of col0) {
-        const el = grid.querySelector<HTMLElement>(`[data-widget-id="${CSS.escape(id)}"]`);
+        const el = widgetsById.get(id);
         if (!el) continue;
         el.style.display = "";
         el.style.order = "";           // clear any stale order style
@@ -663,7 +669,7 @@ export function WidgetOrderSyncer({
 
       // Process column 1
       for (const { id } of col1) {
-        const el = grid.querySelector<HTMLElement>(`[data-widget-id="${CSS.escape(id)}"]`);
+        const el = widgetsById.get(id);
         if (!el) continue;
         el.style.display = "";
         el.style.order = "";           // clear any stale order style
