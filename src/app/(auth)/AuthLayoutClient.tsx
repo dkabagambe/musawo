@@ -117,7 +117,7 @@ export default function AuthLayoutClient({ children }: { children: React.ReactNo
           </Link>
           <Link
             href="/"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-primary/15 bg-primary/5 px-3 text-sm font-semibold text-primary no-underline transition-colors hover:border-primary/30 hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-primary/15 bg-primary/5 px-3 text-sm font-semibold text-primary no-underline transition-colors hover:border-primary/30 hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-white/20 dark:bg-white/5 dark:text-teal-200 dark:hover:border-white/35 dark:hover:bg-white/10 dark:focus-visible:outline-teal-200"
             aria-label="Back to home"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
