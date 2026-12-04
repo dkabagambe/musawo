@@ -134,6 +134,114 @@ test("public typography stays readable without oversized body text", async ({
   }
 });
 
+test("About cards use the available width on tablets", async ({ page }) => {
+  await page.goto("/about", { waitUntil: "domcontentloaded" });
+
+  for (const [width, expectedColumns] of [
+    [320, 1],
+    [375, 1],
+    [768, 1],
+    [1024, 2],
+    [1440, 2],
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await page.evaluate(() => {
+      const getColumns = (label: string) => {
+        const grid = document.querySelector(
+          `section[aria-label="${label}"] .grid`,
+        );
+        return grid
+          ? getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length
+          : 0;
+      };
+
+      return {
+        visionColumns: getColumns("Vision and mission"),
+        valuesColumns: getColumns("Our values"),
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    });
+
+    expect(layout.visionColumns, `vision cards at ${width}px`).toBe(expectedColumns);
+    expect(layout.valuesColumns, `value cards at ${width}px`).toBe(expectedColumns);
+    expect(layout.overflow, `About page at ${width}px`).toBeLessThanOrEqual(2);
+  }
+});
+
+test("course comparison table has one scroll area on narrow screens", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.goto("/courses", { waitUntil: "domcontentloaded" });
+  const comparison = page.locator('[aria-label="Course comparison"]');
+  await expect(comparison).toBeVisible({ timeout: 30_000 });
+
+  for (const width of [320, 375, 768, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await comparison.evaluate((section) => {
+      const scroller = section.querySelector(".table-container");
+      const hint = section.querySelector("p");
+      if (!scroller || !hint) throw new Error("Course comparison scroller is missing");
+      return {
+        pageOverflow: document.documentElement.scrollWidth - window.innerWidth,
+        scrollerWidth: scroller.clientWidth,
+        contentWidth: scroller.scrollWidth,
+        hintVisible: getComputedStyle(hint).display !== "none",
+      };
+    });
+
+    expect(layout.pageOverflow, `page overflow at ${width}px`).toBeLessThanOrEqual(2);
+    if (width < 1280) {
+      expect(layout.contentWidth, `table scroll width at ${width}px`).toBeGreaterThan(
+        layout.scrollerWidth,
+      );
+      expect(layout.hintVisible, `scroll hint at ${width}px`).toBe(true);
+    } else {
+      expect(layout.contentWidth, `table width at ${width}px`).toBeLessThanOrEqual(
+        layout.scrollerWidth + 2,
+      );
+      expect(layout.hintVisible, `scroll hint at ${width}px`).toBe(false);
+    }
+  }
+});
+
+test("contact layout balances desktop columns and preserves mobile form width", async ({
+  page,
+}) => {
+  await page.goto("/contact", { waitUntil: "domcontentloaded" });
+
+  for (const width of [320, 375, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await page.evaluate(() => {
+      const content = document.querySelector(".contact-page-layout");
+      const input = document.querySelector("#contact-name");
+      if (!content || !input) throw new Error("Contact layout or form is missing");
+      return {
+        columns: getComputedStyle(content).gridTemplateColumns.trim().split(/\s+/).length,
+        inputWidth: input.getBoundingClientRect().width,
+        pageOverflow: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    });
+
+    expect(layout.columns, `contact columns at ${width}px`).toBe(width >= 1024 ? 2 : 1);
+    expect(layout.pageOverflow, `page overflow at ${width}px`).toBeLessThanOrEqual(2);
+    if (width < 400) {
+      expect(layout.inputWidth, `contact field width at ${width}px`).toBeGreaterThan(
+        width - 120,
+      );
+    }
+  }
+});
+
+test("application district options are unique", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/apply", { waitUntil: "domcontentloaded" });
+  const districts = (await page.locator("#district option").allTextContents()).map((value) =>
+    value.trim(),
+  );
+  expect(new Set(districts).size).toBe(districts.length);
+});
+
 test("homepage respects reduced motion without hydration errors", async ({ page }) => {
   const hydrationErrors: string[] = [];
   page.on("pageerror", (error) => {
@@ -197,6 +305,10 @@ for (const path of publicPages) {
 
     const mobileLayout = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth - window.innerWidth,
+      heroHeight:
+        document
+          .querySelector<HTMLElement>('main section[aria-label$="page hero"]')
+          ?.getBoundingClientRect().height ?? null,
       offenders: Array.from(document.querySelectorAll("body *"))
         .filter((element) => {
           const rect = element.getBoundingClientRect();
@@ -220,15 +332,29 @@ for (const path of publicPages) {
     }));
     expect(mobileLayout.overflow, `${path} at 375px: ${JSON.stringify(mobileLayout.offenders)}`)
       .toBeLessThanOrEqual(2);
+    if (mobileLayout.heroHeight !== null) {
+      expect(mobileLayout.heroHeight, `${path} mobile hero height`).toBeLessThanOrEqual(
+        812 * 0.7,
+      );
+    }
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(
       page.getByRole("navigation", { name: "Main navigation" }),
     ).toBeVisible();
-    const desktopOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(desktopOverflow, `${path} at 1440px`).toBeLessThanOrEqual(2);
+    const desktopLayout = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      heroHeight:
+        document
+          .querySelector<HTMLElement>('main section[aria-label$="page hero"]')
+          ?.getBoundingClientRect().height ?? null,
+    }));
+    expect(desktopLayout.overflow, `${path} at 1440px`).toBeLessThanOrEqual(2);
+    if (desktopLayout.heroHeight !== null) {
+      expect(desktopLayout.heroHeight, `${path} desktop hero height`).toBeLessThanOrEqual(
+        900 * 0.7,
+      );
+    }
 
     const headingSize = await page.locator("main h1").first().evaluate(
       (heading) => Number.parseFloat(getComputedStyle(heading).fontSize),

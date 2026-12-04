@@ -45,7 +45,7 @@ const UGANDA_DISTRICTS = [
   "Iganga","Hoima","Masindi","Kasese","Mityana","Nakaseke","Buikwe",
   "Kayunga","Luweero","Nakasongola","Rakai","Sembabule","Butebo",
   "Buvuma","Gomba","Kalangala","Kalungu","Kiboga","Kyankwanzi","Lwengo",
-  "Lyantonde","Mpigi","Mubende","Butebo","Other / Outside Uganda",
+  "Lyantonde","Mpigi","Mubende","Other / Outside Uganda",
 ];
 
 export default function ApplyForm({ courses, intakeLabel, preselectedSlug }: Props) {

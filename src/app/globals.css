@@ -1431,6 +1431,13 @@
   .table tbody tr:hover td {
     @apply bg-surface/60;
   }
+  .course-comparison-table th {
+    white-space: normal;
+  }
+  .course-comparison-table th,
+  .course-comparison-table td {
+    padding-inline: 0.5rem;
+  }
 
   /* ── Navigation ────────────────────────────────────────────────── */
   .nav-link {

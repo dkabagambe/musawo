@@ -46,7 +46,6 @@ export default async function AboutPage() {
         title="About Musawo Training Center"
         breadcrumbs={[{ label: "About" }]}
         boxSide="right"
-        objectPosition="left center"
       />
 
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20">
@@ -85,7 +84,7 @@ export default async function AboutPage() {
                 </h2>
               </AnimateIn>
 
-              <div className="grid sm:grid-cols-2 gap-5">
+              <div className="grid lg:grid-cols-2 gap-5">
                 {/* Vision */}
                 <AnimateIn delay={0.05}>
                   <div className="relative bg-white rounded-2xl border border-border shadow-card overflow-hidden h-full flex flex-col">
@@ -159,7 +158,7 @@ export default async function AboutPage() {
                 </h2>
               </AnimateIn>
 
-              <StaggerGrid className="grid sm:grid-cols-2 gap-5">
+              <StaggerGrid className="grid lg:grid-cols-2 gap-5">
                 {VALUES.map((v) => (
                   <div
                     key={v.title}

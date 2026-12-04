@@ -5,22 +5,28 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
-function getHeroPhoto(pathname: string): { src: string; alt: string } {
+function getHeroPhoto(pathname: string): {
+  src: string;
+  alt: string;
+  objectPosition: string;
+} {
   if (pathname.startsWith("/register")) {
     return {
       src: "/assets/images/hero-register.webp",
       alt: "Healthcare training at Musawo Training Center Uganda",
+      objectPosition: "center center",
     };
   }
   return {
-    src: "/assets/images/musawo-banner.webp",
-    alt: "Musawo healthcare professionals serving the community in Uganda",
+    src: "/assets/images/hero-login.webp",
+    alt: "Healthcare worker checking a patient's blood pressure during training",
+    objectPosition: "25% center",
   };
 }
 
 export default function AuthLayoutClient({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { src: heroSrc, alt: heroAlt } = getHeroPhoto(pathname);
+  const { src: heroSrc, alt: heroAlt, objectPosition } = getHeroPhoto(pathname);
 
   return (
     <div className="min-h-screen bg-white flex flex-col lg:flex-row">
@@ -30,7 +36,8 @@ export default function AuthLayoutClient({ children }: { children: React.ReactNo
           src={heroSrc}
           alt={heroAlt}
           fill
-          className="object-cover object-center"
+          className="object-cover"
+          style={{ objectPosition }}
           priority
           aria-hidden="true"
         />

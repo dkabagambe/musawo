@@ -55,119 +55,126 @@ export default async function ContactPage() {
         objectPosition="center right"
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 space-y-12">
+      <div className="contact-page-layout max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid gap-8 lg:grid-cols-2">
 
-        {/* Social Media Links */}
-        <AnimateIn>
-          <div className="text-center">
-            <h2 className="text-2xl font-bold text-primary mb-4">Follow Us</h2>
-            <div className="flex items-center justify-center gap-4 flex-wrap">
-              <a
-                href={contact.twitterUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-14 h-14 bg-white hover:bg-accent/10 border border-border hover:border-accent rounded-xl flex items-center justify-center no-underline transition-all group"
-                aria-label="Musawo on Twitter/X"
-              >
-                <div className="text-gray-600 group-hover:text-accent transition-colors">
-                  <TwitterIcon />
-                </div>
-              </a>
-              <a
-                href={contact.tiktokUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-14 h-14 bg-white hover:bg-accent/10 border border-border hover:border-accent rounded-xl flex items-center justify-center no-underline transition-all group"
-                aria-label="Musawo on TikTok"
-              >
-                <div className="text-gray-600 group-hover:text-accent transition-colors">
-                  <TikTokIcon />
-                </div>
-              </a>
-              <a
-                href={contact.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-14 h-14 bg-white hover:bg-accent/10 border border-border hover:border-accent rounded-xl flex items-center justify-center no-underline transition-all group"
-                aria-label="Musawo on Instagram"
-              >
-                <Instagram className="w-6 h-6 text-gray-600 group-hover:text-accent transition-colors" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </AnimateIn>
-
-        {/* Phone Numbers and Email */}
-        <AnimateIn>
-          <div className="bg-white rounded-2xl border border-border p-8">
-            <h2 className="text-2xl font-bold text-primary mb-6 text-center">Get in Touch</h2>
-            
-            <div className="space-y-6">
-              {/* Email */}
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-accent/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                  <Mail className="w-5 h-5 text-accent" aria-hidden="true" />
-                </div>
-                <div className="flex-1">
-                  <p className="font-semibold text-primary text-base mb-2">Email Address</p>
-                  <a
-                    href={`mailto:${contact.email}`}
-                    className="text-gray-600 hover:text-accent text-base no-underline transition-colors block"
-                  >
-                    {contact.email}
-                  </a>
-                  <a
-                    href={`mailto:${contact.admissionsEmail}`}
-                    className="text-gray-600 hover:text-accent text-base no-underline transition-colors block"
-                  >
-                    {contact.admissionsEmail}
-                  </a>
-                </div>
+        <div className="space-y-8">
+          {/* Social Media Links */}
+          <AnimateIn>
+            <div className="bg-white rounded-2xl border border-border p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-primary mb-4">Follow Us</h2>
+              <div className="flex items-center justify-start gap-4 flex-wrap">
+                <a
+                  href={contact.twitterUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-14 h-14 bg-white hover:bg-accent/10 border border-border hover:border-accent rounded-xl flex items-center justify-center no-underline transition-all group"
+                  aria-label="Musawo on Twitter/X"
+                >
+                  <div className="text-gray-600 group-hover:text-accent transition-colors">
+                    <TwitterIcon />
+                  </div>
+                </a>
+                <a
+                  href={contact.tiktokUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-14 h-14 bg-white hover:bg-accent/10 border border-border hover:border-accent rounded-xl flex items-center justify-center no-underline transition-all group"
+                  aria-label="Musawo on TikTok"
+                >
+                  <div className="text-gray-600 group-hover:text-accent transition-colors">
+                    <TikTokIcon />
+                  </div>
+                </a>
+                <a
+                  href={contact.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-14 h-14 bg-white hover:bg-accent/10 border border-border hover:border-accent rounded-xl flex items-center justify-center no-underline transition-all group"
+                  aria-label="Musawo on Instagram"
+                >
+                  <Instagram
+                    className="w-6 h-6 text-gray-600 group-hover:text-accent transition-colors"
+                    aria-hidden="true"
+                  />
+                </a>
               </div>
+            </div>
+          </AnimateIn>
 
-              {/* Phone Numbers */}
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                  <Phone className="w-5 h-5 text-primary" aria-hidden="true" />
-                </div>
-                <div className="flex-1">
-                  <p className="font-semibold text-primary text-base mb-2">Phone Numbers</p>
-                  <a
-                    href={`tel:${contact.phone.replace(/\s/g, "")}`}
-                    className="text-gray-600 hover:text-accent text-base no-underline transition-colors block"
-                  >
-                    {contact.phone}
-                  </a>
-                  {contact.phone3 && (
+          {/* Phone Numbers and Email */}
+          <AnimateIn>
+            <div className="bg-white rounded-2xl border border-border p-6 sm:p-8">
+              <h2 className="text-2xl font-bold text-primary mb-6">Get in Touch</h2>
+
+              <div className="space-y-6">
+                {/* Email */}
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-accent/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <Mail className="w-5 h-5 text-accent" aria-hidden="true" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-primary text-base mb-2">Email Address</p>
                     <a
-                      href={`tel:${contact.phone3.replace(/\s/g, "")}`}
+                      href={`mailto:${contact.email}`}
+                      className="text-gray-600 hover:text-accent text-base no-underline transition-colors block break-words"
+                    >
+                      {contact.email}
+                    </a>
+                    <a
+                      href={`mailto:${contact.admissionsEmail}`}
+                      className="text-gray-600 hover:text-accent text-base no-underline transition-colors block break-words"
+                    >
+                      {contact.admissionsEmail}
+                    </a>
+                  </div>
+                </div>
+
+                {/* Phone Numbers */}
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <Phone className="w-5 h-5 text-primary" aria-hidden="true" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-primary text-base mb-2">Phone Numbers</p>
+                    <a
+                      href={`tel:${contact.phone.replace(/\s/g, "")}`}
                       className="text-gray-600 hover:text-accent text-base no-underline transition-colors block"
                     >
-                      {contact.phone3}
+                      {contact.phone}
                     </a>
-                  )}
+                    {contact.phone3 && (
+                      <a
+                        href={`tel:${contact.phone3.replace(/\s/g, "")}`}
+                        className="text-gray-600 hover:text-accent text-base no-underline transition-colors block"
+                      >
+                        {contact.phone3}
+                      </a>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </AnimateIn>
+          </AnimateIn>
+        </div>
 
         {/* Contact Form */}
         <AnimateIn delay={0.1}>
-          <div className="bg-white rounded-2xl border border-border p-8">
-            <h2 className="text-2xl font-bold text-primary mb-6 text-center">Send Us a Message</h2>
+          <div className="bg-white rounded-2xl border border-border p-6 sm:p-8">
+            <h2 className="text-2xl font-bold text-primary mb-6">Send Us a Message</h2>
             <ContactForm />
           </div>
         </AnimateIn>
 
         {/* Map at the bottom */}
-        <AnimateIn delay={0.2}>
-          <div>
-            <h2 className="text-2xl font-bold text-primary mb-6 text-center">Visit Our Location</h2>
-            <p className="text-center text-gray-600 mb-6">{contact.address}</p>
-            <ClinicMap address={contact.address} latitude={Number(latitude)} longitude={Number(longitude)} />
-          </div>
-        </AnimateIn>
+        <div className="lg:col-span-2">
+          <AnimateIn delay={0.2}>
+            <div>
+              <h2 className="text-2xl font-bold text-primary mb-6 text-center">Visit Our Location</h2>
+              <p className="text-center text-gray-600 mb-6">{contact.address}</p>
+              <ClinicMap address={contact.address} latitude={Number(latitude)} longitude={Number(longitude)} />
+            </div>
+          </AnimateIn>
+        </div>
 
       </div>
     </div>

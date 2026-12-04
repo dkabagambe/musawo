@@ -56,7 +56,7 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="card space-y-4">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
       {errorMsg && (
         <div role="alert" className="bg-danger/10 border border-danger/20 text-danger text-sm rounded-xl px-4 py-3">
           {errorMsg}

@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 const BENEFITS = [
   "We connect graduates to employers.",
   "Hybrid model allows working and non-working individuals to enroll.",
-  "Hybrid training courses ensure that trainees acquire knowledge flexibility while ensuring that they develop hands-on competence.",
-  "Provision of community first aid mass communication.",
+  "Hybrid training gives learners flexibility while ensuring they develop hands-on competence.",
+  "We share community first-aid messages to build awareness.",
 ];
 
 const FOLLOW_UP = [
