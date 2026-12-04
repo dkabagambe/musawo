@@ -608,10 +608,14 @@
   align-items: stretch;
   gap: 4px;
   border-bottom: 1px solid var(--portal-card-border);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
+.portal-tabbar::-webkit-scrollbar { display: none; }
 .portal-tab {
   min-height: 40px;
   position: relative;
+  flex-shrink: 0;
   padding: 0 12px;
   border: 0;
   background: transparent;
