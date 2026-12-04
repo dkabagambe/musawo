@@ -124,7 +124,7 @@ export default async function CourseDetailPage({ params }: Props) {
         <div className="grid lg:grid-cols-3 gap-8 items-start">
 
           {/* Main content */}
-          <div className="lg:col-span-2 space-y-8">
+          <div className="min-w-0 lg:col-span-2 space-y-8">
             {/* Meta */}
             <AnimateIn>
               <div className="flex flex-wrap gap-4 text-sm text-gray-500 bg-white rounded-2xl border border-border p-4">
@@ -194,7 +194,7 @@ export default async function CourseDetailPage({ params }: Props) {
                 {course.blocks.map((block, bi) => (
                   <details key={block.id} className="bg-white rounded-2xl border border-border overflow-hidden group" open={bi === 0}>
                     <summary className="flex justify-between items-center px-5 py-4 font-semibold text-primary cursor-pointer list-none hover:bg-surface transition-colors">
-                      <span className="flex items-center gap-3">
+                      <span className="flex min-w-0 items-center gap-3">
                         <span className="w-6 h-6 bg-accent/15 text-accent rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0">{block.order}</span>
                         {block.title}
                       </span>
@@ -205,7 +205,7 @@ export default async function CourseDetailPage({ params }: Props) {
                       {block.lessons.map((lesson) => (
                         <li key={lesson.id} className="flex items-center gap-3 px-5 py-3 text-sm">
                           <LessonIcon type={lesson.type} />
-                          <span className="flex-1 text-gray-700">{lesson.title}</span>
+                          <span className="min-w-0 flex-1 text-gray-700">{lesson.title}</span>
                           {lesson.isFree || lesson.isFreePreview ? (
                             <span className="text-xs text-success font-semibold bg-success/10 px-2 py-0.5 rounded-full">Free preview</span>
                           ) : (
@@ -245,7 +245,7 @@ export default async function CourseDetailPage({ params }: Props) {
           </div>
 
           {/* Sticky enrol card */}
-          <aside>
+          <aside className="min-w-0">
             <div className="bg-white rounded-2xl border border-border shadow-card-hover p-6 sticky top-20">
               <p className="text-3xl font-extrabold text-accent mb-1">UGX {course.fullFeeUgx.toLocaleString()}</p>
               {instalment && (

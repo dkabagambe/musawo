@@ -6,7 +6,6 @@ import {
   Phone,
   MessageCircle,
   MapPin,
-  ExternalLink,
 } from "lucide-react";
 import { getContactInfo } from "@/lib/contact";
 import { getSetting } from "@/lib/settings";
@@ -40,7 +39,7 @@ const TwitterIcon = () => (
 function FooterHeading({ children }: { children: React.ReactNode }) {
   return (
     <div className="mb-5">
-      <h3 className="text-[11px] font-bold uppercase tracking-widest text-white">
+      <h3 className="text-xs font-bold uppercase tracking-widest text-white">
         {children}
       </h3>
       <div
@@ -163,39 +162,34 @@ export default async function PublicFooter() {
             <ul className="space-y-3 list-none">
               {[
                 {
-                  label: "Certificate in Medical Home Care Course",
+                  label: "Medical Home Care",
                   href: "/courses/medical-home-caregiver",
                 },
                 {
-                  label: "Certificate in Basic Home Care",
+                  label: "Basic Home Care",
                   href: "/courses/basic-home-caregiver",
                 },
                 {
-                  label:
-                    "Basic Certificate in Babysitting, Child Care and Safety Management",
+                  label: "Babysitting, Childcare & Safety",
                   href: "/courses/babysitting-childcare-safety",
                 },
                 {
-                  label: "Certificate in Mental Health Support and Advocacy",
+                  label: "Mental Health Support & Advocacy",
                   href: "/courses/mental-health-support-advocacy",
                 },
                 {
-                  label:
-                    "Basic Certificate in Care of Older Persons and Persons with Disability",
+                  label: "Older Persons & Disability Care",
                   href: "/courses/care-older-persons-disability",
                 },
                 {
-                  label: "Certificate in Basic Life Support",
+                  label: "Basic Life Support",
                   href: "/courses/basic-life-support-first-aid",
                 },
                 {
-                  label: "Certificate in Advanced Life Support",
+                  label: "Advanced Life Support",
                   href: "/courses/advanced-life-support",
                 },
-                {
-                  label: "Certificate in Advanced First Aid",
-                  href: "/courses/advanced-first-aid",
-                },
+                { label: "First Aid", href: "/courses/advanced-first-aid" },
                 { label: "All courses", href: "/courses" },
               ].map(({ label, href }) => (
                 <li key={href}>

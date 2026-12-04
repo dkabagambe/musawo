@@ -212,8 +212,8 @@ const HOW_STEPS = [
   {
     n: "03",
     icon: Video,
-    title: "Attend physical sessions",
-    body: "",
+    title: "Attend in-person practicals",
+    body: "Build practical confidence through hands-on sessions in our Lungujja skills lab.",
   },
   {
     n: "04",
@@ -261,7 +261,7 @@ export default async function HomePage() {
       <div className="bg-[#F1F7F5]">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
           <ul
-            className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border list-none"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y divide-border sm:divide-x lg:divide-y-0 list-none"
             aria-label="Key facts"
           >
             {FACTS.map((f, i) => (
@@ -467,7 +467,7 @@ export default async function HomePage() {
               What our students say
             </h2>
           </AnimateIn>
-          <StaggerGrid className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            <StaggerGrid className="home-testimonials-grid grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {[
               {
                 quote:

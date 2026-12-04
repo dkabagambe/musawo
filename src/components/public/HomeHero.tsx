@@ -10,20 +10,20 @@ import { m, AnimatePresence, useReducedMotion } from "framer-motion";
 const SLIDES = [
   {
     id: 1,
-    src: "/assets/images/hero-skills-development-1.jpg",
-    alt: "Skills development at Musawo Training Center healthcare training",
+    src: "/assets/images/hero-practical-training-1.jpg",
+    alt: "Hands-on care skills practice at Musawo Training Center",
     pos: "center 50%",
   },
   {
     id: 2,
     src: "/assets/images/hero-classroom-session-1.jpg",
-    alt: "Classroom session at Musawo Training Center skills lab",
+    alt: "Instructor leading a practical healthcare training session",
     pos: "center 30%",
   },
   {
     id: 3,
-    src: "/assets/images/hero-care-support-1.jpg",
-    alt: "Healthcare care and support training at Musawo Training Center",
+    src: "/assets/images/hero-training-session-3.jpg",
+    alt: "Learner practising a blood pressure check during healthcare training",
     pos: "center 25%",
   },
 ];
@@ -46,7 +46,7 @@ function HeroCard({ intakeLabel }: { intakeLabel?: string }) {
     >
       <p
         className="font-bold uppercase tracking-widest mb-5"
-        style={{ fontSize: "10px", color: "#FFB200", letterSpacing: "0.13em" }}
+        style={{ fontSize: "12px", color: "#FFB200", letterSpacing: "0.13em" }}
       >
         Now enrolling: {label}
       </p>
@@ -54,7 +54,7 @@ function HeroCard({ intakeLabel }: { intakeLabel?: string }) {
       <h1
         className="font-extrabold text-white text-balance mb-4"
         style={{
-          fontSize: "clamp(1.375rem, 2.4vw, 2rem)",
+          fontSize: "clamp(1.5rem, 2.4vw, 2rem)",
           lineHeight: 1.15,
           textShadow: "0 2px 12px rgba(0,0,0,0.3)",
         }}
@@ -66,7 +66,7 @@ function HeroCard({ intakeLabel }: { intakeLabel?: string }) {
       <p
         className="mb-6"
         style={{
-          fontSize: "clamp(0.8125rem, 1.1vw, 0.9375rem)",
+          fontSize: "clamp(0.9375rem, 1.1vw, 1.0625rem)",
           color: "rgba(255,255,255,0.85)",
           lineHeight: 1.6,
         }}
@@ -75,12 +75,12 @@ function HeroCard({ intakeLabel }: { intakeLabel?: string }) {
         Taught by licensed doctors, nurses, midwives and other healthcare professionals.
       </p>
 
-      <div className="flex flex-col xs:flex-row gap-3">
+      <div className="flex flex-col sm:flex-row gap-3">
         <Link
           href="/apply"
           className="inline-flex items-center justify-center gap-2 font-bold
                      text-white no-underline active:scale-[0.97] transition-all whitespace-nowrap"
-          style={{ backgroundColor: "#FF9F1C", borderRadius: "10px", padding: "11px 20px", fontSize: "13.5px" }}
+          style={{ backgroundColor: "#FF9F1C", borderRadius: "10px", padding: "12px 20px", fontSize: "16px" }}
           onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = "#e8900a"; }}
           onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = "#FF9F1C"; }}
         >
@@ -91,7 +91,7 @@ function HeroCard({ intakeLabel }: { intakeLabel?: string }) {
           href="/courses"
           className="inline-flex items-center justify-center gap-2 font-semibold
                      text-white no-underline active:scale-[0.97] transition-all whitespace-nowrap"
-          style={{ backgroundColor: "transparent", border: "1.5px solid rgba(255,255,255,0.65)", borderRadius: "10px", padding: "11px 20px", fontSize: "13.5px" }}
+          style={{ backgroundColor: "transparent", border: "1.5px solid rgba(255,255,255,0.65)", borderRadius: "10px", padding: "12px 20px", fontSize: "16px" }}
           onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = "rgba(255,255,255,0.12)"; }}
           onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = "transparent"; }}
         >
@@ -103,8 +103,8 @@ function HeroCard({ intakeLabel }: { intakeLabel?: string }) {
       <p
         className="mt-5"
         style={{
-          fontSize: "10.5px",
-          color: "rgba(255,255,255,0.48)",
+          fontSize: "12px",
+          color: "rgba(255,255,255,0.72)",
           borderTop: "1px solid rgba(255,255,255,0.12)",
           paddingTop: "12px",
         }}
@@ -121,8 +121,14 @@ interface HomeHeroProps {
 
 export default function HomeHero({ intakeLabel }: HomeHeroProps) {
   const [idx, setIdx] = useState(0);
-  const reduced       = useReducedMotion();
+  const prefersReducedMotion = useReducedMotion();
+  const [hasMounted, setHasMounted] = useState(false);
+  const reduced = hasMounted && prefersReducedMotion === true;
   const timerRef      = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   const advance = useCallback(() => {
     setIdx((p) => (p + 1) % SLIDES.length);
@@ -220,10 +226,13 @@ export default function HomeHero({ intakeLabel }: HomeHeroProps) {
         <AnimatePresence mode="wait">
           <m.div
             key={`card-sm-${slide.id}`}
-            initial={{ opacity: 0, y: 14 }}
+            initial={reduced ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            transition={{
+              duration: reduced ? 0 : 0.4,
+              ease: [0.22, 1, 0.36, 1],
+            }}
             style={{ maxWidth: "440px", width: "100%" }}
           >
             <HeroCard intakeLabel={intakeLabel} />
@@ -239,10 +248,13 @@ export default function HomeHero({ intakeLabel }: HomeHeroProps) {
         <AnimatePresence mode="wait">
           <m.div
             key={`card-lg-${slide.id}`}
-            initial={{ opacity: 0, y: 18 }}
+            initial={reduced ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            transition={{
+              duration: reduced ? 0 : 0.5,
+              ease: [0.22, 1, 0.36, 1],
+            }}
             style={{ maxWidth: "440px", width: "100%" }}
           >
             <HeroCard intakeLabel={intakeLabel} />
@@ -265,8 +277,8 @@ export default function HomeHero({ intakeLabel }: HomeHeroProps) {
             aria-selected={i === idx}
             aria-label={`Slide ${i + 1}`}
             onClick={() => setIdx(i)}
-            className="transition-all duration-300 rounded-full focus-visible:outline-2
-                       focus-visible:outline-offset-2 focus-visible:outline-white"
+            className={`${reduced ? "transition-none" : "transition-all duration-300"} rounded-full focus-visible:outline-2
+                       focus-visible:outline-offset-2 focus-visible:outline-white`}
             style={{
               width: i === idx ? 28 : 8,
               height: 8,

@@ -32,8 +32,8 @@
     --portal-text: #1a2332;
     --portal-text-secondary: #4b5563;
     --portal-muted: #6b7280;
-    --portal-font-ui: var(--font-inter), Inter, system-ui, sans-serif;
-    --portal-font-display: var(--font-inter), Inter, system-ui, sans-serif;
+    --portal-font-ui: var(--font-geist-sans), Inter, system-ui, sans-serif;
+    --portal-font-display: var(--font-geist-sans), Inter, system-ui, sans-serif;
     --portal-weight-regular: 400;
     --portal-weight-medium: 500;
     --portal-weight-semibold: 600;
@@ -152,6 +152,11 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+    }
+
+    .public-site [data-motion-reveal] {
+      opacity: 1 !important;
+      transform: none !important;
     }
   }
 }
@@ -1451,6 +1456,21 @@
     @apply text-accent text-xs font-bold uppercase tracking-widest;
   }
 
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .home-testimonials-grid > :last-child {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: calc(50% - 1rem);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .home-testimonials-grid > :last-child {
+      grid-column: auto;
+      width: auto;
+    }
+  }
+
   /* ── Section header (centred label + H2) ──────────────────────── */
   .section-header {
     @apply text-center mb-10 sm:mb-12;
@@ -1526,22 +1546,11 @@
      Photos render at full brightness; text sits in a solid panel.
   ────────────────────────────────────────────────────────────────── */
 
-  /* ── Public site font scaling ─────────────────────────────────────
-   * The dashboard uses compact 13-14px type intentionally.
-   * Public marketing pages target 20px minimum for body copy.
-   * We override Tailwind's default scale here, scoped to .public-site
-   * (applied on the public layout wrapper), so the dashboard is
-   * completely unaffected.
-   *
-   *   text-xs   → 14px   (was 12px) — labels, captions, eyebrows
-   *   text-sm   → 18px   (was 14px) — body copy, list items, card text
-   *   text-base → 20px   (was 16px) — lead paragraphs
-   *   text-lg   → 22px   (was 18px) — intro / highlight text
-   * ────────────────────────────────────────────────────────────────── */
-  .public-site .text-xs   { font-size: 0.875rem; line-height: 1.4rem; }  /* 14px */
-  .public-site .text-sm   { font-size: 1.125rem; line-height: 1.75rem; } /* 18px */
-  .public-site .text-base { font-size: 1.25rem;  line-height: 1.875rem; }/* 20px */
-  .public-site .text-lg   { font-size: 1.375rem; line-height: 2rem; }    /* 22px */
+  /* Keep public copy comfortable to read without inflating compact UI labels. */
+  .public-site .text-xs   { font-size: 0.75rem;  line-height: 1rem; }     /* 12px */
+  .public-site .text-sm   { font-size: 0.875rem; line-height: 1.4rem; }  /* 14px */
+  .public-site .text-base { font-size: 1rem;     line-height: 1.5rem; }  /* 16px */
+  .public-site .text-lg   { font-size: 1.125rem; line-height: 1.75rem; } /* 18px */
 }
 
 @layer utilities {
@@ -1714,7 +1723,7 @@
 }
 .dark .input::placeholder,
 .dark textarea::placeholder {
-  color: #64748b;
+  color: #94a3b8;
 }
 .dark .input:focus,
 .dark textarea:focus,
@@ -1749,6 +1758,16 @@
 .dark .auth-card {
   background-color: #1e293b;
   border-color: #2d3748;
+}
+.dark .auth-card :is(h1, h2, h3),
+.dark .auth-card .text-primary {
+  color: #5eead4;
+}
+.dark .auth-card .text-gray-500 {
+  color: #cbd5e1;
+}
+.dark .auth-card .text-gray-400 {
+  color: #94a3b8;
 }
 
 /* Portal page background */

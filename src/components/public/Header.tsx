@@ -17,6 +17,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { label: "Home",          href: "/" },
+  { label: "Courses",       href: "/courses" },
   { label: "About MTC",    href: "/about" },
   { label: "How to Enrol", href: "/admissions/how-to-enrol" },
   { label: "Impact",       href: "/impact" },
@@ -40,6 +41,8 @@ export default function PublicHeader() {
   const [drawerOpen, setDrawer]   = useState(false);
   const drawerRef    = useRef<HTMLDivElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
+  const drawerWasOpen = useRef(false);
+  const previousPathname = useRef<string | null>(null);
 
   /* Scroll shadow */
   useEffect(() => {
@@ -49,15 +52,65 @@ export default function PublicHeader() {
     return () => window.removeEventListener("scroll", fn);
   }, []);
 
-  /* Close drawer on route change */
-  useEffect(() => { setDrawer(false); }, [pathname]);
-
-  /* Esc closes drawer */
+  /* Close the drawer on navigation, but avoid resetting it on initial mount. */
   useEffect(() => {
-    const fn = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer(false); };
+    if (!pathname) return;
+    if (previousPathname.current === null) {
+      previousPathname.current = pathname;
+      return;
+    }
+    if (previousPathname.current === pathname) return;
+    previousPathname.current = pathname;
+    setDrawer(false);
+  }, [pathname]);
+
+  /* Keep keyboard focus inside the modal drawer while it is open. */
+  useEffect(() => {
+    if (!drawerOpen) {
+      if (drawerWasOpen.current) hamburgerRef.current?.focus();
+      drawerWasOpen.current = false;
+      return;
+    }
+
+    drawerWasOpen.current = true;
+    drawerRef.current
+      ?.querySelector<HTMLElement>("a[href], button:not([disabled])")
+      ?.focus();
+
+    const fn = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setDrawer(false);
+        return;
+      }
+
+      if (e.key !== "Tab" || !drawerRef.current) return;
+
+      const focusable = drawerRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled])',
+      );
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (!first || !last) return;
+      if (!drawerRef.current.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+        return;
+      }
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
     document.addEventListener("keydown", fn);
     return () => document.removeEventListener("keydown", fn);
-  }, []);
+  }, [drawerOpen]);
 
   /* Click outside closes drawer */
   useEffect(() => {
@@ -127,7 +180,7 @@ export default function PublicHeader() {
             </Link>
 
             {/* Desktop nav links */}
-            <ul className="hidden lg:flex items-center gap-0.5 list-none flex-1 justify-center" role="list">
+            <ul className="hidden xl:flex items-center gap-0.5 list-none flex-1 justify-center" role="list">
               {NAV.map((item) => {
                 const active = isActive(item.href);
                 return (
@@ -135,7 +188,7 @@ export default function PublicHeader() {
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`relative inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold
+                      className={`relative inline-flex items-center whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold
                                   no-underline transition-all duration-200
                                   focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
                                   ${active
@@ -187,7 +240,7 @@ export default function PublicHeader() {
               <button
                 ref={hamburgerRef}
                 type="button"
-                className="lg:hidden ml-0.5 flex items-center justify-center w-10 h-10 rounded-full
+                className="xl:hidden ml-0.5 flex items-center justify-center w-10 h-10 rounded-full
                            text-white/80 hover:text-white hover:bg-white/12
                            transition-all duration-200 border border-transparent hover:border-white/20"
                 aria-label={drawerOpen ? "Close menu" : "Open menu"}
@@ -211,7 +264,7 @@ export default function PublicHeader() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+            className="fixed inset-0 z-40 bg-black/50 xl:hidden"
             aria-hidden="true"
           />
         )}
@@ -222,10 +275,11 @@ export default function PublicHeader() {
         id="mobile-drawer"
         ref={drawerRef}
         role="dialog"
-        aria-modal="true"
+        aria-modal={drawerOpen ? true : undefined}
+        aria-hidden={!drawerOpen}
         aria-label="Mobile navigation"
         className={`fixed top-0 right-0 bottom-0 z-50 w-[min(320px,92vw)] bg-primary
-                    flex flex-col lg:hidden transition-transform duration-300 ease-out
+                    flex flex-col xl:hidden transition-transform duration-300 ease-out
                     ${drawerOpen ? "translate-x-0" : "translate-x-full"}`}
       >
         {/* Drawer header */}
@@ -234,6 +288,7 @@ export default function PublicHeader() {
             href="/"
             className="flex items-center no-underline group"
             onClick={() => setDrawer(false)}
+            tabIndex={drawerOpen ? undefined : -1}
             aria-label="Musawo Training Center home"
           >
             <span className="flex items-center justify-center bg-white rounded-full w-11 h-11 p-1.5
@@ -251,6 +306,7 @@ export default function PublicHeader() {
           <button
             type="button"
             onClick={() => setDrawer(false)}
+            tabIndex={drawerOpen ? undefined : -1}
             className="flex items-center justify-center w-9 h-9 rounded-full
                        text-white/70 hover:text-white hover:bg-white/10
                        transition-all duration-200 border border-transparent hover:border-white/20"
@@ -270,6 +326,7 @@ export default function PublicHeader() {
                   <Link
                     href={item.href}
                     onClick={() => setDrawer(false)}
+                    tabIndex={drawerOpen ? undefined : -1}
                     aria-current={active ? "page" : undefined}
                     className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold
                                 no-underline transition-all duration-200
@@ -291,6 +348,7 @@ export default function PublicHeader() {
           <Link
             href="/apply"
             onClick={() => setDrawer(false)}
+            tabIndex={drawerOpen ? undefined : -1}
             className="flex items-center justify-center gap-2 bg-accent hover:bg-accent-600
                        text-white font-bold text-sm px-4 py-3 rounded-full no-underline
                        transition-all duration-200 hover:shadow-lg"
@@ -300,6 +358,7 @@ export default function PublicHeader() {
           <Link
             href="/login"
             onClick={() => setDrawer(false)}
+            tabIndex={drawerOpen ? undefined : -1}
             className="flex items-center justify-center gap-2
                        border border-white/25 hover:bg-white/10 hover:border-white/40
                        text-white/90 hover:text-white font-semibold text-sm

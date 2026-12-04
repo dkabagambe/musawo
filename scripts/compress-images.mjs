@@ -9,60 +9,78 @@ const publicDir = path.join(__dirname, '../public');
 const IMAGE_DIRS = [
   path.join(publicDir, 'assets'),
   path.join(publicDir, 'icons'),
-  path.join(publicDir, 'uploads'),
 ];
 
+const MAX_IMAGE_SIDE = 2400;
+const RESIZE_OPTIONS = {
+  width: MAX_IMAGE_SIDE,
+  height: MAX_IMAGE_SIDE,
+  fit: 'inside',
+  withoutEnlargement: true,
+};
+
 const COMPRESSION_CONFIG = {
-  jpeg: { quality: 80, progressive: true },
+  jpeg: { quality: 80, progressive: true, mozjpeg: true },
   png: { compressionLevel: 9 },
   webp: { quality: 80 },
 };
 
 async function compressImage(filePath) {
-  try {
-    const ext = path.extname(filePath).toLowerCase();
-    const stats = fs.statSync(filePath);
-    const originalSize = stats.size;
+  const ext = path.extname(filePath).toLowerCase();
+  const { width, height } = await sharp(filePath).metadata();
+  if (!width || !height) {
+    throw new Error(`Could not read image dimensions for ${filePath}`);
+  }
+  if (Math.max(width, height) <= MAX_IMAGE_SIDE) {
+    console.log(`- ${path.basename(filePath)}: within ${MAX_IMAGE_SIDE}px`);
+    return;
+  }
 
-    let compressed;
+  const stats = fs.statSync(filePath);
+  const originalSize = stats.size;
 
-    if (ext === '.jpg' || ext === '.jpeg') {
-      compressed = sharp(filePath)
-        .jpeg(COMPRESSION_CONFIG.jpeg)
-        .toBuffer();
-    } else if (ext === '.png') {
-      compressed = sharp(filePath)
-        .png(COMPRESSION_CONFIG.png)
-        .toBuffer();
-    } else if (ext === '.webp') {
-      compressed = sharp(filePath)
-        .webp(COMPRESSION_CONFIG.webp)
-        .toBuffer();
-    } else if (ext === '.gif') {
-      // GIFs are complex, only optimize if size is large
-      const buffer = fs.readFileSync(filePath);
-      if (buffer.length > 1000000) {
-        // Only compress if larger than 1MB
-        compressed = buffer;
-      } else {
-        return;
-      }
+  let compressed;
+
+  if (ext === '.jpg' || ext === '.jpeg') {
+    compressed = sharp(filePath)
+      .rotate()
+      .resize(RESIZE_OPTIONS)
+      .jpeg(COMPRESSION_CONFIG.jpeg)
+      .toBuffer();
+  } else if (ext === '.png') {
+    compressed = sharp(filePath)
+      .rotate()
+      .resize(RESIZE_OPTIONS)
+      .png(COMPRESSION_CONFIG.png)
+      .toBuffer();
+  } else if (ext === '.webp') {
+    compressed = sharp(filePath)
+      .rotate()
+      .resize(RESIZE_OPTIONS)
+      .webp(COMPRESSION_CONFIG.webp)
+      .toBuffer();
+  } else if (ext === '.gif') {
+    // GIFs are complex, only optimize if size is large
+    const buffer = fs.readFileSync(filePath);
+    if (buffer.length > 1000000) {
+      // Only compress if larger than 1MB
+      compressed = buffer;
     } else {
       return;
     }
+  } else {
+    return;
+  }
 
-    const compressedBuffer = await compressed;
-    const newSize = compressedBuffer.length;
-    const percentReduced = ((originalSize - newSize) / originalSize * 100).toFixed(2);
+  const compressedBuffer = await compressed;
+  const newSize = compressedBuffer.length;
+  const percentReduced = ((originalSize - newSize) / originalSize * 100).toFixed(2);
 
-    if (newSize < originalSize) {
-      fs.writeFileSync(filePath, compressedBuffer);
-      console.log(`✓ ${path.basename(filePath)}: ${(originalSize / 1024).toFixed(2)}KB → ${(newSize / 1024).toFixed(2)}KB (${percentReduced}% reduction)`);
-    } else {
-      console.log(`- ${path.basename(filePath)}: Already optimized`);
-    }
-  } catch (error) {
-    console.error(`✗ Error compressing ${filePath}:`, error.message);
+  if (newSize < originalSize) {
+    fs.writeFileSync(filePath, compressedBuffer);
+    console.log(`✓ ${path.basename(filePath)}: ${(originalSize / 1024).toFixed(2)}KB → ${(newSize / 1024).toFixed(2)}KB (${percentReduced}% reduction)`);
+  } else {
+    console.log(`- ${path.basename(filePath)}: Already optimized`);
   }
 }
 
@@ -100,4 +118,7 @@ async function main() {
   console.log('✅ Image compression complete!');
 }
 
-main().catch(console.error);
+main().catch((error) => {
+  console.error('Image optimization failed:', error);
+  process.exitCode = 1;
+});

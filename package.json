@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "images:optimize": "node scripts/compress-images.mjs",
     "build": "NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS='--max-old-space-size=3072' npx prisma generate && next build --experimental-build-mode=compile",
     "start": "next start",
     "lint": "next lint",

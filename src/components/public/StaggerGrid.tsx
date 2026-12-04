@@ -1,6 +1,6 @@
 "use client";
 
-import { m, useReducedMotion } from "framer-motion";
+import { m } from "framer-motion";
 
 const containerVariants = {
   hidden: {},
@@ -23,31 +23,24 @@ interface StaggerGridProps {
 }
 
 export default function StaggerGrid({ children, className, delay = 0 }: StaggerGridProps) {
-  const reduced = useReducedMotion();
-
-  // No animation on reduced-motion: render static grid, content immediately visible.
-  if (reduced) {
-    return <div className={className}>{children}</div>;
-  }
-
   return (
     <m.div
+      data-motion-reveal
       variants={containerVariants}
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: "-60px", amount: 0.1 }}
       transition={{ delay }}
       className={className}
-      suppressHydrationWarning
     >
       {Array.isArray(children)
         ? children.map((child, i) => (
-            <m.div key={i} variants={itemVariants} suppressHydrationWarning>
+            <m.div key={i} variants={itemVariants} data-motion-reveal>
               {child}
             </m.div>
           ))
         : (
-          <m.div variants={itemVariants} suppressHydrationWarning>
+          <m.div variants={itemVariants} data-motion-reveal>
             {children}
           </m.div>
         )}

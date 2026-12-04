@@ -1,10 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
 
-// Font variables defined in CSS via @font-face or system fallback
-const jakarta = { variable: "--font-jakarta" };
-const inter = { variable: "--font-inter" };
+const geistSans = localFont({
+  src: "./fonts/GeistVF.woff",
+  variable: "--font-geist-sans",
+  display: "swap",
+  weight: "100 900",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -57,7 +61,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="en" className={geistSans.variable} suppressHydrationWarning>
       <body className="bg-white text-body-text antialiased font-sans dark:bg-[#0f172a] dark:text-slate-100">
         <ThemeProvider
           attribute="class"

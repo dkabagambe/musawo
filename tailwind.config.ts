@@ -65,9 +65,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans:    ["var(--font-jakarta)", "Inter", "system-ui", "sans-serif"],
-        heading: ["var(--font-jakarta)", "Inter", "system-ui", "sans-serif"],
-        body:    ["Inter", "var(--font-jakarta)", "system-ui", "sans-serif"],
+        sans:    ["var(--font-geist-sans)", "Inter", "system-ui", "sans-serif"],
+        heading: ["var(--font-geist-sans)", "Inter", "system-ui", "sans-serif"],
+        body:    ["var(--font-geist-sans)", "Inter", "system-ui", "sans-serif"],
         mono:    ["JetBrains Mono", "Fira Code", "monospace"],
       },
       screens: {
