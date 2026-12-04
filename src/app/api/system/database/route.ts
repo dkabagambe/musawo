@@ -67,13 +67,13 @@ async function getDatabaseDiagnostics() {
     }>
   >`
     SELECT 
-      schemaname || '.' || tablename as table_name,
-      pg_total_relation_size(schemaname||'.'||tablename) as size_bytes,
-      COALESCE(n_live_tup, 0) as row_count,
-      (SELECT COUNT(*) FROM pg_indexes WHERE schemaname = t.schemaname AND tablename = t.tablename) as index_count
+      t.schemaname || '.' || t.tablename as table_name,
+      pg_total_relation_size(format('%I.%I', t.schemaname, t.tablename)::regclass) as size_bytes,
+      COALESCE(s.n_live_tup, 0) as row_count,
+      (SELECT COUNT(*) FROM pg_indexes i WHERE i.schemaname = t.schemaname AND i.tablename = t.tablename) as index_count
     FROM pg_tables t
     LEFT JOIN pg_stat_user_tables s ON t.tablename = s.relname AND t.schemaname = s.schemaname
-    WHERE schemaname = 'public'
+    WHERE t.schemaname = 'public'
     ORDER BY size_bytes DESC
     LIMIT 15
   `;

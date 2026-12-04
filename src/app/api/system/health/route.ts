@@ -125,7 +125,7 @@ async function getCurrentLoad() {
     const [activeSessionsRaw, liveClassCount, examCount] = await Promise.all([
       redis.get("presence:count").catch(() => null),
       db.liveClass.count({
-        where: { status: "ACTIVE" },
+        where: { status: "LIVE" },
       }).catch(() => 0),
       db.examAttempt.count({
         where: { status: "IN_PROGRESS", startedAt: { gte: new Date(now.getTime() - 3600000) } },
