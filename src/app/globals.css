@@ -1940,6 +1940,7 @@
   background: #243447;
   border-color: var(--portal-primary);
 }
+.dark .dashboard-profile-copy a { color: #5eead4; }
 
 /* Widget customizer drawer */
 .dark .dashboard-customizer {
