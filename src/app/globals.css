@@ -61,10 +61,10 @@
     /* ── Spacing ── */
     --portal-page-padding: 24px;
     --portal-space-section: 24px;
-    --portal-space-widget: 24px;      /* gap between widgets in a column */
-    --portal-space-column: 24px;      /* gap between the two columns */
+    --portal-space-widget: 28px;      /* gap between widgets in a column */
+    --portal-space-column: 28px;      /* gap between the two columns */
     --portal-space-card: 24px;        /* internal widget panel padding */
-    --portal-space-card-gap: 8px;     /* gap between inner rows */
+    --portal-space-card-gap: 10px;    /* gap between inner rows */
 
     /* ── Card style ── */
     --portal-card-radius: 12px;
@@ -640,19 +640,19 @@
 
 /* Edit widgets button */
 .dashboard-edit-widgets {
-  min-height: 36px;
+  min-height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 1px solid var(--portal-card-border);
   border-radius: 8px;
   background: white;
   color: var(--portal-muted);
   white-space: nowrap;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   transition: border-color 120ms, color 120ms;
 }
@@ -719,17 +719,17 @@
   font-weight: 400;
 }
 .dashboard-widget-open {
-  width: 32px; height: 32px;
+  width: 36px; height: 36px;
   display: grid; place-items: center;
   flex: 0 0 auto;
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--portal-muted);
   text-decoration: none;
   transition: color 120ms, background 120ms;
 }
 .dashboard-widget-open:hover { color: var(--portal-sidebar); background: var(--portal-primary-light); }
 .dashboard-widget-content { display: grid; gap: var(--portal-space-card-gap); }
-.dashboard-widget-footer { display: flex; justify-content: flex-end; margin-top: 12px; }
+.dashboard-widget-footer { display: flex; justify-content: flex-end; margin-top: 16px; }
 .dashboard-widget-empty {
   margin: 8px 0;
   padding: 24px 0;
@@ -1213,6 +1213,11 @@
   .portal-tabbar { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   /* Slightly tighter content padding at tablet */
   .portal-content { padding: 20px; }
+  .portal-content {
+    --portal-space-widget: 24px;
+    --portal-space-column: 20px;
+    --portal-space-card: 20px;
+  }
   /* Tab bar moves to its own row */
   .dashboard-page-header { flex-wrap: wrap; }
   .dashboard-page-header h1 { flex: 1; }
@@ -1225,6 +1230,11 @@
   .portal-topbar { padding: 0 16px; }
   .portal-mobile-menu { display: inline-flex; }
   .portal-content { padding: 16px; }
+  .portal-content {
+    --portal-space-widget: 20px;
+    --portal-space-column: 18px;
+    --portal-space-card: 18px;
+  }
   /* Extra bottom padding so last widget is not hidden behind the bottom nav bar */
   .portal-content-with-bottom-nav { padding-bottom: calc(16px + 64px + env(safe-area-inset-bottom, 0px)); }
   .portal-scrim {

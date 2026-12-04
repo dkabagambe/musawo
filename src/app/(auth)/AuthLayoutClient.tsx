@@ -78,7 +78,7 @@ export default function AuthLayoutClient({ children }: { children: React.ReactNo
             </Link>
             <Link
               href="/"
-              className="flex items-center gap-1 text-white/90 text-sm font-medium no-underline hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white rounded px-1"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-white/30 bg-white/10 px-3 text-sm font-semibold text-white no-underline transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               aria-label="Back to home"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -117,7 +117,7 @@ export default function AuthLayoutClient({ children }: { children: React.ReactNo
           </Link>
           <Link
             href="/"
-            className="flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-primary no-underline hover:underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-primary/15 bg-primary/5 px-3 text-sm font-semibold text-primary no-underline transition-colors hover:border-primary/30 hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             aria-label="Back to home"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
