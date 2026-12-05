@@ -728,7 +728,12 @@
   transition: color 120ms, background 120ms;
 }
 .dashboard-widget-open:hover { color: var(--portal-sidebar); background: var(--portal-primary-light); }
-.dashboard-widget-content { display: grid; gap: var(--portal-space-card-gap); }
+.dashboard-widget-content {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--portal-space-card-gap);
+}
 .dashboard-widget-footer { display: flex; justify-content: flex-end; margin-top: 16px; }
 .dashboard-widget-empty {
   margin: 8px 0;
@@ -822,6 +827,8 @@
 
 /* ── LIST ROW ────────────────────────────────────────────────────────── */
 .dashboard-list-row {
+  width: 100%;
+  max-width: 100%;
   min-height: 44px;
   min-width: 0;
   display: flex;
@@ -1268,7 +1275,23 @@
   }
   .dashboard-page-header h1 { grid-column: 1; font-size: 22px; }
   .dashboard-page-header > .portal-tabbar {
-    grid-column: 1 / -1; width: 100%; gap: 20px; overflow-x: auto;
+    grid-column: 1 / -1;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 4px;
+    overflow: visible;
+  }
+  .dashboard-page-header > .portal-tabbar .portal-tab {
+    min-width: 0;
+    flex: 1 1 40%;
+    white-space: normal;
+    text-align: center;
+  }
+  .dashboard-list-label {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
   }
   .dashboard-page-header > .dashboard-edit-widgets {
     width: 40px; min-width: 40px; height: 40px; padding: 0;
