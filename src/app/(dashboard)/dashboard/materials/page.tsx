@@ -14,7 +14,7 @@ export default async function StudentMaterialsPage() {
   if (!session?.user) redirect("/login");
 
   const enrolments = await db.enrolment.findMany({
-    where: { userId: session.user.id, status: { in: ["ACTIVE", "PARTIALLY_PAID", "COMPLETED"] } },
+    where: { userId: session.user.id, status: { in: ["ACTIVE", "PARTIALLY_PAID", "COMPLETED", "PENDING_PAYMENT", "OVERDUE"] } },
     include: {
       course: {
         select: {

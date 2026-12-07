@@ -8,6 +8,7 @@ import { getInitials } from "@/lib/utils/initials";
 import {
   LayoutDashboard,
   Users,
+  UserCog,
   GraduationCap,
   Calendar,
   MapPinned,
@@ -57,6 +58,15 @@ const NAV: Array<{ item: NavItem; permission: Parameters<typeof can>[1] }> = [
       href: "/admin/admissions",
       label: "Admissions",
       icon: <UserPlus className="w-4 h-4" />,
+      group: "People",
+    },
+    permission: "applications.view",
+  },
+  {
+    item: {
+      href: "/admin/accounts",
+      label: "Accounts",
+      icon: <UserCog className="w-4 h-4" />,
       group: "People",
     },
     permission: "applications.view",

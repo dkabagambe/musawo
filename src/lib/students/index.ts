@@ -33,7 +33,8 @@ export async function createStudentWithNumber(
 
   return db.$transaction(async (tx) => {
     // Serialise concurrent inserts for the same course+year
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${lockKey}))`;
+    // (must be $executeRaw: the lock returns void, which $queryRaw cannot deserialize)
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${lockKey}))`;
 
     // Count existing student numbers for this course+year to derive the next seq
     const existing = await tx.user.findMany({

@@ -29,30 +29,44 @@ export default function AdminAdmissionActions({
     setLoading(true);
     setError("");
     try {
-      if (action === "ACCEPT" && requireApproval) {
-        const res = await fetch("/api/approvals", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            type: "ADMISSION",
-            reason: `Admission request for ${applicantName}${courseName ? ` to ${courseName}` : ""}. Submitted by Admin for Principal approval.`,
-            applicationId,
-          }),
-        });
-        if (!res.ok) {
-          const d = await res.json() as { error?: string };
-          setError(d.error ?? "Failed to submit for approval.");
-          return;
+      if (action === "ACCEPT") {
+        if (requireApproval) {
+          const res = await fetch("/api/approvals", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              type: "ADMISSION",
+              reason: `Admission request for ${applicantName}${courseName ? ` to ${courseName}` : ""}. Submitted by Admin for Principal approval.`,
+              applicationId,
+            }),
+          });
+          if (!res.ok) {
+            const d = await res.json() as { error?: string };
+            setError(d.error ?? "Failed to submit for approval.");
+            return;
+          }
+          setDone("Submitted for Principal approval.");
+        } else {
+          const res = await fetch("/api/admin/accounts/create-from-application", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ applicationId }),
+          });
+          const d = await res.json() as { error?: string; message?: string };
+          if (!res.ok) {
+            setError(d.error ?? "Failed to create the account.");
+            return;
+          }
+          setDone(d.message ?? "Admitted. Account created and invite sent.");
         }
-        setDone("Submitted for Principal approval.");
         setMode(null);
         router.refresh();
         return;
       }
-      const res = await fetch(`/api/registrar/applications/${applicationId}`, {
+      const res = await fetch(`/api/admin/applications/${applicationId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, ...extra }),
+        body: JSON.stringify({ action, reason: extra?.rejectionReason ?? extra?.reason }),
       });
       if (!res.ok) {
         const d = await res.json() as { error?: string };
@@ -60,9 +74,7 @@ export default function AdminAdmissionActions({
         return;
       }
       setDone(
-        action === "ACCEPT"
-          ? "Admitted. Account created and invite sent."
-          : action === "REJECT"
+        action === "REJECT"
           ? "Application rejected."
           : "Marked as under review."
       );

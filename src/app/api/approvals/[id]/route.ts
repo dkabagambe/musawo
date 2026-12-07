@@ -369,6 +369,53 @@ export async function PATCH(
       }
     }
 
+    // ADMISSION (walk-in): the student record already exists; send the activation email
+    if (request.type === "ADMISSION" && request.studentId && !appId) {
+      const student = await db.user.findUnique({
+        where: { id: request.studentId },
+        select: { id: true, name: true, email: true, status: true, studentNumber: true, role: true },
+      });
+      if (student && student.role === "STUDENT" && student.status === "PENDING_ACCEPTANCE" && student.email) {
+        const existingInvite = await db.staffInvite.findFirst({
+          where: { userId: student.id, role: "STUDENT", acceptedAt: null },
+          select: { id: true },
+        });
+        if (!existingInvite) {
+          const course = request.courseId
+            ? await db.course.findUnique({ where: { id: request.courseId }, select: { id: true, title: true } })
+            : null;
+          await db.staffInvite.deleteMany({ where: { email: student.email, acceptedAt: null } });
+          const { randomBytes } = await import("crypto");
+          const token = randomBytes(32).toString("hex");
+          await db.staffInvite.create({
+            data: {
+              email: student.email, role: "STUDENT", token,
+              expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+              createdById: session.user.id, userId: student.id,
+              ...(course ? { courseId: course.id } : {}),
+            },
+          });
+          const siteUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
+          try {
+            void sendEmail({
+              to: student.email,
+              subject: `Your Musawo Training Center account is ready - ${course?.title ?? ""}`,
+              template: "student-invite",
+              variables: { name: student.name, studentNumber: student.studentNumber ?? "pending", courseName: course?.title ?? "your course", inviteUrl: `${siteUrl}/invite/${token}` },
+            });
+          } catch (emailErr) {
+            console.error("[approvals PATCH ADMISSION walk-in] invite email failed:", emailErr);
+          }
+          await audit({
+            actorId: session.user.id, action: "UPDATE",
+            entityType: "User", entityId: student.id,
+            metadata: { action: "WALK_IN_ADMISSION_APPROVED", email: student.email },
+            ip: req.headers.get("x-forwarded-for") ?? undefined,
+          });
+        }
+      }
+    }
+
     // MARKS_CHANGE: apply the grade update
     if (request.type === "MARKS_CHANGE" && request.gradeEntryId) {
       const entry = await db.gradeEntry.findUnique({ where: { id: request.gradeEntryId } });

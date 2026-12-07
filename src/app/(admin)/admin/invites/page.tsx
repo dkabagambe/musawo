@@ -19,8 +19,7 @@ export default async function PendingInvitesPage() {
   const pendingStudents = await db.user.findMany({
     where: {
       role: "STUDENT",
-      status: { in: ["PENDING", "INVITED"] },
-      emailVerified: null,
+      status: { in: ["PENDING_ACCEPTANCE"] },
     },
     include: {
       enrolments: {
@@ -102,8 +101,7 @@ export default async function PendingInvitesPage() {
                     </td>
                     <td className="p-3">
                       <span className={`badge text-xs ${
-                        student.status === "PENDING" ? "badge-warning" :
-                        student.status === "INVITED" ? "badge-info" :
+                        student.status === "PENDING_ACCEPTANCE" ? "badge-warning" :
                         "badge-success"
                       }`}>
                         {student.status}

@@ -1,167 +1,184 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomBytes } from "crypto";
 import { auth } from "@/lib/auth/server";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
-import { hash } from "bcryptjs";
+import { audit } from "@/lib/audit";
+import { sendEmail } from "@/lib/email";
+import { createStudentWithNumber } from "@/lib/students";
+import { saveStudentProfile } from "@/lib/students/profile";
 import { z } from "zod";
 
 const CreateStudentSchema = z.object({
   fullName: z.string().min(3).max(200),
-  email: z.string().email().max(200),
+  email: z.string().trim().email().max(200).toLowerCase(),
   phone: z.string().min(9).max(20),
-  courseId: z.string(),
-  intakeId: z.string(),
+  courseId: z.string().cuid(),
+  intakeId: z.string().cuid().optional(),
   dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  gender: z.enum(["Male", "Female", "Other"]),
+  gender: z.string().max(30).optional(),
   district: z.string().max(100).optional(),
   highestQualification: z.string().max(100).optional(),
   professionalTitle: z.string().max(100).optional(),
   professionalRegistrationNumber: z.string().max(100).optional(),
   emergencyContact: z.string().max(200).optional(),
-  idNumber: z.string().max(50).optional(),
-  category: z.enum(["REGULAR", "PROFESSIONAL", "INTERNATIONAL"]),
-  applicationId: z.string().optional(),
+  category: z.enum(["REGULAR", "PROFESSIONAL", "INTERNATIONAL", "OPEN"]).optional(),
+  applicationId: z.string().cuid().optional(),
 });
 
+/**
+ * POST /api/admin/students
+ *
+ * Register a student (walk-in or from an application). Creates the User with a
+ * generated registration number. Depending on the requireAdmissionApproval policy:
+ *  - true  (default): a PENDING ADMISSION approval request is created for the
+ *            Principal; the activation email is sent when the Principal approves
+ *            (see the walk-in branch in /api/approvals/[id]).
+ *  - false : the StaffInvite is created and the activation email is sent immediately.
+ */
 export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user || !can(session.user.role, "students.create")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
 
-  try {
-    const body = await req.json();
-    const parsed = CreateStudentSchema.safeParse(body);
+  const parsed = CreateStudentSchema.safeParse(await req.json());
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Invalid input", details: parsed.error.errors },
+      { status: 400 },
+    );
+  }
 
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Invalid input", details: parsed.error.errors },
-        { status: 400 }
-      );
-    }
+  const data = parsed.data;
+  const ip = req.headers.get("x-forwarded-for") ?? undefined;
 
-    const data = parsed.data;
+  // Duplicate checks
+  const existingEmail = await db.user.findUnique({ where: { email: data.email }, select: { id: true } });
+  if (existingEmail) {
+    return NextResponse.json({ error: "Email already in use" }, { status: 409 });
+  }
+  const existingPhone = await db.user.findUnique({ where: { phone: data.phone }, select: { id: true } });
+  if (existingPhone) {
+    return NextResponse.json({ error: "Phone number already in use" }, { status: 409 });
+  }
 
-    // Check for duplicate email or phone
-    const existing = await db.user.findFirst({
-      where: {
-        OR: [{ email: data.email }, { phone: data.phone }],
-      },
+  const course = await db.course.findUnique({
+    where: { id: data.courseId },
+    select: { id: true, title: true, courseCode: true, fullFeeUgx: true, category: true },
+  });
+  if (!course) {
+    return NextResponse.json({ error: "Course not found" }, { status: 404 });
+  }
+
+  const intake = data.intakeId
+    ? await db.intake.findUnique({ where: { id: data.intakeId }, select: { id: true, label: true } })
+    : null;
+
+  // Create student + registration number (atomic, advisory-locked)
+  const { user: student, studentNumber } = await createStudentWithNumber(
+    {
+      name: data.fullName,
+      email: data.email,
+      phone: data.phone,
+      role: "STUDENT",
+      status: "PENDING_ACCEPTANCE",
+      dataConsentAt: new Date(), // created by Admin on the student's behalf
+    },
+    course.courseCode ?? "GEN",
+  );
+
+  await saveStudentProfile(student.id, {
+    professionalTitle: data.professionalTitle || null,
+    registrationNumber: data.professionalRegistrationNumber || null,
+    dateOfBirth: data.dateOfBirth ? new Date(data.dateOfBirth) : null,
+    gender: data.gender || null,
+    district: data.district || null,
+    highestQualification: data.highestQualification || null,
+    emergencyContact: data.emergencyContact || null,
+  });
+
+  await audit({
+    actorId: session.user.id,
+    action: "CREATE",
+    entityType: "User",
+    entityId: student.id,
+    metadata: {
+      event: "student_record_created",
+      registrationNumber: studentNumber,
+      courseCode: course.courseCode,
+      fromApplication: Boolean(data.applicationId),
+      walkIn: !data.applicationId,
+    },
+    ip,
+  });
+
+  // Link the application, if this came from one
+  if (data.applicationId) {
+    await db.application.update({
+      where: { id: data.applicationId },
+      data: { status: "ACCEPTED", createdUserId: student.id, reviewedById: session.user.id, reviewedAt: new Date() },
     });
+  }
 
-    if (existing) {
-      return NextResponse.json(
-        {
-          error:
-            existing.email === data.email
-              ? "Email already in use"
-              : "Phone number already in use",
-        },
-        { status: 409 }
-      );
-    }
+  // Approval policy
+  const requireApprovalSetting = await db.siteSetting.findUnique({
+    where: { key: "policy.requireAdmissionApproval" },
+    select: { value: true },
+  });
+  const requireApproval = requireApprovalSetting?.value !== "false";
 
-    // Get course code for registration number generation
-    const course = await db.course.findUnique({
-      where: { id: data.courseId },
-      select: { courseCode: true },
-    });
-
-    if (!course) {
-      return NextResponse.json({ error: "Course not found" }, { status: 404 });
-    }
-
-    // Generate registration number: YYYY/COURSE_CODE/NNN
-    const year = new Date().getFullYear();
-    const existingCount = await db.user.count({
-      where: {
-        studentNumber: {
-          startsWith: `${year}/${course.courseCode}/`,
-        },
-      },
-    });
-    const nextNumber = existingCount + 1;
-    const registrationNumber = `${year}/${course.courseCode}/${nextNumber.toString().padStart(3, "0")}`;
-
-    // Create student record (no password yet, will be set after approval)
-    const student = await db.user.create({
-      data: {
-        name: data.fullName,
-        email: data.email,
-        phone: data.phone,
-        role: "STUDENT",
-        status: "PENDING", // Will become ACTIVE after Principal approval and password set
-        studentNumber: registrationNumber,
-        dateOfBirth: new Date(data.dateOfBirth),
-        gender: data.gender,
-        district: data.district || null,
-        highestQualification: data.highestQualification || null,
-        professionalTitle: data.professionalTitle || null,
-        professionalRegistrationNumber: data.professionalRegistrationNumber || null,
-        emergencyContact: data.emergencyContact || null,
-        countryCode: "UG",
-        emailVerified: null, // Will be set when they set their password
-        dataConsentAt: new Date(), // Admin creating on behalf
-        // Placeholder password hash (will be replaced when student sets password)
-        passwordHash: await hash(Math.random().toString(36), 10),
-      },
-    });
-
-    // Create enrolment record
-    await db.enrolment.create({
-      data: {
-        userId: student.id,
-        courseId: data.courseId,
-        intakeId: data.intakeId,
-        status: "PENDING", // Will become ACTIVE after approval
-        enrolmentDate: new Date(),
-      },
-    });
-
-    // If created from application, link it
-    if (data.applicationId) {
-      await db.application.update({
-        where: { id: data.applicationId },
-        data: { status: "UNDER_REVIEW" },
-      });
-    }
-
-    // Create approval request for Principal
+  if (requireApproval) {
+    // Submit for Principal approval; the invite email is sent on approval
     await db.approvalRequest.create({
       data: {
         type: "ADMISSION",
-        requestedBy: session.user.id,
-        reason: `Student admission: ${data.fullName} for ${course.courseCode}${data.applicationId ? " (from application)" : " (walk-in registration)"}`,
-        applicationId: data.applicationId || null,
-        status: "PENDING",
-        submittedAt: new Date(),
+        initiatorId: session.user.id,
+        reason: `Walk-in student admission: ${data.fullName} for ${course.courseCode}${intake ? ` (${intake.label})` : ""}`,
+        studentId: student.id,
+        applicationId: data.applicationId ?? null,
+        courseId: course.id,
       },
     });
-
-    // Audit log
-    await db.auditLog.create({
-      data: {
-        action: "STUDENT_CREATE",
-        performedBy: session.user.id,
-        targetUser: student.id,
-        details: {
-          registrationNumber,
-          course: course.courseCode,
-          fromApplication: !!data.applicationId,
-        },
-      },
-    });
-
     return NextResponse.json({
       studentId: student.id,
-      registrationNumber,
-      message: "Student account created. Awaiting Principal approval.",
+      registrationNumber: studentNumber,
+      message: "Student record created. Submitted to the Principal for approval; the activation email is sent after approval.",
     });
-  } catch (error) {
-    console.error("[POST /api/admin/students]", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
   }
+
+  // Direct mode: create the invite and email the activation link now
+  await db.staffInvite.deleteMany({ where: { email: data.email, acceptedAt: null } });
+  const token = randomBytes(32).toString("hex");
+  await db.staffInvite.create({
+    data: {
+      email: data.email,
+      role: "STUDENT",
+      token,
+      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      createdById: session.user.id,
+      userId: student.id,
+      courseId: course.id,
+      ...(intake ? { intakeId: intake.id } : {}),
+    },
+  });
+
+  const siteUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
+  void sendEmail({
+    to: data.email,
+    subject: `Your Musawo Training Center account is ready - ${course.title}`,
+    template: "student-invite",
+    variables: {
+      name: data.fullName,
+      studentNumber,
+      courseName: course.title,
+      inviteUrl: `${siteUrl}/invite/${token}`,
+    },
+  });
+
+  return NextResponse.json({
+    studentId: student.id,
+    registrationNumber: studentNumber,
+    message: "Student account created and the activation email has been sent.",
+  });
 }

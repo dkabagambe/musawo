@@ -50,6 +50,7 @@ const NAV_PERMISSIONS: Array<{ prefix: string; permissions: Permission[] }> = [
   { prefix: "/admin/settings", permissions: ["settings.view", "settings.edit.operational"] },
   { prefix: "/admin/audit", permissions: ["audit.view"] },
   { prefix: "/admin/invites", permissions: ["invites.resend"] },
+  { prefix: "/admin/accounts", permissions: ["applications.view"] },
   { prefix: "/admin/leave", permissions: ["staff.view"] },
   { prefix: "/admin/access-review", permissions: ["staff.view"] },
   { prefix: "/admin/timetable", permissions: ["venues.manage"] },

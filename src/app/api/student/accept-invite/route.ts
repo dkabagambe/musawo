@@ -73,23 +73,38 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // Start enrolment after the student accepts. Fees may still be unconfigured,
-    // in which case the Admin or Finance Officer must complete that step.
+    // Start enrolment after the student accepts. Grant 30 days of provisional
+    // access to Block 1 notes and videos so the student can start learning
+    // while the 50% first payment is being made. Later blocks follow the
+    // payment phases (50 / 25 / 25 percent).
     const application = await db.application.findFirst({
       where: { createdUserId: student.id },
-      include: { course: { select: { id: true, fullFeeUgx: true } } },
+      include: { course: { select: { id: true, fullFeeUgx: true, title: true } } },
     });
-    if (application?.course?.fullFeeUgx != null) {
+    // Walk-in students have no application; use the course stored on the invite
+    const walkInCourse = !application && invite.courseId
+      ? await db.course.findUnique({ where: { id: invite.courseId }, select: { id: true, fullFeeUgx: true, title: true } })
+      : null;
+    const course = application?.course ?? walkInCourse;
+    const provisionalUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    if (course) {
       await db.enrolment.upsert({
-        where: { userId_courseId: { userId: student.id, courseId: application.course.id } },
+        where: { userId_courseId: { userId: student.id, courseId: course.id } },
         update: {},
         create: {
           userId: student.id,
-          courseId: application.course.id,
-          intakeId: application.intakeId,
-          totalAmountUgx: application.course.fullFeeUgx,
+          courseId: course.id,
+          intakeId: application?.intakeId ?? invite.intakeId ?? null,
+          totalAmountUgx: course.fullFeeUgx ?? 0,
           status: "PENDING_PAYMENT",
+          provisionalUntil,
         },
+      });
+      // For enrolments that already existed (e.g. walk-in created by the Admin),
+      // grant the provisional window if it is not set yet
+      await db.enrolment.updateMany({
+        where: { userId: student.id, courseId: course.id, provisionalUntil: null },
+        data: { provisionalUntil },
       });
     }
 
