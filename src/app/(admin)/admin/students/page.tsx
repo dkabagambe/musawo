@@ -176,7 +176,7 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
                     <td className="p-3 text-gray-600">{student.email}</td>
                     <td className="p-3 text-xs">
                       {enrolment
-                        ? `${enrolment.course.courseCode} - ${enrolment.intake.label}`
+                        ? `${enrolment.course.courseCode}${enrolment.intake ? ` - ${enrolment.intake.label}` : ''}`
                         : "N/A"}
                     </td>
                     <td className="p-3">
