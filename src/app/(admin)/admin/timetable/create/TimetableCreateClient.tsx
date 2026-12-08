@@ -41,7 +41,6 @@ export default function TimetableCreateClient({ courses, instructors }: Props) {
   const [durationMinutes, setDurationMinutes] = useState("120");
   const [venue, setVenue] = useState("");
   const [meetLink, setMeetLink] = useState("");
-  const [maxStudents, setMaxStudents] = useState("30");
 
   const selectedCourse = courses.find((c) => c.id === courseId);
   const selectedBlock = selectedCourse?.blocks.find((b) => b.id === blockId);
@@ -66,7 +65,6 @@ export default function TimetableCreateClient({ courses, instructors }: Props) {
         durationMinutes: parseInt(durationMinutes, 10),
         venue,
         meetLink,
-        maxStudents: parseInt(maxStudents, 10),
       });
 
       const response = await fetch("/api/admin/timetable", {
@@ -81,7 +79,6 @@ export default function TimetableCreateClient({ courses, instructors }: Props) {
           durationMinutes: parseInt(durationMinutes, 10),
           venue: venue || null,
           meetLink: meetLink || null,
-          maxStudents: parseInt(maxStudents, 10),
         }),
       });
 
@@ -301,22 +298,6 @@ export default function TimetableCreateClient({ courses, instructors }: Props) {
               onChange={(e) => setMeetLink(e.target.value)}
               className="input"
               placeholder="https://meet.google.com/xxx-xxxx-xxx"
-            />
-          </label>
-        </div>
-
-        {/* Max Students */}
-        <div>
-          <label className="label">
-            <span>Maximum Students</span>
-            <input
-              type="number"
-              value={maxStudents}
-              onChange={(e) => setMaxStudents(e.target.value)}
-              className="input"
-              min="1"
-              max="100"
-              required
             />
           </label>
         </div>

@@ -14,7 +14,6 @@ const CreateTimetableSessionSchema = z.object({
   durationMinutes: z.number().int().min(30).max(480),
   venue: z.string().max(100).nullable().optional(),
   meetLink: z.string().max(500).nullable().optional(),
-  maxStudents: z.number().int().min(1).max(100),
 });
 
 export async function POST(req: NextRequest) {
@@ -42,7 +41,6 @@ export async function POST(req: NextRequest) {
       durationMinutes,
       venue,
       meetLink,
-      maxStudents,
     } = parsed.data;
 
     // Verify course and block exist
@@ -112,6 +110,9 @@ export async function POST(req: NextRequest) {
     }
 
     // Create the live class
+    // Ensure joinUrl is always provided (required field in schema)
+    const finalJoinUrl = meetLink?.trim() || `https://meet.google.com/placeholder-${Math.random().toString(36).substring(2, 15)}`;
+    
     const liveClass = await db.liveClass.create({
       data: {
         title,
@@ -119,10 +120,9 @@ export async function POST(req: NextRequest) {
         blockId,
         tutorId: instructorId,
         scheduledAt: scheduledDate,
-        durationMinutes,
+        durationMin: durationMinutes,
+        joinUrl: finalJoinUrl,
         venue: venue || null,
-        meetLink: meetLink || null,
-        maxStudents,
         status: "SCHEDULED",
       },
     });
