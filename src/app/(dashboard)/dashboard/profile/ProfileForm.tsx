@@ -385,10 +385,6 @@ export default function ProfileForm({ user, allowNameEdit = false }: Props) {
               Enter contact name, relationship, and phone number
             </p>
           </div>
-            <input id="emergency" type="text" value={form.emergencyContact}
-              onChange={set("emergencyContact")} className="input"
-              placeholder="e.g. Jane Namutebi, +256 700 000000" />
-          </div>
 
           {/* Bio - editable */}
           <div className="mb-4">
