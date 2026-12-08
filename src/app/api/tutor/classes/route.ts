@@ -230,6 +230,9 @@ export async function POST(req: NextRequest) {
 
   // Helper to create one class
   async function createOne(at: Date) {
+    // Ensure joinUrl is always provided (required field in Prisma schema)
+    const finalJoinUrl = joinUrl?.trim() || `https://meet.google.com/placeholder-${Math.random().toString(36).substring(2, 15)}`;
+    
     const lc = await db.liveClass.create({
       data: {
         courseId,
@@ -239,7 +242,7 @@ export async function POST(req: NextRequest) {
         description: description ?? null,
         scheduledAt: at,
         durationMin,
-        joinUrl: joinUrl ?? "",
+        joinUrl: finalJoinUrl,
         platform,
         status: "SCHEDULED",
         venue: venue ?? null,

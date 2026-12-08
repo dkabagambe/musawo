@@ -59,11 +59,17 @@ export default function TutorClassesPage() {
     setError("");
     setSubmitting(true);
     try {
+      // Convert datetime-local to ISO 8601 datetime string
+      const scheduledAtISO = form.scheduledAt 
+        ? new Date(form.scheduledAt).toISOString()
+        : "";
+      
       const res = await fetch("/api/tutor/classes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
+          scheduledAt: scheduledAtISO,
           joinUrl: form.joinUrl || undefined,
           durationMin: Number(form.durationMin),
           blockId: form.blockId || undefined,
@@ -72,6 +78,11 @@ export default function TutorClassesPage() {
       if (!res.ok) {
         const d = await res.json();
         setError(d.error ?? "Failed to create class.");
+        // Show validation details if available
+        if (d.details) {
+          console.error("Validation errors:", d.details);
+          setError(`${d.error}: ${JSON.stringify(d.details.fieldErrors || d.details)}`);
+        }
         return;
       }
       const newClass = await res.json();
