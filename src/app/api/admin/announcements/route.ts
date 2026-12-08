@@ -16,17 +16,18 @@ const CreateAnnouncementSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const session = await auth();
-  if (!session?.user)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!can(session.user.role, "announcements.manage"))
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  try {
+    const session = await auth();
+    if (!session?.user)
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!can(session.user.role, "announcements.manage"))
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const parsed = CreateAnnouncementSchema.safeParse(await req.json());
-  if (!parsed.success)
-    return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+    const parsed = CreateAnnouncementSchema.safeParse(await req.json());
+    if (!parsed.success)
+      return NextResponse.json({ error: "Invalid input", details: parsed.error.issues }, { status: 400 });
 
-  const { title, body, audienceType, targetCourseId, targetIntakeId, targetClassId, channel } = parsed.data;
+    const { title, body, audienceType, targetCourseId, targetIntakeId, targetClassId, channel } = parsed.data;
 
   // Institution-wide announcements require Principal approval
   const needsApproval = audienceType === "ALL";
@@ -100,12 +101,36 @@ export async function POST(req: NextRequest) {
   }
 
   // Send immediately for non-institution-wide announcements
-  await sendAnnouncement(announcement.id, audienceType, targetCourseId, targetIntakeId, targetClassId, channel, title, body);
+  try {
+    await sendAnnouncement(announcement.id, audienceType, targetCourseId, targetIntakeId, targetClassId, channel, title, body);
+  } catch (error) {
+    console.error("Failed to send announcement notifications:", error);
+    // Announcement is created but notifications failed
+    return NextResponse.json(
+      { 
+        id: announcement.id, 
+        status: "PUBLISHED", 
+        message: "Announcement created but notifications failed to send",
+        warning: error instanceof Error ? error.message : "Unknown error"
+      },
+      { status: 201 }
+    );
+  }
 
   return NextResponse.json(
     { id: announcement.id, status: "PUBLISHED", message: "Announcement sent" },
     { status: 201 }
   );
+  } catch (error) {
+    console.error("Error creating announcement:", error);
+    return NextResponse.json(
+      { 
+        error: "Failed to create announcement", 
+        message: error instanceof Error ? error.message : "Unknown error"
+      },
+      { status: 500 }
+    );
+  }
 }
 
 async function sendAnnouncement(
