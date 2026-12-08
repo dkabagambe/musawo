@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import AppShell, { NavItem } from "@/components/ui/AppShell";
 import { AuthenticatedThemeProvider } from "@/components/ui/AuthenticatedThemeProvider";
+import { ThemeSync } from "@/components/ui/ThemeSync";
 import { can } from "@/lib/rbac";
 import {
   LayoutDashboard, ClipboardCheck, BarChart2, ShieldAlert, Users, GraduationCap,
@@ -79,7 +80,7 @@ export default async function DirectorLayout({ children }: { children: React.Rea
   const [dbUser, pendingApprovals] = await Promise.all([
     db.user.findUnique({
       where: { id: session.user.id },
-      select: { name: true, professionalTitle: true, avatarUrl: true },
+      select: { name: true, professionalTitle: true, avatarUrl: true, themePreference: true },
     }),
     db.approvalRequest.count({
       where: {
@@ -108,6 +109,7 @@ export default async function DirectorLayout({ children }: { children: React.Rea
       userAvatarUrl={dbUser?.avatarUrl ?? null}
       tabs={[...TABS]}
     >
+      <ThemeSync initialTheme={dbUser?.themePreference ?? "system"} />
       {children}
     </AppShell>
     </AuthenticatedThemeProvider>

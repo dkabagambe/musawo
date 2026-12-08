@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import AppShell, { NavItem } from "@/components/ui/AppShell";
 import { AuthenticatedThemeProvider } from "@/components/ui/AuthenticatedThemeProvider";
+import { ThemeSync } from "@/components/ui/ThemeSync";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import { getInitials } from "@/lib/utils/initials";
@@ -78,7 +79,7 @@ export default async function PrincipalLayout({ children }: { children: React.Re
   const [dbUser, pendingApprovals] = await Promise.all([
     db.user.findUnique({
       where: { id: session.user.id },
-      select: { name: true, professionalTitle: true, avatarUrl: true },
+      select: { name: true, professionalTitle: true, avatarUrl: true, themePreference: true },
     }),
     db.approvalRequest.count({
       where: {
@@ -104,6 +105,7 @@ export default async function PrincipalLayout({ children }: { children: React.Re
       userAvatarUrl={dbUser?.avatarUrl ?? null}
       tabs={[...TABS]}
     >
+      <ThemeSync initialTheme={dbUser?.themePreference ?? "system"} />
       {children}
     </AppShell>
     </AuthenticatedThemeProvider>

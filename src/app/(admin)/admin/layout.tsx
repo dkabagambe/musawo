@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import AppShell, { NavItem } from "@/components/ui/AppShell";
 import { AuthenticatedThemeProvider } from "@/components/ui/AuthenticatedThemeProvider";
+import { ThemeSync } from "@/components/ui/ThemeSync";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import type { DashboardTab } from "@/lib/dashboard/widgets";
@@ -300,7 +301,7 @@ export default async function AdminLayout({
   const name = session.user.name ?? "Admin";
   const dbUser = await db.user.findUnique({
     where: { id: session.user.id },
-    select: { avatarUrl: true },
+    select: { avatarUrl: true, themePreference: true },
   });
   // Admin dashboard tabs per admin.md A2.3: General, Students, Timetable, Finance
   const tabs: DashboardTab[] = [
@@ -322,6 +323,7 @@ export default async function AdminLayout({
         userAvatarUrl={dbUser?.avatarUrl ?? null}
         tabs={tabs}
       >
+        <ThemeSync initialTheme={dbUser?.themePreference ?? "system"} />
         {children}
       </AppShell>
     </AuthenticatedThemeProvider>

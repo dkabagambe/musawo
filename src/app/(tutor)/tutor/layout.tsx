@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import AppShell, { NavItem } from "@/components/ui/AppShell";
 import { AuthenticatedThemeProvider } from "@/components/ui/AuthenticatedThemeProvider";
+import { ThemeSync } from "@/components/ui/ThemeSync";
 import { can } from "@/lib/rbac";
 import { getInitials } from "@/lib/utils/initials";
 import {
@@ -37,7 +38,7 @@ export default async function TutorLayout({ children }: { children: React.ReactN
   if (!session?.user || !can(session.user.role, "classes.view")) redirect("/dashboard");
   const name = session.user.name ?? "Instructor";
   const { db } = await import("@/lib/db");
-  const dbUser = await db.user.findUnique({ where: { id: session.user.id }, select: { avatarUrl: true } });
+  const dbUser = await db.user.findUnique({ where: { id: session.user.id }, select: { avatarUrl: true, themePreference: true } });
   return (
     <AuthenticatedThemeProvider>
       <AppShell
@@ -49,6 +50,7 @@ export default async function TutorLayout({ children }: { children: React.ReactN
         userAvatarUrl={dbUser?.avatarUrl ?? null}
         tabs={[...TABS]}
       >
+        <ThemeSync initialTheme={dbUser?.themePreference ?? "system"} />
         {children}
       </AppShell>
     </AuthenticatedThemeProvider>
