@@ -84,7 +84,10 @@ export default function RecordPaymentForm({ students, selectedStudent }: Props) 
       const response = await fetch("/api/admin/payments/record", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          amount: parseInt(formData.amount, 10), // Convert string to number
+        }),
       });
 
       const data = await response.json();
