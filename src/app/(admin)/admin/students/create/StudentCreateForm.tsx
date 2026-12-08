@@ -62,7 +62,7 @@ export default function StudentCreateForm({
     professionalRegistrationNumber: application?.professionalRegistrationNumber ?? "",
     emergencyContact: application?.emergencyContact ?? "",
     idNumber: "",
-    category: "REGULAR",
+    category: "OPEN",
   });
 
   function handleChange(
@@ -336,7 +336,7 @@ export default function StudentCreateForm({
             className="input"
             required
           >
-            <option value="REGULAR">Regular</option>
+            <option value="OPEN">Open to all</option>
             <option value="PROFESSIONAL">Professional (with registration)</option>
             <option value="INTERNATIONAL">International</option>
           </select>

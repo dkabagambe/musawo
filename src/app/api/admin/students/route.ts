@@ -23,7 +23,7 @@ const CreateStudentSchema = z.object({
   professionalRegistrationNumber: z.string().max(100).optional().or(z.literal("")).transform(val => val || undefined),
   emergencyContact: z.string().max(200).optional().or(z.literal("")).transform(val => val || undefined),
   idNumber: z.string().max(50).optional().or(z.literal("")).transform(val => val || undefined),
-  category: z.enum(["REGULAR", "PROFESSIONAL", "INTERNATIONAL", "OPEN"]).optional(),
+  category: z.enum(["OPEN", "PROFESSIONAL", "INTERNATIONAL"]).optional(),
   applicationId: z.string().optional().or(z.literal("")).transform(val => val || undefined),
 });
 
@@ -116,6 +116,7 @@ export async function POST(req: NextRequest) {
     district: data.district || null,
     highestQualification: data.highestQualification || null,
     emergencyContact: data.emergencyContact || null,
+    idNumberEncrypted: data.idNumber || null,
   });
 
   await audit({

@@ -136,9 +136,9 @@ export async function POST(req: NextRequest) {
       // Optional validations
       if (
         row.category &&
-        !["REGULAR", "PROFESSIONAL", "INTERNATIONAL"].includes(row.category)
+        !["OPEN", "PROFESSIONAL", "INTERNATIONAL"].includes(row.category)
       ) {
-        errors.push("Category must be REGULAR, PROFESSIONAL, or INTERNATIONAL");
+        errors.push("Category must be OPEN, PROFESSIONAL, or INTERNATIONAL");
       }
 
       // Warnings

@@ -64,7 +64,7 @@ export default async function ImportStudentsPage() {
             <li>professionalTitle - For professional category only</li>
             <li>professionalRegistrationNumber - For professionals</li>
             <li>emergencyContact - Emergency contact details</li>
-            <li>category - REGULAR, PROFESSIONAL, or INTERNATIONAL (default: REGULAR)</li>
+            <li>category - OPEN, PROFESSIONAL, or INTERNATIONAL (default: OPEN)</li>
           </ul>
         </div>
       </div>
