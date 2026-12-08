@@ -35,9 +35,27 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const parsed = Schema.safeParse(await req.json());
+  let body;
+  try {
+    body = await req.json();
+  } catch (err) {
+    return NextResponse.json(
+      { error: "Invalid JSON in request body", details: err instanceof Error ? err.message : String(err) },
+      { status: 400 }
+    );
+  }
+
+  const parsed = Schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+    const errors = parsed.error.errors.map(e => `${e.path.join('.')}: ${e.message}`);
+    return NextResponse.json(
+      { 
+        error: "Invalid input", 
+        details: errors,
+        received: body 
+      },
+      { status: 400 }
+    );
   }
 
   const { applicationId } = parsed.data;
@@ -148,7 +166,7 @@ export async function POST(req: NextRequest) {
       createdById: session.user.id,
       userId: student.id,
       courseId: application.courseId,
-      intakeId: application.intakeId,
+      ...(application.intakeId ? { intakeId: application.intakeId } : {}),
     },
   });
 

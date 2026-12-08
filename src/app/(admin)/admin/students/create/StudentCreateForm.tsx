@@ -86,10 +86,29 @@ export default function StudentCreateForm({
         }),
       });
 
-      const data = (await res.json()) as { error?: string; studentId?: string };
+      const data = (await res.json()) as { 
+        error?: string; 
+        studentId?: string;
+        details?: Array<{ field: string; message: string; code: string }>;
+        received?: string[];
+      };
 
       if (!res.ok) {
-        setError(data.error ?? "Failed to create student account.");
+        let errorMsg = data.error ?? "Failed to create student account.";
+        
+        if (data.details && Array.isArray(data.details)) {
+          errorMsg += "\n\nValidation errors:";
+          data.details.forEach(detail => {
+            errorMsg += `\n• ${detail.field}: ${detail.message}`;
+          });
+        }
+        
+        if (data.received) {
+          console.log("Fields received by API:", data.received);
+        }
+        
+        setError(errorMsg);
+        console.error("Student creation error:", data);
         return;
       }
 
@@ -192,7 +211,6 @@ export default function StudentCreateForm({
               <option value="">Select...</option>
               <option value="Male">Male</option>
               <option value="Female">Female</option>
-              <option value="Other">Other</option>
             </select>
           </div>
         </div>

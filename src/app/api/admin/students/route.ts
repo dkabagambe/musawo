@@ -14,16 +14,16 @@ const CreateStudentSchema = z.object({
   email: z.string().trim().email().max(200).toLowerCase(),
   phone: z.string().min(9).max(20),
   courseId: z.string().cuid(),
-  intakeId: z.string().cuid().optional(),
-  dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  gender: z.string().max(30).optional(),
-  district: z.string().max(100).optional(),
-  highestQualification: z.string().max(100).optional(),
-  professionalTitle: z.string().max(100).optional(),
-  professionalRegistrationNumber: z.string().max(100).optional(),
-  emergencyContact: z.string().max(200).optional(),
+  intakeId: z.string().cuid().optional().or(z.literal("")).transform(val => val || undefined),
+  dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")).transform(val => val || undefined),
+  gender: z.string().max(30).optional().or(z.literal("")).transform(val => val || undefined),
+  district: z.string().max(100).optional().or(z.literal("")).transform(val => val || undefined),
+  highestQualification: z.string().max(100).optional().or(z.literal("")).transform(val => val || undefined),
+  professionalTitle: z.string().max(100).optional().or(z.literal("")).transform(val => val || undefined),
+  professionalRegistrationNumber: z.string().max(100).optional().or(z.literal("")).transform(val => val || undefined),
+  emergencyContact: z.string().max(200).optional().or(z.literal("")).transform(val => val || undefined),
   category: z.enum(["REGULAR", "PROFESSIONAL", "INTERNATIONAL", "OPEN"]).optional(),
-  applicationId: z.string().cuid().optional(),
+  applicationId: z.string().cuid().optional().or(z.literal("")).transform(val => val || undefined),
 });
 
 /**
@@ -42,10 +42,29 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
 
-  const parsed = CreateStudentSchema.safeParse(await req.json());
-  if (!parsed.success) {
+  let body;
+  try {
+    body = await req.json();
+  } catch (err) {
     return NextResponse.json(
-      { error: "Invalid input", details: parsed.error.errors },
+      { error: "Invalid JSON in request body", details: err instanceof Error ? err.message : String(err) },
+      { status: 400 }
+    );
+  }
+
+  const parsed = CreateStudentSchema.safeParse(body);
+  if (!parsed.success) {
+    const errors = parsed.error.errors.map(e => ({
+      field: e.path.join('.'),
+      message: e.message,
+      code: e.code
+    }));
+    return NextResponse.json(
+      { 
+        error: "Invalid input - please check all required fields", 
+        details: errors,
+        received: Object.keys(body)
+      },
       { status: 400 },
     );
   }

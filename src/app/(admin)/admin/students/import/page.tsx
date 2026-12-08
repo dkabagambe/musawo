@@ -55,7 +55,7 @@ export default async function ImportStudentsPage() {
             <li>courseCode - Course code (e.g., MHC, BHC, BCS)</li>
             <li>intakeLabel - Intake label (e.g., 2026 Intake 1)</li>
             <li>dateOfBirth - Format: YYYY-MM-DD</li>
-            <li>gender - Male, Female, or Other</li>
+            <li>gender - Male or Female</li>
           </ul>
           <p className="font-medium mt-3">Optional columns:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">

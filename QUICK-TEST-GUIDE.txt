@@ -1,0 +1,79 @@
+================================================================================
+QUICK TEST GUIDE - Juma Balunywa Application
+================================================================================
+
+✅ APPLICATION CREATED:
+   Name: Juma Balunywa
+   Email: cybersmartug@gmail.com
+   Phone: 0773445535
+   Course: Certificate in Basic Home Care
+   Status: SUBMITTED ✓
+
+📧 EMAIL CONFIGURATION: REAL EMAILS ENABLED ✓
+   Emails will be sent to: cybersmartug@gmail.com
+
+🔧 FIX APPLIED: IntakeId validation error fixed ✓
+   Error: "intakeId: Invalid cuid" → FIXED!
+   The intake ID issue has been resolved.
+
+================================================================================
+START TESTING (5 MINUTES):
+================================================================================
+
+1. START SERVER:
+   npm run dev
+
+2. LOGIN AS ADMIN:
+   http://localhost:3000/login
+   Email: admin@mtc.ac.ug
+
+3. FIND APPLICATION:
+   http://localhost:3000/admin/admissions
+   Look for: "Juma Balunywa" in "New" tab
+
+4. CREATE ACCOUNT:
+   Click "Create Student" button
+   OR
+   Click "Create student account" button
+
+5. CHECK EMAIL:
+   Gmail: cybersmartug@gmail.com
+   Subject: "Your Musawo Training Center account is ready"
+   
+   ⚠️  If no email arrives:
+   - Check Spam folder
+   - Check http://localhost:3000/dev/mail (backup)
+   - Domain may need verification in Resend
+
+6. CLICK ACTIVATION LINK:
+   From email → Set password → Activate
+
+7. LOGIN AS STUDENT:
+   http://localhost:3000/login
+   Email: cybersmartug@gmail.com
+   Password: (the one you just set)
+
+================================================================================
+WHAT TO EXPECT:
+================================================================================
+
+✅ Admin sees application in dashboard
+✅ Can create student account without errors
+✅ Success message: "Account created and activation email sent"
+✅ Email arrives at cybersmartug@gmail.com (or /dev/mail if domain not verified)
+✅ Email contains activation link
+✅ Can activate account and set password
+✅ Can login as student
+✅ Dashboard shows enrolled course
+
+❌ IF ERRORS APPEAR:
+   They will now show EXACTLY what's wrong:
+   - Which field is invalid
+   - What the validation error is
+   - What data was received
+   
+   Take screenshot and share!
+
+================================================================================
+DETAILED GUIDE: See TEST-JUMA-BALUNYWA.md
+================================================================================

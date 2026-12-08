@@ -59,9 +59,16 @@ export default function AccountActions({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ applicationId }),
       });
-      const d = (await res.json()) as { error?: string; message?: string };
+      const d = (await res.json()) as { error?: string; details?: string[] | Record<string, unknown>[] };
       if (!res.ok) {
-        setError(d.error ?? "Failed to create the account.");
+        let errorMsg = d.error ?? "Failed to create the account.";
+        if (d.details && Array.isArray(d.details)) {
+          errorMsg += "\n" + d.details.map(detail => 
+            typeof detail === 'string' ? detail : JSON.stringify(detail)
+          ).join('\n');
+        }
+        setError(errorMsg);
+        console.error("Account creation error:", d);
         return;
       }
       setDone(d.message ?? "Account created and activation email sent.");
