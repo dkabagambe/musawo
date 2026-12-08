@@ -273,8 +273,11 @@ export default function StudentCreateForm({
             onChange={handleChange}
             className="input"
             maxLength={200}
-            placeholder="Name and phone number"
+            placeholder="e.g., Jane Nakato (Mother) - +256700123456"
           />
+          <p className="text-xs text-gray-400 mt-1">
+            Enter contact name, relationship, and phone number
+          </p>
         </div>
       </div>
 

@@ -370,9 +370,21 @@ export default function ProfileForm({ user, allowNameEdit = false }: Props) {
           {/* Emergency contact - editable */}
           <div className="mb-4">
             <label htmlFor="emergency" className="label">
-              Emergency contact{" "}
-              <span className="text-xs text-gray-400">(name and phone number)</span>
+              Emergency contact
             </label>
+            <input
+              id="emergency"
+              type="text"
+              value={form.emergencyContact}
+              onChange={set("emergencyContact")}
+              className="input"
+              placeholder="e.g., Jane Nakato (Mother) - +256700123456"
+              maxLength={200}
+            />
+            <p className="text-xs text-gray-400 mt-1">
+              Enter contact name, relationship, and phone number
+            </p>
+          </div>
             <input id="emergency" type="text" value={form.emergencyContact}
               onChange={set("emergencyContact")} className="input"
               placeholder="e.g. Jane Namutebi, +256 700 000000" />
