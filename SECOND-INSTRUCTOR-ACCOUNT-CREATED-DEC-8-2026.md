@@ -34,14 +34,22 @@ Created the missing instructor account:
 ### 1. Jimmy Ssebuufu
 - **Email:** tutor1@mtc.ac.ug
 - **Status:** ACTIVE
-- **Courses:** 0 (newly created, needs course assignments)
+- **Courses:** 4 (main tutor)
+  1. Certificate in Basic Life Support
+  2. Certificate in First Aid
+  3. Certificate in Medical Home Care
+  4. Certificate in Mental Health Support and Advocacy
 - **Classes:** 0
 - **Created:** 2026-12-08
 
 ### 2. Mirembe Joel
 - **Email:** tutor@mtc.ac.ug
 - **Status:** ACTIVE
-- **Courses:** 8 (main tutor)
+- **Courses:** 4 (main tutor)
+  1. Basic Certificate in Babysitting, childcare, and Safety management
+  2. Basic Certificate in Care of Older Persons and Persons with Disability (Geriatric)
+  3. Certificate in Advanced Life Support
+  4. Certificate in Basic Home Care
 - **Classes:** 15
 - **Created:** 2026-11-28
 
@@ -49,9 +57,9 @@ Created the missing instructor account:
 
 ## 📋 Next Steps
 
-1. **Assign Courses to Jimmy Ssebuufu:**
-   - Go to Admin → Courses
-   - Edit courses to assign Jimmy as main tutor or co-tutor
+1. ~~**Assign Courses to Jimmy Ssebuufu:**~~ ✅ COMPLETED
+   - ✅ 4 courses assigned (equal distribution with Joel)
+   - Both instructors now have 4 courses each
 
 2. **Schedule Classes:**
    - Create live classes with Jimmy as the instructor
