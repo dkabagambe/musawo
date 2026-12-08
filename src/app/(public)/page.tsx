@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     absolute: "MUSAWO Training Center"
   },
   description:
-    "Hybrid healthcare training with 70% hands-on practicals. Courses in nursing care, childcare, mental health, life support and more. November 2026 intake now open.",
+    "Hybrid healthcare training with 70% hands-on practicals. Courses in nursing care, childcare, mental health, life support and more. March 2027 intake now open.",
   keywords:
     "healthcare training Uganda, nursing care certificate, caregiver course Kampala, Musawo Training Center",
 };
@@ -249,8 +249,8 @@ const COURSE_IMAGES: Record<string, string> = {
 export default async function HomePage() {
   const [courses, intakeLabel] = await Promise.all([
     getPublicCourses(),
-    getSetting("site.intakeEyebrow", "Now enrolling: November 2026 intake").then(
-      (v) => v.replace(/^Now enrolling:\s*/i, "").trim() || "November 2026 intake"
+    getSetting("site.intakeEyebrow", "Now enrolling: March 2027 intake").then(
+      (v) => v.replace(/^Now enrolling:\s*/i, "").trim() || "March 2027 intake"
     ),
   ]);
 

@@ -17,7 +17,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "How to Enrol",
   description:
-    "Step-by-step guide to applying and enrolling in a healthcare course at Musawo Training Center. November 2026 intake.",
+    "Step-by-step guide to applying and enrolling in a healthcare course at Musawo Training Center. March 2027 intake.",
 };
 
 const ADMISSIONS_NAV = [
@@ -74,7 +74,7 @@ export default async function HowToEnrolPage() {
         image="/assets/images/hero-teaching-session-1.jpg"
         imageAlt="Students attending a Musawo Training Center skills lab session"
         title="How to Enrol"
-        description="Applying to Musawo Training Center takes a few minutes. Follow these four steps to secure your place in the November 2026 intake."
+        description="Applying to Musawo Training Center takes a few minutes. Follow these four steps to secure your place in the March 2027 intake."
         breadcrumbs={[
           { label: "Admissions", href: "/admissions/how-to-enrol" },
           { label: "How to enrol" },
@@ -171,11 +171,11 @@ export default async function HowToEnrolPage() {
             <AnimateIn className="mt-10">
               <div className="bg-primary/5 border border-primary/15 rounded-2xl p-6">
                 <h3 className="font-bold text-primary mb-2">
-                  November 2026 intake
+                  March 2027 intake
                 </h3>
                 <p className="text-base text-gray-600 leading-relaxed">
                   Applications are now open for the{" "}
-                  <strong>November 2026</strong> intake. Places are limited.
+                  <strong>March 2027</strong> intake. Places are limited.
                   Apply early to avoid missing out.
                 </p>
                 <Link
