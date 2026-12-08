@@ -58,6 +58,7 @@ export default function ApplyForm({ courses, intakeLabel, preselectedSlug }: Pro
     dateOfBirth: "",
     district: "",
     highestQualification: "",
+    emergencyContact: "",
     howHeard: "",
     notes: "",
     consent: false,
@@ -95,6 +96,7 @@ export default function ApplyForm({ courses, intakeLabel, preselectedSlug }: Pro
 
     if (!form.fullName.trim())  { setError("Please enter your full name."); return; }
     if (!form.phone.trim())     { setError("Please enter your phone number."); return; }
+    if (!form.emergencyContact.trim()) { setError("Please enter an emergency contact."); return; }
     if (!form.courseId)         { setError("Please select a course."); return; }
     if (!form.category)         { setError("Please select a course first."); return; }
     if (isProfessional && !form.professionalTitle.trim()) {
@@ -124,6 +126,7 @@ export default function ApplyForm({ courses, intakeLabel, preselectedSlug }: Pro
           dateOfBirth:          form.dateOfBirth || undefined,
           district:             form.district || undefined,
           highestQualification: form.highestQualification,
+          emergencyContact:     form.emergencyContact.trim(),
           howHeard:             form.howHeard || undefined,
           notes:                form.notes.trim() || undefined,
           dataConsent:          true,
@@ -256,20 +259,32 @@ export default function ApplyForm({ courses, intakeLabel, preselectedSlug }: Pro
           </div>
         </div>
 
-        {/* District */}
-        <div className="space-y-1.5">
-          <label htmlFor="district" className="block text-sm font-semibold text-gray-700 dark:text-gray-200">
-            District / area <span className="text-xs font-normal text-gray-400">(optional)</span>
-          </label>
-          <input
-            type="text"
-            id="district" 
-            name="district"
-            value={form.district} 
-            onChange={handleChange}
-            className="input h-11"
-            placeholder="Enter your district or area"
-          />
+        {/* District + Emergency Contact */}
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <label htmlFor="district" className="block text-sm font-semibold text-gray-700 dark:text-gray-200">
+              District / area <span className="text-xs font-normal text-gray-400">(optional)</span>
+            </label>
+            <input
+              type="text"
+              id="district" 
+              name="district"
+              value={form.district} 
+              onChange={handleChange}
+              className="input h-11"
+              placeholder="Enter your district or area"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="emergencyContact" className="block text-sm font-semibold text-gray-700 dark:text-gray-200">
+              Emergency contact <span className="text-danger">*</span>
+            </label>
+            <input
+              id="emergencyContact" name="emergencyContact" type="tel" required
+              value={form.emergencyContact} onChange={handleChange}
+              className="input h-11" placeholder="e.g. 0700 123 456"
+            />
+          </div>
         </div>
       </fieldset>
 

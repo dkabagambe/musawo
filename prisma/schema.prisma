@@ -748,6 +748,7 @@ model Application {
   dateOfBirth          DateTime?
   gender               String?
   district             String?
+  emergencyContact     String?
   howHeard             String?
   notes                String?           @db.Text
   // Status

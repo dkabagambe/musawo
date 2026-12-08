@@ -148,6 +148,7 @@ export async function POST(req: NextRequest) {
     gender: application.gender,
     district: application.district,
     highestQualification: application.highestQualification,
+    emergencyContact: application.emergencyContact,
   });
 
   // Invalidate any stale invites for this email
