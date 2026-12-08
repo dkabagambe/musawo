@@ -122,7 +122,7 @@ export default function StudentAcceptForm({ token, student }: Props) {
           </p>
         </div>
 
-        <div className="bg-surface rounded-xl border border-border divide-y divide-border mb-6">
+        <div className="bg-primary rounded-xl border border-primary/20 divide-y divide-white/10 mb-6">
           <Row label="Full name"      value={student.name} />
           <Row label="Email"          value={student.email ?? "Not provided"} />
           <Row label="Phone"          value={student.phone ?? "Not provided"} />
@@ -365,8 +365,8 @@ export default function StudentAcceptForm({ token, student }: Props) {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4 px-4 py-3">
-      <span className="text-xs font-semibold text-gray-600 uppercase tracking-wide flex-shrink-0">{label}</span>
-      <span className="text-sm text-gray-900 font-medium text-right">{value}</span>
+      <span className="text-xs font-semibold text-white/80 uppercase tracking-wide flex-shrink-0">{label}</span>
+      <span className="text-sm text-white font-semibold text-right">{value}</span>
     </div>
   );
 }
