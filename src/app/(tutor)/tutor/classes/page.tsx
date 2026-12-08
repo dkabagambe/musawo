@@ -33,7 +33,7 @@ export default function TutorClassesPage() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
     courseId: "", blockId: "", title: "", description: "",
-    scheduledAt: "", durationMin: "60", joinUrl: "", platform: "link", selfCheckIn: false,
+    scheduledAt: "", durationMin: "60", joinUrl: "", platform: "google_meet", selfCheckIn: false,
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -88,7 +88,7 @@ export default function TutorClassesPage() {
       const newClass = await res.json();
       setClasses((prev) => [newClass, ...prev]);
       setShowForm(false);
-      setForm({ courseId: "", blockId: "", title: "", description: "", scheduledAt: "", durationMin: "60", joinUrl: "", platform: "link", selfCheckIn: false });
+      setForm({ courseId: "", blockId: "", title: "", description: "", scheduledAt: "", durationMin: "60", joinUrl: "", platform: "google_meet", selfCheckIn: false });
     } catch {
       setError("Something went wrong.");
     } finally {
@@ -143,15 +143,14 @@ export default function TutorClassesPage() {
             <div>
               <label className="label" htmlFor="platform">Platform</label>
               <select id="platform" value={form.platform} onChange={(e) => setForm((f) => ({ ...f, platform: e.target.value }))} className="input">
-                <option value="link">Meet, Zoom or another link</option>
-                <option value="bbb">BigBlueButton</option>
-                <option value="jitsi">Jitsi</option>
+                <option value="google_meet">Google Meet</option>
+                <option value="zoom">Zoom</option>
               </select>
             </div>
             <div>
               <label className="label" htmlFor="joinUrl">Join URL</label>
-              <input id="joinUrl" type="url" required={form.platform === "link"} disabled={form.platform !== "link"} value={form.joinUrl} onChange={(e) => setForm((f) => ({ ...f, joinUrl: e.target.value }))} className="input disabled:bg-gray-100" placeholder="https://meet.google.com/…" />
-              <p className="mt-1 text-xs text-gray-400">BigBlueButton requires IT configuration. Jitsi remains disabled unless IT enables it.</p>
+              <input id="joinUrl" type="url" required value={form.joinUrl} onChange={(e) => setForm((f) => ({ ...f, joinUrl: e.target.value }))} className="input" placeholder="https://meet.google.com/… or https://zoom.us/j/…" />
+              <p className="mt-1 text-xs text-gray-400">Provide the meeting link for students to join your class.</p>
             </div>
             <label className="sm:col-span-2 flex items-center gap-2 text-sm text-gray-600"><input type="checkbox" checked={form.selfCheckIn} onChange={(event) => setForm((f) => ({ ...f, selfCheckIn: event.target.checked }))} />Allow self check-in from 15 minutes before class until 30 minutes after start</label>
             <div className="sm:col-span-2">

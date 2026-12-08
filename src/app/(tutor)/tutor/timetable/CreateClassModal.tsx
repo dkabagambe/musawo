@@ -36,7 +36,7 @@ export default function CreateClassModal({ courses, onClose, onCreated }: Props)
     scheduledAt: "",
     durationMin: "60",
     joinUrl: "",
-    platform: "link",
+    platform: "google_meet",
     venue: "",
     selfCheckIn: false,
     repeatWeeklyUntil: "",
@@ -233,11 +233,8 @@ export default function CreateClassModal({ courses, onClose, onCreated }: Props)
               onChange={(e) => set("platform", e.target.value)}
               className="input"
             >
-              <option value="link">Google Meet, Zoom, or external link</option>
               <option value="google_meet">Google Meet</option>
               <option value="zoom">Zoom</option>
-              <option value="bbb">BigBlueButton</option>
-              <option value="jitsi">Jitsi</option>
             </select>
           </div>
 
@@ -246,11 +243,11 @@ export default function CreateClassModal({ courses, onClose, onCreated }: Props)
             <input
               id="cc-url"
               type="url"
-              required={form.platform === "link" || form.platform === "google_meet" || form.platform === "zoom"}
+              required
               value={form.joinUrl}
               onChange={(e) => set("joinUrl", e.target.value)}
               className="input"
-              placeholder="https://meet.google.com/..."
+              placeholder="https://meet.google.com/... or https://zoom.us/j/..."
             />
           </div>
 
