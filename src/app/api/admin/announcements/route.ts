@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!can(session.user.role, "announcements.create"))
+  if (!can(session.user.role, "announcements.manage"))
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const parsed = CreateAnnouncementSchema.safeParse(await req.json());
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
     metadata: {
       audienceType,
       status,
-      via: canVia(session.user.role, "announcements.create"),
+      via: canVia(session.user.role, "announcements.manage"),
     },
     ip: req.headers.get("x-forwarded-for") ?? undefined,
     userAgent: req.headers.get("user-agent") ?? undefined,
