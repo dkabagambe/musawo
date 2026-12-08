@@ -39,15 +39,6 @@ const QUALIFICATIONS = [
   "Other",
 ];
 
-const UGANDA_DISTRICTS = [
-  "Kampala","Wakiso","Mukono","Jinja","Mbale","Mbarara","Gulu","Lira",
-  "Arua","Fort Portal","Masaka","Entebbe","Soroti","Kabale","Tororo",
-  "Iganga","Hoima","Masindi","Kasese","Mityana","Nakaseke","Buikwe",
-  "Kayunga","Luweero","Nakasongola","Rakai","Sembabule","Butebo",
-  "Buvuma","Gomba","Kalangala","Kalungu","Kiboga","Kyankwanzi","Lwengo",
-  "Lyantonde","Mpigi","Mubende","Other / Outside Uganda",
-];
-
 export default function ApplyForm({ courses, intakeLabel, preselectedSlug }: Props) {
   const router = useRouter();
 
@@ -270,17 +261,15 @@ export default function ApplyForm({ courses, intakeLabel, preselectedSlug }: Pro
           <label htmlFor="district" className="block text-sm font-semibold text-gray-700 dark:text-gray-200">
             District / area <span className="text-xs font-normal text-gray-400">(optional)</span>
           </label>
-          <div className="relative">
-            <select
-              id="district" name="district"
-              value={form.district} onChange={handleChange}
-              className="input h-11 pr-9 appearance-none"
-            >
-              <option value="">Select district</option>
-              {UGANDA_DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
-            </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" aria-hidden="true" />
-          </div>
+          <input
+            type="text"
+            id="district" 
+            name="district"
+            value={form.district} 
+            onChange={handleChange}
+            className="input h-11"
+            placeholder="Enter your district or area"
+          />
         </div>
       </fieldset>
 
