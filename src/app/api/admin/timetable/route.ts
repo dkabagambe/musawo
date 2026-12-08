@@ -7,13 +7,13 @@ import { z } from "zod";
 
 const CreateTimetableSessionSchema = z.object({
   courseId: z.string().cuid(),
-  blockId: z.string().cuid(),
+  blockId: z.string().cuid().nullable().optional(),
   title: z.string().min(5).max(200),
   instructorId: z.string().cuid(),
   scheduledAt: z.string().datetime(),
   durationMinutes: z.number().int().min(30).max(480),
   venue: z.string().max(100).nullable().optional(),
-  meetLink: z.string().url().nullable().optional(),
+  meetLink: z.string().max(500).nullable().optional(),
   maxStudents: z.number().int().min(1).max(100),
 });
 

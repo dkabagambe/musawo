@@ -54,6 +54,20 @@ export default function TimetableCreateClient({ courses, instructors }: Props) {
     try {
       // Combine date and time
       const scheduledAt = new Date(`${scheduledDate}T${scheduledTime}`);
+      
+      console.log('Creating timetable session:', {
+        courseId,
+        blockId,
+        title,
+        instructorId,
+        scheduledDate,
+        scheduledTime,
+        scheduledAt: scheduledAt.toISOString(),
+        durationMinutes: parseInt(durationMinutes, 10),
+        venue,
+        meetLink,
+        maxStudents: parseInt(maxStudents, 10),
+      });
 
       const response = await fetch("/api/admin/timetable", {
         method: "POST",
@@ -73,7 +87,21 @@ export default function TimetableCreateClient({ courses, instructors }: Props) {
 
       if (!response.ok) {
         const result = await response.json();
-        throw new Error(result.error || "Failed to create session");
+        console.error('API Error:', result);
+        
+        let errorMessage = result.error || "Failed to create session";
+        
+        // Add validation details if present
+        if (result.details && Array.isArray(result.details)) {
+          const detailMessages = result.details.map((d: any) => 
+            `${d.path.join('.')}: ${d.message}`
+          ).join(', ');
+          errorMessage = `${errorMessage} - ${detailMessages}`;
+        } else if (result.message) {
+          errorMessage = `${errorMessage}: ${result.message}`;
+        }
+        
+        throw new Error(errorMessage);
       }
 
       router.push("/admin/timetable");
