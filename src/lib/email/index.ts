@@ -2,7 +2,7 @@ import { Resend } from "resend";
 
 const FROM =
   process.env.EMAIL_FROM ?? "Musawo Training Center <noreply@mtc.ac.ug>";
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.musawo.ug";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://mtc.ac.ug";
 const LOGO_URL = `${SITE_URL}/assets/logo-header.png`;
 
 function getResend(): Resend {
@@ -277,9 +277,10 @@ function renderTemplate(
       <p style="font-size: 12px; color: #6B7280;">
         Musawo Training Center - Lugala Trading Center, Lubaga Division, Kampala<br />
         <a href="mailto:info@mtc.ac.ug">info@mtc.ac.ug</a> |
-        <a href="tel:+256709184468">+256 709 184 468</a> |
-        <a href="https://wa.me/256709184468">WhatsApp</a> |
-        <a href="https://www.musawo.ug">www.musawo.ug</a>
+        <a href="tel:+256709184468">+256 709 184 468</a>
+      </p>
+      <p style="font-size: 11px; color: #9CA3AF; margin-top: 8px;">
+        Visit us: <a href="https://mtc.ac.ug" style="color: #9CA3AF;">mtc.ac.ug</a>
       </p>
     </body>
     </html>
