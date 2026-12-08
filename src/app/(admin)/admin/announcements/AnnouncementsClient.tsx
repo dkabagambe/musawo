@@ -70,7 +70,10 @@ export default function AnnouncementsClient({
 
       if (!response.ok) {
         const result = await response.json();
-        throw new Error(result.error ?? "Could not create announcement");
+        const errorMessage = result.message 
+          ? `${result.error}: ${result.message}` 
+          : result.error ?? "Could not create announcement";
+        throw new Error(errorMessage);
       }
 
       // Reset form

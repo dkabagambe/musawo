@@ -143,10 +143,13 @@ async function sendAnnouncement(
   title: string,
   body: string
 ) {
+  console.log(`[sendAnnouncement] Starting for audienceType: ${audienceType}`);
+  
   // Determine recipients
   let recipients: { id: string }[] = [];
 
   if (audienceType === "STAFF") {
+    console.log('[sendAnnouncement] Fetching STAFF recipients...');
     recipients = await db.user.findMany({
       where: {
         status: "ACTIVE",
@@ -154,11 +157,14 @@ async function sendAnnouncement(
       },
       select: { id: true },
     });
+    console.log(`[sendAnnouncement] Found ${recipients.length} STAFF recipients`);
   } else if (audienceType === "STUDENTS") {
+    console.log('[sendAnnouncement] Fetching STUDENTS recipients...');
     recipients = await db.user.findMany({
       where: { status: "ACTIVE", role: "STUDENT" },
       select: { id: true },
     });
+    console.log(`[sendAnnouncement] Found ${recipients.length} STUDENTS recipients`);
   } else if (audienceType === "COURSE" && targetCourseId) {
     // Students enrolled in this course
     const enrolments = await db.enrolment.findMany({
@@ -189,6 +195,16 @@ async function sendAnnouncement(
 
   // Create notifications
   if (recipients.length > 0) {
+    console.log(`[sendAnnouncement] Creating ${recipients.length} notifications...`);
+    console.log(`[sendAnnouncement] Sample recipient:`, recipients[0]);
+    console.log(`[sendAnnouncement] Notification data:`, {
+      channel,
+      type: "ANNOUNCEMENT",
+      subject: title,
+      bodyLength: body.length,
+      metadataKeys: Object.keys({ announcementId })
+    });
+    
     await db.notification.createMany({
       data: recipients.map((recipient) => ({
         userId: recipient.id,
@@ -199,5 +215,8 @@ async function sendAnnouncement(
         metadata: { announcementId },
       })),
     });
+    console.log(`[sendAnnouncement] Successfully created notifications`);
+  } else {
+    console.log(`[sendAnnouncement] No recipients found for audienceType: ${audienceType}`);
   }
 }
