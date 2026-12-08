@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import AppShell, { NavItem } from "@/components/ui/AppShell";
+import { AuthenticatedThemeProvider } from "@/components/ui/AuthenticatedThemeProvider";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import type { DashboardTab } from "@/lib/dashboard/widgets";
@@ -309,18 +310,20 @@ export default async function AdminLayout({
     ...(can(session.user.role, "finance.totals.view") ? (["finance"] as DashboardTab[]) : []),
   ];
   return (
-    <AppShell
-      nav={NAV.filter(({ permission }) =>
-        can(session.user.role, permission),
-      ).map(({ item }) => item)}
-      role="Admin"
-      permissionRole={session.user.role}
-      userName={name}
-      userInitial={getInitials(name)}
-      userAvatarUrl={dbUser?.avatarUrl ?? null}
-      tabs={tabs}
-    >
-      {children}
-    </AppShell>
+    <AuthenticatedThemeProvider>
+      <AppShell
+        nav={NAV.filter(({ permission }) =>
+          can(session.user.role, permission),
+        ).map(({ item }) => item)}
+        role="Admin"
+        permissionRole={session.user.role}
+        userName={name}
+        userInitial={getInitials(name)}
+        userAvatarUrl={dbUser?.avatarUrl ?? null}
+        tabs={tabs}
+      >
+        {children}
+      </AppShell>
+    </AuthenticatedThemeProvider>
   );
 }

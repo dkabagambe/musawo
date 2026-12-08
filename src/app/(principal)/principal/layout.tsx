@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import AppShell, { NavItem } from "@/components/ui/AppShell";
+import { AuthenticatedThemeProvider } from "@/components/ui/AuthenticatedThemeProvider";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import { getInitials } from "@/lib/utils/initials";
@@ -92,6 +93,7 @@ export default async function PrincipalLayout({ children }: { children: React.Re
   const displayName = title ? `${title} ${name}` : name;
   
   return (
+    <AuthenticatedThemeProvider>
     <AppShell
       nav={buildNav(pendingApprovals)}
       role="Principal"
@@ -104,5 +106,6 @@ export default async function PrincipalLayout({ children }: { children: React.Re
     >
       {children}
     </AppShell>
+    </AuthenticatedThemeProvider>
   );
 }

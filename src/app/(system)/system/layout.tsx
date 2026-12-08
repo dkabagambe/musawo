@@ -16,6 +16,7 @@ export default async function SystemLayout({ children }: { children: React.React
   });
   
   return (
+    <AuthenticatedThemeProvider>
     <ITAdminShell userName={name} userAvatarUrl={dbUser?.avatarUrl ?? null}>
       {children}
     </ITAdminShell>

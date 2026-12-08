@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import AppShell, { NavItem } from "@/components/ui/AppShell";
+import { AuthenticatedThemeProvider } from "@/components/ui/AuthenticatedThemeProvider";
 import { can } from "@/lib/rbac";
 import { getInitials } from "@/lib/utils/initials";
 import {
@@ -38,16 +39,18 @@ export default async function TutorLayout({ children }: { children: React.ReactN
   const { db } = await import("@/lib/db");
   const dbUser = await db.user.findUnique({ where: { id: session.user.id }, select: { avatarUrl: true } });
   return (
-    <AppShell
-      nav={NAV}
-      role="Instructor"
-      permissionRole={session.user.role}
-      userName={name}
-      userInitial={getInitials(name)}
-      userAvatarUrl={dbUser?.avatarUrl ?? null}
-      tabs={[...TABS]}
-    >
-      {children}
-    </AppShell>
+    <AuthenticatedThemeProvider>
+      <AppShell
+        nav={NAV}
+        role="Instructor"
+        permissionRole={session.user.role}
+        userName={name}
+        userInitial={getInitials(name)}
+        userAvatarUrl={dbUser?.avatarUrl ?? null}
+        tabs={[...TABS]}
+      >
+        {children}
+      </AppShell>
+    </AuthenticatedThemeProvider>
   );
 }

@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import AppShell, { NavItem } from "@/components/ui/AppShell";
+import { AuthenticatedThemeProvider } from "@/components/ui/AuthenticatedThemeProvider";
 import { can } from "@/lib/rbac";
 import {
   LayoutDashboard, ClipboardCheck, BarChart2, ShieldAlert, Users, GraduationCap,
@@ -96,6 +97,7 @@ export default async function DirectorLayout({ children }: { children: React.Rea
   const displayName = title ? `${title} ${name}` : name;
 
   return (
+    <AuthenticatedThemeProvider>
     <AppShell
       nav={buildNav(pendingApprovals)}
       role="Director"
@@ -108,5 +110,6 @@ export default async function DirectorLayout({ children }: { children: React.Rea
     >
       {children}
     </AppShell>
+    </AuthenticatedThemeProvider>
   );
 }

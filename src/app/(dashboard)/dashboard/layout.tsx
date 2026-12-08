@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import AppShell, { NavItem } from "@/components/ui/AppShell";
 import { ThemeSync } from "@/components/ui/ThemeSync";
+import { AuthenticatedThemeProvider } from "@/components/ui/AuthenticatedThemeProvider";
 import {
   LayoutDashboard, User, BookMarked, BookOpen, Calendar, FileText,
   ClipboardList, CheckSquare, ClipboardCheck, BarChart2, CreditCard,
@@ -46,17 +47,19 @@ export default async function DashboardLayout({ children }: { children: React.Re
     where: { id: session.user.id }, select: { avatarUrl: true, themePreference: true },
   }));
   return (
-    <AppShell
-      nav={NAV}
-      role="Student"
-      permissionRole={session.user.role}
-      userName={name}
-      userInitial={name.charAt(0).toUpperCase()}
-      userAvatarUrl={dbUser?.avatarUrl ?? null}
-      tabs={[...TABS]}
-    >
-      <ThemeSync initialTheme={dbUser?.themePreference ?? "system"} />
-      {children}
-    </AppShell>
+    <AuthenticatedThemeProvider>
+      <AppShell
+        nav={NAV}
+        role="Student"
+        permissionRole={session.user.role}
+        userName={name}
+        userInitial={name.charAt(0).toUpperCase()}
+        userAvatarUrl={dbUser?.avatarUrl ?? null}
+        tabs={[...TABS]}
+      >
+        <ThemeSync initialTheme={dbUser?.themePreference ?? "system"} />
+        {children}
+      </AppShell>
+    </AuthenticatedThemeProvider>
   );
 }
