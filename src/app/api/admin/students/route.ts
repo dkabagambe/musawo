@@ -14,7 +14,7 @@ const CreateStudentSchema = z.object({
   email: z.string().trim().email().max(200).toLowerCase(),
   phone: z.string().min(9).max(20),
   courseId: z.string().cuid(),
-  intakeId: z.string().cuid().optional().or(z.literal("")).transform(val => val || undefined),
+  intakeId: z.string().optional().or(z.literal("")).transform(val => val || undefined),
   dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")).transform(val => val || undefined),
   gender: z.string().max(30).optional().or(z.literal("")).transform(val => val || undefined),
   district: z.string().max(100).optional().or(z.literal("")).transform(val => val || undefined),
@@ -22,8 +22,9 @@ const CreateStudentSchema = z.object({
   professionalTitle: z.string().max(100).optional().or(z.literal("")).transform(val => val || undefined),
   professionalRegistrationNumber: z.string().max(100).optional().or(z.literal("")).transform(val => val || undefined),
   emergencyContact: z.string().max(200).optional().or(z.literal("")).transform(val => val || undefined),
+  idNumber: z.string().max(50).optional().or(z.literal("")).transform(val => val || undefined),
   category: z.enum(["REGULAR", "PROFESSIONAL", "INTERNATIONAL", "OPEN"]).optional(),
-  applicationId: z.string().cuid().optional().or(z.literal("")).transform(val => val || undefined),
+  applicationId: z.string().optional().or(z.literal("")).transform(val => val || undefined),
 });
 
 /**
