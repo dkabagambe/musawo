@@ -70,11 +70,12 @@ export async function POST(req: NextRequest) {
   const permission = hasMessagingSend ? "messaging.send" : "messaging.students.own";
   await audit({
     actorId: session.user.id,
-    action: "SEND_MESSAGE",
+    action: "OPERATIONAL_NOTICE_SENT",  // Correct enum value
     entityType: "Notification",
     entityId: recipientId,
     metadata: {
       recipientId,
+      subject,
       via: canVia(session.user.role, permission),
     },
     ip: req.headers.get("x-forwarded-for") ?? undefined,
