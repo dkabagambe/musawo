@@ -75,10 +75,10 @@ export async function POST(req: NextRequest) {
       await db.approvalRequest.create({
         data: {
           type: "INSTITUTION_ANNOUNCEMENT",
-          requestorId: session.user.id,
-          entityId: announcement.id,
-          status: "PENDING",
-          metadata: { title, audienceType, channel },
+          initiatorId: session.user.id,
+          reason: `Institution-wide announcement: "${title}"\n\nAudience: ${audienceType}\nDelivery: ${channel}\n\nMessage:\n${body}`,
+          evidence: announcement.id, // Store announcement ID in evidence field
+          status: "SUBMITTED",
         },
       });
 
@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
           type: "APPROVAL_REQUIRED",
           subject: "Institution-wide announcement awaits approval",
           body: `Admin has submitted: ${title}`,
-          metadata: { announcementId: announcement.id },
+          metadata: { announcementId: announcement.id, approvalType: "INSTITUTION_ANNOUNCEMENT" },
         })),
       });
     }
