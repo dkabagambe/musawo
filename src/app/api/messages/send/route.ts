@@ -21,11 +21,20 @@ export async function POST(req: NextRequest) {
     const session = await auth();
     if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+    console.log('[messages/send] User:', session.user.id, 'Role:', session.user.role);
+
     // Check if user has either messaging.send OR messaging.students.own permission
     const hasMessagingSend = can(session.user.role, "messaging.send");
     const hasMessagingStudentsOwn = can(session.user.role, "messaging.students.own");
     
+    console.log('[messages/send] Permissions check:', {
+      role: session.user.role,
+      hasMessagingSend,
+      hasMessagingStudentsOwn
+    });
+    
     if (!hasMessagingSend && !hasMessagingStudentsOwn) {
+      console.log('[messages/send] Permission denied for role:', session.user.role);
       return NextResponse.json({ error: "Forbidden: You do not have permission to send messages" }, { status: 403 });
     }
 

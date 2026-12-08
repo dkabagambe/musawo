@@ -12,17 +12,26 @@ const SendMessageSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const session = await auth();
-  if (!session?.user)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!can(session.user.role, "messages.send"))
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  try {
+    const session = await auth();
+    if (!session?.user)
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    
+    // Check if user has either messaging.send OR messaging.students.own permission
+    const hasMessagingSend = can(session.user.role, "messaging.send");
+    const hasMessagingStudentsOwn = can(session.user.role, "messaging.students.own");
+    
+    if (!hasMessagingSend && !hasMessagingStudentsOwn) {
+      return NextResponse.json({ 
+        error: "Forbidden: You do not have permission to send messages" 
+      }, { status: 403 });
+    }
 
-  const parsed = SendMessageSchema.safeParse(await req.json());
-  if (!parsed.success)
-    return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+    const parsed = SendMessageSchema.safeParse(await req.json());
+    if (!parsed.success)
+      return NextResponse.json({ error: "Invalid input", details: parsed.error.issues }, { status: 400 });
 
-  const { recipientId, subject, body } = parsed.data;
+    const { recipientId, subject, body } = parsed.data;
 
   // Verify recipient exists and is active
   const recipient = await db.user.findUnique({
@@ -57,7 +66,8 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  // Audit log
+  // Audit log - use the correct permission
+  const permission = hasMessagingSend ? "messaging.send" : "messaging.students.own";
   await audit({
     actorId: session.user.id,
     action: "SEND_MESSAGE",
@@ -65,11 +75,21 @@ export async function POST(req: NextRequest) {
     entityId: recipientId,
     metadata: {
       recipientId,
-      via: canVia(session.user.role, "messages.send"),
+      via: canVia(session.user.role, permission),
     },
     ip: req.headers.get("x-forwarded-for") ?? undefined,
     userAgent: req.headers.get("user-agent") ?? undefined,
   });
 
   return NextResponse.json({ ok: true, message: "Message sent" }, { status: 201 });
+  } catch (error) {
+    console.error("Error sending admin message:", error);
+    return NextResponse.json(
+      { 
+        error: "Failed to send message", 
+        message: error instanceof Error ? error.message : "Unknown error"
+      },
+      { status: 500 }
+    );
+  }
 }
