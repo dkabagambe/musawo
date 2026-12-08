@@ -23,7 +23,7 @@ export default async function AdminStudentDetailPage({ params }: Props) {
     include: {
       enrolments: {
         include: {
-          course: { select: { title: true, courseCode: true, fees: true } },
+          course: { select: { title: true, courseCode: true, fullFeeUgx: true } },
           intake: { select: { label: true } },
           payments: {
             where: { status: "COMPLETED" },
@@ -136,7 +136,7 @@ export default async function AdminStudentDetailPage({ params }: Props) {
         ) : (
           <div className="space-y-4">
             {student.enrolments.map((enrolment) => {
-              const courseFees = enrolment.course.fees || 0;
+              const courseFees = enrolment.course.fullFeeUgx || 0;
               const totalPaid = enrolment.payments.reduce((sum, p) => sum + p.amount, 0);
               const balance = courseFees - totalPaid;
 

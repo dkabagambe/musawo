@@ -21,7 +21,9 @@ import HomeFaq from "./HomeFaq";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Musawo Training Center | Healthcare Training in Uganda",
+  title: {
+    absolute: "MUSAWO Training Center"
+  },
   description:
     "Hybrid healthcare training with 70% hands-on practicals. Courses in nursing care, childcare, mental health, life support and more. November 2026 intake now open.",
   keywords:
