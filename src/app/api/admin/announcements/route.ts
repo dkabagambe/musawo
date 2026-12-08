@@ -39,11 +39,12 @@ export async function POST(req: NextRequest) {
       title,
       body,
       audienceType,
-      targetCourseId: targetCourseId ?? null,
-      targetIntakeId: targetIntakeId ?? null,
-      targetClassId: targetClassId ?? null,
+      courseId: targetCourseId ?? null,        // Schema uses courseId, not targetCourseId
+      liveClassId: targetClassId ?? null,      // Schema uses liveClassId, not targetClassId
+      targetIntakeId: targetIntakeId ?? null,  // This matches schema
       status,
-      createdById: session.user.id,
+      authorId: session.user.id,               // Required: who authored the announcement
+      createdById: session.user.id,            // Optional: who created it (for approval workflow)
       publishedAt: needsApproval ? null : new Date(),
     },
   });
