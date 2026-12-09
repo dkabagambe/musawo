@@ -1,0 +1,121 @@
+import { auth } from "@/lib/auth/server";
+import { db } from "@/lib/db";
+import { can } from "@/lib/rbac";
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+
+const updateStudentSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email().optional().or(z.literal("")),
+  phone: z.string().optional().or(z.literal("")),
+  studentNumber: z.string().optional().or(z.literal("")),
+  dateOfBirth: z.string().optional().or(z.literal("")).nullable(),
+  gender: z.string().optional().or(z.literal("")),
+  district: z.string().optional().or(z.literal("")),
+  emergencyContact: z.string().optional().or(z.literal("")),
+  status: z.enum([
+    "ACTIVE",
+    "SUSPENDED",
+    "PENDING_VERIFICATION",
+    "PENDING_ACCEPTANCE",
+    "DETAILS_DISPUTED",
+  ]),
+});
+
+/**
+ * PATCH /api/principal/students/[id]
+ * Update student details
+ */
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const session = await auth();
+  if (!session?.user || !can(session.user.role, "students.edit")) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  try {
+    const body = await req.json();
+    const validated = updateStudentSchema.parse(body);
+
+    // Check student exists
+    const existing = await db.user.findUnique({
+      where: { id: params.id, role: "STUDENT" },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        studentNumber: true,
+        dateOfBirth: true,
+        gender: true,
+        district: true,
+        emergencyContact: true,
+        status: true,
+      },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ error: "Student not found" }, { status: 404 });
+    }
+
+    // Update student
+    const updated = await db.user.update({
+      where: { id: params.id },
+      data: {
+        name: validated.name,
+        email: validated.email || null,
+        phone: validated.phone || null,
+        studentNumber: validated.studentNumber || null,
+        dateOfBirth: validated.dateOfBirth ? new Date(validated.dateOfBirth) : null,
+        gender: validated.gender || null,
+        district: validated.district || null,
+        emergencyContact: validated.emergencyContact || null,
+        status: validated.status,
+        updatedAt: new Date(),
+      },
+    });
+
+    // Create audit log
+    await db.auditLog.create({
+      data: {
+        actorId: session.user.id,
+        action: "UPDATE",
+        entityType: "User",
+        entityId: updated.id,
+        metadata: {
+          studentName: updated.name,
+          studentNumber: updated.studentNumber,
+          changedFields: Object.keys(validated),
+        },
+        before: existing,
+        after: {
+          name: validated.name,
+          email: validated.email || null,
+          phone: validated.phone || null,
+          studentNumber: validated.studentNumber || null,
+          dateOfBirth: validated.dateOfBirth,
+          gender: validated.gender || null,
+          district: validated.district || null,
+          emergencyContact: validated.emergencyContact || null,
+          status: validated.status,
+        },
+      },
+    });
+
+    return NextResponse.json({ success: true, student: updated });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: "Validation error", details: error.errors },
+        { status: 400 }
+      );
+    }
+    console.error("Failed to update student:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
+}
