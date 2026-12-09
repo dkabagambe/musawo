@@ -184,9 +184,9 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
                         className={`badge text-xs ${
                           student.status === "ACTIVE"
                             ? "badge-success"
-                            : student.status === "PENDING"
+                            : student.status === "PENDING_VERIFICATION" || student.status === "PENDING_ACCEPTANCE"
                             ? "badge-warning"
-                            : student.status === "INVITED"
+                            : student.status === "DETAILS_DISPUTED"
                             ? "badge-info"
                             : "badge-danger"
                         }`}

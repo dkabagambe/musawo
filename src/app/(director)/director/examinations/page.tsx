@@ -57,10 +57,10 @@ export default async function DirectorExaminationsPage({ searchParams }: Props) 
         reviewer:  { select: { name: true } },
       },
     }),
-    // Global stats
+    // Global stats — only MARKED attempts have passed set (SUBMITTED = not yet graded)
     db.examAttempt.groupBy({
       by: ["passed"],
-      where: { status: "SUBMITTED" },
+      where: { status: "MARKED" },
       _count: { id: true },
     }),
   ]);
@@ -81,7 +81,7 @@ export default async function DirectorExaminationsPage({ searchParams }: Props) 
   const examIds = exams.map((e) => e.id);
   const attemptStats = await db.examAttempt.groupBy({
     by: ["examId", "passed"],
-    where: { examId: { in: examIds }, status: "SUBMITTED" },
+    where: { examId: { in: examIds }, status: "MARKED" },
     _count: { id: true },
     _avg:  { score: true },
   });

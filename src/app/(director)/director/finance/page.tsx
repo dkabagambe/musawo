@@ -22,37 +22,31 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
   const paymentDateFilter = since ? { createdAt: { gte: since } } : {};
 
   const [
-    // Revenue: completed payments
-    revenueStats,
-    // Revenue by method
+    // Revenue by method (from payments table — for method breakdown chart)
     revenueByMethod,
-    // Monthly revenue (last 12 months)
+    // Monthly revenue (last 12 months via raw query)
     monthlyRevenue,
-    // Enrolment fee outstanding
+    // Enrolment fee totals grouped by status — source of truth for KPIs
     enrolmentFees,
+    // Per-student fee detail
+    studentFees,
     // Pending finance approvals
     pendingApprovals,
-    // Recent decided finance approvals
+    // Recently decided finance approvals
     recentApprovals,
     // Recent payments
     recentPayments,
-    // Refunds and waivers
+    // Refunds and waivers approved
     refundStats,
   ] = await Promise.all([
-    // Confirmed revenue total
-    db.payment.aggregate({
-      where:  { status: "COMPLETED", ...paymentDateFilter },
-      _sum:   { amount: true },
-      _count: { _all: true },
-    }),
-    // By method
+    // By payment method (COMPLETED payments only — for the method chart)
     db.payment.groupBy({
       by:    ["method"],
       where: { status: "COMPLETED", ...paymentDateFilter },
       _sum:  { amount: true },
       _count:{ _all: true },
     }),
-    // Monthly revenue — last 12 months via raw query
+    // Monthly revenue — use payments table for month-by-month trend
     since
       ? db.$queryRaw<{ yr: number; mo: number; total: bigint }[]>`
           SELECT
@@ -75,11 +69,26 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
           GROUP BY yr, mo
           ORDER BY yr, mo
         `,
-    // Collected vs outstanding per enrolment status
+    // Collected vs outstanding per enrolment status (source of truth)
     db.enrolment.groupBy({
-      by:   ["status"],
-      _sum: { totalAmountUgx: true, paidAmountUgx: true },
+      by:    ["status"],
+      _sum:  { totalAmountUgx: true, paidAmountUgx: true },
       _count:{ _all: true },
+    }),
+    // Per-student fee detail — real paid amounts from enrolment table
+    db.enrolment.findMany({
+      where:   { status: { notIn: ["CANCELLED"] }, course: { status: "PUBLISHED" } },
+      orderBy: [{ course: { title: "asc" } }, { user: { name: "asc" } }],
+      select: {
+        id: true,
+        status: true,
+        totalAmountUgx: true,
+        paidAmountUgx: true,
+        paidPercent: true,
+        planType: true,
+        user:   { select: { id: true, name: true, studentNumber: true } },
+        course: { select: { id: true, title: true } },
+      },
     }),
     // Pending finance approvals
     db.approvalRequest.findMany({
@@ -110,7 +119,7 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
         decidedBy: { select: { name: true } },
       },
     }),
-    // Recent payments with method, phase
+    // Recent payments
     db.payment.findMany({
       where:   { ...paymentDateFilter },
       orderBy: { createdAt: "desc" },
@@ -136,24 +145,27 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
     }),
   ]);
 
-  const confirmedRevenue = revenueStats._sum.amount ?? 0;
-  const confirmedCount   = revenueStats._count._all;
-
-  // Outstanding = sum(totalAmountUgx - paidAmountUgx) for active enrolments
-  const outstanding = enrolmentFees
-    .filter((e) => !["COMPLETED", "CANCELLED", "REFUNDED"].includes(e.status))
-    .reduce((acc, e) => acc + ((e._sum.totalAmountUgx ?? 0) - (e._sum.paidAmountUgx ?? 0)), 0);
-
-  const totalFees = enrolmentFees.reduce((acc, e) => acc + (e._sum.totalAmountUgx ?? 0), 0);
+  // ── KPI calculations ───────────────────────────────────────────────────────
+  // Source of truth: enrolment.paidAmountUgx / totalAmountUgx
+  // These are always up to date — updated by admin record-payment flow AND
+  // by the payment-proof approval side-effect. Using Payment.status=COMPLETED
+  // only captures payments made through the digital gateway, not cash/bank
+  // payments recorded manually by the admin.
+  const totalFees      = enrolmentFees.reduce((acc, e) => acc + (e._sum.totalAmountUgx ?? 0), 0);
   const totalCollected = enrolmentFees.reduce((acc, e) => acc + (e._sum.paidAmountUgx ?? 0), 0);
+  const outstanding    = totalFees - totalCollected;
+  const totalEnrolments = enrolmentFees.reduce((acc, e) => acc + e._count._all, 0);
+
+  // For the method chart bar percentages, use the method totals
+  const methodGrandTotal = revenueByMethod.reduce((acc, m) => acc + (m._sum.amount ?? 0), 0);
 
   // Method labels
   const METHOD_LABEL: Record<string, string> = {
-    MTN_MOMO:     "MTN MoMo",
-    AIRTEL_MONEY: "Airtel Money",
-    BANK_TRANSFER:"Bank transfer",
-    CARD:         "Card",
-    MANUAL:       "Manual",
+    MTN_MOMO:      "MTN MoMo",
+    AIRTEL_MONEY:  "Airtel Money",
+    BANK_TRANSFER: "Bank transfer",
+    CARD:          "Card",
+    MANUAL:        "Manual",
   };
 
   const STATUS_STYLE: Record<string, string> = {
@@ -185,6 +197,15 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
     SUSPENDED:       "Suspended",
     CANCELLED:       "Cancelled",
     REFUNDED:        "Refunded",
+  };
+  const ENROL_BADGE: Record<string, string> = {
+    ACTIVE:          "badge-success",
+    PARTIALLY_PAID:  "badge-warning",
+    OVERDUE:         "badge-danger",
+    PENDING_PAYMENT: "badge-warning",
+    COMPLETED:       "badge-success",
+    SUSPENDED:       "badge-danger",
+    REFUNDED:        "badge-info",
   };
 
   function ageDays(d: Date) {
@@ -284,25 +305,25 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
         {[
           {
             label: "Revenue collected",
-            value: `UGX ${(confirmedRevenue / 1_000_000).toFixed(1)}M`,
-            sub:   `${confirmedCount} payments`,
+            value: `UGX ${(totalCollected / 1_000_000).toFixed(2)}M`,
+            sub:   `${totalEnrolments} enrolments`,
             style: "text-success",
           },
           {
             label: "Outstanding",
-            value: `UGX ${(outstanding / 1_000_000).toFixed(1)}M`,
+            value: `UGX ${(outstanding / 1_000_000).toFixed(2)}M`,
             sub:   "unpaid balance",
             style: outstanding > 0 ? "text-warning" : "text-gray-400",
           },
           {
             label: "Total fees billed",
-            value: `UGX ${(totalFees / 1_000_000).toFixed(1)}M`,
-            sub:   `${enrolmentFees.reduce((a, e) => a + e._count._all, 0)} enrolments`,
+            value: `UGX ${(totalFees / 1_000_000).toFixed(2)}M`,
+            sub:   `${totalEnrolments} enrolment${totalEnrolments !== 1 ? "s" : ""}`,
             style: "text-primary",
           },
           {
             label: "Refunds / waivers",
-            value: `UGX ${((refundStats._sum.amount ?? 0) / 1_000_000).toFixed(1)}M`,
+            value: `UGX ${((refundStats._sum.amount ?? 0) / 1_000_000).toFixed(2)}M`,
             sub:   `${refundStats._count._all} approved`,
             style: "text-danger",
           },
@@ -315,18 +336,105 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
         ))}
       </div>
 
+      {/* Per-student fee breakdown */}
+      <div className="card space-y-3">
+        <h2 className="font-semibold text-sm">Student fee status</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="text-gray-400 text-left border-b border-border">
+                <th className="pb-1.5 pr-4 font-normal">Student</th>
+                <th className="pb-1.5 pr-4 font-normal">Programme</th>
+                <th className="pb-1.5 pr-4 font-normal">Total fee</th>
+                <th className="pb-1.5 pr-4 font-normal">Paid</th>
+                <th className="pb-1.5 pr-4 font-normal">Balance</th>
+                <th className="pb-1.5 pr-4 font-normal">Progress</th>
+                <th className="pb-1.5 font-normal">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {studentFees.map((enr) => {
+                const balance  = enr.totalAmountUgx - enr.paidAmountUgx;
+                // Recompute pct live from actual amounts (more accurate than stored paidPercent if data drifted)
+                const pct      = enr.totalAmountUgx > 0
+                  ? Math.round((enr.paidAmountUgx / enr.totalAmountUgx) * 100)
+                  : 0;
+                const barColor = pct >= 100 ? "bg-success" : pct >= 50 ? "bg-warning" : "bg-danger";
+                return (
+                  <tr key={enr.id} className="hover:bg-surface/40">
+                    <td className="py-2 pr-4">
+                      <Link
+                        href={`/director/students/${enr.user.id}`}
+                        className="font-medium text-primary hover:underline no-underline"
+                      >
+                        {enr.user.name}
+                      </Link>
+                      {enr.user.studentNumber && (
+                        <p className="text-gray-400 font-mono">{enr.user.studentNumber}</p>
+                      )}
+                    </td>
+                    <td className="py-2 pr-4 text-gray-500">{enr.course.title}</td>
+                    <td className="py-2 pr-4 font-medium">UGX {enr.totalAmountUgx.toLocaleString()}</td>
+                    <td className="py-2 pr-4 font-semibold text-success">
+                      UGX {enr.paidAmountUgx.toLocaleString()}
+                    </td>
+                    <td className={`py-2 pr-4 font-medium ${balance > 0 ? "text-warning" : "text-gray-400"}`}>
+                      {balance > 0 ? `UGX ${balance.toLocaleString()}` : "—"}
+                    </td>
+                    <td className="py-2 pr-4">
+                      <div className="flex items-center gap-2 min-w-[80px]">
+                        <div className="flex-1 h-1.5 bg-surface rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${barColor}`}
+                            style={{ width: `${Math.min(pct, 100)}%` }}
+                          />
+                        </div>
+                        <span className="font-semibold tabular-nums text-gray-600 w-8 text-right">{pct}%</span>
+                      </div>
+                    </td>
+                    <td className="py-2">
+                      <span className={`badge text-xs ${ENROL_BADGE[enr.status] ?? "badge-info"}`}>
+                        {ENROL_STATUS_LABEL[enr.status] ?? enr.status}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+            {studentFees.length > 0 && (
+              <tfoot className="border-t-2 border-border">
+                <tr>
+                  <td colSpan={2} className="py-1.5 font-semibold">Total ({studentFees.length} students)</td>
+                  <td className="py-1.5 font-semibold">UGX {totalFees.toLocaleString()}</td>
+                  <td className="py-1.5 font-semibold text-success">UGX {totalCollected.toLocaleString()}</td>
+                  <td className={`py-1.5 font-semibold ${outstanding > 0 ? "text-warning" : "text-gray-400"}`}>
+                    {outstanding > 0 ? `UGX ${outstanding.toLocaleString()}` : "—"}
+                  </td>
+                  <td colSpan={2} className="py-1.5 text-gray-400 text-xs">
+                    {totalFees > 0 ? Math.round((totalCollected / totalFees) * 100) : 0}% collected overall
+                  </td>
+                </tr>
+              </tfoot>
+            )}
+          </table>
+          {studentFees.length === 0 && (
+            <p className="text-center text-gray-400 py-8">No enrolments found.</p>
+          )}
+        </div>
+      </div>
+
       {/* Revenue by payment method */}
       <div className="card space-y-3">
         <h2 className="font-semibold text-sm">Revenue by payment method</h2>
         {revenueByMethod.length === 0 ? (
-          <p className="text-xs text-gray-400">No confirmed payments in this period.</p>
+          <p className="text-xs text-gray-400">No confirmed payments via digital/gateway methods in this period.</p>
         ) : (
           <div className="space-y-2">
             {revenueByMethod
               .sort((a, b) => (b._sum.amount ?? 0) - (a._sum.amount ?? 0))
               .map((m) => {
-                const pct = confirmedRevenue > 0
-                  ? Math.round(((m._sum.amount ?? 0) / confirmedRevenue) * 100)
+                const pct = methodGrandTotal > 0
+                  ? Math.round(((m._sum.amount ?? 0) / methodGrandTotal) * 100)
                   : 0;
                 return (
                   <div key={m.method}>
@@ -334,14 +442,11 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
                       <span className="text-gray-600">{METHOD_LABEL[m.method] ?? m.method}</span>
                       <span className="font-semibold text-primary">
                         UGX {(m._sum.amount ?? 0).toLocaleString()}
-                        <span className="text-gray-400 font-normal ml-2">({m._count._all} payments, {pct}%)</span>
+                        <span className="text-gray-400 font-normal ml-2">({m._count._all} payment{m._count._all !== 1 ? "s" : ""}, {pct}%)</span>
                       </span>
                     </div>
                     <div className="h-1.5 bg-surface rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-primary rounded-full"
-                        style={{ width: `${pct}%` }}
-                      />
+                      <div className="h-full bg-primary rounded-full" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
@@ -371,19 +476,17 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
                   return order.indexOf(a.status) - order.indexOf(b.status);
                 })
                 .map((e) => {
-                  const outstanding = (e._sum.totalAmountUgx ?? 0) - (e._sum.paidAmountUgx ?? 0);
+                  const rowOutstanding = (e._sum.totalAmountUgx ?? 0) - (e._sum.paidAmountUgx ?? 0);
                   return (
                     <tr key={e.status}>
-                      <td className="py-1.5 pr-4 font-medium">
-                        {ENROL_STATUS_LABEL[e.status] ?? e.status}
-                      </td>
+                      <td className="py-1.5 pr-4 font-medium">{ENROL_STATUS_LABEL[e.status] ?? e.status}</td>
                       <td className="py-1.5 pr-4">{e._count._all}</td>
                       <td className="py-1.5 pr-4">UGX {(e._sum.totalAmountUgx ?? 0).toLocaleString()}</td>
                       <td className="py-1.5 pr-4 text-success font-medium">
                         UGX {(e._sum.paidAmountUgx ?? 0).toLocaleString()}
                       </td>
-                      <td className={`py-1.5 font-medium ${outstanding > 0 ? "text-warning" : "text-gray-400"}`}>
-                        {outstanding > 0 ? `UGX ${outstanding.toLocaleString()}` : "-"}
+                      <td className={`py-1.5 font-medium ${rowOutstanding > 0 ? "text-warning" : "text-gray-400"}`}>
+                        {rowOutstanding > 0 ? `UGX ${rowOutstanding.toLocaleString()}` : "—"}
                       </td>
                     </tr>
                   );
@@ -392,13 +495,11 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
             <tfoot className="border-t-2 border-border">
               <tr>
                 <td className="py-1.5 pr-4 font-semibold text-xs">Total</td>
-                <td className="py-1.5 pr-4 font-semibold">
-                  {enrolmentFees.reduce((a, e) => a + e._count._all, 0)}
-                </td>
+                <td className="py-1.5 pr-4 font-semibold">{totalEnrolments}</td>
                 <td className="py-1.5 pr-4 font-semibold">UGX {totalFees.toLocaleString()}</td>
                 <td className="py-1.5 pr-4 font-semibold text-success">UGX {totalCollected.toLocaleString()}</td>
-                <td className="py-1.5 font-semibold text-warning">
-                  {outstanding > 0 ? `UGX ${outstanding.toLocaleString()}` : "-"}
+                <td className={`py-1.5 font-semibold ${outstanding > 0 ? "text-warning" : "text-gray-400"}`}>
+                  {outstanding > 0 ? `UGX ${outstanding.toLocaleString()}` : "—"}
                 </td>
               </tr>
             </tfoot>
@@ -467,16 +568,13 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
               {recentApprovals.map((r) => (
                 <tr key={r.id} className="hover:bg-surface/40">
                   <td className="py-1.5 pr-4">
-                    <Link
-                      href={`/director/approvals/${r.id}`}
-                      className="text-primary hover:underline no-underline"
-                    >
+                    <Link href={`/director/approvals/${r.id}`} className="text-primary hover:underline no-underline">
                       {TYPE_LABEL[r.type] ?? r.type}
                     </Link>
                   </td>
                   <td className="py-1.5 pr-4 text-gray-500">{r.initiator.name}</td>
                   <td className="py-1.5 pr-4 font-medium">
-                    {r.amount != null ? `UGX ${r.amount.toLocaleString()}` : "-"}
+                    {r.amount != null ? `UGX ${r.amount.toLocaleString()}` : "—"}
                   </td>
                   <td className="py-1.5 pr-4">
                     <span className={`badge text-xs ${APPROVAL_STYLE[r.status] ?? "badge-info"}`}>
@@ -484,7 +582,7 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
                     </span>
                   </td>
                   <td className="py-1.5 text-gray-400">
-                    {r.decidedAt ? new Date(r.decidedAt).toLocaleDateString("en-UG") : "-"}
+                    {r.decidedAt ? new Date(r.decidedAt).toLocaleDateString("en-UG") : "—"}
                   </td>
                 </tr>
               ))}
@@ -527,7 +625,7 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
                   {METHOD_LABEL[p.method] ?? p.method}
                 </td>
                 <td className="py-2.5 pr-4 text-xs text-gray-500">
-                  {p.enrolment?.paidPercent != null ? `${p.enrolment.paidPercent}%` : "-"}
+                  {p.enrolment?.paidPercent != null ? `${p.enrolment.paidPercent}%` : "—"}
                 </td>
                 <td className="py-2.5 pr-4">
                   <span className={`badge text-xs ${STATUS_STYLE[p.status] ?? "badge-info"}`}>

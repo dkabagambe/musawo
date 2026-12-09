@@ -41,12 +41,16 @@ export default async function PrincipalFinancePage({ searchParams }: Props) {
     where: { type: "PAYMENT_PROOF", status: { in: ["SUBMITTED", "IN_REVIEW"] } },
   });
 
-  // All payments summary
-  const paymentStats = await db.payment.groupBy({
+  // Enrolment-based KPIs (source of truth for fees)
+  const enrolmentStats = await db.enrolment.groupBy({
     by: ["status"],
+    where: { status: { notIn: ["CANCELLED"] } },
+    _sum: { totalAmountUgx: true, paidAmountUgx: true },
     _count: { _all: true },
-    _sum: { amount: true },
   });
+  const totalFees      = enrolmentStats.reduce((acc, e) => acc + (e._sum.totalAmountUgx ?? 0), 0);
+  const totalCollected = enrolmentStats.reduce((acc, e) => acc + (e._sum.paidAmountUgx ?? 0), 0);
+  const outstanding    = totalFees - totalCollected;
 
   const recentPayments = await db.payment.findMany({
     orderBy: { createdAt: "desc" },
@@ -119,17 +123,17 @@ export default async function PrincipalFinancePage({ searchParams }: Props) {
         <FeeRequestForm />
       </div>
 
-      {/* Payment stats */}
+      {/* Fee KPIs — from enrolment table (source of truth) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        {paymentStats.map((s) => (
-          <div key={s.status} className="card py-3 px-4 text-center">
-            <p className="text-lg font-bold text-primary">{s._count._all}</p>
-            <p className="text-xs text-gray-500">{s.status.replace(/_/g, " ")}</p>
-            {s._sum.amount && (
-              <p className="text-xs text-gray-400 font-mono">
-                UGX {s._sum.amount.toLocaleString()}
-              </p>
-            )}
+        {[
+          { label: "Total billed",  value: `UGX ${totalFees.toLocaleString()}`,      style: "text-primary" },
+          { label: "Collected",     value: `UGX ${totalCollected.toLocaleString()}`,  style: "text-success" },
+          { label: "Outstanding",   value: `UGX ${outstanding.toLocaleString()}`,     style: outstanding > 0 ? "text-warning" : "text-gray-400" },
+          { label: "Proofs waiting",value: paymentProofsTotal.toString(),             style: paymentProofsTotal > 0 ? "text-warning" : "text-gray-400" },
+        ].map((s) => (
+          <div key={s.label} className="card py-3 px-4 text-center">
+            <p className={`text-lg font-bold ${s.style}`}>{s.value}</p>
+            <p className="text-xs text-gray-500 mt-0.5">{s.label}</p>
           </div>
         ))}
       </div>

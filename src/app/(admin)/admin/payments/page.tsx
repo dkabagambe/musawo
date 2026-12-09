@@ -170,7 +170,7 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
           <p className="text-xl font-bold text-success">
             UGX {totalSum.toLocaleString()}
           </p>
-          <p className="text-xs text-gray-500">Total (filtered)</p>
+          <p className="text-xs text-gray-500">Transaction volume{!searchParams.status ? " (all statuses)" : ""}</p>
         </div>
       </div>
 

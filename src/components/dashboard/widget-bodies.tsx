@@ -1014,13 +1014,13 @@ async function TimetableBody({ userId, fullPageHref }: WidgetBodyProps) {
         const date = new Date(cls.scheduledAt);
         const end = new Date(date.getTime() + cls.durationMin * 60_000);
         return (
-          <ListRow key={cls.id} href={`${listHref}/${cls.id}`} date={fmtDay(date)}>
+          <ListRow key={cls.id} href={`${href}/${cls.id}`} date={fmtDay(date)}>
             {cls.title} ({fmtTime(date)} to {fmtTime(end)})
           </ListRow>
         );
       })}
       {upcoming.length > visible.length && (
-        <ViewMoreLink href={listHref}>
+        <ViewMoreLink href={href}>
           View {upcoming.length - visible.length} more
         </ViewMoreLink>
       )}
@@ -2228,45 +2228,145 @@ async function AdminRescheduledClassesBody({ fullPageHref }: WidgetBodyProps) {
 
 // Finance Tab
 async function AdminCollectionsMonthBody({ fullPageHref }: WidgetBodyProps) {
+  const startOfMonth = new Date();
+  startOfMonth.setDate(1);
+  startOfMonth.setHours(0, 0, 0, 0);
+
+  const [collected, pendingProofs, totalOutstanding] = await Promise.all([
+    db.enrolment.aggregate({
+      where: { status: { not: "CANCELLED" } },
+      _sum: { paidAmountUgx: true, totalAmountUgx: true },
+    }),
+    db.approvalRequest.count({
+      where: { type: "PAYMENT_PROOF", status: { in: ["SUBMITTED", "IN_REVIEW"] } },
+    }),
+    db.enrolment.aggregate({
+      where: { status: { in: ["PARTIALLY_PAID", "OVERDUE", "PENDING_PAYMENT"] } },
+      _sum: { totalAmountUgx: true, paidAmountUgx: true },
+    }),
+  ]);
+
+  const totalPaid = collected._sum.paidAmountUgx ?? 0;
+  const totalFees = collected._sum.totalAmountUgx ?? 0;
+  const outstanding = Math.max(0, (totalOutstanding._sum.totalAmountUgx ?? 0) - (totalOutstanding._sum.paidAmountUgx ?? 0));
+  const href = fullPageHref ?? "/admin/payments";
   return (
     <>
-      <ListRow href={routes.admin.finance()} icon={<CreditCard size={16} />}>
-        Placeholder: Collections this month
+      <ListRow href={href} icon={<Wallet size={16} />}>
+        Collected: {fmtUGX(totalPaid)} of {fmtUGX(totalFees)}
       </ListRow>
-      <ViewMoreLink href={fullPageHref ?? "/admin/payments"}>View details</ViewMoreLink>
+      <ListRow href={href} icon={<AlertCircle size={16} />}>
+        Outstanding: {fmtUGX(outstanding)}
+      </ListRow>
+      {pendingProofs > 0 && (
+        <ListRow href={routes.admin.paymentProofs()} icon={<Receipt size={16} />}>
+          {formatCount(pendingProofs, "payment proof")} awaiting review
+        </ListRow>
+      )}
+      <ViewMoreLink href={href}>View all payments</ViewMoreLink>
     </>
   );
 }
 
 async function AdminFeeStatusesBody({ fullPageHref }: WidgetBodyProps) {
+  const feeStatuses = await db.enrolment.groupBy({
+    by: ["status"],
+    where: { status: { notIn: ["CANCELLED"] } },
+    _sum: { paidAmountUgx: true, totalAmountUgx: true },
+    _count: { _all: true },
+  });
+
+  const STATUS_LABEL: Record<string, string> = {
+    ACTIVE:          "Active (fully paid)",
+    PARTIALLY_PAID:  "Partial payment",
+    PENDING_PAYMENT: "Pending payment",
+    OVERDUE:         "Overdue",
+    COMPLETED:       "Completed",
+    SUSPENDED:       "Suspended",
+    REFUNDED:        "Refunded",
+  };
+
+  const order = ["ACTIVE", "PARTIALLY_PAID", "PENDING_PAYMENT", "OVERDUE", "COMPLETED", "SUSPENDED", "REFUNDED"];
+  const sorted = feeStatuses.sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
+  const href = fullPageHref ?? "/admin/payments";
+
+  if (!sorted.length) return <Empty>No enrolments found.</Empty>;
   return (
     <>
-      <ListRow href={routes.admin.finance()} icon={<CreditCard size={16} />}>
-        Placeholder: Fee statuses by phase
-      </ListRow>
-      <ViewMoreLink href={fullPageHref ?? "/admin/payments"}>View all</ViewMoreLink>
+      {sorted.map((s) => (
+        <ListRow key={s.status} href={href} icon={<CreditCard size={16} />}>
+          {s._count._all}× {STATUS_LABEL[s.status] ?? s.status}
+          {" — "}UGX {(s._sum.paidAmountUgx ?? 0).toLocaleString()} / {(s._sum.totalAmountUgx ?? 0).toLocaleString()}
+        </ListRow>
+      ))}
+      <ViewMoreLink href={href}>View all</ViewMoreLink>
     </>
   );
 }
 
 async function AdminProofsWaitingBody({ fullPageHref }: WidgetBodyProps) {
+  const proofs = await db.approvalRequest.findMany({
+    where: { type: "PAYMENT_PROOF", status: { in: ["SUBMITTED", "IN_REVIEW"] } },
+    orderBy: { createdAt: "asc" },
+    take: 5,
+    select: {
+      id: true, status: true, createdAt: true, amount: true,
+      initiator: { select: { name: true } },
+    },
+  });
+  const href = fullPageHref ?? routes.admin.paymentProofs();
+  if (!proofs.length) return <Empty>No payment proofs awaiting review.</Empty>;
+  function ageDays(d: Date) { return Math.floor((Date.now() - d.getTime()) / 86_400_000); }
   return (
     <>
-      <ListRow href={routes.admin.paymentProofs()} icon={<FileText size={16} />}>
-        Placeholder: Proofs waiting at each step
-      </ListRow>
-      <ViewMoreLink href={fullPageHref ?? routes.admin.paymentProofs()}>View all</ViewMoreLink>
+      {proofs.map((p) => {
+        const age = ageDays(p.createdAt);
+        return (
+          <ListRow
+            key={p.id}
+            href={`${href}`}
+            icon={<FileText size={16} />}
+            date={age === 0 ? "Today" : `${age}d ago`}
+          >
+            {p.initiator?.name ?? "Student"}
+            {p.amount ? ` — ${fmtUGX(p.amount)}` : ""}
+            {" "}
+            <span className={p.status === "IN_REVIEW" ? "text-info" : "text-warning"}>
+              ({p.status === "IN_REVIEW" ? "In review" : "Waiting"})
+            </span>
+          </ListRow>
+        );
+      })}
+      <ViewMoreLink href={href}>View all proofs</ViewMoreLink>
     </>
   );
 }
 
 async function AdminOutstandingBalancesBody({ fullPageHref }: WidgetBodyProps) {
+  const overdue = await db.enrolment.findMany({
+    where: { status: { in: ["PARTIALLY_PAID", "OVERDUE", "PENDING_PAYMENT"] } },
+    orderBy: [{ status: "asc" }, { paidPercent: "asc" }],
+    take: 5,
+    select: {
+      id: true, status: true, paidAmountUgx: true, totalAmountUgx: true, paidPercent: true,
+      user:   { select: { name: true } },
+      course: { select: { title: true } },
+    },
+  });
+  const href = fullPageHref ?? "/admin/payments";
+  if (!overdue.length) return <Empty>No outstanding balances.</Empty>;
   return (
     <>
-      <ListRow href={routes.admin.finance()} icon={<AlertCircle size={16} />}>
-        Placeholder: Outstanding balances
-      </ListRow>
-      <ViewMoreLink href={fullPageHref ?? "/admin/payments"}>View all</ViewMoreLink>
+      {overdue.map((enr) => {
+        const balance = enr.totalAmountUgx - enr.paidAmountUgx;
+        const pct = enr.totalAmountUgx > 0 ? Math.round((enr.paidAmountUgx / enr.totalAmountUgx) * 100) : 0;
+        return (
+          <ListRow key={enr.id} href={href} icon={<AlertCircle size={16} />}>
+            {enr.user.name} — {fmtUGX(balance)} outstanding ({pct}% paid)
+          </ListRow>
+        );
+      })}
+      <ViewMoreLink href={href}>View all</ViewMoreLink>
     </>
   );
 }
@@ -2543,38 +2643,37 @@ async function RecentPaymentsListBody({ fullPageHref }: WidgetBodyProps) {
 
 /* revenue-summary  (finance/director general) */
 async function RevenueSummaryBody({ fullPageHref }: WidgetBodyProps) {
-  // Use last-30-days window so the widget always shows meaningful data
-  const since30d = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-  const [monthRev, outstanding, pendingClaims] = await Promise.all([
-    db.payment.aggregate({
-      where: { status: "COMPLETED", paidAt: { gte: since30d } },
-      _sum: { amount: true },
+  const [collected, outstanding, pendingProofs] = await Promise.all([
+    // Source of truth: enrolment.paidAmountUgx (includes cash, mobile money, waivers, adjustments)
+    db.enrolment.aggregate({
+      where: { status: { not: "CANCELLED" } },
+      _sum: { paidAmountUgx: true, totalAmountUgx: true },
     }),
     db.enrolment.aggregate({
       where: { status: { in: ["ACTIVE", "PARTIALLY_PAID", "OVERDUE"] } },
       _sum: { totalAmountUgx: true, paidAmountUgx: true },
     }),
-    db.manualPaymentClaim.count({
-      where: { status: { in: ["SUBMITTED", "UNDER_REVIEW"] } },
+    db.approvalRequest.count({
+      where: { type: "PAYMENT_PROOF", status: { in: ["SUBMITTED", "IN_REVIEW"] } },
     }),
   ]);
   const href = fullPageHref ?? routes.director.finance();
+  const totalCollected = collected._sum.paidAmountUgx ?? 0;
   const outstandingUgx = Math.max(
     0,
-    (outstanding._sum.totalAmountUgx ?? 0) -
-      (outstanding._sum.paidAmountUgx ?? 0),
+    (outstanding._sum.totalAmountUgx ?? 0) - (outstanding._sum.paidAmountUgx ?? 0),
   );
   return (
     <>
       <ListRow href={href} icon={<Wallet size={16} />}>
-        Last 30 days: {fmtUGX(monthRev._sum.amount ?? 0)}
+        Collected: {fmtUGX(totalCollected)}
       </ListRow>
       <ListRow href={href} icon={<AlertCircle size={16} />}>
         Outstanding: {fmtUGX(outstandingUgx)}
       </ListRow>
-      {pendingClaims > 0 && (
+      {pendingProofs > 0 && (
         <ListRow href={href} icon={<Receipt size={16} />}>
-          {formatCount(pendingClaims, "payment claim")} to review
+          {formatCount(pendingProofs, "payment proof")} awaiting review
         </ListRow>
       )}
     </>
@@ -2725,9 +2824,11 @@ async function DirectorKeyNumbersBody({ fullPageHref }: WidgetBodyProps) {
     db.examAttempt.count(),
     db.attendance.count({ where: { markedPresent: true } }),
     db.attendance.count(),
-    db.payment.aggregate({
-      where: { status: "COMPLETED" },
-      _sum: { amount: true },
+    // Use enrolment.paidAmountUgx as the source of truth for collected revenue
+    // (Payment.status=COMPLETED misses cash/manual admin payments and waiver adjustments)
+    db.enrolment.aggregate({
+      where: { status: { not: "CANCELLED" } },
+      _sum: { paidAmountUgx: true },
     }),
     db.enrolment.aggregate({
       where: { status: { in: ["ACTIVE", "PARTIALLY_PAID", "OVERDUE"] } },
@@ -2760,7 +2861,7 @@ async function DirectorKeyNumbersBody({ fullPageHref }: WidgetBodyProps) {
         </ListRow>
       )}
       <ListRow href={routes.director.finance()} icon={<Wallet size={16} />}>
-        Collected: {fmtUGX(revCollected._sum.amount ?? 0)}
+        Collected: {fmtUGX(revCollected._sum.paidAmountUgx ?? 0)}
       </ListRow>
       <ListRow href={routes.director.finance()} icon={<AlertCircle size={16} />}>
         Outstanding: {fmtUGX(outstandingUgx)}
