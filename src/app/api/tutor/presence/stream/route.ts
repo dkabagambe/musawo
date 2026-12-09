@@ -6,6 +6,10 @@ import { can } from "@/lib/rbac";
 import { teachingCourseWhere } from "@/lib/teaching/scope";
 
 export const runtime = "nodejs";
+// Vercel has a 300-second timeout for serverless functions
+// Close connection gracefully before timeout to allow client reconnect
+const MAX_STREAM_DURATION = 240_000; // 4 minutes (before 5-minute Vercel timeout)
+
 export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session?.user || !can(session.user.role, "attendance.view")) return new Response("Forbidden", { status: 403 });
@@ -38,8 +42,21 @@ export async function GET(req: NextRequest) {
           send({ type: "snapshot", users: keys.map((key, index) => ({ userId: key.slice("presence:".length), presence: values[index] ? JSON.parse(values[index]!) : null })) });
         } catch { /* existing statuses remain visible until the next refresh */ }
       }, 30_000);
+      
+      // Auto-close connection before Vercel timeout
+      const autoClose = setTimeout(() => {
+        clearInterval(ping);
+        clearInterval(refreshExpiry);
+        subscriber.removeListener("message", onMessage);
+        void subscriber.unsubscribe("presence:events").finally(() => subscriber.quit());
+        controller.close();
+      }, MAX_STREAM_DURATION);
+      
       req.signal.addEventListener("abort", () => {
-        clearInterval(ping); clearInterval(refreshExpiry); subscriber.removeListener("message", onMessage);
+        clearTimeout(autoClose);
+        clearInterval(ping);
+        clearInterval(refreshExpiry);
+        subscriber.removeListener("message", onMessage);
         void subscriber.unsubscribe("presence:events").finally(() => subscriber.quit());
         controller.close();
       }, { once: true });
