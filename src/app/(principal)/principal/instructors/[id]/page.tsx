@@ -8,7 +8,7 @@ import { ArrowLeft, BookOpen, Calendar, Award } from "lucide-react";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Instructor Detail - Principal" };
 
-// Force rebuild - Dec 9 2026
+// Cache bust: Dec 9 2026 20:22 UTC - Force fresh Prisma client generation
 
 interface Props {
   params: { id: string };
