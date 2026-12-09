@@ -36,14 +36,12 @@ export function isProduction(): boolean {
  * Whether mandatory TOTP setup is enforced for DIRECTOR and PRINCIPAL.
  *
  * True when:
- *   - APP_ENV=production  (always enforced in production)
- *   - TOTP_REQUIRED=true  (explicitly forced, e.g. on staging for testing)
+ *   - TOTP_REQUIRED=true  (explicitly forced)
  *
- * False (default) in development and staging so demo Director/Principal
- * accounts can log in without a TOTP app.
+ * False (default) in all environments unless explicitly enabled.
+ * This allows you to enable TOTP when ready without code changes.
  */
 export function isTotpEnforced(): boolean {
-  if (isProduction()) return true;
   return process.env.TOTP_REQUIRED === "true";
 }
 
