@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm ci && npx prisma generate && npx next build",
+  "buildCommand": "npx prisma generate && npx next build",
   "installCommand": "npm ci",
   "devCommand": "next dev",
   "framework": "nextjs",
