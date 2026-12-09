@@ -63,7 +63,22 @@ export default function AttendanceManager({ classes, initialClassId, canMark, ca
     try {
       const response = await fetch("/api/tutor/attendance", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "rollcall", classId, point: rollCallPoint, marks: students.map((student) => ({ studentId: student.id, status: rollCallPoint === "start" ? student.startMark ?? (student.present ? "PRESENT" : "ABSENT") : student.endMark ?? (student.present ? "PRESENT" : "ABSENT"), comment: rollCallPoint === "start" ? student.startComment : student.endComment })) }),
+        body: JSON.stringify({ 
+          action: "rollcall", 
+          classId, 
+          point: rollCallPoint, 
+          marks: students.map((student) => {
+            const status = rollCallPoint === "start" 
+              ? student.startMark ?? (student.present ? "PRESENT" : "ABSENT") 
+              : student.endMark ?? (student.present ? "PRESENT" : "ABSENT");
+            const comment = rollCallPoint === "start" ? student.startComment : student.endComment;
+            return { 
+              studentId: student.id, 
+              status,
+              ...(comment && comment.trim() ? { comment: comment.trim() } : {})
+            };
+          })
+        }),
       });
       const data = await response.json();
       setMessage(response.ok ? `Attendance saved for ${data.saved} students.` : data.error ?? "Could not save attendance.");

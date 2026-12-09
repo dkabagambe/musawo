@@ -97,8 +97,23 @@ export async function POST(req: NextRequest) {
   if (raw && typeof raw === "object" && (raw as { action?: string }).action === "rollcall") {
     try { requirePermission(session.user.role, "attendance.take"); }
     catch (error) { if (error instanceof ForbiddenError) return NextResponse.json({ error: error.message }, { status: 403 }); throw error; }
-    const rollCall = z.object({ action: z.literal("rollcall"), classId: z.string().cuid(), point: z.enum(["start", "end"]), marks: z.array(z.object({ studentId: z.string().cuid(), status: z.enum(["PRESENT", "LATE", "ABSENT", "EXCUSED"]), comment: z.string().max(1000).optional() })).min(1).max(500) }).safeParse(raw);
-    if (!rollCall.success) return NextResponse.json({ error: "Invalid roll call" }, { status: 400 });
+    const rollCall = z.object({ 
+      action: z.literal("rollcall"), 
+      classId: z.string().cuid(), 
+      point: z.enum(["start", "end"]), 
+      marks: z.array(z.object({ 
+        studentId: z.string().cuid(), 
+        status: z.enum(["PRESENT", "LATE", "ABSENT", "EXCUSED"]), 
+        comment: z.string().max(1000).optional()
+      })).min(1).max(500) 
+    }).safeParse(raw);
+    if (!rollCall.success) {
+      console.error("Roll call validation failed:", JSON.stringify(rollCall.error.format(), null, 2));
+      return NextResponse.json({ 
+        error: "Invalid roll call data", 
+        details: process.env.NODE_ENV === 'development' ? rollCall.error.issues : undefined 
+      }, { status: 400 });
+    }
     const liveClass = await db.liveClass.findFirst({ where: { id: rollCall.data.classId, course: teachingCourseWhere(session.user.id) }, select: { id: true, courseId: true } });
     if (!liveClass) return NextResponse.json({ error: "Class not found" }, { status: 404 });
     const eligible = await db.enrolment.findMany({ where: { courseId: liveClass.courseId, userId: { in: rollCall.data.marks.map((mark) => mark.studentId) }, user: { role: "STUDENT" }, status: { in: ["ACTIVE", "PARTIALLY_PAID", "COMPLETED"] } }, select: { userId: true } });
