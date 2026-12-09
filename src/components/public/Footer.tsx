@@ -316,8 +316,24 @@ export default async function PublicFooter() {
                       Chat on WhatsApp
                     </a>
                   </li>
-                  <li className="text-white/50 text-xs leading-snug">
-                    Open every day, 8 am to 5 pm EAT.
+                </ul>
+              </div>
+
+              {/* Working Hours */}
+              <div className="mt-8">
+                <FooterHeading>Official Hours</FooterHeading>
+                <ul className="space-y-2 list-none text-sm text-white/85">
+                  <li className="flex justify-between gap-4">
+                    <span className="text-white/70">Monday – Friday</span>
+                    <span className="font-medium">8:00 AM – 5:00 PM</span>
+                  </li>
+                  <li className="flex justify-between gap-4">
+                    <span className="text-white/70">Saturday</span>
+                    <span className="font-medium">8:00 AM – 12:00 PM</span>
+                  </li>
+                  <li className="flex justify-between gap-4">
+                    <span className="text-white/70">Sunday</span>
+                    <span className="font-medium">Closed</span>
                   </li>
                 </ul>
               </div>
