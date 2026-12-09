@@ -158,6 +158,7 @@ export type Permission =
   | "staff.view"
   | "staff.create.initiate"
   | "staff.create.approve"      // Director only
+  | "staff.edit"                // Principal edits staff below Director level
   | "staff.suspend.initiate"
   | "staff.suspend.approve"     // Director only
   | "staff.role.change.approve" // Director only
@@ -290,6 +291,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     // Staff and approvals
     "staff.view",
     "staff.create.approve",
+    "staff.edit",
     "staff.suspend.approve",
     "staff.role.change.approve",
     // Settings (approval policy table only; technical settings are SYSTEM_IT)
@@ -391,6 +393,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     // Staff (creates staff below Director level; Director assigns Director/Principal)
     "staff.view",
     "staff.create.initiate",
+    "staff.edit",
     "staff.suspend.initiate",
     // Intakes
     "intakes.manage",
