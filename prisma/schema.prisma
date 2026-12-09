@@ -1699,6 +1699,36 @@ model CannedReply {
   @@map("canned_replies")
 }
 
+// ─────────────────────────────────────────────
+// STORAGE CLEANUP & RETENTION
+// ─────────────────────────────────────────────
+
+/// Storage cleanup job for purging old intake files
+/// @map("storage_cleanup_jobs")
+model StorageCleanupJob {
+  id             String    @id @default(cuid())
+  intakeId       String?
+  intakeLabel    String
+  status         String    @default("PENDING_CONFIRMATION")
+  // PENDING_CONFIRMATION | CONFIRMED | IN_TRASH | EXECUTED | CANCELLED
+  itemsJson      Json      @default("[]")
+  // [{type, id, s3Key|recordingUrl, fileName, sizeBytes, courseTitle, intakeLabel}]
+  totalSizeBytes BigInt    @default(0)
+  trashDays      Int       @default(14)
+  confirmedBy    String?
+  confirmedAt    DateTime?
+  executeAfter   DateTime?
+  executedAt     DateTime?
+  cancelledAt    DateTime?
+  exportUrl      String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status])
+  @@index([executeAfter])
+  @@map("storage_cleanup_jobs")
+}
+
 enum TicketStatus {
   OPEN
   IN_PROGRESS
