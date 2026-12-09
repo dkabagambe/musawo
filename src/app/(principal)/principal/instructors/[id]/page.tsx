@@ -48,7 +48,7 @@ export default async function InstructorDetailPage({ params }: Props) {
           title: true,
           scheduledAt: true,
           status: true,
-          duration: true,
+          durationMin: true,
           course: {
             select: { title: true },
           },
@@ -265,7 +265,7 @@ export default async function InstructorDetailPage({ params }: Props) {
                     dateStyle: "medium",
                     timeStyle: "short",
                   })}{" "}
-                  • {c.duration} min
+                  • {c.durationMin} min
                 </p>
               </div>
             ))}
