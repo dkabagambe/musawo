@@ -61,13 +61,19 @@ export async function PATCH(req: NextRequest) {
     // Create audit log
     await db.auditLog.create({
       data: {
-        userId: session.user.id,
+        actorId: session.user.id,
         action: "UPDATE",
-        entity: "Attendance",
+        entityType: "Attendance",
         entityId: updated.id,
-        details: `Attendance edited for ${existing.user.name} (${existing.user.studentNumber}) in ${existing.liveClass.title}. Changed from ${beforeState.markedPresent ? "Present" : "Absent"} to ${validated.markedPresent ? "Present" : "Absent"}. Reason: ${validated.editReason}`,
-        before: JSON.stringify(beforeState),
-        after: JSON.stringify({ markedPresent: validated.markedPresent }),
+        metadata: {
+          student: existing.user.name,
+          studentNumber: existing.user.studentNumber,
+          class: existing.liveClass.title,
+          course: existing.liveClass.course.title,
+          reason: validated.editReason,
+        },
+        before: { markedPresent: beforeState.markedPresent },
+        after: { markedPresent: validated.markedPresent },
       },
     });
 
