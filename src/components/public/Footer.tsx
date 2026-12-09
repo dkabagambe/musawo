@@ -324,12 +324,12 @@ export default async function PublicFooter() {
                 <FooterHeading>Official Hours</FooterHeading>
                 <ul className="space-y-2 list-none text-sm text-white/85">
                   <li className="flex justify-between gap-4">
-                    <span className="text-white/70">Monday – Friday</span>
-                    <span className="font-medium">8:00 AM – 5:00 PM</span>
+                    <span className="text-white/70">Monday - Friday</span>
+                    <span className="font-medium">8:00 AM - 5:00 PM</span>
                   </li>
                   <li className="flex justify-between gap-4">
                     <span className="text-white/70">Saturday</span>
-                    <span className="font-medium">8:00 AM – 12:00 PM</span>
+                    <span className="font-medium">8:00 AM - 12:00 PM</span>
                   </li>
                   <li className="flex justify-between gap-4">
                     <span className="text-white/70">Sunday</span>
