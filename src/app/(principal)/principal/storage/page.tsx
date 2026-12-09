@@ -15,9 +15,21 @@ export default async function PrincipalStoragePage() {
     redirect("/403");
   }
 
-  const [usage, jobs] = await Promise.all([
-    getStorageUsageSummary(),
-    db.$queryRaw<
+  let jobs: Array<{
+    id: string;
+    intakeLabel: string;
+    status: string;
+    totalSizeBytes: number;
+    itemCount: number;
+    confirmedAt: string | null;
+    executeAfter: string | null;
+    executedAt: string | null;
+    createdAt: string;
+    confirmedByName: string | null;
+  }> = [];
+
+  try {
+    const rawJobs = await db.$queryRaw<
       Array<{
         id: string;
         intakeLabel: string;
@@ -45,17 +57,22 @@ export default async function PrincipalStoragePage() {
       FROM storage_cleanup_jobs j
       ORDER BY j."createdAt" DESC
       LIMIT 50
-    `,
-  ]);
+    `;
 
-  const serialisedJobs = jobs.map((j) => ({
-    ...j,
-    totalSizeBytes: Number(j.totalSizeBytes),
-    confirmedAt: j.confirmedAt?.toISOString() ?? null,
-    executeAfter: j.executeAfter?.toISOString() ?? null,
-    executedAt: j.executedAt?.toISOString() ?? null,
-    createdAt: j.createdAt.toISOString(),
-  }));
+    jobs = rawJobs.map((j) => ({
+      ...j,
+      totalSizeBytes: Number(j.totalSizeBytes),
+      confirmedAt: j.confirmedAt?.toISOString() ?? null,
+      executeAfter: j.executeAfter?.toISOString() ?? null,
+      executedAt: j.executedAt?.toISOString() ?? null,
+      createdAt: j.createdAt.toISOString(),
+    }));
+  } catch (error) {
+    // storage_cleanup_jobs table not yet migrated or has been removed
+    console.warn("Storage cleanup jobs table not available:", error);
+  }
+
+  const usage = await getStorageUsageSummary();
 
   return (
     <div className="max-w-5xl mx-auto">
@@ -70,7 +87,7 @@ export default async function PrincipalStoragePage() {
 
       <StorageDashboard
         usage={usage}
-        jobs={serialisedJobs}
+        jobs={jobs}
         canManage={true}
       />
     </div>

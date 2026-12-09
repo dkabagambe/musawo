@@ -102,7 +102,7 @@ export default async function PrincipalAttendancePage({ searchParams }: Props) {
     const instructors = await db.user.findMany({
       where: {
         role: "INSTRUCTOR",
-        taughtClasses: { some: { attendance: { some: {} } } },
+        liveClasses: { some: { attendance: { some: {} } } },
       },
       select: {
         id: true,
