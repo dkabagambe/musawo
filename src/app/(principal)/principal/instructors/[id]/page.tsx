@@ -8,6 +8,8 @@ import { ArrowLeft, BookOpen, Calendar, Award } from "lucide-react";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Instructor Detail - Principal" };
 
+// Force rebuild - Dec 9 2026
+
 interface Props {
   params: { id: string };
 }
