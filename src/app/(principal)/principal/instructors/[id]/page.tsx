@@ -61,7 +61,7 @@ export default async function InstructorDetailPage({ params }: Props) {
       shortAnswerReviews: {
         select: {
           id: true,
-          createdAt: true,
+          reviewedAt: true,
         },
       },
     },
