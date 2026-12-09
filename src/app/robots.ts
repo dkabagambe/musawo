@@ -5,10 +5,19 @@ import { isProduction } from "@/lib/env";
 export const dynamic = "force-dynamic";
 
 export default function robots(): MetadataRoute.Robots {
-  if (isProduction()) {
+  // Check if we're in production based on APP_ENV or the AUTH_URL domain
+  const authUrl = process.env.AUTH_URL ?? "";
+  const isProductionDomain = 
+    authUrl.includes("mtc.ac.ug") || 
+    authUrl.includes("musawo.ug") ||
+    authUrl.includes("musawotraining.ug");
+  
+  const shouldAllow = isProduction() || isProductionDomain;
+
+  if (shouldAllow) {
     return {
       rules: { userAgent: "*", allow: "/" },
-      sitemap: `${process.env.AUTH_URL ?? "https://learn.musawotraining.ug"}/sitemap.xml`,
+      sitemap: `${authUrl}/sitemap.xml`,
     };
   }
 
