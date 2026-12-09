@@ -1,0 +1,190 @@
+import { auth } from "@/lib/auth/server";
+import { db } from "@/lib/db";
+import { can } from "@/lib/rbac";
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+
+const updateInstructorSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email().optional().or(z.literal("")),
+  phone: z.string().optional().or(z.literal("")),
+  professionalTitle: z.string().optional().or(z.literal("")),
+  registrationNumber: z.string().optional().or(z.literal("")),
+  dateOfBirth: z.string().optional().or(z.literal("")).nullable(),
+  gender: z.string().optional().or(z.literal("")),
+  status: z.enum(["ACTIVE", "SUSPENDED", "PENDING_VERIFICATION"]),
+  courseIds: z.array(z.string()),
+});
+
+/**
+ * PATCH /api/principal/instructors/[id]
+ * Submit instructor changes for Director approval
+ */
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const session = await auth();
+  if (!session?.user || !can(session.user.role, "staff.edit")) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  try {
+    const body = await req.json();
+    const validated = updateInstructorSchema.parse(body);
+
+    // Check instructor exists
+    const instructor = await db.user.findUnique({
+      where: { id: params.id, role: "INSTRUCTOR" },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        professionalTitle: true,
+        registrationNumber: true,
+        dateOfBirth: true,
+        gender: true,
+        status: true,
+        taughtCourses: {
+          select: { id: true, title: true },
+        },
+      },
+    });
+
+    if (!instructor) {
+      return NextResponse.json({ error: "Instructor not found" }, { status: 404 });
+    }
+
+    // Build before state
+    const before = {
+      name: instructor.name,
+      email: instructor.email,
+      phone: instructor.phone,
+      professionalTitle: instructor.professionalTitle,
+      registrationNumber: instructor.registrationNumber,
+      dateOfBirth: instructor.dateOfBirth?.toISOString().split("T")[0],
+      gender: instructor.gender,
+      status: instructor.status,
+      courseIds: instructor.taughtCourses.map((c) => c.id),
+      courses: instructor.taughtCourses.map((c) => c.title),
+    };
+
+    // Get course details for after state
+    const afterCourses = await db.course.findMany({
+      where: { id: { in: validated.courseIds } },
+      select: { id: true, title: true },
+    });
+
+    const after = {
+      name: validated.name,
+      email: validated.email || null,
+      phone: validated.phone || null,
+      professionalTitle: validated.professionalTitle || null,
+      registrationNumber: validated.registrationNumber || null,
+      dateOfBirth: validated.dateOfBirth,
+      gender: validated.gender || null,
+      status: validated.status,
+      courseIds: validated.courseIds,
+      courses: afterCourses.map((c) => c.title),
+    };
+
+    // Calculate changes summary
+    const changes: string[] = [];
+    if (before.name !== after.name) changes.push("name");
+    if (before.email !== after.email) changes.push("email");
+    if (before.phone !== after.phone) changes.push("phone");
+    if (before.professionalTitle !== after.professionalTitle)
+      changes.push("professionalTitle");
+    if (before.registrationNumber !== after.registrationNumber)
+      changes.push("registrationNumber");
+    if (before.dateOfBirth !== after.dateOfBirth) changes.push("dateOfBirth");
+    if (before.gender !== after.gender) changes.push("gender");
+    if (before.status !== after.status) changes.push("status");
+
+    const coursesAdded = validated.courseIds.filter(
+      (id) => !before.courseIds.includes(id)
+    );
+    const coursesRemoved = before.courseIds.filter(
+      (id) => !validated.courseIds.includes(id)
+    );
+
+    if (coursesAdded.length > 0 || coursesRemoved.length > 0) {
+      changes.push("course assignments");
+    }
+
+    // Build reason text
+    let reason = `Principal ${session.user.name} requests to update instructor ${instructor.name}. `;
+    if (changes.length > 0) {
+      reason += `Changes: ${changes.join(", ")}. `;
+    }
+    if (coursesAdded.length > 0) {
+      const addedCourses = afterCourses
+        .filter((c) => coursesAdded.includes(c.id))
+        .map((c) => c.title);
+      reason += `Adding ${coursesAdded.length} course(s): ${addedCourses.join(", ")}. `;
+    }
+    if (coursesRemoved.length > 0) {
+      const removedCourses = instructor.taughtCourses
+        .filter((c) => coursesRemoved.includes(c.id))
+        .map((c) => c.title);
+      reason += `Removing ${coursesRemoved.length} course(s): ${removedCourses.join(", ")}.`;
+    }
+
+    // Create approval request
+    const approvalRequest = await db.approvalRequest.create({
+      data: {
+        type: "STAFF_ACCOUNT_ROLE_CHANGE",
+        status: "SUBMITTED",
+        initiatorId: session.user.id,
+        staffUserId: instructor.id,
+        reason,
+        metadata: {
+          instructorName: instructor.name,
+          changes,
+          coursesAdded,
+          coursesRemoved,
+          proposedData: after,
+        },
+        before,
+        after,
+      },
+    });
+
+    // Create audit log
+    await db.auditLog.create({
+      data: {
+        actorId: session.user.id,
+        action: "CREATE",
+        entityType: "ApprovalRequest",
+        entityId: approvalRequest.id,
+        metadata: {
+          type: "STAFF_ACCOUNT_ROLE_CHANGE",
+          instructorId: instructor.id,
+          instructorName: instructor.name,
+          changes,
+          coursesAdded: coursesAdded.length,
+          coursesRemoved: coursesRemoved.length,
+        },
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: "Changes submitted for Director approval",
+      approvalRequestId: approvalRequest.id,
+    });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: "Validation error", details: error.errors },
+        { status: 400 }
+      );
+    }
+    console.error("Failed to submit instructor changes:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
+}

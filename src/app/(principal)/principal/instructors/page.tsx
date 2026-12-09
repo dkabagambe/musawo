@@ -76,7 +76,11 @@ export default async function PrincipalInstructorsPage({ searchParams }: Props) 
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {instructors.map((i) => (
-            <div key={i.id} className="card">
+            <a 
+              key={i.id} 
+              href={`/principal/instructors/${i.id}`}
+              className="card hover:shadow-md transition-shadow no-underline"
+            >
               <div className="flex items-start gap-3 mb-3">
                 <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm flex-shrink-0">
                   {i.name.charAt(0).toUpperCase()}
@@ -110,7 +114,7 @@ export default async function PrincipalInstructorsPage({ searchParams }: Props) 
                   <p className="text-gray-400">No active courses or scheduled classes</p>
                 )}
               </div>
-            </div>
+            </a>
           ))}
         </div>
       )}
