@@ -7,12 +7,13 @@ import { canAccessTeachingCourse } from "@/lib/teaching/scope";
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-const s3 = new S3Client({
-  region: process.env.AWS_REGION || "us-east-1",
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID || "",
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || "",
-  },
+// Initialize S3 client - will be used if credentials are configured
+const s3Client = new S3Client({
+  region: process.env.AWS_REGION || process.env.S3_REGION || "us-east-1",
+  credentials: process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY ? {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+  } : undefined,
 });
 
 // ─── Schemas ─────────────────────────────────────────────────────────────────
@@ -119,14 +120,26 @@ export async function POST(req: NextRequest) {
     const ext = fileName.split(".").pop()?.toLowerCase() || "pdf";
     const s3Key = `materials/${courseId}/${lesson.id}.${ext}`;
 
+    // Check if S3 is configured
+    const bucket = process.env.AWS_S3_BUCKET || process.env.S3_BUCKET;
+    if (!bucket) {
+      return NextResponse.json(
+        { 
+          error: "File upload not configured. Please contact IT to set up S3 storage.",
+          details: "AWS_S3_BUCKET environment variable is not set"
+        },
+        { status: 503 }
+      );
+    }
+
     try {
       const command = new PutObjectCommand({
-        Bucket: process.env.AWS_S3_BUCKET || "",
+        Bucket: bucket,
         Key: s3Key,
         ContentType: contentType,
       });
 
-      const uploadUrl = await getSignedUrl(s3, command, { expiresIn: 3600 });
+      const uploadUrl = await getSignedUrl(s3Client, command, { expiresIn: 3600 });
 
       return NextResponse.json({
         lessonId: lesson.id,
@@ -137,7 +150,10 @@ export async function POST(req: NextRequest) {
     } catch (error) {
       console.error("S3 presigned URL error:", error);
       return NextResponse.json(
-        { error: "Failed to generate upload URL. Check AWS configuration." },
+        { 
+          error: "Failed to generate upload URL. Please contact IT to check AWS configuration.",
+          details: error instanceof Error ? error.message : "Unknown error"
+        },
         { status: 500 }
       );
     }
