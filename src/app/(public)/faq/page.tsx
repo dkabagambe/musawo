@@ -10,8 +10,28 @@ import FaqContent from "./FaqContent";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "FAQ",
-  description: "Frequently asked questions about Musawo Training Center courses, payments, and certificates.",
+  title: "Frequently Asked Questions (FAQ)",
+  description:
+    "Frequently asked questions about Musawo Training Center healthcare courses, fees, payment options, certificates, admissions process, and more. Get answers to common questions about our hybrid training programs.",
+  keywords:
+    "Musawo FAQ, healthcare training questions Uganda, course fees questions, payment options Uganda, certificate questions, caregiver training FAQ",
+  openGraph: {
+    title: "FAQ - Musawo Training Center",
+    description:
+      "Frequently asked questions about our healthcare training courses, fees, payments and certificates.",
+    url: "https://www.musawo.ug/faq",
+    images: [
+      {
+        url: "/assets/community-outreach.webp",
+        width: 1200,
+        height: 630,
+        alt: "Musawo Training Center FAQ",
+      },
+    ],
+  },
+  alternates: {
+    canonical: "/faq",
+  },
 };
 
 export default async function FaqPage() {

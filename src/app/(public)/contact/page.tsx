@@ -34,7 +34,27 @@ const TwitterIcon = () => (
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: "Get in touch with Musawo Training Center - course enquiries, payments, admissions and more.",
+  description:
+    "Get in touch with Musawo Training Center. Contact us for course enquiries, admissions, payments, and general information. Located in Lungujja, Kampala, Uganda. Phone, email and social media available.",
+  keywords:
+    "contact Musawo Training Center, healthcare training enquiries Uganda, Musawo admissions contact, caregiver course information Kampala",
+  openGraph: {
+    title: "Contact Musawo Training Center",
+    description:
+      "Get in touch for course enquiries, admissions and general information. Located in Lungujja, Kampala.",
+    url: "https://www.musawo.ug/contact",
+    images: [
+      {
+        url: "/assets/images/hero-classroom-session-1.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Contact Musawo Training Center",
+      },
+    ],
+  },
+  alternates: {
+    canonical: "/contact",
+  },
 };
 
 export default async function ContactPage() {

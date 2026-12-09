@@ -12,7 +12,26 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Musawo Training Center is a non-profit academic institution in Lugala, Kampala offering practical short healthcare courses. Learn about our vision, mission and values.",
+    "Musawo Training Center is a non-profit academic institution in Kampala, Uganda offering practical short healthcare courses. We train compassionate, skilled caregivers through hybrid learning with 70% hands-on practicals. Learn about our vision, mission and values.",
+  keywords:
+    "Musawo Training Center, healthcare training institution Uganda, caregiver training Kampala, non-profit healthcare education, allied healthcare courses Uganda",
+  openGraph: {
+    title: "About Musawo Training Center",
+    description:
+      "Non-profit healthcare training institution in Kampala. Practical short courses with 70% hands-on training in our skills lab.",
+    url: "https://www.musawo.ug/about",
+    images: [
+      {
+        url: "/assets/images/hero-professional-training-1.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Musawo Training Center team and facilities",
+      },
+    ],
+  },
+  alternates: {
+    canonical: "/about",
+  },
 };
 
 const ABOUT_NAV = [

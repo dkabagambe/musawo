@@ -7,9 +7,28 @@ export const revalidate = 3600;
 
 
 export const metadata: Metadata = {
-  title: "Apply Now | Musawo Training Center",
+  title: "Apply Now",
   description:
-    "Apply for a healthcare training course at Musawo Training Center. November 2026 intake. Hybrid classes with 70% hands-on practicals.",
+    "Apply for a healthcare training course at Musawo Training Center. March 2027 intake now open. Hybrid classes with 70% hands-on practicals. Flexible payment plans with MTN MoMo. Get your account within 3-5 working days.",
+  keywords:
+    "apply healthcare training Uganda, enroll caregiver course, Musawo application, nursing care admission, healthcare certificate Uganda",
+  openGraph: {
+    title: "Apply Now - Musawo Training Center",
+    description:
+      "Apply for healthcare training courses. March 2027 intake now open. Hybrid learning with hands-on practicals.",
+    url: "https://www.musawo.ug/apply",
+    images: [
+      {
+        url: "/assets/images/graduates-certify.webp",
+        width: 1200,
+        height: 630,
+        alt: "Apply to Musawo Training Center healthcare courses",
+      },
+    ],
+  },
+  alternates: {
+    canonical: "/apply",
+  },
 };
 
 export default async function ApplyPage({

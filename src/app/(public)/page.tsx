@@ -18,16 +18,44 @@ import AnimateIn from "@/components/public/AnimateIn";
 import StaggerGrid from "@/components/public/StaggerGrid";
 import HomeHero from "@/components/public/HomeHero";
 import HomeFaq from "./HomeFaq";
+import { OrganizationSchema } from "@/components/seo/StructuredData";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "MUSAWO Training Center"
+    absolute: "Musawo Training Center - Healthcare Training in Uganda",
   },
   description:
-    "Hybrid healthcare training with 70% hands-on practicals. Courses in nursing care, childcare, mental health, life support and more. March 2027 intake now open.",
+    "Hybrid healthcare training with 70% hands-on practicals. Courses in nursing care, childcare, mental health, life support and more. March 2027 intake now open. Licensed instructors, flexible payments with MTN MoMo.",
   keywords:
-    "healthcare training Uganda, nursing care certificate, caregiver course Kampala, Musawo Training Center",
+    "healthcare training Uganda, nursing care certificate, caregiver course Kampala, Musawo Training Center, medical home care, childcare training, mental health support, basic life support, first aid training",
+  openGraph: {
+    title: "Musawo Training Center - Healthcare Training in Uganda",
+    description:
+      "Hybrid healthcare training with 70% hands-on practicals. Courses in nursing care, childcare, mental health, and life support. March 2027 intake now open.",
+    url: "https://www.musawo.ug",
+    siteName: "Musawo Training Center",
+    images: [
+      {
+        url: "/assets/images/hero-training-classroom-1.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Healthcare training at Musawo Training Center skills lab",
+      },
+    ],
+    locale: "en_UG",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Musawo Training Center - Healthcare Training in Uganda",
+    description:
+      "Hybrid healthcare training with 70% hands-on practicals. March 2027 intake now open.",
+    images: ["/assets/images/hero-training-classroom-1.jpg"],
+  },
+  alternates: {
+    canonical: "/",
+  },
 };
 
 /* ─── Static fallback courses (shown when DB is unavailable at build time) ── */
@@ -256,6 +284,9 @@ export default async function HomePage() {
 
   return (
     <div>
+      {/* Structured data for search engines */}
+      <OrganizationSchema />
+
       {/* Hero slideshow */}
       <HomeHero intakeLabel={intakeLabel} />
 

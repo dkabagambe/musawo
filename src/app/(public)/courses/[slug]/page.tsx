@@ -9,6 +9,7 @@ import {
 import PageHero from "@/components/public/PageHero";
 import AnimateIn from "@/components/public/AnimateIn";
 import StaggerGrid from "@/components/public/StaggerGrid";
+import { CourseSchema, BreadcrumbSchema } from "@/components/seo/StructuredData";
 import type { Metadata } from "next";
 export const revalidate = false;
 export const dynamic = "force-dynamic";
@@ -18,10 +19,54 @@ interface Props { params: { slug: string } }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await db.course.findUnique({
     where: { slug: params.slug, status: "PUBLISHED" },
-    select: { title: true, shortDescription: true },
+    select: {
+      title: true,
+      shortDescription: true,
+      fullFeeUgx: true,
+      durationMonths: true,
+      thumbnailUrl: true,
+    },
   });
   if (!c) return {};
-  return { title: c.title, description: c.shortDescription ?? undefined };
+
+  const duration = c.durationMonths
+    ? `${c.durationMonths} month${c.durationMonths > 1 ? "s" : ""}`
+    : "";
+  const fee = c.fullFeeUgx ? `UGX ${c.fullFeeUgx.toLocaleString()}` : "";
+
+  return {
+    title: c.title,
+    description: c.shortDescription
+      ? `${c.shortDescription}${duration ? ` Duration: ${duration}.` : ""}${
+          fee ? ` Fee: ${fee}.` : ""
+        } March 2027 intake now open.`
+      : undefined,
+    keywords: `${c.title}, healthcare training Uganda, Musawo Training Center, certificate course Uganda`,
+    openGraph: {
+      title: c.title,
+      description: c.shortDescription ?? undefined,
+      url: `https://www.musawo.ug/courses/${params.slug}`,
+      images: c.thumbnailUrl
+        ? [
+            {
+              url: c.thumbnailUrl,
+              width: 1200,
+              height: 630,
+              alt: c.title,
+            },
+          ]
+        : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: c.title,
+      description: c.shortDescription ?? undefined,
+      images: c.thumbnailUrl ? [c.thumbnailUrl] : undefined,
+    },
+    alternates: {
+      canonical: `/courses/${params.slug}`,
+    },
+  };
 }
 
 const HERO_IMAGES: Record<string, string> = {
@@ -89,8 +134,36 @@ export default async function CourseDetailPage({ params }: Props) {
   // Seats remaining: placeholder — replace with real DB count when intake model is added
   const seatsRemaining = 12;
 
+  const baseUrl = process.env.AUTH_URL ?? "https://www.musawo.ug";
+  const courseUrl = `${baseUrl}/courses/${params.slug}`;
+  const duration = course.durationMonths
+    ? `P${course.durationMonths}M`
+    : course.durationWeeks
+    ? `P${course.durationWeeks}W`
+    : "P3M";
+
   return (
     <div className="min-h-screen bg-surface">
+      {/* Structured data for search engines */}
+      <CourseSchema
+        name={course.title}
+        description={course.shortDescription ?? course.title}
+        provider="Musawo Training Center"
+        price={course.fullFeeUgx}
+        currency="UGX"
+        duration={duration}
+        category={course.category}
+        url={courseUrl}
+        imageUrl={heroImg}
+      />
+      <BreadcrumbSchema
+        items={[
+          { name: "Home", url: baseUrl },
+          { name: "Courses", url: `${baseUrl}/courses` },
+          { name: course.title, url: courseUrl },
+        ]}
+      />
+
       <PageHero
         image={heroImg}
         imageAlt={course.title}
