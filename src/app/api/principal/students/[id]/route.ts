@@ -23,6 +23,80 @@ const updateStudentSchema = z.object({
 });
 
 /**
+ * DELETE /api/principal/students/[id]
+ * Permanently delete a student and all related data
+ */
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const session = await auth();
+  if (!session?.user || !can(session.user.role, "students.edit")) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  try {
+    // Check student exists
+    const student = await db.user.findUnique({
+      where: { id: params.id, role: "STUDENT" },
+      select: { 
+        id: true, 
+        name: true, 
+        studentNumber: true, 
+        email: true,
+        status: true,
+      },
+    });
+
+    if (!student) {
+      return NextResponse.json({ error: "Student not found" }, { status: 404 });
+    }
+
+    // Create audit log BEFORE deletion
+    await db.auditLog.create({
+      data: {
+        actorId: session.user.id,
+        action: "DELETE",
+        entityType: "User",
+        entityId: student.id,
+        metadata: {
+          action: "delete",
+          studentName: student.name,
+          studentNumber: student.studentNumber,
+          studentEmail: student.email,
+          previousStatus: student.status,
+          warning: "PERMANENT DELETION - All related data removed",
+        },
+        before: {
+          id: student.id,
+          name: student.name,
+          studentNumber: student.studentNumber,
+          email: student.email,
+          status: student.status,
+        },
+        after: null,
+      },
+    });
+
+    // Delete the student (cascade deletes will handle related records)
+    await db.user.delete({
+      where: { id: params.id },
+    });
+
+    return NextResponse.json({ 
+      success: true, 
+      message: `${student.name} has been permanently deleted from the system`,
+    });
+  } catch (error) {
+    console.error("Failed to delete student:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
+}
+
+/**
  * PATCH /api/principal/students/[id]
  * Update student details
  */

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import StudentActionButtons from "./StudentActionButtons";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Student Detail - Principal" };
@@ -120,15 +121,11 @@ export default async function StudentDetailPage({ params }: Props) {
           >
             Edit
           </Link>
-          {student.status !== "SUSPENDED" ? (
-            <button className="btn-outline text-sm" type="button">
-              Archive
-            </button>
-          ) : (
-            <button className="btn-outline text-sm" type="button">
-              Restore
-            </button>
-          )}
+          <StudentActionButtons 
+            studentId={student.id}
+            studentName={student.name}
+            currentStatus={student.status}
+          />
         </div>
       </div>
 
