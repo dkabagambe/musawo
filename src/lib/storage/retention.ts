@@ -86,12 +86,11 @@ export async function scanIntake(
       Array<{
         id: string;
         notesS3Key: string | null;
-        sizeBytes: number | null;
         title: string;
         courseTitle: string;
       }>
     >`
-      SELECT l.id, l."notesS3Key", l."sizeBytes", l.title, c.title AS "courseTitle"
+      SELECT l.id, l."notesS3Key", l.title, c.title AS "courseTitle"
       FROM lessons l
       JOIN blocks b ON l."blockId" = b.id
       JOIN courses c ON b."courseId" = c.id
@@ -104,7 +103,7 @@ export async function scanIntake(
         id: l.id,
         s3Key: l.notesS3Key!,
         fileName: `${l.title}.pdf`,
-        sizeBytes: l.sizeBytes ?? 0,
+        sizeBytes: 0, // Size tracking not implemented for lesson notes
         courseTitle: l.courseTitle,
         intakeLabel: intake.label,
       });
@@ -300,7 +299,7 @@ export async function executeReadyJobs(): Promise<number> {
           await deleteObject(item.s3Key);
           if (item.type === "lesson_notes") {
             await db.$executeRaw`
-              UPDATE lessons SET "notesS3Key" = NULL, "sizeBytes" = NULL
+              UPDATE lessons SET "notesS3Key" = NULL
               WHERE id = ${item.id}
             `;
           } else {
@@ -367,12 +366,12 @@ export async function getStorageUsageSummary(): Promise<StorageUsageSummary> {
   const totalQuotaGb = parseInt(quotaSetting?.value ?? "50", 10);
   const totalQuotaBytes = totalQuotaGb * 1024 * 1024 * 1024;
 
-  // Sum notes sizes from lessons
+  // Sum notes sizes from lessons (size tracking not implemented - return 0)
   const notesSizes = await db.$queryRaw<
     Array<{ courseId: string; courseTitle: string; totalBytes: bigint }>
   >`
     SELECT b."courseId", c.title AS "courseTitle",
-           COALESCE(SUM(l."sizeBytes"), 0)::bigint AS "totalBytes"
+           0::bigint AS "totalBytes"
     FROM lessons l
     JOIN blocks b ON l."blockId" = b.id
     JOIN courses c ON b."courseId" = c.id
