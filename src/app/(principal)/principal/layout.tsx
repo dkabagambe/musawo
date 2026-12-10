@@ -82,10 +82,12 @@ export default async function PrincipalLayout({ children }: { children: React.Re
       where: { id: session.user.id },
       select: { name: true, professionalTitle: true, avatarUrl: true, themePreference: true },
     }),
+    // Count items awaiting Principal's decision (not yet decided)
     db.approvalRequest.count({
       where: {
         status: { in: ["SUBMITTED", "IN_REVIEW"] },
         type: { in: PRINCIPAL_TYPES },
+        decidedById: null, // Excludes items already approved/rejected
       },
     }),
   ]);
