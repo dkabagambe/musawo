@@ -134,6 +134,42 @@ export async function PATCH(
       return NextResponse.json({ error: "Student not found" }, { status: 404 });
     }
 
+    // Check if studentNumber is being changed to a value that already exists
+    if (validated.studentNumber && validated.studentNumber !== existing.studentNumber) {
+      const duplicateStudent = await db.user.findUnique({
+        where: { studentNumber: validated.studentNumber },
+        select: { id: true, name: true },
+      });
+
+      if (duplicateStudent) {
+        return NextResponse.json(
+          { 
+            error: "Student number already exists", 
+            details: `Student number ${validated.studentNumber} is already assigned to ${duplicateStudent.name}` 
+          },
+          { status: 409 }
+        );
+      }
+    }
+
+    // Check if email is being changed to a value that already exists
+    if (validated.email && validated.email !== existing.email) {
+      const duplicateEmail = await db.user.findUnique({
+        where: { email: validated.email },
+        select: { id: true, name: true },
+      });
+
+      if (duplicateEmail) {
+        return NextResponse.json(
+          { 
+            error: "Email already exists", 
+            details: `Email ${validated.email} is already in use by ${duplicateEmail.name}` 
+          },
+          { status: 409 }
+        );
+      }
+    }
+
     // Update student
     const updated = await db.user.update({
       where: { id: params.id },

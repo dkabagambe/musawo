@@ -58,7 +58,7 @@ export default function StudentEditForm({ student }: Props) {
 
       if (!response.ok) {
         const data = await response.json();
-        throw new Error(data.error || "Failed to update student");
+        throw new Error(data.details || data.error || "Failed to update student");
       }
 
       router.push(`/principal/students/${student.id}`);
@@ -177,7 +177,6 @@ export default function StudentEditForm({ student }: Props) {
             <option value="">Select...</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
-            <option value="Other">Other</option>
           </select>
         </div>
 
