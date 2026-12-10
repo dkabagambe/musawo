@@ -32,14 +32,14 @@ export async function POST(req: NextRequest) {
 
   const { name, description, headId } = parsed.data;
 
-  // Check if head exists and is INSTRUCTOR or PRINCIPAL
+  // Check if head exists and is INSTRUCTOR, PRINCIPAL, or SYSTEM_IT
   if (headId) {
     const head = await db.user.findFirst({
-      where: { id: headId, role: { in: ["INSTRUCTOR", "PRINCIPAL"] }, status: "ACTIVE" },
+      where: { id: headId, role: { in: ["INSTRUCTOR", "PRINCIPAL", "SYSTEM_IT"] }, status: "ACTIVE" },
     });
     if (!head)
       return NextResponse.json(
-        { error: "Head must be an active Instructor or Principal" },
+        { error: "Head must be an active Instructor, Principal, or IT staff member" },
         { status: 400 },
       );
   }
@@ -83,14 +83,14 @@ export async function PATCH(req: NextRequest) {
   const existing = await db.department.findUnique({ where: { id } });
   if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  // Check if head exists and is INSTRUCTOR or PRINCIPAL
+  // Check if head exists and is INSTRUCTOR, PRINCIPAL, or SYSTEM_IT
   if (headId) {
     const head = await db.user.findFirst({
-      where: { id: headId, role: { in: ["INSTRUCTOR", "PRINCIPAL"] }, status: "ACTIVE" },
+      where: { id: headId, role: { in: ["INSTRUCTOR", "PRINCIPAL", "SYSTEM_IT"] }, status: "ACTIVE" },
     });
     if (!head)
       return NextResponse.json(
-        { error: "Head must be an active Instructor or Principal" },
+        { error: "Head must be an active Instructor, Principal, or IT staff member" },
         { status: 400 },
       );
   }

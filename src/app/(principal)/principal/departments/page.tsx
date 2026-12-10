@@ -30,10 +30,10 @@ export default async function PrincipalDepartmentsPage() {
     },
   });
 
-  // Get potential department heads (INSTRUCTOR or PRINCIPAL roles)
+  // Get potential department heads (INSTRUCTOR, PRINCIPAL, or SYSTEM_IT roles)
   const potentialHeads = await db.user.findMany({
     where: {
-      role: { in: ["INSTRUCTOR", "PRINCIPAL"] },
+      role: { in: ["INSTRUCTOR", "PRINCIPAL", "SYSTEM_IT"] },
       status: "ACTIVE",
     },
     orderBy: { name: "asc" },

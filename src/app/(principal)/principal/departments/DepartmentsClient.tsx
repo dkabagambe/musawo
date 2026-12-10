@@ -290,7 +290,7 @@ export default function DepartmentsClient({ departments, potentialHeads, canEdit
                   ))}
                 </select>
                 <p className="text-xs text-gray-400 mt-1">
-                  Must be an Instructor or Principal
+                  Must be an Instructor, Principal, or IT staff member
                 </p>
               </div>
 
