@@ -2,10 +2,11 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
+import Container from "@/components/ui/Container";
+import PageHeader from "@/components/ui/PageHeader";
 import SiteAnnouncementComposer from "@/components/dashboard/SiteAnnouncementComposer";
 
 export const dynamic = "force-dynamic";
-
 
 export const metadata = { title: "Announcements - Principal" };
 
@@ -31,14 +32,12 @@ export default async function PrincipalAnnouncementsPage() {
   }));
 
   return (
-    <main className="max-w-4xl mx-auto space-y-6">
-      <div className="portal-page-header">
-        <h1 className="portal-page-title">Announcements</h1>
-        <p className="portal-page-subtitle">
-          Send institution-wide announcements. Every active user receives a notification.
-        </p>
-      </div>
+    <Container className="max-w-4xl">
+      <PageHeader
+        title="Announcements"
+        subtitle="Send institution-wide announcements. Every active user receives a notification."
+      />
       <SiteAnnouncementComposer initial={initial} />
-    </main>
+    </Container>
   );
 }
