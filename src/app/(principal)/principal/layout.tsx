@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 // Principal approval types from /app/(principal)/principal/approvals-inbox/page.tsx
 const PRINCIPAL_TYPES: ApprovalRequestType[] = [
   "ADMISSION", "MARKS_CHANGE", "PAYMENT_PROOF",
-  "RESULTS_PUBLICATION", "EQUIPMENT_REQUEST", "STORAGE_CLEARING",
+  "RESULTS_PUBLICATION", "EQUIPMENT_REQUEST",
   "CERTIFICATE_ISSUANCE",
 ];
 
@@ -59,7 +59,6 @@ function buildNav(pendingApprovals: number): NavItem[] {
     // Operations
     { href: "/principal/finance",          label: "Finance and Fees",       icon: <CreditCard className="w-4 h-4" />, group: "operations" },
     { href: "/principal/equipment",        label: "Equipment",              icon: <Wrench className="w-4 h-4" />, group: "operations" },
-    { href: "/principal/storage",          label: "Storage",                icon: <HardDrive className="w-4 h-4" />, group: "operations" },
     { href: "/principal/support",          label: "Support",                icon: <LifeBuoy className="w-4 h-4" />, group: "operations" },
     
     // Communication
