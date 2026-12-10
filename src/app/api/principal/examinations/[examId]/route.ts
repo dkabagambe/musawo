@@ -9,7 +9,7 @@ const questionSchema = z.object({
   type: z.enum(["MCQ", "TRUE_FALSE", "SHORT_ANSWER"]),
   question: z.string().min(1),
   points: z.number().min(1),
-  options: z.array(z.string()).optional(),
+  options: z.array(z.any()).optional(), // Changed to z.any() to accept {id, text} objects
   correctAnswer: z.string().optional(),
 });
 
@@ -80,9 +80,9 @@ export async function PATCH(
       updateData.questions = {
         create: validated.questions.map((q) => ({
           type: q.type,
-          question: q.question,
+          text: q.question, // Field is 'text' not 'question' in the schema
           points: q.points,
-          options: q.options ? JSON.stringify(q.options) : null,
+          options: q.options || null, // Store as JSON (already in correct format)
           correctAnswer: q.correctAnswer,
         })),
       };
@@ -100,11 +100,15 @@ export async function PATCH(
     // Audit log
     await db.auditLog.create({
       data: {
-        userId: session.user.id,
+        actorId: session.user.id,
         action: "UPDATE",
-        entity: "Exam",
+        entityType: "Exam",
         entityId: exam.id,
-        details: `Updated exam: ${exam.title} (${exam.course.title})`,
+        metadata: {
+          title: exam.title,
+          courseTitle: exam.course.title,
+          questionCount: exam.questions.length,
+        },
       },
     });
 

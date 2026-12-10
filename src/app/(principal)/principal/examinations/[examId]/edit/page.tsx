@@ -68,7 +68,7 @@ export default async function EditExamPage({ params }: Props) {
       return {
         id: q.id,
         type: q.type,
-        question: q.question,
+        question: q.text, // Map 'text' field to 'question' for the form
         points: q.points,
         options: parsedOptions,
         correctAnswer: q.correctAnswer,

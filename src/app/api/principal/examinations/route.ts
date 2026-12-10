@@ -9,7 +9,7 @@ const questionSchema = z.object({
   type: z.enum(["MCQ", "TRUE_FALSE", "SHORT_ANSWER"]),
   question: z.string().min(1),
   points: z.number().min(1),
-  options: z.array(z.string()).optional(),
+  options: z.array(z.any()).optional(), // Accept {id, text} objects
   correctAnswer: z.string().optional(),
 });
 
@@ -59,9 +59,9 @@ export async function POST(req: NextRequest) {
         questions: {
           create: validated.questions.map((q, index) => ({
             type: q.type,
-            question: q.question,
+            text: q.question, // Field is 'text' not 'question' in schema
             points: q.points,
-            options: q.options ? JSON.stringify(q.options) : null,
+            options: q.options || null, // Store as JSON
             correctAnswer: q.correctAnswer,
           })),
         },
@@ -75,11 +75,15 @@ export async function POST(req: NextRequest) {
     // Audit log
     await db.auditLog.create({
       data: {
-        userId: session.user.id,
+        actorId: session.user.id,
         action: "CREATE",
-        entity: "Exam",
+        entityType: "Exam",
         entityId: exam.id,
-        details: `Created exam: ${exam.title} (${exam.course.title}) with ${validated.questions.length} questions`,
+        metadata: {
+          title: exam.title,
+          courseTitle: exam.course.title,
+          questionCount: validated.questions.length,
+        },
       },
     });
 
