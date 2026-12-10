@@ -148,38 +148,33 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
         <div className="card overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border text-left text-xs text-gray-500">
-                <th className="p-3">Name</th>
-                <th className="p-3">Registration No.</th>
-                <th className="p-3">Email</th>
-                <th className="p-3">Course</th>
-                <th className="p-3">Status</th>
-                <th className="p-3">Actions</th>
+              <tr className="border-b border-border text-left text-xs text-gray-400">
+                <th className="pb-3 pt-2 pr-4 font-medium whitespace-nowrap">Name</th>
+                <th className="pb-3 pt-2 pr-4 font-medium whitespace-nowrap">Registration No.</th>
+                <th className="pb-3 pt-2 pr-4 font-medium whitespace-nowrap">Email</th>
+                <th className="pb-3 pt-2 pr-4 font-medium whitespace-nowrap">Course</th>
+                <th className="pb-3 pt-2 pr-4 font-medium whitespace-nowrap">Status</th>
+                <th className="pb-3 pt-2 font-medium text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {students.map((student) => {
                 const enrolment = student.enrolments[0];
                 return (
-                  <tr key={student.id} className="hover:bg-surface transition-colors">
-                    <td className="p-3">
-                      <Link
-                        href={`/admin/students/${student.id}`}
-                        className="font-medium text-primary hover:underline"
-                      >
-                        {student.name}
-                      </Link>
+                  <tr key={student.id} className="hover:bg-surface/40 transition-colors">
+                    <td className="py-3.5 pr-4 align-middle">
+                      <span className="font-semibold text-gray-900">{student.name}</span>
                     </td>
-                    <td className="p-3 font-mono text-xs">
+                    <td className="py-3.5 pr-4 font-mono text-xs text-gray-600 align-middle">
                       {student.studentNumber || "Pending"}
                     </td>
-                    <td className="p-3 text-gray-600">{student.email}</td>
-                    <td className="p-3 text-xs">
+                    <td className="py-3.5 pr-4 text-gray-600 align-middle">{student.email}</td>
+                    <td className="py-3.5 pr-4 text-xs text-gray-600 align-middle">
                       {enrolment
                         ? `${enrolment.course.courseCode}${enrolment.intake ? ` - ${enrolment.intake.label}` : ''}`
                         : "N/A"}
                     </td>
-                    <td className="p-3">
+                    <td className="py-3.5 pr-4 align-middle">
                       <span
                         className={`badge text-xs ${
                           student.status === "ACTIVE"
@@ -194,12 +189,15 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
                         {student.status}
                       </span>
                     </td>
-                    <td className="p-3">
+                    <td className="py-3.5 text-right align-middle">
                       <Link
                         href={`/admin/students/${student.id}`}
-                        className="text-primary hover:underline text-xs"
+                        className="btn-action-primary"
                       >
-                        View
+                        <span>View</span>
+                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
                       </Link>
                     </td>
                   </tr>

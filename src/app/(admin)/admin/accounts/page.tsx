@@ -279,13 +279,13 @@ function PendingAccountsList({ students }: {
     <div className="card overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-border text-left text-xs text-gray-500">
-            <th className="p-3">Name</th>
-            <th className="p-3">Email</th>
-            <th className="p-3">Student No.</th>
-            <th className="p-3">Waiting</th>
-            <th className="p-3">Link expires</th>
-            <th className="p-3">Actions</th>
+          <tr className="border-b border-border text-left text-xs text-gray-400">
+            <th className="pb-3 pt-2 pr-4 font-medium whitespace-nowrap">Name</th>
+            <th className="pb-3 pt-2 pr-4 font-medium whitespace-nowrap">Email</th>
+            <th className="pb-3 pt-2 pr-4 font-medium whitespace-nowrap">Student No.</th>
+            <th className="pb-3 pt-2 pr-4 font-medium whitespace-nowrap">Waiting</th>
+            <th className="pb-3 pt-2 pr-4 font-medium whitespace-nowrap">Link expires</th>
+            <th className="pb-3 pt-2 font-medium text-right whitespace-nowrap">Actions</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
@@ -294,24 +294,33 @@ function PendingAccountsList({ students }: {
             const expired = invite ? invite.expiresAt < new Date() : true;
             const daysWaiting = Math.floor((Date.now() - new Date(s.createdAt).getTime()) / (1000 * 60 * 60 * 24));
             return (
-              <tr key={s.id}>
-                <td className="p-3">
-                  <Link href={`/admin/students/${s.id}`} className="text-primary hover:underline font-medium no-underline">
-                    {s.name}
-                  </Link>
+              <tr key={s.id} className="hover:bg-surface/40 transition-colors">
+                <td className="py-3.5 pr-4 align-middle">
+                  <span className="font-semibold text-gray-900">{s.name}</span>
                 </td>
-                <td className="p-3">{s.email ?? "Not provided"}</td>
-                <td className="p-3 font-mono text-xs">{s.studentNumber ?? "Pending"}</td>
-                <td className="p-3 text-xs text-gray-500">{daysWaiting} day{daysWaiting !== 1 ? "s" : ""}</td>
-                <td className="p-3 text-xs">
+                <td className="py-3.5 pr-4 text-gray-600 align-middle">{s.email ?? "Not provided"}</td>
+                <td className="py-3.5 pr-4 font-mono text-xs text-gray-600 align-middle">{s.studentNumber ?? "Pending"}</td>
+                <td className="py-3.5 pr-4 text-xs text-gray-600 align-middle">{daysWaiting} day{daysWaiting !== 1 ? "s" : ""}</td>
+                <td className="py-3.5 pr-4 text-xs align-middle">
                   {invite
                     ? (expired
-                        ? <span className="text-danger">Expired</span>
-                        : <span className="text-gray-500">{new Date(invite.expiresAt).toLocaleDateString("en-UG")}</span>)
-                    : <span className="text-danger">No active link</span>}
+                        ? <span className="text-danger font-semibold">Expired</span>
+                        : <span className="text-gray-600">{new Date(invite.expiresAt).toLocaleDateString("en-UG")}</span>)
+                    : <span className="text-danger font-semibold">No active link</span>}
                 </td>
-                <td className="p-3">
-                  <PendingAccountActions studentId={s.id} studentName={s.name} />
+                <td className="py-3.5 text-right align-middle">
+                  <div className="flex items-center justify-end gap-2">
+                    <Link
+                      href={`/admin/students/${s.id}`}
+                      className="btn-action-primary"
+                    >
+                      <span>View</span>
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                      </svg>
+                    </Link>
+                    <PendingAccountActions studentId={s.id} studentName={s.name} />
+                  </div>
                 </td>
               </tr>
             );

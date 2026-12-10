@@ -163,42 +163,42 @@ export default function TutorStudentsClient({ currentUserId, rows, courseOptions
             <table className="w-full text-sm" data-testid="students-table">
               <thead>
                 <tr className="text-left text-xs text-gray-400 border-b border-border">
-                  <th className="px-5 py-3 font-semibold uppercase tracking-wider">Student</th>
-                  <th className="px-5 py-3 font-semibold uppercase tracking-wider hidden sm:table-cell">Student No.</th>
-                  <th className="px-5 py-3 font-semibold uppercase tracking-wider hidden lg:table-cell">Course</th>
-                  <th className="px-5 py-3 font-semibold uppercase tracking-wider">Status</th>
-                  <th className="px-5 py-3 font-semibold uppercase tracking-wider hidden md:table-cell">Attendance</th>
-                  <th className="px-5 py-3 font-semibold uppercase tracking-wider hidden lg:table-cell">Last active</th>
-                  <th className="px-5 py-3 font-semibold uppercase tracking-wider">Actions</th>
+                  <th className="px-5 pb-3 pt-2 font-medium uppercase tracking-wider whitespace-nowrap">Student</th>
+                  <th className="px-5 pb-3 pt-2 font-medium uppercase tracking-wider whitespace-nowrap hidden sm:table-cell">Student No.</th>
+                  <th className="px-5 pb-3 pt-2 font-medium uppercase tracking-wider whitespace-nowrap hidden lg:table-cell">Course</th>
+                  <th className="px-5 pb-3 pt-2 font-medium uppercase tracking-wider whitespace-nowrap">Status</th>
+                  <th className="px-5 pb-3 pt-2 font-medium uppercase tracking-wider whitespace-nowrap hidden md:table-cell">Attendance</th>
+                  <th className="px-5 pb-3 pt-2 font-medium uppercase tracking-wider whitespace-nowrap hidden lg:table-cell">Last active</th>
+                  <th className="px-5 pb-3 pt-2 font-medium uppercase tracking-wider text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {filtered.map((row) => (
                   <tr key={row.id} className="hover:bg-surface/50 transition-colors">
-                    <td className="px-5 py-3.5">
+                    <td className="px-5 py-3.5 align-middle">
                       <div className="flex items-center gap-3">
                         <AvatarOrInitials
                           name={row.user.name}
                           avatarUrl={row.user.avatarUrl}
                           size={32}
                         />
-                        <span className="font-medium text-primary">{row.user.name}</span>
+                        <span className="font-semibold text-gray-900">{row.user.name}</span>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 hidden sm:table-cell">
-                      <span className="font-mono text-xs text-gray-500">
+                    <td className="px-5 py-3.5 hidden sm:table-cell align-middle">
+                      <span className="font-mono text-xs text-gray-600">
                         {row.user.studentNumber ?? "-"}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 hidden lg:table-cell text-xs text-gray-500 max-w-40 truncate">
+                    <td className="px-5 py-3.5 hidden lg:table-cell text-xs text-gray-600 max-w-40 truncate align-middle">
                       {row.courseTitle}
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-5 py-3.5 align-middle">
                       <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${STATUS_CLS[row.status] ?? "bg-gray-100 text-gray-600"}`}>
                         {STATUS_LABEL[row.status] ?? row.status}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 hidden md:table-cell">
+                    <td className="px-5 py-3.5 hidden md:table-cell align-middle">
                       {row.attendancePct != null ? (
                         <div className="flex items-center gap-2">
                           <div className="flex-1 bg-gray-100 rounded-full h-1.5 max-w-16">
@@ -213,19 +213,19 @@ export default function TutorStudentsClient({ currentUserId, rows, courseOptions
                         <span className="text-xs text-gray-400">-</span>
                       )}
                     </td>
-                    <td className="px-5 py-3.5 hidden lg:table-cell text-xs text-gray-400">
+                    <td className="px-5 py-3.5 hidden lg:table-cell text-xs text-gray-500 align-middle">
                       {row.lastActiveDaysAgo != null
                         ? row.lastActiveDaysAgo === 0
                           ? "Today"
                           : `${row.lastActiveDaysAgo}d ago`
                         : "-"}
                     </td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-1.5">
+                    <td className="px-5 py-3.5 text-right align-middle">
+                      <div className="flex items-center justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => openMessage(row)}
-                          className="btn-ghost flex items-center gap-1 text-xs font-semibold text-primary hover:bg-primary/10 px-2 py-1.5 rounded-lg transition-colors"
+                          className="btn-action-ghost"
                           aria-label={`Message ${row.user.name}`}
                         >
                           <Mail className="w-3.5 h-3.5" />
@@ -233,10 +233,13 @@ export default function TutorStudentsClient({ currentUserId, rows, courseOptions
                         </button>
                         <Link
                           href={`/tutor/students/${row.user.id}`}
-                          className="btn-ghost flex items-center gap-1 text-xs text-gray-500 hover:bg-surface px-2 py-1.5 rounded-lg transition-colors no-underline"
+                          className="btn-action-primary"
                           aria-label={`View ${row.user.name} details`}
                         >
-                          <ChevronRight className="w-3.5 h-3.5" />
+                          <span>View</span>
+                          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                          </svg>
                         </Link>
                       </div>
                     </td>
