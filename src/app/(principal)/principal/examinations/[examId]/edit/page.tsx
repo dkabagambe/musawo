@@ -63,6 +63,9 @@ export default async function EditExamPage({ params }: Props) {
           console.error(`Failed to parse options for question ${q.id}:`, e);
           parsedOptions = [];
         }
+      } else {
+        // For non-MCQ questions, don't include options at all
+        parsedOptions = undefined;
       }
       
       return {
@@ -71,7 +74,7 @@ export default async function EditExamPage({ params }: Props) {
         question: q.text, // Map 'text' field to 'question' for the form
         points: q.points,
         options: parsedOptions,
-        correctAnswer: q.correctAnswer,
+        correctAnswer: q.correctAnswer || undefined, // Convert null to undefined
         createdAt: q.createdAt,
       };
     }),

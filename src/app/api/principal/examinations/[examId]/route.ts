@@ -9,8 +9,16 @@ const questionSchema = z.object({
   type: z.enum(["MCQ", "TRUE_FALSE", "SHORT_ANSWER"]),
   question: z.string().min(1),
   points: z.number().min(1),
-  options: z.array(z.any()).optional(), // Changed to z.any() to accept {id, text} objects
+  options: z.array(z.any()).optional(),
   correctAnswer: z.string().optional(),
+}).refine((data) => {
+  // MCQ questions must have options array
+  if (data.type === 'MCQ' && (!data.options || !Array.isArray(data.options) || data.options.length === 0)) {
+    return false;
+  }
+  return true;
+}, {
+  message: "MCQ questions must have at least one option",
 });
 
 const updateExamSchema = z.object({
@@ -130,8 +138,11 @@ export async function PATCH(
     return NextResponse.json(exam);
   } catch (error) {
     if (error instanceof z.ZodError) {
-      console.error("[EXAM UPDATE] Validation error:", error.errors);
-      return NextResponse.json({ error: error.errors }, { status: 400 });
+      console.error("[EXAM UPDATE] Validation error:", JSON.stringify(error.errors, null, 2));
+      return NextResponse.json({ 
+        error: error.errors,
+        message: "Validation failed: " + error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')
+      }, { status: 400 });
     }
     console.error("[EXAM UPDATE] Exception:", error);
     return NextResponse.json({ 

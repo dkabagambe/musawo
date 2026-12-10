@@ -31,8 +31,8 @@ export default function ExamBuilder({ mode, courses, exam, userId }: Props) {
         blockId: (formData.get("blockId") as string) || null,
         title: formData.get("title") as string,
         instructions: formData.get("instructions") as string,
-        timeLimitMin: parseInt(formData.get("timeLimitMin") as string) || null,
-        perQuestionSec: parseInt(formData.get("perQuestionSec") as string) || null,
+        timeLimitMin: formData.get("timeLimitMin") ? parseInt(formData.get("timeLimitMin") as string) : null,
+        perQuestionSec: formData.get("perQuestionSec") ? parseInt(formData.get("perQuestionSec") as string) : null,
         attemptLimit: parseInt(formData.get("attemptLimit") as string) || 2,
         passPercent: parseInt(formData.get("passPercent") as string) || 60,
         shuffleQuestions: formData.get("shuffleQuestions") === "true",
@@ -43,8 +43,10 @@ export default function ExamBuilder({ mode, courses, exam, userId }: Props) {
           type: q.type,
           question: q.question,
           points: q.points,
-          options: q.options,
-          correctAnswer: q.correctAnswer,
+          // Only include options for MCQ questions, and ensure it's an array
+          ...(q.type === 'MCQ' && q.options ? { options: Array.isArray(q.options) ? q.options : [] } : {}),
+          // Only include correctAnswer if it exists
+          ...(q.correctAnswer ? { correctAnswer: q.correctAnswer } : {}),
         })),
       };
 
@@ -68,6 +70,15 @@ export default function ExamBuilder({ mode, courses, exam, userId }: Props) {
       if (!response.ok) {
         const errorData = await response.json();
         console.error("[EXAM SAVE] Error response:", errorData);
+        
+        // Handle Zod validation errors
+        if (Array.isArray(errorData.error)) {
+          const errors = errorData.error.map((e: any) => 
+            `${e.path?.join('.') || 'Field'}: ${e.message}`
+          ).join('\n');
+          throw new Error(`Validation errors:\n${errors}`);
+        }
+        
         throw new Error(errorData.error || "Failed to save exam");
       }
 
