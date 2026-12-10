@@ -61,6 +61,30 @@ export async function POST(
       );
     }
 
+    // Check for existing enrolments
+    const existingEnrolments = await db.enrolment.findMany({
+      where: {
+        userId: { in: studentIds },
+        courseId,
+      },
+      select: {
+        userId: true,
+        user: { select: { name: true } },
+      },
+    });
+
+    if (existingEnrolments.length > 0) {
+      const alreadyEnrolled = existingEnrolments
+        .map((e) => e.user.name)
+        .join(", ");
+      return NextResponse.json(
+        {
+          error: `${existingEnrolments.length} student(s) already enrolled in this course: ${alreadyEnrolled}`,
+        },
+        { status: 400 },
+      );
+    }
+
     // Create enrolments
     const enrolments = await db.$transaction(
       studentIds.map((studentId) =>
