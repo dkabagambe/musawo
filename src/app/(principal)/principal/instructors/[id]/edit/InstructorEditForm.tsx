@@ -21,7 +21,7 @@ interface Course {
   id: string;
   title: string;
   courseCode: string;
-  mainTutorId: string | null;
+  tutorId: string | null;
 }
 
 interface Props {
@@ -303,8 +303,8 @@ export default function InstructorEditForm({
               {allCourses.map((course) => {
                 const isSelected = selectedCourses.includes(course.id);
                 const isAssignedToOther =
-                  course.mainTutorId &&
-                  course.mainTutorId !== instructor.id &&
+                  course.tutorId &&
+                  course.tutorId !== instructor.id &&
                   !isSelected;
 
                 return (

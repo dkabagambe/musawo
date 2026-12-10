@@ -87,15 +87,15 @@ export async function POST(
     // Handle course assignments
     // Remove all current course assignments
     await db.course.updateMany({
-      where: { mainTutorId: approval.staffUserId },
-      data: { mainTutorId: null },
+      where: { tutorId: approval.staffUserId },
+      data: { tutorId: null },
     });
 
     // Assign new courses
     if (changes.courseIds && Array.isArray(changes.courseIds)) {
       await db.course.updateMany({
         where: { id: { in: changes.courseIds } },
-        data: { mainTutorId: approval.staffUserId },
+        data: { tutorId: approval.staffUserId },
       });
     }
 

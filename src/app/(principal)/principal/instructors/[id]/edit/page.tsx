@@ -41,7 +41,7 @@ export default async function InstructorEditPage({ params }: Props) {
         id: true,
         title: true,
         courseCode: true,
-        mainTutorId: true,
+        tutorId: true,
       },
       orderBy: { title: "asc" },
     }),
