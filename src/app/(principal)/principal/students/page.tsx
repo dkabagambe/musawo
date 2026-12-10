@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
 import Link from "next/link";
+import PageHeader from "@/components/ui/PageHeader";
+import { formatDate, formatStudentNumber } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Students - Principal" };
@@ -51,18 +53,18 @@ export default async function PrincipalStudentsPage({ searchParams }: Props) {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-primary">Students</h1>
-          <p className="text-sm text-gray-500 mt-0.5">{total.toLocaleString()} total</p>
-        </div>
-        <Link
-          href="/principal/students/new"
-          className="btn-primary text-sm no-underline"
-        >
-          + New Student
-        </Link>
-      </div>
+      <PageHeader
+        title="Students"
+        count={total}
+        action={
+          <Link
+            href="/principal/students/new"
+            className="btn-primary text-sm no-underline"
+          >
+            + New Student
+          </Link>
+        }
+      />
 
       <form method="GET" className="flex gap-3">
         <input
@@ -97,16 +99,20 @@ export default async function PrincipalStudentsPage({ searchParams }: Props) {
                   <td className="py-3.5 pr-4 align-middle">
                     <Link
                       href={`/principal/students/${s.id}`}
-                      className="text-primary hover:underline no-underline font-mono text-xs font-medium"
+                      className="text-primary hover:underline no-underline font-mono text-xs font-semibold whitespace-nowrap"
                     >
-                      {s.studentNumber ?? "-"}
+                      {formatStudentNumber(s.studentNumber)}
                     </Link>
                   </td>
-                  <td className="py-3.5 pr-4 font-semibold text-gray-900 align-middle">{s.name}</td>
-                  <td className="py-3.5 pr-4 text-gray-600 align-middle">{s.email ?? "-"}</td>
+                  <td className="py-3.5 pr-4 font-semibold text-gray-900 align-middle whitespace-nowrap">{s.name}</td>
+                  <td className="py-3.5 pr-4 text-gray-600 align-middle">
+                    <span className="block max-w-[240px] truncate" title={s.email || undefined}>
+                      {s.email ?? "-"}
+                    </span>
+                  </td>
                   <td className="py-3.5 pr-4 align-middle">
                     <span
-                      className={`badge text-xs ${
+                      className={`badge text-xs whitespace-nowrap ${
                         s.status === "ACTIVE"
                           ? "badge-success"
                           : s.status === "SUSPENDED"
@@ -118,7 +124,9 @@ export default async function PrincipalStudentsPage({ searchParams }: Props) {
                     </span>
                   </td>
                   <td className="py-3.5 pr-4 text-gray-600 align-middle">
-                    {s.enrolments[0]?.course.title ?? "None"}
+                    <span className="block max-w-[280px] truncate" title={s.enrolments[0]?.course.title || undefined}>
+                      {s.enrolments[0]?.course.title ?? "None"}
+                    </span>
                   </td>
                   <td className="py-3.5 text-right align-middle">
                     <Link

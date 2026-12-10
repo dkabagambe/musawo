@@ -66,9 +66,22 @@ const config: Config = {
       },
       fontFamily: {
         sans:    ["var(--font-geist-sans)", "Inter", "system-ui", "sans-serif"],
-        heading: ["var(--font-geist-sans)", "Inter", "system-ui", "sans-serif"],
-        body:    ["var(--font-geist-sans)", "Inter", "system-ui", "sans-serif"],
+        heading: ['"Plus Jakarta Sans"', "var(--font-geist-sans)", "Inter", "system-ui", "sans-serif"],
+        body:    ["Inter", "var(--font-geist-sans)", "system-ui", "sans-serif"],
         mono:    ["JetBrains Mono", "Fira Code", "monospace"],
+      },
+      fontSize: {
+        h1: ["28px", { lineHeight: "1.2", fontWeight: "700" }],
+        h2: ["22px", { lineHeight: "1.3", fontWeight: "700" }],
+        h3: ["18px", { lineHeight: "1.4", fontWeight: "600" }],
+        "widget-title": ["16px", { lineHeight: "1.5", fontWeight: "700" }],
+        "table-header": ["12px", { lineHeight: "1.5", fontWeight: "700", letterSpacing: "0.04em" }],
+        body: ["15px", { lineHeight: "1.6", fontWeight: "400" }],
+        small: ["13px", { lineHeight: "1.5", fontWeight: "500" }],
+        button: ["14px", { lineHeight: "1.4", fontWeight: "600" }],
+      },
+      fontFeatureSettings: {
+        tnum: '"tnum"',
       },
       screens: {
         xs:  "375px",   // large phones
@@ -79,10 +92,16 @@ const config: Config = {
         "5xl": "3840px", // 4K / UHD displays
       },
       borderRadius: {
+        card: "10px",
+        control: "8px",
         widget: "8px",
         panel: "6px",
         "2xl": "1rem",
         "3xl": "1.5rem",
+      },
+      spacing: {
+        4.5: "18px",
+        18: "72px",
       },
       boxShadow: {
         card: "0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06)",

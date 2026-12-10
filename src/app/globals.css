@@ -13,12 +13,27 @@
     --color-surface-alt: #f1f7f5;
     --color-muted: #4b5563;
     --color-border: #e4eae8;
+    
+    /* Typography tokens */
+    --font-heading: "Plus Jakarta Sans", var(--font-geist-sans), Inter, system-ui, sans-serif;
+    --font-body: Inter, var(--font-geist-sans), system-ui, sans-serif;
+    
+    /* Design tokens - spacing on 8px scale */
+    --spacing-unit: 8px;
+    --radius-card: 10px;
+    --radius-control: 8px;
+    --radius-pill: 999px;
+    
+    /* Focus ring */
+    --focus-ring: 0 0 0 2px var(--color-primary);
+    --focus-offset: 2px;
+    
     /* ── Brand colors from MTC logo ── */
-    --portal-primary: #0b6b5d;        /* deep teal - logo circle fill */
-    --portal-primary-dark: #094f45;   /* darker teal for hover */
-    --portal-primary-light: #e8f4f1;  /* very light teal tint for icon bg */
-    --portal-accent: #e8971a;         /* amber - logo cross */
-    --portal-accent-light: #fef3e0;   /* light amber tint */
+    --portal-primary: #0b6b5d;
+    --portal-primary-dark: #094f45;
+    --portal-primary-light: #e8f4f1;
+    --portal-accent: #e8971a;
+    --portal-accent-light: #fef3e0;
 
     /* ── Page structure ── */
     --portal-sidebar: #0b6b5d;
@@ -109,9 +124,14 @@
 
   body {
     @apply text-body-text antialiased;
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    font-weight: 400;
     font-feature-settings:
       "rlig" 1,
       "calt" 1;
+    font-variant-numeric: tabular-nums;
   }
 
   h1,
@@ -120,8 +140,27 @@
   h4,
   h5,
   h6 {
-    @apply text-primary font-bold tracking-tight;
+    @apply text-primary;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: -0.01em;
     overflow-wrap: anywhere;
+  }
+
+  h1 {
+    font-size: 28px;
+    line-height: 1.2;
+  }
+
+  h2 {
+    font-size: 22px;
+    line-height: 1.3;
+  }
+
+  h3 {
+    font-size: 18px;
+    line-height: 1.4;
+    font-weight: 600;
   }
 
   p, li, td, th {
@@ -138,7 +177,9 @@
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-accent rounded;
+    outline: 2px solid var(--color-primary);
+    outline-offset: var(--focus-offset);
+    border-radius: var(--radius-control);
   }
 
   ::selection {
