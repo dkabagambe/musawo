@@ -1,32 +1,27 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 /**
  * ThemeSync
  *
- * Applies the user's DB-stored theme preference (light, dark, or system)
- * to next-themes and ensures it persists. This makes the database 
- * the source of truth.
+ * Syncs the user's database theme preference with next-themes.
+ * Each user has their own theme stored in the database.
+ * Default theme is "light".
  */
 export function ThemeSync({ initialTheme }: { initialTheme: string }) {
-  const { setTheme, theme, systemTheme } = useTheme();
+  const { setTheme } = useTheme();
+  const hasSetTheme = useRef(false);
 
   useEffect(() => {
-    const dbTheme = initialTheme || "system";
-    
-    // Force set the theme from database, overriding localStorage
-    if (theme !== dbTheme) {
-      console.log(`Setting theme from DB: ${dbTheme}, current: ${theme}`);
-      setTheme(dbTheme);
+    // Only set the theme once on mount
+    if (!hasSetTheme.current) {
+      const userTheme = initialTheme || "light";
+      setTheme(userTheme);
+      hasSetTheme.current = true;
     }
-    
-    // Store in localStorage to persist across navigations
-    if (typeof window !== "undefined") {
-      localStorage.setItem("mtc-theme", dbTheme);
-    }
-  }, [initialTheme, setTheme, theme, systemTheme]);
+  }, [initialTheme, setTheme]);
 
   return null;
 }

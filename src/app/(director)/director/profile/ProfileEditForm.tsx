@@ -63,11 +63,7 @@ export default function ProfileEditForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ themePreference: newTheme }),
       });
-      if (res.ok) {
-        // Theme is saved, localStorage will be updated by ThemeSync
-        setMsg("Theme saved successfully");
-        setTimeout(() => setMsg(""), 2000);
-      } else {
+      if (!res.ok) {
         setErr("Failed to save theme preference");
       }
     } catch {

@@ -256,7 +256,7 @@ model User {
   status               UserStatus @default(PENDING_VERIFICATION)
   avatarUrl            String?
   bio                  String?    @db.Text
-  themePreference      String?    @default("system") // "light" | "dark" | "system"
+  themePreference      String?    @default("light") // "light" | "dark" | "system"
   dataConsentAt        DateTime?
   // Institution Secretary flag: legacy field, kept for data integrity.
   // No longer used after role consolidation in remarks.md batch 1A.
