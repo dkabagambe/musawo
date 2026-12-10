@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -17,6 +17,11 @@ export default function ExamBuilder({ mode, courses, exam, userId }: Props) {
   const [questions, setQuestions] = useState(exam?.questions || []);
   const [showQuestionForm, setShowQuestionForm] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState<any>(null);
+  const [selectedCourseId, setSelectedCourseId] = useState(exam?.courseId || "");
+
+  // Get blocks for the currently selected course
+  const selectedCourse = courses.find((c) => c.id === selectedCourseId);
+  const availableBlocks = selectedCourse?.blocks || [];
 
   const handleSubmit = async (formData: FormData) => {
     setLoading(true);
@@ -128,7 +133,8 @@ export default function ExamBuilder({ mode, courses, exam, userId }: Props) {
                 <select
                   name="courseId"
                   required
-                  defaultValue={exam?.courseId || ""}
+                  value={selectedCourseId}
+                  onChange={(e) => setSelectedCourseId(e.target.value)}
                   className="input w-full"
                 >
                   <option value="">Select a course</option>
@@ -148,9 +154,10 @@ export default function ExamBuilder({ mode, courses, exam, userId }: Props) {
                   name="blockId"
                   defaultValue={exam?.blockId || ""}
                   className="input w-full"
+                  disabled={!selectedCourseId}
                 >
                   <option value="">No specific block</option>
-                  {courses.find((c) => c.id === exam?.courseId)?.blocks.map((b: any) => (
+                  {availableBlocks.map((b: any) => (
                     <option key={b.id} value={b.id}>
                       {b.title}
                     </option>
@@ -520,7 +527,12 @@ function QuestionForm({ question, onSave, onCancel }: any) {
                   <label className="block text-sm font-medium mb-1">
                     Correct Answer <span className="text-red-500">*</span>
                   </label>
-                  <select name="correctAnswer" required className="input w-full">
+                  <select 
+                    name="correctAnswer" 
+                    required 
+                    className="input w-full"
+                    defaultValue={question?.correctAnswer || ""}
+                  >
                     <option value="">Select correct answer</option>
                     {options.filter((o: string) => o.trim()).map((opt: string) => (
                       <option key={opt} value={opt}>
