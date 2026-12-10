@@ -32,7 +32,11 @@ export async function PUT(req: NextRequest) {
 
   try {
     // Convert key to local filesystem path
-    const uploadDir = join(process.cwd(), "public", "uploads");
+    // On serverless (Vercel), process.cwd() is read-only, so use /tmp
+    const isServerless = process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME;
+    const uploadDir = isServerless 
+      ? join("/tmp", "uploads")
+      : join(process.cwd(), "public", "uploads");
     const fileName = key.replace(/\//g, "__");
     const filePath = join(uploadDir, fileName);
 
