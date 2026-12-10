@@ -117,7 +117,7 @@ export async function GET(
     await db.auditLog.create({
       data: {
         actorId: session.user.id,
-        action: "EXPORT",
+        action: "BULK_EXPORT",
         entityType: "Exam",
         entityId: exam.id,
         metadata: { 
