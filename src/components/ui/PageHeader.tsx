@@ -10,8 +10,9 @@ interface PageHeaderProps {
 }
 
 /**
- * Shared page header component
- * H1 bold, muted subtitle, count badge beside title, primary action right aligned, 24px below
+ * Shared page header component (ST1)
+ * H1 bold (700), muted subtitle, count badge beside title, 
+ * primary action right aligned, 24px below
  */
 export default function PageHeader({
   title,
@@ -25,17 +26,17 @@ export default function PageHeader({
     <div className={`flex items-start justify-between gap-4 mb-6 ${className}`}>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-3 flex-wrap">
-          <h1 className="text-h1 font-bold text-primary m-0 whitespace-nowrap">
+          <h1 className="text-[28px] leading-tight font-bold text-primary m-0 whitespace-nowrap">
             {title}
           </h1>
           {(count !== undefined || countLabel) && (
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary/10 text-primary text-small font-semibold whitespace-nowrap">
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-primary/10 text-primary text-[13px] leading-normal font-medium whitespace-nowrap">
               {countLabel || `${count} total`}
             </span>
           )}
         </div>
         {subtitle && (
-          <p className="text-small text-muted mt-1 mb-0">
+          <p className="text-[13px] leading-normal font-medium text-muted mt-2 mb-0">
             {subtitle}
           </p>
         )}

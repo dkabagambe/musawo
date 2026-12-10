@@ -17,7 +17,7 @@ Rolling out the shared components created in ST1-ST5 (DataTable, PageHeader, But
 
 ## Migration Status
 
-### ✅ Completed (6 pages)
+### ✅ Completed (10 pages)
 1. `src/app/(principal)/principal/students/page.tsx` - DataTable + PageHeader (ST3)
 2. `src/app/(director)/director/students/page.tsx` - Imports updated (ST5)
 3. `src/app/(admin)/admin/students/page.tsx` - **NOW COMPLETE** with DataTable + PageHeader
@@ -26,11 +26,13 @@ Rolling out the shared components created in ST1-ST5 (DataTable, PageHeader, But
 6. `src/app/(director)/director/announcements/page.tsx` - **NOW** PageHeader + Container
 7. `src/app/(principal)/principal/courses/page.tsx` - **NOW** DataTable + PageHeader
 8. `src/app/(admin)/admin/courses/page.tsx` - **NOW** DataTable + PageHeader
+9. `src/app/(admin)/admin/intakes/page.tsx` - **NOW** DataTable + PageHeader + Card (nested structure)
+10. `src/app/(admin)/admin/invites/page.tsx` - **NOW** DataTable + Container + Card (dual tables)
 
 ### 🔄 In Progress (0 pages)
 None currently
 
-### ⏳ Remaining (45+ pages with raw tables)
+### ⏳ Remaining (42 pages with raw tables - down from 44)
 
 #### High Priority - Admin Pages (Operational Data)
 - `src/app/(admin)/admin/results/page.tsx`
@@ -123,6 +125,7 @@ return (
 ## Commits Made
 1. `def20e2` - Migrate courses and announcements pages (Principal/Director/Admin)
 2. `6392745` - Complete DataTable migration for admin students page
+3. `4883fdb` - Migrate admin intakes and invites pages to DataTable
 
 ## Next Steps
 1. Continue migrating admin pages (highest traffic, operational data)

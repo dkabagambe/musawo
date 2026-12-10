@@ -71,10 +71,12 @@ const config: Config = {
         mono:    ["JetBrains Mono", "Fira Code", "monospace"],
       },
       fontSize: {
+        // ST1 design tokens
         h1: ["28px", { lineHeight: "1.2", fontWeight: "700" }],
         h2: ["22px", { lineHeight: "1.3", fontWeight: "700" }],
         h3: ["18px", { lineHeight: "1.4", fontWeight: "600" }],
         "widget-title": ["16px", { lineHeight: "1.5", fontWeight: "700" }],
+        "card-title": ["16px", { lineHeight: "1.5", fontWeight: "700" }],
         "table-header": ["12px", { lineHeight: "1.5", fontWeight: "700", letterSpacing: "0.04em" }],
         body: ["15px", { lineHeight: "1.6", fontWeight: "400" }],
         small: ["13px", { lineHeight: "1.5", fontWeight: "500" }],

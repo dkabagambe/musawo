@@ -2296,7 +2296,7 @@ async function AdminFeeStatusesBody({ fullPageHref }: WidgetBodyProps) {
       {sorted.map((s) => (
         <ListRow key={s.status} href={href} icon={<CreditCard size={16} />}>
           {s._count._all}× {STATUS_LABEL[s.status] ?? s.status}
-          {" — "}UGX {(s._sum.paidAmountUgx ?? 0).toLocaleString()} / {(s._sum.totalAmountUgx ?? 0).toLocaleString()}
+          {" - "}UGX {(s._sum.paidAmountUgx ?? 0).toLocaleString()} / {(s._sum.totalAmountUgx ?? 0).toLocaleString()}
         </ListRow>
       ))}
       <ViewMoreLink href={href}>View all</ViewMoreLink>
@@ -2329,7 +2329,7 @@ async function AdminProofsWaitingBody({ fullPageHref }: WidgetBodyProps) {
             date={age === 0 ? "Today" : `${age}d ago`}
           >
             {p.initiator?.name ?? "Student"}
-            {p.amount ? ` — ${fmtUGX(p.amount)}` : ""}
+            {p.amount ? ` - ${fmtUGX(p.amount)}` : ""}
             {" "}
             <span className={p.status === "IN_REVIEW" ? "text-info" : "text-warning"}>
               ({p.status === "IN_REVIEW" ? "In review" : "Waiting"})
@@ -2362,7 +2362,7 @@ async function AdminOutstandingBalancesBody({ fullPageHref }: WidgetBodyProps) {
         const pct = enr.totalAmountUgx > 0 ? Math.round((enr.paidAmountUgx / enr.totalAmountUgx) * 100) : 0;
         return (
           <ListRow key={enr.id} href={href} icon={<AlertCircle size={16} />}>
-            {enr.user.name} — {fmtUGX(balance)} outstanding ({pct}% paid)
+            {enr.user.name} - {fmtUGX(balance)} outstanding ({pct}% paid)
           </ListRow>
         );
       })}

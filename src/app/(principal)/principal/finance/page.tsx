@@ -123,7 +123,7 @@ export default async function PrincipalFinancePage({ searchParams }: Props) {
         <FeeRequestForm />
       </div>
 
-      {/* Fee KPIs — from enrolment table (source of truth) */}
+      {/* Fee KPIs - from enrolment table (source of truth) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
         {[
           { label: "Total billed",  value: `UGX ${totalFees.toLocaleString()}`,      style: "text-primary" },

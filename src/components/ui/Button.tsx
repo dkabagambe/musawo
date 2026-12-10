@@ -22,9 +22,9 @@ const variantStyles: Record<ButtonVariant, string> = {
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  small: "h-8 min-h-[32px] px-3 text-xs min-w-[84px]",
-  medium: "h-10 min-h-[40px] px-4 text-button min-w-[84px]",
-  large: "h-12 min-h-[48px] px-6 text-base min-w-[100px]",
+  small: "h-8 min-h-[32px] px-3 text-[14px] font-semibold min-w-[84px]",
+  medium: "h-10 min-h-[40px] px-4 text-[14px] font-semibold min-w-[84px]",
+  large: "h-12 min-h-[48px] px-6 text-[14px] font-semibold min-w-[100px]",
 };
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -82,11 +82,15 @@ Button.displayName = "Button";
 export default Button;
 
 // Export button class generator for use with Link components
-export function getButtonClasses(
-  variant: ButtonVariant = "primary",
-  size: ButtonSize = "medium",
-  className: string = ""
-): string {
+export function getButtonClasses({
+  variant = "primary",
+  size = "medium",
+  className = "",
+}: {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  className?: string;
+} = {}): string {
   return `
     inline-flex items-center justify-center gap-2
     rounded-control font-semibold whitespace-nowrap
@@ -97,4 +101,3 @@ export function getButtonClasses(
     ${className}
   `.trim().replace(/\s+/g, " ");
 }
-

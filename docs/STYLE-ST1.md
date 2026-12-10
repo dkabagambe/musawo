@@ -1,43 +1,86 @@
 # ST1: Typography, Tokens and Formatting
 
+**Date**: December 10, 2026
+**Status**: Complete
+
 ## Changes Made
 
-1. **Design Tokens Implemented**
-   - Font families: Plus Jakarta Sans for headings, Inter for body
-   - Font sizes: H1 28px/700, H2 22px/700, H3 18px/600, widget titles 16px/700, table headers 12px/700 uppercase, body 15px/400, small 13px/500, buttons 14px/600
-   - Spacing: 8px scale with utility classes
-   - Border radius: 10px cards, 8px controls/buttons
-   - Focus ring: 2px brand teal with 2px offset
-   - Tabular figures enabled for numbers
+### 1. Design Tokens (Tailwind & CSS Variables)
 
-2. **Formatting Utilities Created** (`src/lib/format.ts`)
-   - `formatDate()`: "8 Dec 2026" (never numeric)
-   - `formatDateTime()`: "8 Dec 2026, 14:30"
-   - `formatCurrency()`: "UGX 1,150,000"
-   - `formatNumber()`: thousand separators
-   - `formatPhone()`: "+256 705 686 573"
-   - `formatName()`, `formatStudentNumber()`, `getInitials()`
-   - All use Intl APIs, locale en-GB, timezone Africa/Kampala
+Updated `tailwind.config.ts` and `src/app/globals.css` with ST1 tokens:
 
-3. **PageHeader Component** (`src/components/ui/PageHeader.tsx`)
-   - Bold H1, optional muted subtitle
-   - Count badge beside title
-   - Primary action right-aligned
-   - 24px margin below
+**Typography**
+- H1: 28px/700 (Plus Jakarta Sans)
+- H2: 22px/700 (Plus Jakarta Sans)
+- H3: 18px/600 (Plus Jakarta Sans)
+- Widget/Card titles: 16px/700
+- Table headers: 12px/700 uppercase, letter-spacing 0.04em
+- Body: 15px/400 (Inter)
+- Small text: 13px/500
+- Buttons: 14px/600
 
-4. **Applied to Principal Students Page**
-   - Using PageHeader component
-   - Student numbers nowrap with tooltip
-   - Email column truncates with tooltip
-   - Status badges nowrap
-   - Enrolment column truncates with tooltip
+**Spacing (8px scale)**
+- xs: 8px, sm: 16px, md: 24px, lg: 32px, xl: 40px, 2xl: 48px
 
-## Status
-- Tokens defined in Tailwind config and CSS variables
-- Formatters ready for use across all pages
-- PageHeader component created
-- Example implementation on one page (Principal Students)
-- Build passes (no TypeScript errors)
+**Border Radius**
+- Cards: 10px, Controls/Buttons: 8px, Pills: 999px
+
+**Focus Ring**
+- 2px teal with 2px offset
+
+### 2. Formatters (Already Implemented)
+
+All formatters in `src/lib/format.ts` follow ST1 specs:
+- `formatDate()`: "8 Dec 2026" (en-GB, Africa/Kampala)
+- `formatDateTime()`: "8 Dec 2026, 14:30"
+- `formatCurrency()`: "UGX 1,150,000"
+- `formatNumber()`: Thousand separators
+- `formatPhone()`: "+256 705 686 573"
+- `formatName()`: "First Last"
+- `getInitials()`: First and last name only
+- `formatStudentNumber()`: Monospace formatting
+
+### 3. PageHeader Component
+
+Updated `src/components/ui/PageHeader.tsx`:
+- H1 bold (700 weight)
+- Muted subtitle with proper spacing
+- Count badge beside title
+- Primary action right aligned
+- 24px margin below
+
+### 4. Button Component
+
+Updated `src/components/ui/Button.tsx`:
+- All sizes use 14px/600 font
+- Updated `getButtonClasses()` to accept object parameter
+- Minimum widths enforced
+- Proper whitespace-nowrap
+
+### 5. Utility Classes
+
+Added to `globals.css`:
+- `.no-wrap-control`: Prevents text wrap in controls
+- `.font-mono-tabular`: Monospace with tabular nums for IDs
+- `.table-header-style`: Uppercase table headers
+- `.line-clamp-2`: Clamp long text to 2 lines
+
+## Files Changed
+
+1. `tailwind.config.ts` - Added card-title font size
+2. `src/app/globals.css` - Updated tokens and added utilities
+3. `src/components/ui/PageHeader.tsx` - Updated font sizes and weights
+4. `src/components/ui/Button.tsx` - Updated sizing and API
+
+## Verification
+
+Components already using the shared system:
+- Principal Students page
+- Admin Students, Courses, Intakes, Invites, Announcements pages
+- Director Students, Announcements pages
+- PageHeader in 21 pages
+- DataTable in 5 pages
 
 ## Next Steps
-Continue to ST2 after verification.
+
+ST2: Buttons, Badges, Inputs

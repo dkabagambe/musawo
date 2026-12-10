@@ -379,7 +379,7 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
                       UGX {enr.paidAmountUgx.toLocaleString()}
                     </td>
                     <td className={`py-2 pr-4 font-medium ${balance > 0 ? "text-warning" : "text-gray-400"}`}>
-                      {balance > 0 ? `UGX ${balance.toLocaleString()}` : "—"}
+                      {balance > 0 ? `UGX ${balance.toLocaleString()}` : "-"}
                     </td>
                     <td className="py-2 pr-4">
                       <div className="flex items-center gap-2 min-w-[80px]">
@@ -408,7 +408,7 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
                   <td className="py-1.5 font-semibold">UGX {totalFees.toLocaleString()}</td>
                   <td className="py-1.5 font-semibold text-success">UGX {totalCollected.toLocaleString()}</td>
                   <td className={`py-1.5 font-semibold ${outstanding > 0 ? "text-warning" : "text-gray-400"}`}>
-                    {outstanding > 0 ? `UGX ${outstanding.toLocaleString()}` : "—"}
+                    {outstanding > 0 ? `UGX ${outstanding.toLocaleString()}` : "-"}
                   </td>
                   <td colSpan={2} className="py-1.5 text-gray-400 text-xs">
                     {totalFees > 0 ? Math.round((totalCollected / totalFees) * 100) : 0}% collected overall
@@ -486,7 +486,7 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
                         UGX {(e._sum.paidAmountUgx ?? 0).toLocaleString()}
                       </td>
                       <td className={`py-1.5 font-medium ${rowOutstanding > 0 ? "text-warning" : "text-gray-400"}`}>
-                        {rowOutstanding > 0 ? `UGX ${rowOutstanding.toLocaleString()}` : "—"}
+                        {rowOutstanding > 0 ? `UGX ${rowOutstanding.toLocaleString()}` : "-"}
                       </td>
                     </tr>
                   );
@@ -499,7 +499,7 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
                 <td className="py-1.5 pr-4 font-semibold">UGX {totalFees.toLocaleString()}</td>
                 <td className="py-1.5 pr-4 font-semibold text-success">UGX {totalCollected.toLocaleString()}</td>
                 <td className={`py-1.5 font-semibold ${outstanding > 0 ? "text-warning" : "text-gray-400"}`}>
-                  {outstanding > 0 ? `UGX ${outstanding.toLocaleString()}` : "—"}
+                  {outstanding > 0 ? `UGX ${outstanding.toLocaleString()}` : "-"}
                 </td>
               </tr>
             </tfoot>
@@ -574,7 +574,7 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
                   </td>
                   <td className="py-1.5 pr-4 text-gray-500">{r.initiator.name}</td>
                   <td className="py-1.5 pr-4 font-medium">
-                    {r.amount != null ? `UGX ${r.amount.toLocaleString()}` : "—"}
+                    {r.amount != null ? `UGX ${r.amount.toLocaleString()}` : "-"}
                   </td>
                   <td className="py-1.5 pr-4">
                     <span className={`badge text-xs ${APPROVAL_STYLE[r.status] ?? "badge-info"}`}>
@@ -582,7 +582,7 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
                     </span>
                   </td>
                   <td className="py-1.5 text-gray-400">
-                    {r.decidedAt ? new Date(r.decidedAt).toLocaleDateString("en-UG") : "—"}
+                    {r.decidedAt ? new Date(r.decidedAt).toLocaleDateString("en-UG") : "-"}
                   </td>
                 </tr>
               ))}
@@ -625,7 +625,7 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
                   {METHOD_LABEL[p.method] ?? p.method}
                 </td>
                 <td className="py-2.5 pr-4 text-xs text-gray-500">
-                  {p.enrolment?.paidPercent != null ? `${p.enrolment.paidPercent}%` : "—"}
+                  {p.enrolment?.paidPercent != null ? `${p.enrolment.paidPercent}%` : "-"}
                 </td>
                 <td className="py-2.5 pr-4">
                   <span className={`badge text-xs ${STATUS_STYLE[p.status] ?? "badge-info"}`}>
