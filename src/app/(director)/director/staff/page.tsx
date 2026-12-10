@@ -75,9 +75,9 @@ export default async function DirectorStaffPage() {
                     : "Never"}
                 </td>
                 <td className="py-2">
-                  {/* Suspension requires an approval request, not a direct button */}
-                  {s.role !== "DIRECTOR" && s.status === "ACTIVE" && (
-                    <SuspendRequestButton userId={s.id} userName={s.name} />
+                  {/* Suspend/Reinstate button for non-Director staff */}
+                  {s.role !== "DIRECTOR" && (
+                    <SuspendRequestButton userId={s.id} userName={s.name} currentStatus={s.status} />
                   )}
                 </td>
               </tr>
