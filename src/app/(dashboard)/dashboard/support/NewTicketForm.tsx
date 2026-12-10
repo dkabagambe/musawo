@@ -124,7 +124,7 @@ export default function NewTicketForm() {
 
       {/* Body */}
       <div>
-        <label htmlFor="ticket-body" className="label">Details *</label>
+        <label htmlFor="ticket-body" className="label">Details * (minimum 10 characters)</label>
         <textarea
           id="ticket-body"
           className="input min-h-[120px] resize-y"
@@ -132,8 +132,10 @@ export default function NewTicketForm() {
           value={body}
           onChange={(e) => setBody(e.target.value)}
           required
+          minLength={10}
           maxLength={3000}
         />
+        <p className="text-xs text-gray-500 mt-1">{body.length}/3000 characters {body.length < 10 && body.length > 0 && `(minimum 10 required)`}</p>
       </div>
 
       {/* Attachment */}

@@ -155,8 +155,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const parsed = CreateTicketSchema.safeParse(await req.json());
-  if (!parsed.success)
-    return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+  if (!parsed.success) {
+    const errors = parsed.error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ');
+    return NextResponse.json(
+      { error: `Invalid input: ${errors}` },
+      { status: 400 }
+    );
+  }
 
   const categories = (
     await getSetting(
