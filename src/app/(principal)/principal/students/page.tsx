@@ -53,60 +53,68 @@ export default async function PrincipalStudentsPage({ searchParams }: Props) {
   const totalPages = Math.ceil(total / take);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <PageHeader
-        title="Students"
-        count={total}
-        action={
-          <Link
-            href="/principal/students/new"
-            className={getButtonClasses({ variant: "primary", size: "medium", className: "no-underline" })}
-          >
-            + New Student
-          </Link>
-        }
-      />
-
-      <form method="GET" className="flex gap-3 items-end">
-        <input
-          name="q"
-          type="search"
-          defaultValue={q}
-          placeholder="Search name or student number..."
-          className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary max-w-xs"
+    <div className="w-full px-6 space-y-6">
+      <div className="max-w-7xl mx-auto">
+        <PageHeader
+          title="Students"
+          count={total}
+          action={
+            <Link
+              href="/principal/students/new"
+              className={getButtonClasses({ variant: "primary", size: "medium", className: "no-underline" })}
+            >
+              + New Student
+            </Link>
+          }
         />
-        <Button type="submit" variant="secondary" size="medium">Search</Button>
-        {q && (
-          <Link href="/principal/students" className={getButtonClasses({ variant: "ghost", size: "medium", className: "no-underline" })}>
-            Clear
-          </Link>
-        )}
-      </form>
 
-      <StudentsTable students={students} />
+        <form method="GET" className="flex gap-3 items-end">
+          <input
+            name="q"
+            type="search"
+            defaultValue={q}
+            placeholder="Search name or student number..."
+            className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary max-w-xs"
+          />
+          <Button type="submit" variant="secondary" size="medium">Search</Button>
+          {q && (
+            <Link href="/principal/students" className={getButtonClasses({ variant: "ghost", size: "medium", className: "no-underline" })}>
+              Clear
+            </Link>
+          )}
+        </form>
+      </div>
+
+      <div className="w-full overflow-x-auto">
+        <div className="max-w-7xl mx-auto">
+          <StudentsTable students={students} />
+        </div>
+      </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-4 bg-white rounded-card border border-border p-4">
-          <p className="text-xs text-gray-400">
-            Page {page} of {totalPages}
-          </p>
-          <div className="flex gap-2">
-            {page > 1 && (
-              <Link
-                href={`/principal/students?q=${q}&page=${page - 1}`}
-                className={getButtonClasses({ variant: "ghost", size: "small", className: "no-underline" })}
-              >
-                Previous
-              </Link>
-            )}
-            {page < totalPages && (
-              <Link
-                href={`/principal/students?q=${q}&page=${page + 1}`}
-                className={getButtonClasses({ variant: "primary", size: "small", className: "no-underline" })}
-              >
-                Next
-              </Link>
-            )}
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-between mt-4 bg-white rounded-card border border-border p-4">
+            <p className="text-xs text-gray-400">
+              Page {page} of {totalPages}
+            </p>
+            <div className="flex gap-2">
+              {page > 1 && (
+                <Link
+                  href={`/principal/students?q=${q}&page=${page - 1}`}
+                  className={getButtonClasses({ variant: "ghost", size: "small", className: "no-underline" })}
+                >
+                  Previous
+                </Link>
+              )}
+              {page < totalPages && (
+                <Link
+                  href={`/principal/students?q=${q}&page=${page + 1}`}
+                  className={getButtonClasses({ variant: "primary", size: "small", className: "no-underline" })}
+                >
+                  Next
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       )}

@@ -71,6 +71,7 @@ export default function StudentsTable({ students }: StudentsTableProps) {
       label: "Actions",
       type: "actions",
       align: "right",
+      width: "140px",
       render: (value) => (
         <Link
           href={`/principal/students/${value}`}

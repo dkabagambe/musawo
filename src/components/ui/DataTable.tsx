@@ -65,9 +65,10 @@ export default function DataTable<T = any>({
   return (
     <>
       {/* Desktop table (768px and up) */}
-      <div className={`hidden md:block bg-white rounded-card border border-border overflow-hidden ${responsive ? "" : "block"}`}>
+      <div className={`hidden md:block bg-white rounded-card border border-border ${responsive ? "" : "block"}`}>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full min-w-max">
+            <thead className={`bg-surface border-b border-border ${stickyHeader ? "sticky top-0 z-10" : ""}`}>
             <thead className={`bg-surface border-b border-border ${stickyHeader ? "sticky top-0 z-10" : ""}`}>
               <tr>
                 {columns.map((col) => {
