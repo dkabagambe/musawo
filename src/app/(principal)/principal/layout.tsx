@@ -86,7 +86,6 @@ export default async function PrincipalLayout({ children }: { children: React.Re
       where: {
         status: { in: ["SUBMITTED", "IN_REVIEW"] },
         type: { in: PRINCIPAL_TYPES },
-        decidedById: null, // Only count items not yet decided by Principal
       },
     }),
   ]);
