@@ -50,7 +50,7 @@ export async function POST(
     await db.supportReply.create({
       data: {
         ticketId,
-        userId: session.user.id,
+        authorId: session.user.id,
         body: `🔺 ESCALATED by ${session.user.name}\n${body.reason ? `Reason: ${body.reason}` : ""}`,
         isStaff: true,
         createdAt: new Date(),
@@ -58,20 +58,21 @@ export async function POST(
     });
 
     // Audit log
-    await auditLog({
-      action: "UPDATE",
-      actorId: session.user.id,
-      entityType: "support_ticket",
-      entityId: ticket.id,
-      details: {
-        action: "escalated",
-        ticketSubject: ticket.subject,
-        ticketUser: ticket.user.name,
-        reason: body.reason?.trim(),
-        priorityChanged: "HIGH",
-        escalatedBy: session.user.name,
+    await db.auditLog.create({
+      data: {
+        actorId: session.user.id,
+        action: "UPDATE",
+        entityType: "SupportTicket",
+        entityId: ticket.id,
+        metadata: {
+          operation: "escalate",
+          ticketSubject: ticket.subject,
+          ticketUser: ticket.user.name,
+          reason: body.reason?.trim(),
+          priorityChanged: "HIGH",
+          escalatedBy: session.user.name,
+        },
       },
-      ipAddress: req.headers.get("x-forwarded-for") ?? req.headers.get("x-real-ip") ?? "",
     });
 
     // TODO: Notify IT Admin immediately

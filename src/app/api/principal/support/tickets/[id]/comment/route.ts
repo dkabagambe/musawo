@@ -41,7 +41,7 @@ export async function POST(
     const reply = await db.supportReply.create({
       data: {
         ticketId,
-        userId: session.user.id,
+        authorId: session.user.id,
         body: body.comment.trim(),
         isStaff: true,
         createdAt: new Date(),
@@ -49,18 +49,20 @@ export async function POST(
     });
 
     // Audit log
-    await auditLog({
-      action: "SUPPORT_TICKET_REPLIED",
-      actorId: session.user.id,
-      entityType: "support_ticket",
-      entityId: ticket.id,
-      details: {
-        ticketSubject: ticket.subject,
-        ticketUser: ticket.user.name,
-        replyBy: session.user.name,
-        commentLength: body.comment.trim().length,
+    await db.auditLog.create({
+      data: {
+        actorId: session.user.id,
+        action: "CREATE",
+        entityType: "SupportReply",
+        entityId: reply.id,
+        metadata: {
+          ticketId: ticket.id,
+          ticketSubject: ticket.subject,
+          ticketUser: ticket.user.name,
+          replyBy: session.user.name,
+          commentLength: body.comment.trim().length,
+        },
       },
-      ipAddress: req.headers.get("x-forwarded-for") ?? req.headers.get("x-real-ip") ?? "",
     });
 
     // TODO: Notify ticket owner and assigned IT Admin
