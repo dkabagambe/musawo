@@ -7,23 +7,26 @@ import { useEffect } from "react";
  * ThemeSync
  *
  * Applies the user's DB-stored theme preference (light, dark, or system)
- * to next-themes on mount and keeps it synced. This makes the database 
- * the source of truth so the chosen theme follows the user across devices,
- * logout/login and server restarts.
- *
- * Place once inside the dashboard layout. Because Next.js keeps the layout
- * mounted across page navigations, this effect runs only on first load.
+ * to next-themes and ensures it persists. This makes the database 
+ * the source of truth.
  */
 export function ThemeSync({ initialTheme }: { initialTheme: string }) {
-  const { setTheme, theme } = useTheme();
+  const { setTheme, theme, systemTheme } = useTheme();
 
   useEffect(() => {
     const dbTheme = initialTheme || "system";
-    // Only update if the current theme differs from DB theme
+    
+    // Force set the theme from database, overriding localStorage
     if (theme !== dbTheme) {
+      console.log(`Setting theme from DB: ${dbTheme}, current: ${theme}`);
       setTheme(dbTheme);
     }
-  }, [initialTheme, setTheme, theme]);
+    
+    // Store in localStorage to persist across navigations
+    if (typeof window !== "undefined") {
+      localStorage.setItem("mtc-theme", dbTheme);
+    }
+  }, [initialTheme, setTheme, theme, systemTheme]);
 
   return null;
 }

@@ -64,11 +64,14 @@ export default function ProfileEditForm({
         body: JSON.stringify({ themePreference: newTheme }),
       });
       if (res.ok) {
-        // Reload the page to apply the new theme from the database
-        window.location.reload();
+        // Theme is saved, localStorage will be updated by ThemeSync
+        setMsg("Theme saved successfully");
+        setTimeout(() => setMsg(""), 2000);
+      } else {
+        setErr("Failed to save theme preference");
       }
     } catch {
-      /* non-fatal */
+      setErr("Network error");
     } finally {
       setThemeSaving(false);
     }
