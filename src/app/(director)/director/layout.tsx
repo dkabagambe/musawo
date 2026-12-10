@@ -7,7 +7,7 @@ import { can } from "@/lib/rbac";
 import {
   LayoutDashboard, ClipboardCheck, BarChart2, ShieldAlert, Users, GraduationCap,
   BookOpen, Library, ClipboardList, Award, Bell, User,
-  CreditCard, UserCog, ShieldCheck, GraduationCap as GradCapIcon, FileText,
+  CreditCard, UserCog, ShieldCheck, GraduationCap as GradCapIcon,
   Megaphone, MessageSquare,
 } from "lucide-react";
 
@@ -42,7 +42,6 @@ function buildNav(pendingApprovals: number): NavItem[] {
     { href: "/director/staff",         label: "Staff Accounts",         icon: <UserCog className="w-4 h-4" />,         group: "governance" },
     { href: "/director/roles",         label: "Roles & Permissions",    icon: <ShieldCheck className="w-4 h-4" />,     group: "governance" },
     { href: "/director/access-review", label: "Access Review",          icon: <ShieldAlert className="w-4 h-4" />,     group: "governance" },
-    { href: "/director/policies",      label: "Policies & Settings",    icon: <FileText className="w-4 h-4" />,        group: "governance" },
     // Communication
     { href: "/director/announcements", label: "Announcements",          icon: <Megaphone className="w-4 h-4" />,       group: "communication" },
     { href: "/director/messages",      label: "Messages",               icon: <MessageSquare className="w-4 h-4" />,   group: "communication" },
