@@ -69,7 +69,6 @@ export default function DataTable<T = any>({
         <div className="overflow-x-auto">
           <table className="w-full min-w-max">
             <thead className={`bg-surface border-b border-border ${stickyHeader ? "sticky top-0 z-10" : ""}`}>
-            <thead className={`bg-surface border-b border-border ${stickyHeader ? "sticky top-0 z-10" : ""}`}>
               <tr>
                 {columns.map((col) => {
                   const width = col.width || columnTypeWidths[col.type || "text"];
