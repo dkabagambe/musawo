@@ -73,11 +73,11 @@ export async function POST(
     // Audit log
     await db.auditLog.create({
       data: {
-        userId: session.user.id,
+        actorId: session.user.id,
         action: "FORUM_POST_DELETED",
-        resource: "FORUM_REPLIES",
-        resourceId: replyId,
-        details: {
+        entityType: "ForumReply",
+        entityId: replyId,
+        metadata: {
           replyId,
           threadId: reply.threadId,
           threadTitle: reply.thread.title,

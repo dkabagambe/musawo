@@ -50,11 +50,11 @@ export async function POST(
     // Audit log
     await db.auditLog.create({
       data: {
-        userId: session.user.id,
+        actorId: session.user.id,
         action: pinned ? "FORUM_THREAD_PINNED" : "FORUM_THREAD_UNPINNED",
-        resource: "FORUM_THREADS",
-        resourceId: threadId,
-        details: {
+        entityType: "ForumThread",
+        entityId: threadId,
+        metadata: {
           threadId,
           threadTitle: thread.title,
           courseId: thread.courseId,

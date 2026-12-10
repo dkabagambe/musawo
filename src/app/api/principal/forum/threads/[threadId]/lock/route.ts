@@ -50,11 +50,11 @@ export async function POST(
     // Audit log
     await db.auditLog.create({
       data: {
-        userId: session.user.id,
+        actorId: session.user.id,
         action: locked ? "FORUM_THREAD_LOCKED" : "FORUM_THREAD_UNLOCKED",
-        resource: "FORUM_THREADS",
-        resourceId: threadId,
-        details: {
+        entityType: "ForumThread",
+        entityId: threadId,
+        metadata: {
           threadId,
           threadTitle: thread.title,
           courseId: thread.courseId,
