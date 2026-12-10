@@ -336,12 +336,17 @@ export default function ExamBuilder({ mode, courses, exam, userId }: Props) {
                         <p className="text-sm font-medium mb-2">{q.question}</p>
                         {q.type === "MCQ" && q.options && (
                           <ul className="text-xs text-gray-500 space-y-1 ml-4">
-                            {q.options.map((opt: string, i: number) => (
-                              <li key={i} className={q.correctAnswer === opt ? "text-green-600 font-medium" : ""}>
-                                {String.fromCharCode(65 + i)}. {opt}
-                                {q.correctAnswer === opt && " ✓"}
-                              </li>
-                            ))}
+                            {q.options.map((opt: any, i: number) => {
+                              const optText = typeof opt === 'string' ? opt : opt.text;
+                              const optId = typeof opt === 'string' ? opt : opt.id;
+                              const isCorrect = q.correctAnswer === optId || q.correctAnswer === optText;
+                              return (
+                                <li key={i} className={isCorrect ? "text-green-600 font-medium" : ""}>
+                                  {String.fromCharCode(65 + i)}. {optText}
+                                  {isCorrect && " ✓"}
+                                </li>
+                              );
+                            })}
                           </ul>
                         )}
                         {q.type === "TRUE_FALSE" && (
@@ -421,7 +426,26 @@ export default function ExamBuilder({ mode, courses, exam, userId }: Props) {
 
 function QuestionForm({ question, onSave, onCancel }: any) {
   const [type, setType] = useState(question?.type || "MCQ");
-  const [options, setOptions] = useState(question?.options || ["", "", "", ""]);
+  
+  // Normalize options - convert {id, text} format to plain strings for editing
+  const normalizeOptions = (opts: any) => {
+    if (!opts) return ["", "", "", ""];
+    if (Array.isArray(opts)) {
+      return opts.map((o: any) => typeof o === 'string' ? o : o.text);
+    }
+    return ["", "", "", ""];
+  };
+  
+  // Get the correct answer text for display
+  const getCorrectAnswerText = () => {
+    if (!question?.correctAnswer || !question?.options) return "";
+    if (typeof question.options[0] === 'string') return question.correctAnswer;
+    // Find the option with matching id
+    const correctOpt = question.options.find((o: any) => o.id === question.correctAnswer);
+    return correctOpt?.text || "";
+  };
+  
+  const [options, setOptions] = useState(normalizeOptions(question?.options));
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -434,8 +458,20 @@ function QuestionForm({ question, onSave, onCancel }: any) {
     };
 
     if (type === "MCQ") {
-      data.options = options.filter((o: string) => o.trim());
-      data.correctAnswer = formData.get("correctAnswer") as string;
+      // Convert options to {id, text} format for storage
+      const formattedOptions = options
+        .filter((o: string) => o.trim())
+        .map((text: string) => ({
+          id: `opt-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+          text: text.trim()
+        }));
+      
+      data.options = formattedOptions;
+      
+      // Find the ID of the selected correct answer text
+      const selectedText = formData.get("correctAnswer") as string;
+      const correctOption = formattedOptions.find(opt => opt.text === selectedText);
+      data.correctAnswer = correctOption?.id || selectedText;
     } else if (type === "TRUE_FALSE") {
       data.correctAnswer = formData.get("correctAnswer") as string;
     } else if (type === "SHORT_ANSWER") {
@@ -531,7 +567,7 @@ function QuestionForm({ question, onSave, onCancel }: any) {
                     name="correctAnswer" 
                     required 
                     className="input w-full"
-                    defaultValue={question?.correctAnswer || ""}
+                    defaultValue={getCorrectAnswerText()}
                   >
                     <option value="">Select correct answer</option>
                     {options.filter((o: string) => o.trim()).map((opt: string) => (
