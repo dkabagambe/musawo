@@ -244,24 +244,24 @@ export default function ExaminationsView({
                   <div className="flex items-start justify-between gap-4 flex-wrap">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
-                        <h2 className="font-semibold text-sm">{attempt.user.name}</h2>
+                        <h2 className="font-semibold text-sm">{attempt.user?.name ?? "Unknown Student"}</h2>
                         <span className="badge badge-danger text-xs">IN PROGRESS</span>
                       </div>
-                      <p className="text-sm text-gray-500">{attempt.exam.title}</p>
-                      <p className="text-xs text-gray-400">{attempt.exam.course.title}</p>
+                      <p className="text-sm text-gray-500">{attempt.exam?.title ?? "Exam"}</p>
+                      <p className="text-xs text-gray-400">{attempt.exam?.course?.title ?? "-"}</p>
 
                       <div className="flex gap-4 mt-3 text-xs">
                         <div>
                           <span className="text-gray-500">Student No:</span>{" "}
-                          <span className="font-mono">{attempt.user.studentNumber || "-"}</span>
+                          <span className="font-mono">{attempt.user?.studentNumber ?? "-"}</span>
                         </div>
                         <div>
                           <span className="text-gray-500">Started:</span>{" "}
                           <span>
-                            {new Date(attempt.startedAt).toLocaleTimeString("en-UG", {
+                            {attempt.startedAt ? new Date(attempt.startedAt).toLocaleTimeString("en-UG", {
                               hour: "2-digit",
                               minute: "2-digit",
-                            })}
+                            }) : "-"}
                           </span>
                         </div>
                         {attempt.timeLimitEndsAt && (
@@ -281,12 +281,12 @@ export default function ExaminationsView({
                         <div>
                           <span className="text-gray-500">Progress:</span>{" "}
                           <span className="font-medium">
-                            Q{attempt.currentQuestionIndex + 1}
+                            Q{(attempt.currentQuestionIndex ?? 0) + 1}
                           </span>
                         </div>
-                        {attempt.tabSwitches > 0 && (
+                        {(attempt.tabSwitches ?? 0) > 0 && (
                           <div className="text-warning font-medium">
-                            ⚠️ {attempt.tabSwitches} tab switch{attempt.tabSwitches !== 1 ? "es" : ""}
+                            ⚠️ {attempt.tabSwitches ?? 0} tab switch{(attempt.tabSwitches ?? 0) !== 1 ? "es" : ""}
                           </div>
                         )}
                       </div>
