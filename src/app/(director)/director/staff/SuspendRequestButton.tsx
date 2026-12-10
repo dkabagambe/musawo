@@ -9,12 +9,11 @@ interface Props {
 
 export default function SuspendRequestButton({ userId, userName }: Props) {
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleRequest() {
+  async function handleSuspend() {
     const reason = prompt(
-      `Enter the reason for suspending ${userName}'s account:\n\n(This will create an approval request that requires Director approval)`
+      `Enter the reason for suspending ${userName}'s account:`
     );
     
     if (!reason || reason.trim().length < 10) {
@@ -24,17 +23,19 @@ export default function SuspendRequestButton({ userId, userName }: Props) {
       return;
     }
 
+    if (!confirm(`Are you sure you want to suspend ${userName}?\n\nReason: ${reason}\n\nThis action will immediately suspend their account.`)) {
+      return;
+    }
+
     setLoading(true);
     setError(null);
-    setResult(null);
 
     try {
-      const res = await fetch("/api/approvals", {
+      const res = await fetch("/api/director/staff/suspend", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          type: "STAFF_ACCOUNT_SUSPEND",
-          staffUserId: userId,
+          userId: userId,
           reason: reason.trim(),
         }),
       });
@@ -42,14 +43,12 @@ export default function SuspendRequestButton({ userId, userName }: Props) {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Failed to create suspension request");
+        setError(data.error || "Failed to suspend account");
         return;
       }
 
-      setResult("Suspension request submitted successfully");
-      setTimeout(() => {
-        window.location.href = "/director/approvals";
-      }, 1500);
+      alert(`${userName}'s account has been suspended successfully`);
+      window.location.reload();
     } catch (err) {
       setError("Network error. Please try again.");
     } finally {
@@ -60,13 +59,12 @@ export default function SuspendRequestButton({ userId, userName }: Props) {
   return (
     <div>
       <button
-        onClick={handleRequest}
+        onClick={handleSuspend}
         disabled={loading}
         className="text-xs text-danger hover:underline disabled:opacity-50"
       >
-        {loading ? "Submitting..." : "Request suspend"}
+        {loading ? "Suspending..." : "Suspend"}
       </button>
-      {result && <p className="text-xs text-success mt-1">{result}</p>}
       {error && <p className="text-xs text-danger mt-1">{error}</p>}
     </div>
   );
