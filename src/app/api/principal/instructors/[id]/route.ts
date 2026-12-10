@@ -132,6 +132,16 @@ export async function PATCH(
     }
 
     // Create approval request
+    // Store proposed changes in evidence field as JSON since metadata/before/after don't exist in schema
+    const proposedChanges = {
+      instructorName: instructor.name,
+      changes,
+      coursesAdded,
+      coursesRemoved,
+      before,
+      after,
+    };
+
     const approvalRequest = await db.approvalRequest.create({
       data: {
         type: "STAFF_ACCOUNT_ROLE_CHANGE",
@@ -139,15 +149,7 @@ export async function PATCH(
         initiatorId: session.user.id,
         staffUserId: instructor.id,
         reason,
-        metadata: {
-          instructorName: instructor.name,
-          changes,
-          coursesAdded,
-          coursesRemoved,
-          proposedData: after,
-        },
-        before,
-        after,
+        evidence: JSON.stringify(proposedChanges), // Store structured data here
       },
     });
 

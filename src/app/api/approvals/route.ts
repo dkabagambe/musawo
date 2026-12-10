@@ -79,9 +79,9 @@ export async function POST(req: NextRequest) {
     MARKS_CHANGE:              "marks.change.request",
     BULK_EXPORT:               "students.export",
     ADMISSION:                 "applications.process",
-    ACADEMIC_PROGRAMME_CHANGE: "courses.publish",
+    ACADEMIC_PROGRAMME_CHANGE: "courses.edit",        // Principal initiates; Director approves with courses.publish
     COURSE_CHANGE:             "courses.edit",
-    RESULTS_PUBLICATION:       "exams.release",
+    RESULTS_PUBLICATION:       "grades.edit",         // Principal initiates; Director approves with exams.release
     CERTIFICATE_ISSUANCE:      "certificates.issue",
     PAYMENT_PROOF:             "payments.collect",
     EQUIPMENT_REQUEST:         "equipment.manage",

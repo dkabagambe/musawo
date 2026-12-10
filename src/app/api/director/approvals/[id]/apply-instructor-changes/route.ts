@@ -26,8 +26,7 @@ export async function POST(
         type: true,
         status: true,
         staffUserId: true,
-        after: true,
-        metadata: true,
+        evidence: true, // Contains JSON with before/after/changes
       },
     });
 
@@ -59,11 +58,28 @@ export async function POST(
       );
     }
 
-    // Extract the proposed changes from the 'after' field
-    const changes = approval.after as any;
+    // Extract the proposed changes from the 'evidence' field (JSON string)
+    if (!approval.evidence) {
+      return NextResponse.json(
+        { error: "No change data found in approval request" },
+        { status: 400 }
+      );
+    }
+
+    let proposedChanges: any;
+    try {
+      proposedChanges = JSON.parse(approval.evidence);
+    } catch (e) {
+      return NextResponse.json(
+        { error: "Invalid change data format" },
+        { status: 400 }
+      );
+    }
+
+    const changes = proposedChanges.after;
     if (!changes) {
       return NextResponse.json(
-        { error: "No change data found" },
+        { error: "No 'after' state found in change data" },
         { status: 400 }
       );
     }
@@ -115,7 +131,9 @@ export async function POST(
         metadata: {
           action: "apply_instructor_changes",
           approvalRequestId: approval.id,
-          changesApplied: approval.metadata,
+          changesApplied: proposedChanges.changes,
+          coursesAdded: proposedChanges.coursesAdded?.length || 0,
+          coursesRemoved: proposedChanges.coursesRemoved?.length || 0,
         },
       },
     });
