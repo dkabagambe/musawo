@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
     const [courses, intakes, existingEmails, existingPhones] = await Promise.all([
       db.course.findMany({
         where: { status: "PUBLISHED" },
-        select: { id: true, courseCode: true },
+        select: { id: true, courseCode: true, fullFeeUgx: true },
       }),
       db.intake.findMany({
         where: { status: "ACTIVE" },
@@ -94,6 +94,7 @@ export async function POST(req: NextRequest) {
     ]);
 
     const courseMap = new Map(courses.map((c) => [c.courseCode, c.id]));
+    const courseFeeMap = new Map(courses.map((c) => [c.id, c.fullFeeUgx || 0]));
     const intakeMap = new Map(intakes.map((i) => [i.label, i.id]));
     const emailSet = new Set(existingEmails.map((u) => u.email?.toLowerCase()));
     const phoneSet = new Set(existingPhones.map((u) => u.phone));
@@ -213,12 +214,14 @@ export async function POST(req: NextRequest) {
           });
 
           // Create enrolment
+          const totalAmountUgx = courseFeeMap.get(courseId) || 0;
           await db.enrolment.create({
             data: {
               userId: student.id,
               courseId,
               intakeId,
               status: "PENDING",
+              totalAmountUgx,
               enrolmentDate: new Date(),
             },
           });

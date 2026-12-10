@@ -38,6 +38,18 @@ export async function POST(
       return NextResponse.json({ error: "Intake not found" }, { status: 404 });
     }
 
+    // Get course details to fetch the fee
+    const course = await db.course.findUnique({
+      where: { id: courseId },
+      select: { fullFeeUgx: true },
+    });
+
+    if (!course) {
+      return NextResponse.json({ error: "Course not found" }, { status: 404 });
+    }
+
+    const totalAmountUgx = course.fullFeeUgx || 0;
+
     // Check if there are enough seats
     const availableSeats = intake.seats - intake._count.enrolments;
     if (studentIds.length > availableSeats) {
@@ -58,6 +70,7 @@ export async function POST(
             courseId,
             intakeId: params.intakeId,
             status: "PENDING_PAYMENT",
+            totalAmountUgx,
           },
         }),
       ),
