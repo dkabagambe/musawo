@@ -71,7 +71,17 @@ export async function GET(
       lines.push("");
 
       if (q.type === "MCQ" && q.options) {
-        const options = JSON.parse(q.options as string);
+        let options: string[] = [];
+        try {
+          // Handle both string and already-parsed options
+          options = typeof q.options === 'string' 
+            ? JSON.parse(q.options) 
+            : (Array.isArray(q.options) ? q.options : []);
+        } catch (e) {
+          console.error('Failed to parse options:', e);
+          options = [];
+        }
+        
         options.forEach((opt: string, i: number) => {
           const letter = String.fromCharCode(65 + i);
           lines.push(`${letter}. ${opt}`);
@@ -106,11 +116,15 @@ export async function GET(
     // Audit log
     await db.auditLog.create({
       data: {
-        userId: session.user.id,
+        actorId: session.user.id,
         action: "EXPORT",
-        entity: "Exam",
+        entityType: "Exam",
         entityId: exam.id,
-        details: `Downloaded exam questions: ${exam.title} (${exam.course.title}) - ${exam.questions.length} questions`,
+        metadata: { 
+          title: exam.title, 
+          courseTitle: exam.course.title,
+          questionCount: exam.questions.length 
+        },
       },
     });
 

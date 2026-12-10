@@ -78,11 +78,15 @@ export async function GET(
     // Audit log
     await db.auditLog.create({
       data: {
-        userId: session.user.id,
+        actorId: session.user.id,
         action: "EXPORT",
-        entity: "Exam",
+        entityType: "Exam",
         entityId: exam.id,
-        details: `Downloaded exam results: ${exam.title} (${exam.course.title}) - ${exam.attempts.length} attempts`,
+        metadata: { 
+          title: exam.title, 
+          courseTitle: exam.course.title,
+          attemptCount: exam.attempts.length 
+        },
       },
     });
 
