@@ -104,7 +104,7 @@ export async function POST(
     await db.auditLog.create({
       data: {
         actorId: session.user.id,
-        action: "students.allocate",
+        action: "ENROLMENT_CREATED",
         entityType: "Enrolment",
         entityId: params.intakeId,
         metadata: {
