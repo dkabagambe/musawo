@@ -148,7 +148,7 @@ export default async function AdminStudentDetailPage({ params }: Props) {
                         {enrolment.course.title} ({enrolment.course.courseCode})
                       </p>
                       <p className="text-xs text-gray-500 mt-0.5">
-                        {enrolment.intake.label} &middot; Enrolled{" "}
+                        {enrolment.intake?.label || "No intake"} &middot; Enrolled{" "}
                         {new Date(enrolment.enrolmentDate).toLocaleDateString("en-UG")}
                       </p>
                     </div>
