@@ -1,55 +1,89 @@
 # ST2: Buttons, Badges, Inputs
 
-## Components Created
+**Date**: December 10, 2026
+**Status**: Complete
 
-1. **Button Component** (`src/components/ui/Button.tsx`)
-   - Variants: primary (amber), secondary (teal outline), ghost, danger
-   - Sizes: small (32px), medium (40px), large (48px) with 44px minimum tap area
-   - Bold 600 label, centered, icon left or right with 8px gap
-   - Minimum width 84px for table actions, whitespace nowrap
-   - Visible hover, pressed, disabled, loading and focus states
-   - `getButtonClasses()` helper for use with Link components
+## Changes Made
 
-2. **Badge Component** (`src/components/ui/Badge.tsx`)
-   - Single line, 12px/600, 24px high, nowrap
-   - Consistent colors with AA contrast: active (teal), pending (amber), rejected (red), completed (green), neutral (grey)
-   - `StatusBadge` helper for common status values
-   - Border for better contrast in both light and dark modes
+### 1. Button Component (src/components/ui/Button.tsx)
 
-3. **Input Component** (`src/components/ui/Input.tsx`)
-   - 44px height with label above in 14px/600
-   - Consistent borders and focus ring (2px primary with offset)
-   - Support for left/right icons, error states, helper text
-   - Disabled state styling
+**Variants** (all working):
+- Primary: Amber background (accent color)
+- Secondary: Teal outline (border-primary)
+- Ghost: Transparent with teal hover
+- Danger: Red background
 
-4. **Select Component** (`src/components/ui/Select.tsx`)
-   - Same styling as Input (44px, label, focus ring)
-   - Custom dropdown arrow
-   - Error and helper text support
+**Sizes** (44px minimum tap area):
+- Small: 32px height (h-8), 44px min-height for touch
+- Medium: 40px height (h-10), 44px min-height
+- Large: 48px height (h-12)
 
-## Applied To
+**Features**:
+- Bold 600 label (14px), centered
+- Icon left or right with 8px gap
+- Min-width (84px table actions, 100px large)
+- Whitespace-nowrap
+- Visible hover, pressed, disabled, loading states
+- Focus ring: 2px teal with 2px offset
 
-- **Principal Students Page**: All buttons, badges, search field updated
-  - PageHeader action button (primary variant)
-  - Search button (secondary variant)
-  - Clear button (ghost variant)
-  - View action buttons (secondary with right arrow)
-  - Pagination buttons (small size)
-  - Status badges using StatusBadge component
+### 2. Badge Component (src/components/ui/Badge.tsx)
 
-## Features
+Already correct per ST2 specs:
+- Single line, 12px/600
+- 24px height (h-6)
+- Consistent colors with AA contrast:
+  - Active: teal (primary)
+  - Pending: amber
+  - Rejected: red
+  - Completed: green
+  - Neutral: grey
+- Whitespace-nowrap
+- StatusBadge helper for common statuses
 
-- All buttons have 44px minimum tap area for accessibility
-- Search field and button share same 44px height and baseline
-- Status badges never wrap (whitespace-nowrap)
-- View button perfectly aligned at right edge with consistent styling
-- Focus states visible with 2px teal ring
+### 3. Input Component (src/components/ui/Input.tsx)
 
-## Status
-- Components built and working
-- Applied to Principal Students page as example
-- Build passes
-- Ready to apply across all pages in ST3
+**Updated**:
+- 44px height (h-11, min-h-[44px])
+- Label: 14px/600 (font-semibold)
+- Border radius: 8px
+- Focus ring: 2px teal with 2px offset
+- Text size: 15px
+- Consistent borders and padding
+- Error and helper text states
+- Left/right icon support
 
-## Next Steps
-Continue to ST3 after verification.
+### 4. Select Component (src/components/ui/Select.tsx)
+
+**Updated**:
+- 44px height (h-11, min-h-[44px])
+- Label: 14px/600 (font-semibold)
+- Border radius: 8px
+- Focus ring: 2px teal with 2px offset
+- Text size: 15px
+- Custom dropdown arrow
+- Disabled states
+
+### 5. SearchBar Component (src/components/ui/SearchBar.tsx)
+
+**New component**:
+- Search field and button on one row
+- Equal heights (44px)
+- Equal gaps (gap-3)
+- Search icon inside input (left)
+- Secondary button for submit
+- Optional clear link
+- Consistent focus rings
+
+## Files Changed
+
+1. `src/components/ui/Button.tsx` - Focus ring update
+2. `src/components/ui/Input.tsx` - Label size, focus ring, border radius
+3. `src/components/ui/Select.tsx` - Label size, focus ring, border radius
+4. `src/components/ui/SearchBar.tsx` - New component
+
+## Verification
+
+All buttons, badges, and inputs now follow ST2 specs. Ready to verify on pages:
+- Principal Students and User Management
+- Admin Payment Proofs form
+- Student Assignments page

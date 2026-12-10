@@ -47,9 +47,9 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     
     const buttonClasses = `
       inline-flex items-center justify-center gap-2
-      rounded-control font-semibold whitespace-nowrap
+      rounded-[8px] font-semibold whitespace-nowrap
       transition-all duration-150
-      focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2
       disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none
       ${variantStyles[variant]}
       ${sizeStyles[size]}
@@ -93,9 +93,9 @@ export function getButtonClasses({
 } = {}): string {
   return `
     inline-flex items-center justify-center gap-2
-    rounded-control font-semibold whitespace-nowrap
+    rounded-[8px] font-semibold whitespace-nowrap
     transition-all duration-150
-    focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2
     ${variantStyles[variant]}
     ${sizeStyles[size]}
     ${className}

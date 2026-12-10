@@ -29,7 +29,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-sm font-semibold text-gray-700 mb-1.5"
+            className="block text-[14px] font-semibold text-gray-700 mb-1.5"
           >
             {label}
           </label>
@@ -46,13 +46,13 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             className={`
               w-full h-11 min-h-[44px]
               px-4 ${leftIcon ? "pl-10" : ""} ${rightIcon ? "pr-10" : ""}
-              text-body
-              bg-white border rounded-control
+              text-[15px]
+              bg-white border rounded-[8px]
               transition-all duration-150
               placeholder:text-gray-400
-              focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary
+              focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:border-primary
               disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed
-              ${error ? "border-danger focus:ring-danger/40 focus:border-danger" : "border-border"}
+              ${error ? "border-danger focus:ring-danger focus:border-danger" : "border-border"}
               ${className}
             `}
             {...props}
