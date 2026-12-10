@@ -1346,6 +1346,43 @@
            focus-visible:outline-primary active:scale-[0.98];
   }
 
+  /* ── Action Buttons (for tables, cards, inline actions) ─────────── */
+  .btn-action {
+    @apply inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold 
+           rounded-lg border transition-all duration-150 no-underline
+           focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.97];
+  }
+
+  .btn-action-primary {
+    @apply btn-action border-primary/20 bg-primary/5 text-primary 
+           hover:bg-primary hover:text-white hover:border-primary hover:shadow-md
+           focus-visible:outline-primary;
+  }
+
+  .btn-action-accent {
+    @apply btn-action border-accent/20 bg-accent/5 text-accent 
+           hover:bg-accent hover:text-white hover:border-accent hover:shadow-md
+           focus-visible:outline-accent;
+  }
+
+  .btn-action-success {
+    @apply btn-action border-success/20 bg-success/5 text-green-700 
+           hover:bg-success hover:text-white hover:border-success hover:shadow-md
+           focus-visible:outline-success;
+  }
+
+  .btn-action-danger {
+    @apply btn-action border-danger/20 bg-danger/5 text-red-700 
+           hover:bg-danger hover:text-white hover:border-danger hover:shadow-md
+           focus-visible:outline-danger;
+  }
+
+  .btn-action-ghost {
+    @apply btn-action border-border bg-white text-gray-600 
+           hover:bg-gray-50 hover:text-primary hover:border-primary/30
+           focus-visible:outline-primary;
+  }
+
   /* ── Cards ─────────────────────────────────────────────────────── */
   .card {
     @apply bg-white rounded-2xl shadow-card border border-border p-6;

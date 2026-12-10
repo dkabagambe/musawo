@@ -105,28 +105,39 @@ export default async function PrincipalAdmissionsPage({ searchParams }: Props) {
       ) : (
         <div className="space-y-3">
           {applications.map((app) => (
-            <div key={app.id} className="card">
+            <div key={app.id} className="card hover:border-primary/30 transition-all duration-200">
               <div className="flex items-start gap-4 justify-between">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <h2 className="font-semibold text-base">{app.fullName}</h2>
+                    <h2 className="font-semibold text-base text-gray-900">{app.fullName}</h2>
                     <span className={`badge text-xs ${STATUS_BADGE[app.status] ?? "badge-info"}`}>
                       {app.status.replace(/_/g, " ")}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-500">{app.email} &middot; {app.phone}</p>
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-sm text-gray-600">{app.email} &middot; {app.phone}</p>
+                  <p className="text-xs text-gray-500 mt-1">
                     {app.course?.title ?? "No course"}{" "}
                     {app.intake?.label ? `(${app.intake.label})` : ""}
                     {" "}&middot; Applied {new Date(app.createdAt).toLocaleDateString("en-UG")}
                   </p>
                   {app.rejectionReason && (
-                    <p className="text-xs text-danger mt-1 italic">Rejected: {app.rejectionReason}</p>
+                    <p className="text-xs text-danger mt-2 italic">Rejected: {app.rejectionReason}</p>
                   )}
                 </div>
-                {app.status === "ACCEPTED" && (
-                  <span className="text-xs text-green-600 font-medium">Account created</span>
-                )}
+                <div className="flex flex-col items-end gap-2">
+                  {app.status === "ACCEPTED" && (
+                    <span className="text-xs text-green-600 font-semibold">Account created</span>
+                  )}
+                  <Link
+                    href={`/principal/admissions/${app.id}`}
+                    className="btn-action-primary"
+                  >
+                    <span>View</span>
+                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </Link>
+                </div>
               </div>
             </div>
           ))}

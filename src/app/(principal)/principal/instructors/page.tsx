@@ -76,45 +76,53 @@ export default async function PrincipalInstructorsPage({ searchParams }: Props) 
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {instructors.map((i) => (
-            <a 
+            <div
               key={i.id} 
-              href={`/principal/instructors/${i.id}`}
-              className="card hover:shadow-md transition-shadow no-underline"
+              className="card hover:shadow-lg hover:border-primary/30 transition-all duration-200 relative"
             >
-              <div className="flex items-start gap-3 mb-3">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm flex-shrink-0">
+              <div className="flex items-start gap-3 mb-4">
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-base flex-shrink-0">
                   {i.name.charAt(0).toUpperCase()}
                 </div>
-                <div>
-                  <h2 className="font-semibold">{i.name}</h2>
-                  <p className="text-xs text-gray-400">{i.email ?? "-"}</p>
+                <div className="flex-1 min-w-0">
+                  <h2 className="font-semibold text-base text-gray-900">{i.name}</h2>
+                  <p className="text-xs text-gray-500 mt-0.5">{i.email ?? "-"}</p>
                 </div>
-                <span className={`ml-auto badge text-xs flex-shrink-0 ${
+                <span className={`badge text-xs flex-shrink-0 ${
                   i.status === "ACTIVE" ? "badge-success" : "badge-warning"
                 }`}>
                   {i.status}
                 </span>
               </div>
-              <div className="text-xs text-gray-500 space-y-1">
+              <div className="text-xs text-gray-600 space-y-2 mb-4">
                 {i.taughtCourses.length > 0 && (
                   <p>
-                    <span className="font-medium">Courses: </span>
+                    <span className="font-semibold text-gray-700">Courses: </span>
                     {i.taughtCourses.map((c) => c.title).join(", ")}
                   </p>
                 )}
                 {i.liveClasses.length > 0 && (
                   <p>
-                    <span className="font-medium">Upcoming classes: </span>
+                    <span className="font-semibold text-gray-700">Upcoming classes: </span>
                     {i.liveClasses
                       .map((c) => `${c.title} (${new Date(c.scheduledAt).toLocaleDateString("en-UG")})`)
                       .join(", ")}
                   </p>
                 )}
                 {i.taughtCourses.length === 0 && i.liveClasses.length === 0 && (
-                  <p className="text-gray-400">No active courses or scheduled classes</p>
+                  <p className="text-gray-400 italic">No active courses or scheduled classes</p>
                 )}
               </div>
-            </a>
+              <a 
+                href={`/principal/instructors/${i.id}`}
+                className="btn-action-primary w-full justify-center"
+              >
+                <span>View Details</span>
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </a>
+            </div>
           ))}
         </div>
       )}

@@ -210,38 +210,34 @@ export default async function DirectorStudentsPage({ searchParams }: Props) {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-gray-400 border-b border-border">
-              <th className="pb-2 font-medium pr-4">Name</th>
-              <th className="pb-2 font-medium pr-4">Student No.</th>
-              <th className="pb-2 font-medium pr-4">Programme</th>
-              <th className="pb-2 font-medium pr-4">Intake</th>
-              <th className="pb-2 font-medium pr-4">Payment</th>
-              <th className="pb-2 font-medium pr-4">Account</th>
-              <th className="pb-2 font-medium">Registered</th>
+              <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Name</th>
+              <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Student No.</th>
+              <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Programme</th>
+              <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Intake</th>
+              <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Payment</th>
+              <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Account</th>
+              <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Registered</th>
+              <th className="pb-3 pt-2 font-medium text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {students.map((s) => {
               const enr = s.enrolments[0];
               return (
-                <tr key={s.id} className="hover:bg-surface/40">
-                  <td className="py-2.5 pr-4">
-                    <Link
-                      href={`/director/students/${s.id}`}
-                      className="font-medium text-primary hover:underline no-underline"
-                    >
-                      {s.name}
-                    </Link>
+                <tr key={s.id} className="hover:bg-surface/40 transition-colors">
+                  <td className="py-3.5 pr-4 align-middle">
+                    <span className="font-semibold text-gray-900">{s.name}</span>
                   </td>
-                  <td className="py-2.5 pr-4 font-mono text-xs text-gray-500">
+                  <td className="py-3.5 pr-4 font-mono text-xs text-gray-600 align-middle">
                     {s.studentNumber ?? "-"}
                   </td>
-                  <td className="py-2.5 pr-4 text-xs text-gray-500">
+                  <td className="py-3.5 pr-4 text-xs text-gray-600 align-middle">
                     {enr?.course.title ?? "-"}
                   </td>
-                  <td className="py-2.5 pr-4 text-xs text-gray-500">
+                  <td className="py-3.5 pr-4 text-xs text-gray-600 align-middle">
                     {enr?.intake?.label ?? "-"}
                   </td>
-                  <td className="py-2.5 pr-4">
+                  <td className="py-3.5 pr-4 align-middle">
                     {enr ? (
                       <span className={`badge text-xs ${ENROL_STYLE[enr.status] ?? "badge-info"}`}>
                         {ENROL_LABEL[enr.status] ?? enr.status}
@@ -253,13 +249,24 @@ export default async function DirectorStudentsPage({ searchParams }: Props) {
                       <span className="text-xs text-gray-400">Not enrolled</span>
                     )}
                   </td>
-                  <td className="py-2.5 pr-4">
+                  <td className="py-3.5 pr-4 align-middle">
                     <span className={`badge text-xs ${STATUS_STYLE[s.status] ?? "badge-info"}`}>
                       {s.status.replace(/_/g, " ")}
                     </span>
                   </td>
-                  <td className="py-2.5 text-xs text-gray-400">
+                  <td className="py-3.5 pr-4 text-xs text-gray-500 align-middle whitespace-nowrap">
                     {new Date(s.createdAt).toLocaleDateString("en-UG")}
+                  </td>
+                  <td className="py-3.5 text-right align-middle">
+                    <Link
+                      href={`/director/students/${s.id}`}
+                      className="btn-action-primary"
+                    >
+                      <span>View</span>
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                      </svg>
+                    </Link>
                   </td>
                 </tr>
               );

@@ -83,28 +83,28 @@ export default async function PrincipalStudentsPage({ searchParams }: Props) {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-gray-400 border-b border-border">
-                <th className="pb-2 font-medium pr-4">Student #</th>
-                <th className="pb-2 font-medium pr-4">Name</th>
-                <th className="pb-2 font-medium pr-4">Email</th>
-                <th className="pb-2 font-medium pr-4">Status</th>
-                <th className="pb-2 font-medium pr-4">Enrolment</th>
-                <th className="pb-2 font-medium"></th>
+                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Student #</th>
+                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Name</th>
+                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Email</th>
+                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Status</th>
+                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Enrolment</th>
+                <th className="pb-3 pt-2 font-medium text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody>
               {students.map((s) => (
-                <tr key={s.id} className="border-b border-border last:border-0">
-                  <td className="py-3 pr-4">
+                <tr key={s.id} className="border-b border-border last:border-0 hover:bg-surface/40 transition-colors">
+                  <td className="py-3.5 pr-4 align-middle">
                     <Link
                       href={`/principal/students/${s.id}`}
-                      className="text-accent hover:underline no-underline font-mono text-xs"
+                      className="text-primary hover:underline no-underline font-mono text-xs font-medium"
                     >
                       {s.studentNumber ?? "-"}
                     </Link>
                   </td>
-                  <td className="py-3 pr-4 font-medium">{s.name}</td>
-                  <td className="py-3 pr-4 text-gray-500">{s.email ?? "-"}</td>
-                  <td className="py-3 pr-4">
+                  <td className="py-3.5 pr-4 font-semibold text-gray-900 align-middle">{s.name}</td>
+                  <td className="py-3.5 pr-4 text-gray-600 align-middle">{s.email ?? "-"}</td>
+                  <td className="py-3.5 pr-4 align-middle">
                     <span
                       className={`badge text-xs ${
                         s.status === "ACTIVE"
@@ -117,15 +117,18 @@ export default async function PrincipalStudentsPage({ searchParams }: Props) {
                       {s.status.replace(/_/g, " ")}
                     </span>
                   </td>
-                  <td className="py-3 pr-4 text-gray-500">
+                  <td className="py-3.5 pr-4 text-gray-600 align-middle">
                     {s.enrolments[0]?.course.title ?? "None"}
                   </td>
-                  <td className="py-3">
+                  <td className="py-3.5 text-right align-middle">
                     <Link
                       href={`/principal/students/${s.id}`}
-                      className="text-accent hover:underline text-xs no-underline"
+                      className="btn-action-primary"
                     >
-                      View →
+                      <span>View</span>
+                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                      </svg>
                     </Link>
                   </td>
                 </tr>
