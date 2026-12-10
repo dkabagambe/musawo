@@ -53,12 +53,14 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  await audit({
-    actor: session.user,
-    action: "CREATE",
-    resource: "department",
-    resourceId: dept.id,
-    details: { name },
+  await db.auditLog.create({
+    data: {
+      actorId: session.user.id,
+      action: "CREATE",
+      entityType: "Department",
+      entityId: dept.id,
+      metadata: { name },
+    },
   });
 
   return NextResponse.json({ department: dept });
@@ -104,12 +106,14 @@ export async function PATCH(req: NextRequest) {
     data: updateData,
   });
 
-  await audit({
-    actor: session.user,
-    action: isActive === false ? "ARCHIVE" : "UPDATE",
-    resource: "department",
-    resourceId: id,
-    details: updateData,
+  await db.auditLog.create({
+    data: {
+      actorId: session.user.id,
+      action: isActive === false ? "ARCHIVE" : "UPDATE",
+      entityType: "Department",
+      entityId: id,
+      metadata: updateData,
+    },
   });
 
   return NextResponse.json({ department: dept });
