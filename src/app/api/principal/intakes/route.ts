@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
-import { audit } from "@/lib/audit";
 import { z } from "zod";
 
 const CreateSchema = z.object({
@@ -61,12 +60,14 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  await audit({
-    actor: session.user,
-    action: "CREATE",
-    resource: "intake",
-    resourceId: intake.id,
-    details: { courseTitle: course.title, label, startDate, endDate },
+  await db.auditLog.create({
+    data: {
+      actorId: session.user.id,
+      action: "CREATE",
+      entityType: "Intake",
+      entityId: intake.id,
+      metadata: { courseTitle: course.title, label, startDate, endDate },
+    },
   });
 
   return NextResponse.json({ intake });
@@ -112,12 +113,14 @@ export async function PATCH(req: NextRequest) {
     data: updateData,
   });
 
-  await audit({
-    actor: session.user,
-    action: isOpen === false ? "CLOSE" : "UPDATE",
-    resource: "intake",
-    resourceId: id,
-    details: updateData,
+  await db.auditLog.create({
+    data: {
+      actorId: session.user.id,
+      action: isOpen === false ? "ARCHIVE" : "UPDATE",
+      entityType: "Intake",
+      entityId: id,
+      metadata: updateData,
+    },
   });
 
   return NextResponse.json({ intake });

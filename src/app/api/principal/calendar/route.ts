@@ -86,11 +86,11 @@ export async function POST(req: NextRequest) {
     // Audit log
     await db.auditLog.create({
       data: {
-        userId: session.user.id,
+        actorId: session.user.id,
         action: "CREATE",
-        entity: "CalendarEvent",
+        entityType: "CalendarEvent",
         entityId: event.id,
-        details: `Created calendar event: ${event.title}`,
+        metadata: { title: event.title },
       },
     });
 
@@ -146,11 +146,11 @@ export async function PATCH(req: NextRequest) {
     // Audit log
     await db.auditLog.create({
       data: {
-        userId: session.user.id,
+        actorId: session.user.id,
         action: "UPDATE",
-        entity: "CalendarEvent",
+        entityType: "CalendarEvent",
         entityId: event.id,
-        details: `Updated calendar event: ${event.title}`,
+        metadata: { title: event.title, changes: Object.keys(updateData) },
       },
     });
 
@@ -194,11 +194,11 @@ export async function DELETE(req: NextRequest) {
     // Audit log
     await db.auditLog.create({
       data: {
-        userId: session.user.id,
+        actorId: session.user.id,
         action: "DELETE",
-        entity: "CalendarEvent",
+        entityType: "CalendarEvent",
         entityId: id,
-        details: `Deleted calendar event: ${existing.title}`,
+        metadata: { title: existing.title },
       },
     });
 
