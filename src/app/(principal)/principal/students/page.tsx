@@ -4,7 +4,10 @@ import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
 import Link from "next/link";
 import PageHeader from "@/components/ui/PageHeader";
+import Button, { getButtonClasses } from "@/components/ui/Button";
+import { StatusBadge } from "@/components/ui/Badge";
 import { formatDate, formatStudentNumber } from "@/lib/format";
+import { ChevronRight } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Students - Principal" };
@@ -59,23 +62,27 @@ export default async function PrincipalStudentsPage({ searchParams }: Props) {
         action={
           <Link
             href="/principal/students/new"
-            className="btn-primary text-sm no-underline"
+            className={getButtonClasses("primary", "medium", "no-underline")}
           >
             + New Student
           </Link>
         }
       />
 
-      <form method="GET" className="flex gap-3">
+      <form method="GET" className="flex gap-3 items-end">
         <input
           name="q"
           type="search"
           defaultValue={q}
           placeholder="Search name or student number..."
-          className="input max-w-xs"
+          className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary max-w-xs"
         />
-        <button type="submit" className="btn-primary text-sm">Search</button>
-        {q && <a href="/principal/students" className="btn-ghost text-sm no-underline">Clear</a>}
+        <Button type="submit" variant="secondary" size="medium">Search</Button>
+        {q && (
+          <Link href="/principal/students" className={getButtonClasses("ghost", "medium", "no-underline")}>
+            Clear
+          </Link>
+        )}
       </form>
 
       <div className="card overflow-x-auto">
@@ -111,17 +118,7 @@ export default async function PrincipalStudentsPage({ searchParams }: Props) {
                     </span>
                   </td>
                   <td className="py-3.5 pr-4 align-middle">
-                    <span
-                      className={`badge text-xs whitespace-nowrap ${
-                        s.status === "ACTIVE"
-                          ? "badge-success"
-                          : s.status === "SUSPENDED"
-                          ? "badge-danger"
-                          : "badge-warning"
-                      }`}
-                    >
-                      {s.status.replace(/_/g, " ")}
-                    </span>
+                    <StatusBadge status={s.status} />
                   </td>
                   <td className="py-3.5 pr-4 text-gray-600 align-middle">
                     <span className="block max-w-[280px] truncate" title={s.enrolments[0]?.course.title || undefined}>
@@ -131,12 +128,10 @@ export default async function PrincipalStudentsPage({ searchParams }: Props) {
                   <td className="py-3.5 text-right align-middle">
                     <Link
                       href={`/principal/students/${s.id}`}
-                      className="btn-action-primary"
+                      className={getButtonClasses("secondary", "medium", "no-underline")}
                     >
                       <span>View</span>
-                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                      </svg>
+                      <ChevronRight className="w-4 h-4 flex-shrink-0" />
                     </Link>
                   </td>
                 </tr>
@@ -152,20 +147,20 @@ export default async function PrincipalStudentsPage({ searchParams }: Props) {
             </p>
             <div className="flex gap-2">
               {page > 1 && (
-                <a
+                <Link
                   href={`/principal/students?q=${q}&page=${page - 1}`}
-                  className="btn-outline text-xs px-3 py-1.5 no-underline"
+                  className={getButtonClasses("ghost", "small", "no-underline")}
                 >
                   Previous
-                </a>
+                </Link>
               )}
               {page < totalPages && (
-                <a
+                <Link
                   href={`/principal/students?q=${q}&page=${page + 1}`}
-                  className="btn-primary text-xs px-3 py-1.5 no-underline"
+                  className={getButtonClasses("primary", "small", "no-underline")}
                 >
                   Next
-                </a>
+                </Link>
               )}
             </div>
           </div>
