@@ -285,7 +285,7 @@ export default async function DirectorAuditPage({ searchParams }: Props) {
                   }
                 >
                   <td className="py-2.5 pr-3">
-                    <p className="text-xs text-gray-800">{desc}</p>
+                    <p className="text-xs text-foreground">{desc}</p>
                     {isSensitive && (
                       <span className="badge text-xs badge-warning mt-0.5">Sensitive</span>
                     )}

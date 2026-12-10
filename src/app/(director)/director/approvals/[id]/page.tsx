@@ -157,13 +157,6 @@ export default async function ApprovalDetailPage({ params }: Props) {
           </div>
         )}
 
-        {/* High-risk warning for actionable items */}
-        {!decided && isHighRisk && (
-          <div className="rounded-xl px-4 py-3 mb-4 bg-blue-50 border border-blue-100 text-xs text-blue-800">
-            This is a high-risk action. Your authenticator code (2FA) will be required to confirm the decision.
-          </div>
-        )}
-
         {/* Decided banner */}
         {decided && (
           <div className={`rounded-xl px-4 py-3 mb-6 ${

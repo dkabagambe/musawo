@@ -6,14 +6,12 @@ interface Props {
   initialName: string;
   initialPhone: string;
   email: string;
-  totpEnabled: boolean;
 }
 
 export default function SystemProfileEditForm({
   initialName,
   initialPhone,
   email,
-  totpEnabled,
 }: Props) {
   const [name, setName] = useState(initialName);
   const [phone, setPhone] = useState(initialPhone);

@@ -22,7 +22,6 @@ export default async function DirectorProfilePage() {
       professionalTitle: true,
       email: true,
       phone: true,
-      totpEnabled: true,
       createdAt: true,
       role: true,
       status: true,
@@ -70,7 +69,6 @@ export default async function DirectorProfilePage() {
           initialProfessionalTitle={user.professionalTitle ?? ""}
           initialPhone={user.phone ?? ""}
           email={user.email ?? ""}
-          totpEnabled={user.totpEnabled}
           initialTheme={user.themePreference ?? "system"}
         />
       </div>

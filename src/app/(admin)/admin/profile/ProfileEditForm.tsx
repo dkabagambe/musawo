@@ -1,8 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ShieldCheck, ExternalLink } from "lucide-react";
 
 interface Props {
   userId: string;
@@ -10,7 +8,6 @@ interface Props {
   initialProfessionalTitle: string;
   initialPhone: string;
   email: string;
-  totpEnabled: boolean;
   initialTheme: string;
 }
 
@@ -19,7 +16,6 @@ export default function ProfileEditForm({
   initialProfessionalTitle,
   initialPhone,
   email,
-  totpEnabled,
   initialTheme,
 }: Props) {
   const [title, setTitle] = useState(initialProfessionalTitle);
@@ -71,11 +67,15 @@ export default function ProfileEditForm({
     setTheme(newTheme);
     setThemeSaving(true);
     try {
-      await fetch("/api/profile", {
+      const res = await fetch("/api/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ themePreference: newTheme }),
       });
+      if (res.ok) {
+        // Reload the page to apply the new theme from the database
+        window.location.reload();
+      }
     } catch {
       /* non-fatal */
     } finally {
@@ -253,47 +253,6 @@ export default function ProfileEditForm({
           {pwSaving ? "Updating..." : "Change password"}
         </button>
       </form>
-
-      {/* Two-factor authentication */}
-      <div className="pt-6 border-t border-border space-y-3" id="2fa">
-        <h2 className="font-semibold text-sm text-gray-600 uppercase tracking-wide">
-          Two-Factor Authentication
-        </h2>
-        {totpEnabled ? (
-          <div className="flex items-start gap-3 bg-success/5 border border-success/20 rounded-xl px-4 py-3">
-            <ShieldCheck
-              className="w-5 h-5 text-success flex-shrink-0 mt-0.5"
-              aria-hidden="true"
-            />
-            <div>
-              <p className="text-sm font-semibold text-success">2FA is active</p>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Your account is protected with a time-based authenticator app.
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-start gap-3 bg-warning/5 border border-warning/20 rounded-xl px-4 py-3">
-            <ShieldCheck
-              className="w-5 h-5 text-warning flex-shrink-0 mt-0.5"
-              aria-hidden="true"
-            />
-            <div>
-              <p className="text-sm font-semibold text-warning">2FA is not enabled</p>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Recommended for Admin accounts. Set it up now.
-              </p>
-              <Link
-                href="/2fa-setup"
-                className="inline-flex items-center gap-1 text-sm text-primary font-medium mt-2 no-underline hover:underline"
-              >
-                Set up two-factor authentication{" "}
-                <ExternalLink className="w-3 h-3" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        )}
-      </div>
 
       {/* Notification Preferences */}
       <div className="pt-6 border-t border-border space-y-3" id="notifications">

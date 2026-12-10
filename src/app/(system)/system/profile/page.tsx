@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import AvatarUpload from "@/components/ui/AvatarUpload";
 import SystemProfileEditForm from "./ProfileEditForm";
-import TwoFactorSetup from "./TwoFactorSetup";
 import ActiveSessions from "./ActiveSessions";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -23,7 +22,6 @@ export default async function SystemProfilePage() {
       name: true,
       email: true,
       phone: true,
-      totpEnabled: true,
       avatarUrl: true,
       createdAt: true,
       status: true,
@@ -74,12 +72,6 @@ export default async function SystemProfilePage() {
         <SystemProfileEditForm
           initialName={user.name ?? ""}
           initialPhone={user.phone ?? ""}
-          email={user.email ?? ""}
-          totpEnabled={user.totpEnabled}
-        />
-
-        <TwoFactorSetup 
-          totpEnabled={user.totpEnabled}
           email={user.email ?? ""}
         />
 
