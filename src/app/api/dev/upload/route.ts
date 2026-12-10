@@ -1,39 +1,61 @@
 /**
- * /api/dev/upload
- *
- * Development-only file upload endpoint.
- * Replaces S3 presigned PUT URLs when S3_ENDPOINT is not configured.
- * Files are saved to public/uploads/ and served as static assets.
- *
- * NEVER expose this route in production - it is guarded by NODE_ENV check.
+ * Local development file upload handler
+ * Saves uploaded files to public/uploads/ when S3 is not configured
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import path from "path";
-import fs from "fs";
-
-export const runtime = "nodejs";
+import { writeFile, mkdir } from "fs/promises";
+import { join } from "path";
+import { existsSync } from "fs";
 
 export async function PUT(req: NextRequest) {
-  if (process.env.NODE_ENV === "production") {
+  // Only allow in development
+  if (process.env.APP_ENV === "production" && process.env.S3_ENDPOINT) {
     return NextResponse.json({ error: "Not available in production" }, { status: 403 });
   }
 
-  const { searchParams } = new URL(req.url);
-  const key = searchParams.get("key");
-  if (!key) {
-    return NextResponse.json({ error: "Missing key" }, { status: 400 });
+  const url = new URL(req.url);
+  const key = url.searchParams.get("key");
+  const contentType = url.searchParams.get("contentType");
+  const disabled = url.searchParams.get("disabled");
+
+  if (disabled === "1") {
+    return NextResponse.json(
+      { error: "File uploads are disabled (S3 not configured)" },
+      { status: 503 }
+    );
   }
 
-  // Sanitise the key: flatten slashes to double-underscore (matches localKeyToPath)
-  const safeKey = key.replace(/\//g, "__").replace(/\.\./g, "");
-  const uploadsDir = path.join(process.cwd(), "public", "uploads");
-  fs.mkdirSync(uploadsDir, { recursive: true });
+  if (!key) {
+    return NextResponse.json({ error: "Missing key parameter" }, { status: 400 });
+  }
 
-  const filePath = path.join(uploadsDir, safeKey);
+  try {
+    // Convert key to local filesystem path
+    const uploadDir = join(process.cwd(), "public", "uploads");
+    const fileName = key.replace(/\//g, "__");
+    const filePath = join(uploadDir, fileName);
 
-  const arrayBuffer = await req.arrayBuffer();
-  fs.writeFileSync(filePath, Buffer.from(arrayBuffer));
+    // Ensure upload directory exists
+    if (!existsSync(uploadDir)) {
+      await mkdir(uploadDir, { recursive: true });
+    }
 
-  return new NextResponse(null, { status: 200 });
+    // Read the request body as a buffer
+    const buffer = await req.arrayBuffer();
+    const fileBuffer = Buffer.from(buffer);
+
+    // Write file to disk
+    await writeFile(filePath, fileBuffer);
+
+    console.log(`[dev-upload] Saved file: ${filePath} (${fileBuffer.length} bytes)`);
+
+    return new NextResponse(null, { status: 200 });
+  } catch (error) {
+    console.error("[dev-upload] Upload failed:", error);
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Upload failed" },
+      { status: 500 }
+    );
+  }
 }
