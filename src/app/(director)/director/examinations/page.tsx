@@ -220,14 +220,14 @@ export default async function DirectorExaminationsPage({ searchParams }: Props) 
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-gray-400 border-b border-border">
-              <th className="pb-2 font-medium pr-4">Exam</th>
-              <th className="pb-2 font-medium pr-4">Course</th>
-              <th className="pb-2 font-medium pr-4">Questions</th>
-              <th className="pb-2 font-medium pr-4">Submissions</th>
-              <th className="pb-2 font-medium pr-4">Pass rate</th>
-              <th className="pb-2 font-medium pr-4">Avg score</th>
-              <th className="pb-2 font-medium pr-4">Pass %</th>
-              <th className="pb-2 font-medium">Status</th>
+              <th className="pb-2 font-semibold pr-4">Exam</th>
+              <th className="pb-2 font-semibold pr-4">Course</th>
+              <th className="pb-2 font-semibold pr-4">Questions</th>
+              <th className="pb-2 font-semibold pr-4">Submissions</th>
+              <th className="pb-2 font-semibold pr-4">Pass rate</th>
+              <th className="pb-2 font-semibold pr-4">Avg score</th>
+              <th className="pb-2 font-semibold pr-4">Pass %</th>
+              <th className="pb-2 font-semibold">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

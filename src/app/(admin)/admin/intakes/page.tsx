@@ -46,11 +46,11 @@ export default async function AdminIntakesPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-gray-400 border-b border-border">
-                    <th className="pb-2 font-medium pr-4">Label</th>
-                    <th className="pb-2 font-medium pr-4">Start</th>
-                    <th className="pb-2 font-medium pr-4">End</th>
-                    <th className="pb-2 font-medium pr-4 text-center">Seats</th>
-                    <th className="pb-2 font-medium">Status</th>
+                    <th className="pb-2 font-semibold pr-4">Label</th>
+                    <th className="pb-2 font-semibold pr-4">Start</th>
+                    <th className="pb-2 font-semibold pr-4">End</th>
+                    <th className="pb-2 font-semibold pr-4 text-center">Seats</th>
+                    <th className="pb-2 font-semibold">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">

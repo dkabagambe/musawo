@@ -83,12 +83,12 @@ export default async function PrincipalStudentsPage({ searchParams }: Props) {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-gray-400 border-b border-border">
-                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Student #</th>
-                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Name</th>
-                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Email</th>
-                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Status</th>
-                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Enrolment</th>
-                <th className="pb-3 pt-2 font-medium text-right whitespace-nowrap">Actions</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Student #</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Name</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Email</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Status</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Enrolment</th>
+                <th className="pb-3 pt-2 font-semibold text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody>

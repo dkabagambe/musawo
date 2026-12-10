@@ -52,14 +52,14 @@ export default async function PrincipalCoursesPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-gray-400 border-b border-border">
-                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Title</th>
-                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Instructor</th>
-                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Category</th>
-                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Status</th>
-                <th className="pb-3 pt-2 font-medium pr-4 text-center whitespace-nowrap">Blocks</th>
-                <th className="pb-3 pt-2 font-medium pr-4 text-center whitespace-nowrap">Enrolled</th>
-                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Note</th>
-                <th className="pb-3 pt-2 font-medium text-right whitespace-nowrap">Actions</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Title</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Instructor</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Category</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Status</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 text-center whitespace-nowrap">Blocks</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 text-center whitespace-nowrap">Enrolled</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Note</th>
+                <th className="pb-3 pt-2 font-semibold text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

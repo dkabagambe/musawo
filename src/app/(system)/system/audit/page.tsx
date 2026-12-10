@@ -54,10 +54,10 @@ export default async function SystemAuditPage({ searchParams }: Props) {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-gray-400 border-b border-border">
-              <th className="pb-2 font-medium pr-3">Action</th>
-              <th className="pb-2 font-medium pr-3">Actor</th>
-              <th className="pb-2 font-medium pr-3">IP</th>
-              <th className="pb-2 font-medium">Date</th>
+              <th className="pb-2 font-semibold pr-3">Action</th>
+              <th className="pb-2 font-semibold pr-3">Actor</th>
+              <th className="pb-2 font-semibold pr-3">IP</th>
+              <th className="pb-2 font-semibold">Date</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

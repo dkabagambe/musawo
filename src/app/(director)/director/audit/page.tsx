@@ -254,10 +254,10 @@ export default async function DirectorAuditPage({ searchParams }: Props) {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-gray-400 border-b border-border">
-              <th className="pb-2 font-medium pr-3 w-6/12">What happened</th>
-              <th className="pb-2 font-medium pr-3">Entity</th>
-              <th className="pb-2 font-medium pr-3">IP</th>
-              <th className="pb-2 font-medium">When</th>
+              <th className="pb-2 font-semibold pr-3 w-6/12">What happened</th>
+              <th className="pb-2 font-semibold pr-3">Entity</th>
+              <th className="pb-2 font-semibold pr-3">IP</th>
+              <th className="pb-2 font-semibold">When</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

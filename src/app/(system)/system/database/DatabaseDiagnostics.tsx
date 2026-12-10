@@ -164,10 +164,10 @@ export default function DatabaseDiagnostics() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-gray-400 border-b border-border">
-                <th className="pb-2 font-medium pr-3">Table</th>
-                <th className="pb-2 font-medium pr-3 text-right">Size</th>
-                <th className="pb-2 font-medium pr-3 text-right">Rows</th>
-                <th className="pb-2 font-medium text-right">Indexes</th>
+                <th className="pb-2 font-semibold pr-3">Table</th>
+                <th className="pb-2 font-semibold pr-3 text-right">Size</th>
+                <th className="pb-2 font-semibold pr-3 text-right">Rows</th>
+                <th className="pb-2 font-semibold text-right">Indexes</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -194,9 +194,9 @@ export default function DatabaseDiagnostics() {
             <table className="w-full text-xs">
               <thead>
                 <tr className="text-left text-gray-400 border-b border-border">
-                  <th className="pb-2 font-medium pr-3">Query</th>
-                  <th className="pb-2 font-medium pr-3 text-right">Avg Duration</th>
-                  <th className="pb-2 font-medium text-right">Calls</th>
+                  <th className="pb-2 font-semibold pr-3">Query</th>
+                  <th className="pb-2 font-semibold pr-3 text-right">Avg Duration</th>
+                  <th className="pb-2 font-semibold text-right">Calls</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

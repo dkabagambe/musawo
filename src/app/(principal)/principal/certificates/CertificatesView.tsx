@@ -336,11 +336,11 @@ export default function CertificatesView({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-gray-400 border-b border-border">
-                    <th className="pb-2 font-medium pr-4">Student</th>
-                    <th className="pb-2 font-medium pr-4">Course</th>
-                    <th className="pb-2 font-medium pr-4">Certificate ID</th>
-                    <th className="pb-2 font-medium pr-4">Issued</th>
-                    {canRevoke && <th className="pb-2 font-medium">Actions</th>}
+                    <th className="pb-2 font-semibold pr-4">Student</th>
+                    <th className="pb-2 font-semibold pr-4">Course</th>
+                    <th className="pb-2 font-semibold pr-4">Certificate ID</th>
+                    <th className="pb-2 font-semibold pr-4">Issued</th>
+                    {canRevoke && <th className="pb-2 font-semibold">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -434,11 +434,11 @@ export default function CertificatesView({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-gray-400 border-b border-border">
-                    <th className="pb-2 font-medium pr-4">Student</th>
-                    <th className="pb-2 font-medium pr-4">Course</th>
-                    <th className="pb-2 font-medium pr-4">Certificate ID</th>
-                    <th className="pb-2 font-medium pr-4">Revoked</th>
-                    <th className="pb-2 font-medium">Reason</th>
+                    <th className="pb-2 font-semibold pr-4">Student</th>
+                    <th className="pb-2 font-semibold pr-4">Course</th>
+                    <th className="pb-2 font-semibold pr-4">Certificate ID</th>
+                    <th className="pb-2 font-semibold pr-4">Revoked</th>
+                    <th className="pb-2 font-semibold">Reason</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">

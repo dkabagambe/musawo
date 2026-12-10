@@ -280,12 +280,12 @@ function PendingAccountsList({ students }: {
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-border text-left text-xs text-gray-400">
-            <th className="pb-3 pt-2 pr-4 font-medium whitespace-nowrap">Name</th>
-            <th className="pb-3 pt-2 pr-4 font-medium whitespace-nowrap">Email</th>
-            <th className="pb-3 pt-2 pr-4 font-medium whitespace-nowrap">Student No.</th>
-            <th className="pb-3 pt-2 pr-4 font-medium whitespace-nowrap">Waiting</th>
-            <th className="pb-3 pt-2 pr-4 font-medium whitespace-nowrap">Link expires</th>
-            <th className="pb-3 pt-2 font-medium text-right whitespace-nowrap">Actions</th>
+            <th className="pb-3 pt-2 pr-4 font-semibold whitespace-nowrap">Name</th>
+            <th className="pb-3 pt-2 pr-4 font-semibold whitespace-nowrap">Email</th>
+            <th className="pb-3 pt-2 pr-4 font-semibold whitespace-nowrap">Student No.</th>
+            <th className="pb-3 pt-2 pr-4 font-semibold whitespace-nowrap">Waiting</th>
+            <th className="pb-3 pt-2 pr-4 font-semibold whitespace-nowrap">Link expires</th>
+            <th className="pb-3 pt-2 font-semibold text-right whitespace-nowrap">Actions</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">

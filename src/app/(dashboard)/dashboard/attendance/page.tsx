@@ -175,29 +175,29 @@ export default async function StudentAttendancePage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-gray-400 border-b border-border">
-                <th className="pb-2 font-medium pr-4">Class</th>
-                <th className="pb-2 font-medium pr-4">Course</th>
-                <th className="pb-2 font-medium pr-4">Instructor</th>
-                <th className="pb-2 font-medium pr-4">Date</th>
-                <th className="pb-2 font-medium pr-4">Start</th>
-                <th className="pb-2 font-medium pr-4">End</th>
-                <th className="pb-2 font-medium"></th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Class</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Course</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Instructor</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Date</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Start</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">End</th>
+                <th className="pb-3 pt-2 font-semibold"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {records.map((r) => (
-                <tr key={r.id} className="hover:bg-surface/40">
-                  <td className="py-2.5 pr-4 font-medium">{r.liveClass.title}</td>
-                  <td className="py-2.5 pr-4 text-xs text-gray-500">
+                <tr key={r.id} className="hover:bg-surface/40 transition-colors">
+                  <td className="py-3.5 pr-4 font-semibold text-gray-900 align-middle">{r.liveClass.title}</td>
+                  <td className="py-3.5 pr-4 text-xs text-gray-600 align-middle">
                     {r.liveClass.course.title}
                   </td>
-                  <td className="py-2.5 pr-4 text-xs text-gray-500">
+                  <td className="py-3.5 pr-4 text-xs text-gray-600 align-middle">
                     {r.liveClass.tutor?.name ?? "-"}
                   </td>
-                  <td className="py-2.5 pr-4 text-xs text-gray-500">
+                  <td className="py-3.5 pr-4 text-xs text-gray-600 align-middle whitespace-nowrap">
                     {new Date(r.liveClass.scheduledAt).toLocaleDateString("en-UG")}
                   </td>
-                  <td className="py-2.5 pr-4">
+                  <td className="py-3.5 pr-4 align-middle">
                     {r.startMark ? (
                       <span className="flex items-center gap-1.5 text-xs">
                         {MARK_ICON[r.startMark] ?? (
@@ -209,7 +209,7 @@ export default async function StudentAttendancePage() {
                       <span className="text-xs text-gray-400">-</span>
                     )}
                   </td>
-                  <td className="py-2.5 pr-4">
+                  <td className="py-3.5 pr-4 align-middle">
                     {r.endMark ? (
                       <span className="flex items-center gap-1.5 text-xs">
                         {MARK_ICON[r.endMark] ?? (

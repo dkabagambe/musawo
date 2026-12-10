@@ -143,11 +143,11 @@ export default async function TutorResultsPage() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="text-left text-xs text-gray-400 border-b border-border">
-                          <th className="pb-2 font-medium pr-4">Student</th>
-                          <th className="pb-2 font-medium pr-4">Student No.</th>
-                          <th className="pb-2 font-medium pr-4">Score</th>
-                          <th className="pb-2 font-medium pr-4">Pass/Fail</th>
-                          <th className="pb-2 font-medium">Submitted</th>
+                          <th className="pb-2 font-semibold pr-4">Student</th>
+                          <th className="pb-2 font-semibold pr-4">Student No.</th>
+                          <th className="pb-2 font-semibold pr-4">Score</th>
+                          <th className="pb-2 font-semibold pr-4">Pass/Fail</th>
+                          <th className="pb-2 font-semibold">Submitted</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border">

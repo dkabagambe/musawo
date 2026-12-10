@@ -263,10 +263,10 @@ function ByClassView({ data, canEdit, onEdit }: any) {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="text-left text-xs text-gray-400 border-b border-border">
-                        <th className="pb-2 font-medium pr-4">Student</th>
-                        <th className="pb-2 font-medium pr-4">Student No.</th>
-                        <th className="pb-2 font-medium pr-4">Status</th>
-                        {canEdit && <th className="pb-2 font-medium">Actions</th>}
+                        <th className="pb-2 font-semibold pr-4">Student</th>
+                        <th className="pb-2 font-semibold pr-4">Student No.</th>
+                        <th className="pb-2 font-semibold pr-4">Status</th>
+                        {canEdit && <th className="pb-2 font-semibold">Actions</th>}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
@@ -382,11 +382,11 @@ function ByCourseView({ data }: any) {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-gray-400 border-b border-border">
-                    <th className="pb-2 font-medium pr-4">Student</th>
-                    <th className="pb-2 font-medium pr-4">Student No.</th>
-                    <th className="pb-2 font-medium pr-4 text-right">Classes</th>
-                    <th className="pb-2 font-medium pr-4 text-right">Present</th>
-                    <th className="pb-2 font-medium text-right">Rate</th>
+                    <th className="pb-2 font-semibold pr-4">Student</th>
+                    <th className="pb-2 font-semibold pr-4">Student No.</th>
+                    <th className="pb-2 font-semibold pr-4 text-right">Classes</th>
+                    <th className="pb-2 font-semibold pr-4 text-right">Present</th>
+                    <th className="pb-2 font-semibold text-right">Rate</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -491,11 +491,11 @@ function ByInstructorView({ data }: any) {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-gray-400 border-b border-border">
-                    <th className="pb-2 font-medium pr-4">Student</th>
-                    <th className="pb-2 font-medium pr-4">Student No.</th>
-                    <th className="pb-2 font-medium pr-4 text-right">Classes</th>
-                    <th className="pb-2 font-medium pr-4 text-right">Present</th>
-                    <th className="pb-2 font-medium text-right">Rate</th>
+                    <th className="pb-2 font-semibold pr-4">Student</th>
+                    <th className="pb-2 font-semibold pr-4">Student No.</th>
+                    <th className="pb-2 font-semibold pr-4 text-right">Classes</th>
+                    <th className="pb-2 font-semibold pr-4 text-right">Present</th>
+                    <th className="pb-2 font-semibold text-right">Rate</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -591,11 +591,11 @@ function ByStudentView({ data, canEdit, onEdit }: any) {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-gray-400 border-b border-border">
-                    <th className="pb-2 font-medium pr-4">Class</th>
-                    <th className="pb-2 font-medium pr-4">Course</th>
-                    <th className="pb-2 font-medium pr-4">Date</th>
-                    <th className="pb-2 font-medium pr-4">Status</th>
-                    {canEdit && <th className="pb-2 font-medium">Actions</th>}
+                    <th className="pb-2 font-semibold pr-4">Class</th>
+                    <th className="pb-2 font-semibold pr-4">Course</th>
+                    <th className="pb-2 font-semibold pr-4">Date</th>
+                    <th className="pb-2 font-semibold pr-4">Status</th>
+                    {canEdit && <th className="pb-2 font-semibold">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -664,12 +664,12 @@ function LowAttendanceView({ data }: any) {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-gray-400 border-b border-border">
-                <th className="pb-2 font-medium pr-4">Student</th>
-                <th className="pb-2 font-medium pr-4">Student No.</th>
-                <th className="pb-2 font-medium pr-4 text-right">Total Classes</th>
-                <th className="pb-2 font-medium pr-4 text-right">Present</th>
-                <th className="pb-2 font-medium pr-4 text-right">Absent</th>
-                <th className="pb-2 font-medium text-right">Attendance Rate</th>
+                <th className="pb-2 font-semibold pr-4">Student</th>
+                <th className="pb-2 font-semibold pr-4">Student No.</th>
+                <th className="pb-2 font-semibold pr-4 text-right">Total Classes</th>
+                <th className="pb-2 font-semibold pr-4 text-right">Present</th>
+                <th className="pb-2 font-semibold pr-4 text-right">Absent</th>
+                <th className="pb-2 font-semibold text-right">Attendance Rate</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

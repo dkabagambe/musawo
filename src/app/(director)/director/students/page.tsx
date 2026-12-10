@@ -210,14 +210,14 @@ export default async function DirectorStudentsPage({ searchParams }: Props) {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-gray-400 border-b border-border">
-              <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Name</th>
-              <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Student No.</th>
-              <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Programme</th>
-              <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Intake</th>
-              <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Payment</th>
-              <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Account</th>
-              <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Registered</th>
-              <th className="pb-3 pt-2 font-medium text-right whitespace-nowrap">Actions</th>
+              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Name</th>
+              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Student No.</th>
+              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Programme</th>
+              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Intake</th>
+              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Payment</th>
+              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Account</th>
+              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Registered</th>
+              <th className="pb-3 pt-2 font-semibold text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

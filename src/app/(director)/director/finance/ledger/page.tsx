@@ -57,12 +57,12 @@ export default async function DirectorFinanceLedgerPage({ searchParams }: Props)
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-gray-400 border-b border-border">
-              <th className="pb-2 font-medium pr-4">Student</th>
-              <th className="pb-2 font-medium pr-4">Programme</th>
-              <th className="pb-2 font-medium pr-4">Type</th>
-              <th className="pb-2 font-medium pr-4">Amount</th>
-              <th className="pb-2 font-medium pr-4">Description</th>
-              <th className="pb-2 font-medium">Date</th>
+              <th className="pb-2 font-semibold pr-4">Student</th>
+              <th className="pb-2 font-semibold pr-4">Programme</th>
+              <th className="pb-2 font-semibold pr-4">Type</th>
+              <th className="pb-2 font-semibold pr-4">Amount</th>
+              <th className="pb-2 font-semibold pr-4">Description</th>
+              <th className="pb-2 font-semibold">Date</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

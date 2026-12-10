@@ -66,11 +66,11 @@ export default async function PrincipalAuditPage({ searchParams }: Props) {
           <table className="w-full text-xs">
             <thead>
               <tr className="text-left text-gray-400 border-b border-border">
-                <th className="pb-2 font-medium pr-4">Time</th>
-                <th className="pb-2 font-medium pr-4">Actor</th>
-                <th className="pb-2 font-medium pr-4">Action</th>
-                <th className="pb-2 font-medium pr-4">Entity</th>
-                <th className="pb-2 font-medium">Details</th>
+                <th className="pb-2 font-semibold pr-4">Time</th>
+                <th className="pb-2 font-semibold pr-4">Actor</th>
+                <th className="pb-2 font-semibold pr-4">Action</th>
+                <th className="pb-2 font-semibold pr-4">Entity</th>
+                <th className="pb-2 font-semibold">Details</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

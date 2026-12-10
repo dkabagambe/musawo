@@ -178,10 +178,10 @@ export default async function TutorCourseDetailPage({
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs text-gray-400 border-b border-border">
-                  <th className="pb-2 font-medium pr-4">Title</th>
-                  <th className="pb-2 font-medium pr-4">Date and time</th>
-                  <th className="pb-2 font-medium pr-4">Duration</th>
-                  <th className="pb-2 font-medium">Status</th>
+                  <th className="pb-2 font-semibold pr-4">Title</th>
+                  <th className="pb-2 font-semibold pr-4">Date and time</th>
+                  <th className="pb-2 font-semibold pr-4">Duration</th>
+                  <th className="pb-2 font-semibold">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -220,13 +220,13 @@ export default async function TutorCourseDetailPage({
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs text-gray-400 border-b border-border">
-                  <th className="pb-2 font-medium pr-4">Student</th>
-                  <th className="pb-2 font-medium pr-4 hidden sm:table-cell">Student No.</th>
-                  <th className="pb-2 font-medium pr-4">Status</th>
+                  <th className="pb-2 font-semibold pr-4">Student</th>
+                  <th className="pb-2 font-semibold pr-4 hidden sm:table-cell">Student No.</th>
+                  <th className="pb-2 font-semibold pr-4">Status</th>
                   {totalLessons > 0 && (
-                    <th className="pb-2 font-medium pr-4 hidden md:table-cell">Progress</th>
+                    <th className="pb-2 font-semibold pr-4 hidden md:table-cell">Progress</th>
                   )}
-                  <th className="pb-2 font-medium hidden sm:table-cell">Enrolled</th>
+                  <th className="pb-2 font-semibold hidden sm:table-cell">Enrolled</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

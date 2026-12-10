@@ -145,19 +145,19 @@ export default async function DirectorCertificatesPage({ searchParams }: Props) 
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-gray-400 border-b border-border">
-                <th className="pb-2 font-medium pr-4">Graduate</th>
-                <th className="pb-2 font-medium pr-4">Student No.</th>
-                <th className="pb-2 font-medium pr-4">Programme</th>
-                <th className="pb-2 font-medium pr-4">Certificate No.</th>
+                <th className="pb-2 font-semibold pr-4">Graduate</th>
+                <th className="pb-2 font-semibold pr-4">Student No.</th>
+                <th className="pb-2 font-semibold pr-4">Programme</th>
+                <th className="pb-2 font-semibold pr-4">Certificate No.</th>
                 {isRevoked ? (
                   <>
-                    <th className="pb-2 font-medium pr-4">Revoked</th>
-                    <th className="pb-2 font-medium">Reason</th>
+                    <th className="pb-2 font-semibold pr-4">Revoked</th>
+                    <th className="pb-2 font-semibold">Reason</th>
                   </>
                 ) : (
                   <>
-                    <th className="pb-2 font-medium pr-4">Issued</th>
-                    <th className="pb-2 font-medium">Verify</th>
+                    <th className="pb-2 font-semibold pr-4">Issued</th>
+                    <th className="pb-2 font-semibold">Verify</th>
                   </>
                 )}
               </tr>
@@ -307,13 +307,13 @@ export default async function DirectorCertificatesPage({ searchParams }: Props) 
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-gray-400 border-b border-border">
-              <th className="pb-2 font-medium pr-4">Student</th>
-              <th className="pb-2 font-medium pr-4">Programme</th>
-              <th className="pb-2 font-medium pr-4">Fees</th>
-              <th className="pb-2 font-medium pr-4">Attendance</th>
-              <th className="pb-2 font-medium pr-4">Exams</th>
-              <th className="pb-2 font-medium pr-4">Eligible</th>
-              <th className="pb-2 font-medium">Certificate</th>
+              <th className="pb-2 font-semibold pr-4">Student</th>
+              <th className="pb-2 font-semibold pr-4">Programme</th>
+              <th className="pb-2 font-semibold pr-4">Fees</th>
+              <th className="pb-2 font-semibold pr-4">Attendance</th>
+              <th className="pb-2 font-semibold pr-4">Exams</th>
+              <th className="pb-2 font-semibold pr-4">Eligible</th>
+              <th className="pb-2 font-semibold">Certificate</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

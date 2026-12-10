@@ -46,12 +46,12 @@ export default async function DirectorStaffPage() {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-gray-400 border-b border-border">
-              <th className="pb-2 font-medium pr-4">Name</th>
-              <th className="pb-2 font-medium pr-4">Email</th>
-              <th className="pb-2 font-medium pr-4">Role</th>
-              <th className="pb-2 font-medium pr-4">Status</th>
-              <th className="pb-2 font-medium pr-4">Last review</th>
-              <th className="pb-2 font-medium">Actions</th>
+              <th className="pb-2 font-semibold pr-4">Name</th>
+              <th className="pb-2 font-semibold pr-4">Email</th>
+              <th className="pb-2 font-semibold pr-4">Role</th>
+              <th className="pb-2 font-semibold pr-4">Status</th>
+              <th className="pb-2 font-semibold pr-4">Last review</th>
+              <th className="pb-2 font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

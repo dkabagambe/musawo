@@ -247,12 +247,12 @@ export default function BackupsDashboard() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-gray-400 border-b border-border">
-                  <th className="pb-2 font-medium pr-3">Date & Time</th>
-                  <th className="pb-2 font-medium pr-3">Filename</th>
-                  <th className="pb-2 font-medium pr-3">Type</th>
-                  <th className="pb-2 font-medium pr-3">Status</th>
-                  <th className="pb-2 font-medium pr-3 text-right">Size</th>
-                  <th className="pb-2 font-medium">Checksum</th>
+                  <th className="pb-2 font-semibold pr-3">Date & Time</th>
+                  <th className="pb-2 font-semibold pr-3">Filename</th>
+                  <th className="pb-2 font-semibold pr-3">Type</th>
+                  <th className="pb-2 font-semibold pr-3">Status</th>
+                  <th className="pb-2 font-semibold pr-3 text-right">Size</th>
+                  <th className="pb-2 font-semibold">Checksum</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

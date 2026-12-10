@@ -226,12 +226,12 @@ export default async function PrincipalFinancePage({ searchParams }: Props) {
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs text-gray-400 border-b border-border">
-                  <th className="pb-2 font-medium pr-4">Student</th>
-                  <th className="pb-2 font-medium pr-4">Course</th>
-                  <th className="pb-2 font-medium pr-4 text-right">Amount</th>
-                  <th className="pb-2 font-medium pr-4">Method</th>
-                  <th className="pb-2 font-medium pr-4">Status</th>
-                  <th className="pb-2 font-medium">Date</th>
+                  <th className="pb-2 font-semibold pr-4">Student</th>
+                  <th className="pb-2 font-semibold pr-4">Course</th>
+                  <th className="pb-2 font-semibold pr-4 text-right">Amount</th>
+                  <th className="pb-2 font-semibold pr-4">Method</th>
+                  <th className="pb-2 font-semibold pr-4">Status</th>
+                  <th className="pb-2 font-semibold">Date</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

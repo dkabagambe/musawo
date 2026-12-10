@@ -186,9 +186,9 @@ export default function StorageDashboard() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-gray-400 border-b border-border">
-                <th className="pb-2 font-medium pr-3">Category</th>
-                <th className="pb-2 font-medium pr-3 text-right">Files</th>
-                <th className="pb-2 font-medium text-right">Size</th>
+                <th className="pb-2 font-semibold pr-3">Category</th>
+                <th className="pb-2 font-semibold pr-3 text-right">Files</th>
+                <th className="pb-2 font-semibold text-right">Size</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

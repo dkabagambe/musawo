@@ -381,10 +381,10 @@ export default function ResultsView({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-gray-400 border-b border-border">
-                    <th className="pb-2 font-medium pr-4">Student</th>
-                    <th className="pb-2 font-medium pr-4">Exam</th>
-                    <th className="pb-2 font-medium pr-4">Course</th>
-                    <th className="pb-2 font-medium">Submitted</th>
+                    <th className="pb-2 font-semibold pr-4">Student</th>
+                    <th className="pb-2 font-semibold pr-4">Exam</th>
+                    <th className="pb-2 font-semibold pr-4">Course</th>
+                    <th className="pb-2 font-semibold">Submitted</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -474,11 +474,11 @@ export default function ResultsView({
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="text-left text-xs text-gray-400 border-b border-border">
-                          <th className="pb-2 font-medium pr-4">Student</th>
-                          <th className="pb-2 font-medium pr-4 text-center">Score</th>
-                          <th className="pb-2 font-medium pr-4 text-center">%</th>
-                          <th className="pb-2 font-medium pr-4 text-center">Grade</th>
-                          <th className="pb-2 font-medium">Result</th>
+                          <th className="pb-2 font-semibold pr-4">Student</th>
+                          <th className="pb-2 font-semibold pr-4 text-center">Score</th>
+                          <th className="pb-2 font-semibold pr-4 text-center">%</th>
+                          <th className="pb-2 font-semibold pr-4 text-center">Grade</th>
+                          <th className="pb-2 font-semibold">Result</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border">
@@ -597,12 +597,12 @@ export default function ResultsView({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-gray-400 border-b border-border">
-                    <th className="pb-2 font-medium pr-4">Student</th>
-                    <th className="pb-2 font-medium pr-4">Exam</th>
-                    <th className="pb-2 font-medium pr-4">Course</th>
-                    <th className="pb-2 font-medium pr-4 text-center">Score</th>
-                    <th className="pb-2 font-medium pr-4 text-center">Grade</th>
-                    <th className="pb-2 font-medium">Result</th>
+                    <th className="pb-2 font-semibold pr-4">Student</th>
+                    <th className="pb-2 font-semibold pr-4">Exam</th>
+                    <th className="pb-2 font-semibold pr-4">Course</th>
+                    <th className="pb-2 font-semibold pr-4 text-center">Score</th>
+                    <th className="pb-2 font-semibold pr-4 text-center">Grade</th>
+                    <th className="pb-2 font-semibold">Result</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">

@@ -98,11 +98,11 @@ export default async function AdminResultsPage({ searchParams }: Props) {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-gray-400 border-b border-border">
-                    <th className="pb-2 font-medium pr-4">Student</th>
-                    <th className="pb-2 font-medium pr-4">Exam</th>
-                    <th className="pb-2 font-medium pr-4">Course</th>
-                    <th className="pb-2 font-medium pr-4 text-center">Score</th>
-                    <th className="pb-2 font-medium">Submitted</th>
+                    <th className="pb-2 font-semibold pr-4">Student</th>
+                    <th className="pb-2 font-semibold pr-4">Exam</th>
+                    <th className="pb-2 font-semibold pr-4">Course</th>
+                    <th className="pb-2 font-semibold pr-4 text-center">Score</th>
+                    <th className="pb-2 font-semibold">Submitted</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">

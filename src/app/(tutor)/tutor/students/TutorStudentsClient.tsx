@@ -163,13 +163,13 @@ export default function TutorStudentsClient({ currentUserId, rows, courseOptions
             <table className="w-full text-sm" data-testid="students-table">
               <thead>
                 <tr className="text-left text-xs text-gray-400 border-b border-border">
-                  <th className="px-5 pb-3 pt-2 font-medium uppercase tracking-wider whitespace-nowrap">Student</th>
-                  <th className="px-5 pb-3 pt-2 font-medium uppercase tracking-wider whitespace-nowrap hidden sm:table-cell">Student No.</th>
-                  <th className="px-5 pb-3 pt-2 font-medium uppercase tracking-wider whitespace-nowrap hidden lg:table-cell">Course</th>
-                  <th className="px-5 pb-3 pt-2 font-medium uppercase tracking-wider whitespace-nowrap">Status</th>
-                  <th className="px-5 pb-3 pt-2 font-medium uppercase tracking-wider whitespace-nowrap hidden md:table-cell">Attendance</th>
-                  <th className="px-5 pb-3 pt-2 font-medium uppercase tracking-wider whitespace-nowrap hidden lg:table-cell">Last active</th>
-                  <th className="px-5 pb-3 pt-2 font-medium uppercase tracking-wider text-right whitespace-nowrap">Actions</th>
+                  <th className="px-5 pb-3 pt-2 font-semibold uppercase tracking-wider whitespace-nowrap">Student</th>
+                  <th className="px-5 pb-3 pt-2 font-semibold uppercase tracking-wider whitespace-nowrap hidden sm:table-cell">Student No.</th>
+                  <th className="px-5 pb-3 pt-2 font-semibold uppercase tracking-wider whitespace-nowrap hidden lg:table-cell">Course</th>
+                  <th className="px-5 pb-3 pt-2 font-semibold uppercase tracking-wider whitespace-nowrap">Status</th>
+                  <th className="px-5 pb-3 pt-2 font-semibold uppercase tracking-wider whitespace-nowrap hidden md:table-cell">Attendance</th>
+                  <th className="px-5 pb-3 pt-2 font-semibold uppercase tracking-wider whitespace-nowrap hidden lg:table-cell">Last active</th>
+                  <th className="px-5 pb-3 pt-2 font-semibold uppercase tracking-wider text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

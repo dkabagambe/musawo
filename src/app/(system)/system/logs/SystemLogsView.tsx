@@ -173,11 +173,11 @@ export default function SystemLogsView() {
         <table className="w-full text-xs">
           <thead>
             <tr className="text-left text-gray-400 border-b border-border">
-              <th className="pb-2 font-medium pr-3 w-32">Time</th>
-              <th className="pb-2 font-medium pr-3 w-16">Level</th>
-              <th className="pb-2 font-medium pr-3 w-24">Source</th>
-              <th className="pb-2 font-medium pr-3 w-32">Route</th>
-              <th className="pb-2 font-medium">Message</th>
+              <th className="pb-2 font-semibold pr-3 w-32">Time</th>
+              <th className="pb-2 font-semibold pr-3 w-16">Level</th>
+              <th className="pb-2 font-semibold pr-3 w-24">Source</th>
+              <th className="pb-2 font-semibold pr-3 w-32">Route</th>
+              <th className="pb-2 font-semibold">Message</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

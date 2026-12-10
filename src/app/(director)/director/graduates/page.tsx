@@ -160,13 +160,13 @@ export default async function DirectorGraduatesPage({ searchParams }: Props) {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-gray-400 border-b border-border">
-              <th className="pb-2 font-medium pr-4">Graduate</th>
-              <th className="pb-2 font-medium pr-4">Student No.</th>
-              <th className="pb-2 font-medium pr-4">Programme</th>
-              <th className="pb-2 font-medium pr-4">Certificate No.</th>
-              <th className="pb-2 font-medium pr-4">{revoked ? "Revoked" : "Issued"}</th>
-              {revoked && <th className="pb-2 font-medium">Reason</th>}
-              {!revoked && <th className="pb-2 font-medium">Verify</th>}
+              <th className="pb-2 font-semibold pr-4">Graduate</th>
+              <th className="pb-2 font-semibold pr-4">Student No.</th>
+              <th className="pb-2 font-semibold pr-4">Programme</th>
+              <th className="pb-2 font-semibold pr-4">Certificate No.</th>
+              <th className="pb-2 font-semibold pr-4">{revoked ? "Revoked" : "Issued"}</th>
+              {revoked && <th className="pb-2 font-semibold">Reason</th>}
+              {!revoked && <th className="pb-2 font-semibold">Verify</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

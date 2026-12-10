@@ -81,8 +81,8 @@ export default async function PrincipalReportsPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-gray-400 border-b border-border">
-                <th className="pb-2 font-medium pr-4">Course</th>
-                <th className="pb-2 font-medium text-right">Enrolments</th>
+                <th className="pb-2 font-semibold pr-4">Course</th>
+                <th className="pb-2 font-semibold text-right">Enrolments</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

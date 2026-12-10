@@ -39,13 +39,13 @@ export default async function AdminCoursesPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-gray-400 border-b border-border">
-                <th className="pb-2 font-medium pr-4">Title</th>
-                <th className="pb-2 font-medium pr-4">Tutor</th>
-                <th className="pb-2 font-medium pr-4">Status</th>
-                <th className="pb-2 font-medium pr-4 text-center">Blocks</th>
-                <th className="pb-2 font-medium pr-4 text-center">Lessons</th>
-                <th className="pb-2 font-medium pr-4 text-center">Enrolled</th>
-                <th className="pb-2 font-medium">Actions</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Title</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Tutor</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Status</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 text-center whitespace-nowrap">Blocks</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 text-center whitespace-nowrap">Lessons</th>
+                <th className="pb-3 pt-2 font-semibold pr-4 text-center whitespace-nowrap">Enrolled</th>
+                <th className="pb-3 pt-2 font-semibold text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -55,15 +55,15 @@ export default async function AdminCoursesPage() {
                   0,
                 );
                 return (
-                  <tr key={c.id}>
-                    <td className="py-2 pr-4 font-medium max-w-xs">
-                      <p className="truncate">{c.title}</p>
-                      <p className="text-xs text-gray-400 font-mono">
+                  <tr key={c.id} className="hover:bg-surface/40 transition-colors">
+                    <td className="py-3.5 pr-4 align-middle max-w-xs">
+                      <p className="truncate font-semibold text-gray-900">{c.title}</p>
+                      <p className="text-xs text-gray-400 font-mono mt-0.5">
                         {c.slug}
                       </p>
                     </td>
-                    <td className="py-2 pr-4 text-gray-500">{c.tutor.name}</td>
-                    <td className="py-2 pr-4">
+                    <td className="py-3.5 pr-4 text-gray-600 align-middle">{c.tutor.name}</td>
+                    <td className="py-3.5 pr-4 align-middle">
                       {c.status === "PUBLISHED" ? (
                         <span className="badge badge-success">Published</span>
                       ) : c.status === "DRAFT" ? (
@@ -72,19 +72,22 @@ export default async function AdminCoursesPage() {
                         <span className="badge badge-danger">Archived</span>
                       )}
                     </td>
-                    <td className="py-2 pr-4 text-center">{c._count.blocks}</td>
-                    <td className="py-2 pr-4 text-center">{totalLessons}</td>
-                    <td className="py-2 pr-4 text-center">
+                    <td className="py-3.5 pr-4 text-center align-middle">{c._count.blocks}</td>
+                    <td className="py-3.5 pr-4 text-center align-middle">{totalLessons}</td>
+                    <td className="py-3.5 pr-4 text-center align-middle">
                       {c._count.enrolments}
                     </td>
-                    <td className="py-2">
-                      <div className="flex gap-3">
+                    <td className="py-3.5 text-right align-middle">
+                      <div className="flex justify-end items-center gap-2">
                         <Link
                           href={`/courses/${c.slug}`}
                           target="_blank"
-                          className="text-xs text-accent no-underline hover:underline"
+                          className="btn-action-accent"
                         >
-                          View ↗
+                          <span>View</span>
+                          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                          </svg>
                         </Link>
                         <ToggleStatusButton
                           courseId={c.id}

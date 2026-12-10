@@ -178,35 +178,35 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-gray-400 border-b border-border">
-              <th className="pb-2 font-medium pr-4">Student</th>
-              <th className="pb-2 font-medium pr-4">Course</th>
-              <th className="pb-2 font-medium pr-4 text-right">Amount</th>
-              <th className="pb-2 font-medium pr-4">Method</th>
-              <th className="pb-2 font-medium pr-4">Gateway</th>
-              <th className="pb-2 font-medium pr-4">Status</th>
-              <th className="pb-2 font-medium">Date</th>
+              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Student</th>
+              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Course</th>
+              <th className="pb-3 pt-2 font-semibold pr-4 text-right whitespace-nowrap">Amount</th>
+              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Method</th>
+              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Gateway</th>
+              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Status</th>
+              <th className="pb-3 pt-2 font-semibold whitespace-nowrap">Date</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {payments.map((p) => (
-              <tr key={p.id}>
-                <td className="py-2 pr-4">
-                  <p className="font-medium">{p.enrolment.user.name}</p>
-                  <p className="text-xs text-gray-400">
+              <tr key={p.id} className="hover:bg-surface/40 transition-colors">
+                <td className="py-3.5 pr-4 align-middle">
+                  <p className="font-semibold text-gray-900">{p.enrolment.user.name}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">
                     {p.enrolment.user.email}
                   </p>
                 </td>
-                <td className="py-2 pr-4 text-gray-500 text-xs">
+                <td className="py-3.5 pr-4 text-gray-600 text-xs align-middle">
                   {p.enrolment.course.title}
                 </td>
-                <td className="py-2 pr-4 font-medium text-right">
+                <td className="py-3.5 pr-4 font-semibold text-right align-middle text-gray-900">
                   UGX {p.amount.toLocaleString()}
                 </td>
-                <td className="py-2 pr-4 text-xs text-gray-500">
+                <td className="py-3.5 pr-4 text-xs text-gray-600 align-middle">
                   {p.method.replace("_", " ")}
                 </td>
-                <td className="py-2 pr-4 text-xs text-gray-500">{p.gateway}</td>
-                <td className="py-2 pr-4">
+                <td className="py-3.5 pr-4 text-xs text-gray-600 align-middle">{p.gateway}</td>
+                <td className="py-3.5 pr-4 align-middle">
                   {p.status === "COMPLETED" ? (
                     <span className="badge badge-success text-xs">Paid</span>
                   ) : p.status === "PENDING" ? (
@@ -221,7 +221,7 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
                     <span className="badge text-xs">{p.status}</span>
                   )}
                 </td>
-                <td className="py-2 text-xs text-gray-400">
+                <td className="py-3.5 text-xs text-gray-500 align-middle whitespace-nowrap">
                   {new Date(p.createdAt).toLocaleDateString("en-UG")}
                 </td>
               </tr>

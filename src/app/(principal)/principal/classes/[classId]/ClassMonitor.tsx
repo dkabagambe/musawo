@@ -275,11 +275,11 @@ export default function ClassMonitor({ liveClass, stats, userId, canObserve }: P
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-gray-400 border-b border-border">
-                    <th className="pb-2 font-medium pr-4">Student</th>
-                    <th className="pb-2 font-medium pr-4">Student No.</th>
-                    <th className="pb-2 font-medium pr-4">Admitted</th>
-                    <th className="pb-2 font-medium pr-4">Online</th>
-                    <th className="pb-2 font-medium">Roll Call</th>
+                    <th className="pb-2 font-semibold pr-4">Student</th>
+                    <th className="pb-2 font-semibold pr-4">Student No.</th>
+                    <th className="pb-2 font-semibold pr-4">Admitted</th>
+                    <th className="pb-2 font-semibold pr-4">Online</th>
+                    <th className="pb-2 font-semibold">Roll Call</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">

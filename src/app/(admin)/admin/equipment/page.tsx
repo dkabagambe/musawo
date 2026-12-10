@@ -110,10 +110,10 @@ export default async function AdminEquipmentPage() {
                   <table className="w-full text-xs text-left">
                     <thead>
                       <tr className="text-gray-400 border-b border-border">
-                        <th className="pb-1 font-medium pr-4">Item</th>
-                        <th className="pb-1 font-medium pr-4 text-center">Needed</th>
-                        <th className="pb-1 font-medium pr-4 text-center">Available</th>
-                        <th className="pb-1 font-medium">Notes</th>
+                        <th className="pb-1 font-semibold pr-4">Item</th>
+                        <th className="pb-1 font-semibold pr-4 text-center">Needed</th>
+                        <th className="pb-1 font-semibold pr-4 text-center">Available</th>
+                        <th className="pb-1 font-semibold">Notes</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">

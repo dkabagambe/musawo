@@ -56,9 +56,9 @@ export default async function PrincipalGraduandsPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs text-gray-400 border-b border-border">
-                  <th className="pb-2 font-medium pr-4">Student</th>
-                  <th className="pb-2 font-medium pr-4">Course</th>
-                  <th className="pb-2 font-medium">Completed</th>
+                  <th className="pb-2 font-semibold pr-4">Student</th>
+                  <th className="pb-2 font-semibold pr-4">Course</th>
+                  <th className="pb-2 font-semibold">Completed</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -87,9 +87,9 @@ export default async function PrincipalGraduandsPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs text-gray-400 border-b border-border">
-                  <th className="pb-2 font-medium pr-4">Student</th>
-                  <th className="pb-2 font-medium pr-4">Course</th>
-                  <th className="pb-2 font-medium">Issued</th>
+                  <th className="pb-2 font-semibold pr-4">Student</th>
+                  <th className="pb-2 font-semibold pr-4">Course</th>
+                  <th className="pb-2 font-semibold">Issued</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

@@ -123,13 +123,13 @@ export default async function DirectorCoursesPage({ searchParams }: Props) {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-gray-400 border-b border-border">
-              <th className="pb-2 font-medium pr-4">Code</th>
-              <th className="pb-2 font-medium pr-4">Title</th>
-              <th className="pb-2 font-medium pr-4">Lead instructor</th>
-              <th className="pb-2 font-medium pr-4">Enrolments</th>
-              <th className="pb-2 font-medium pr-4">Certificates</th>
-              <th className="pb-2 font-medium pr-4">Status</th>
-              <th className="pb-2 font-medium">Pending change</th>
+              <th className="pb-2 font-semibold pr-4">Code</th>
+              <th className="pb-2 font-semibold pr-4">Title</th>
+              <th className="pb-2 font-semibold pr-4">Lead instructor</th>
+              <th className="pb-2 font-semibold pr-4">Enrolments</th>
+              <th className="pb-2 font-semibold pr-4">Certificates</th>
+              <th className="pb-2 font-semibold pr-4">Status</th>
+              <th className="pb-2 font-semibold">Pending change</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

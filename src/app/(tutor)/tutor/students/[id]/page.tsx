@@ -125,9 +125,9 @@ export default async function TutorStudentDetailPage({ params }: { params: { id:
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs text-gray-400 border-b border-border">
-                <th className="pb-2 font-medium pr-4">Course</th>
-                <th className="pb-2 font-medium pr-4">Status</th>
-                <th className="pb-2 font-medium">Enrolled</th>
+                <th className="pb-2 font-semibold pr-4">Course</th>
+                <th className="pb-2 font-semibold pr-4">Status</th>
+                <th className="pb-2 font-semibold">Enrolled</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -157,9 +157,9 @@ export default async function TutorStudentDetailPage({ params }: { params: { id:
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs text-gray-400 border-b border-border">
-                  <th className="pb-2 font-medium pr-4">Class</th>
-                  <th className="pb-2 font-medium pr-4 hidden sm:table-cell">Date</th>
-                  <th className="pb-2 font-medium">Status</th>
+                  <th className="pb-2 font-semibold pr-4">Class</th>
+                  <th className="pb-2 font-semibold pr-4 hidden sm:table-cell">Date</th>
+                  <th className="pb-2 font-semibold">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -200,10 +200,10 @@ export default async function TutorStudentDetailPage({ params }: { params: { id:
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs text-gray-400 border-b border-border">
-                  <th className="pb-2 font-medium pr-4">Assignment</th>
-                  <th className="pb-2 font-medium pr-4">Grade</th>
-                  <th className="pb-2 font-medium pr-4">Status</th>
-                  <th className="pb-2 font-medium">Submitted</th>
+                  <th className="pb-2 font-semibold pr-4">Assignment</th>
+                  <th className="pb-2 font-semibold pr-4">Grade</th>
+                  <th className="pb-2 font-semibold pr-4">Status</th>
+                  <th className="pb-2 font-semibold">Submitted</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -243,10 +243,10 @@ export default async function TutorStudentDetailPage({ params }: { params: { id:
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs text-gray-400 border-b border-border">
-                  <th className="pb-2 font-medium pr-4">Exam</th>
-                  <th className="pb-2 font-medium pr-4">Score</th>
-                  <th className="pb-2 font-medium pr-4">Result</th>
-                  <th className="pb-2 font-medium">Submitted</th>
+                  <th className="pb-2 font-semibold pr-4">Exam</th>
+                  <th className="pb-2 font-semibold pr-4">Score</th>
+                  <th className="pb-2 font-semibold pr-4">Result</th>
+                  <th className="pb-2 font-semibold">Submitted</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

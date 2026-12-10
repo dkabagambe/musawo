@@ -82,7 +82,7 @@ export default async function TimetableMatrixPage() {
         <table className="w-full text-xs">
           <thead>
             <tr className="border-b border-border">
-              <th className="py-3 px-2 text-left font-medium sticky left-0 bg-white dark:bg-gray-900">
+              <th className="py-3 px-2 text-left font-semibold sticky left-0 bg-white dark:bg-gray-900">
                 Instructor
               </th>
               {days.map((day) => (

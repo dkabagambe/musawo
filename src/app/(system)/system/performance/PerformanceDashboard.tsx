@@ -159,12 +159,12 @@ export default function PerformanceDashboard() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-gray-400 border-b border-border">
-                  <th className="pb-2 font-medium pr-3">Route</th>
-                  <th className="pb-2 font-medium pr-3 text-right">Requests</th>
-                  <th className="pb-2 font-medium pr-3 text-right">Errors</th>
-                  <th className="pb-2 font-medium pr-3 text-right">Error %</th>
-                  <th className="pb-2 font-medium pr-3 text-right">P50</th>
-                  <th className="pb-2 font-medium text-right">P95</th>
+                  <th className="pb-2 font-semibold pr-3">Route</th>
+                  <th className="pb-2 font-semibold pr-3 text-right">Requests</th>
+                  <th className="pb-2 font-semibold pr-3 text-right">Errors</th>
+                  <th className="pb-2 font-semibold pr-3 text-right">Error %</th>
+                  <th className="pb-2 font-semibold pr-3 text-right">P50</th>
+                  <th className="pb-2 font-semibold text-right">P95</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -206,11 +206,11 @@ export default function PerformanceDashboard() {
             <table className="w-full text-xs">
               <thead className="sticky top-0 bg-white">
                 <tr className="text-left text-gray-400 border-b border-border">
-                  <th className="pb-2 font-medium pr-3">Route</th>
-                  <th className="pb-2 font-medium pr-3 text-right">Requests</th>
-                  <th className="pb-2 font-medium pr-3 text-right">Errors</th>
-                  <th className="pb-2 font-medium pr-3 text-right">P50</th>
-                  <th className="pb-2 font-medium text-right">P95</th>
+                  <th className="pb-2 font-semibold pr-3">Route</th>
+                  <th className="pb-2 font-semibold pr-3 text-right">Requests</th>
+                  <th className="pb-2 font-semibold pr-3 text-right">Errors</th>
+                  <th className="pb-2 font-semibold pr-3 text-right">P50</th>
+                  <th className="pb-2 font-semibold text-right">P95</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
