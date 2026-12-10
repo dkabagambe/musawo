@@ -31,6 +31,7 @@ export default async function AdminStudentDetailPage({ params }: Props) {
             orderBy: { paidAt: "desc" },
           },
         },
+        orderBy: { createdAt: "desc" },
       },
     },
   });
@@ -149,7 +150,7 @@ export default async function AdminStudentDetailPage({ params }: Props) {
                       </p>
                       <p className="text-xs text-gray-500 mt-0.5">
                         {enrolment.intake?.label || "No intake"} &middot; Enrolled{" "}
-                        {new Date(enrolment.enrolmentDate).toLocaleDateString("en-UG")}
+                        {new Date(enrolment.createdAt).toLocaleDateString("en-UG")}
                       </p>
                     </div>
                     <span

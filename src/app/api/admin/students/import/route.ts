@@ -222,7 +222,6 @@ export async function POST(req: NextRequest) {
               intakeId,
               status: "PENDING",
               totalAmountUgx,
-              enrolmentDate: new Date(),
             },
           });
 
