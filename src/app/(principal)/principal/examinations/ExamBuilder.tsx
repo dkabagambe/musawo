@@ -14,7 +14,22 @@ type Props = {
 export default function ExamBuilder({ mode, courses, exam, userId }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [questions, setQuestions] = useState(exam?.questions || []);
+  
+  // Parse JSON fields from database
+  const initialQuestions = exam?.questions?.map((q: any) => {
+    let parsedOptions = q.options;
+    if (q.options && typeof q.options === 'string') {
+      try {
+        parsedOptions = JSON.parse(q.options);
+      } catch (e) {
+        console.error('Failed to parse question options:', e);
+        parsedOptions = [];
+      }
+    }
+    return { ...q, options: parsedOptions };
+  }) || [];
+  
+  const [questions, setQuestions] = useState(initialQuestions);
   const [showQuestionForm, setShowQuestionForm] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState<any>(null);
 
