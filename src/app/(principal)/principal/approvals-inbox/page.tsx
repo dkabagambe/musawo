@@ -97,8 +97,10 @@ export default async function ApprovalsInboxPage({ searchParams }: Props) {
       type: typeFilter ? typeFilter : { in: PRINCIPAL_TYPES },
       ...statusFilter,
       ...ageFilter,
-      // Only show items awaiting Principal's decision (not yet forwarded to Director)
-      decidedById: null,
+      // Only filter by decidedById for PENDING tab
+      // Approved/Rejected tabs should show decided items
+      ...(statusTab === "PENDING" || statusTab === "ALL" ? {} : {}),
+      ...(statusTab === "PENDING" ? { decidedById: null } : {}),
     },
     // Pending: oldest first (most urgent at top). Others: newest first.
     orderBy: { createdAt: statusTab === "PENDING" ? "asc" : "desc" },
