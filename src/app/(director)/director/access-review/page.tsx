@@ -25,7 +25,7 @@ export default async function AccessReviewPage() {
     db.accessReview.findMany({ orderBy: { completedAt: "desc" }, take: 8 }),
     db.user.findMany({
       where: { role: { in: STAFF_ROLES } },
-      select: { id: true, name: true, role: true, status: true, totpEnabled: true, lastAccessReviewAt: true, createdAt: true },
+      select: { id: true, name: true, role: true, status: true, lastAccessReviewAt: true, createdAt: true },
       orderBy: { role: "asc" },
     }),
   ]);
@@ -88,7 +88,6 @@ export default async function AccessReviewPage() {
               <th className="pb-2 font-medium pr-4">Name</th>
               <th className="pb-2 font-medium pr-4">Role</th>
               <th className="pb-2 font-medium pr-4">Status</th>
-              <th className="pb-2 font-medium pr-4">2FA</th>
               <th className="pb-2 font-medium">Last reviewed</th>
             </tr>
           </thead>
@@ -99,9 +98,6 @@ export default async function AccessReviewPage() {
                 <td className="py-2 pr-4"><span className="badge badge-info text-xs">{s.role.replace("_"," ")}</span></td>
                 <td className="py-2 pr-4">
                   {s.status === "ACTIVE" ? <span className="badge badge-success text-xs">Active</span> : <span className="badge badge-danger text-xs">{s.status}</span>}
-                </td>
-                <td className="py-2 pr-4">
-                  {s.totpEnabled ? <span className="text-success text-xs">✅</span> : <span className="text-danger text-xs">❌</span>}
                 </td>
                 <td className="py-2 text-xs text-gray-400">
                   {s.lastAccessReviewAt ? new Date(s.lastAccessReviewAt).toLocaleDateString("en-UG") : "Never"}
