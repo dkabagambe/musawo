@@ -3,7 +3,13 @@ import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import Link from "next/link";
-import { Plus, Download, Upload } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import DataTable, { Column } from "@/components/ui/DataTable";
+import { StatusBadge } from "@/components/ui/Badge";
+import { getButtonClasses } from "@/components/ui/Button";
+import { formatDate, formatStudentNumber } from "@/lib/format";
+import { ChevronRight } from "lucide-react";
 import StudentFilters from "./StudentFilters";
 
 export const metadata = { title: "Students - Admin" };
