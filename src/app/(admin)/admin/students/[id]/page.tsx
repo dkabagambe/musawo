@@ -241,6 +241,7 @@ export default async function AdminStudentDetailPage({ params }: Props) {
                         courseFees={courseFees}
                         totalPaid={totalPaid}
                         studentName={student.name}
+                        studentId={student.id}
                       />
                     </div>
                   )}

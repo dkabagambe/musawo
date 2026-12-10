@@ -10,6 +10,7 @@ interface RecordPaymentFormProps {
   courseFees: number;
   totalPaid: number;
   studentName: string;
+  studentId: string;
 }
 
 export default function RecordPaymentForm({
@@ -18,6 +19,7 @@ export default function RecordPaymentForm({
   courseFees,
   totalPaid,
   studentName,
+  studentId,
 }: RecordPaymentFormProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
@@ -29,9 +31,9 @@ export default function RecordPaymentForm({
 
   const [formData, setFormData] = useState({
     amount: balance > 0 ? balance : 0,
-    method: "BANK_TRANSFER" as const,
-    referenceNumber: "",
-    bankName: "",
+    method: "CASH" as const,
+    reference: "",
+    paidBy: "",
     notes: "",
   });
 
@@ -45,8 +47,13 @@ export default function RecordPaymentForm({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          studentId,
           enrolmentId,
-          ...formData,
+          amount: formData.amount,
+          method: formData.method,
+          reference: formData.reference,
+          paidBy: formData.paidBy,
+          notes: formData.notes,
         }),
       });
 
@@ -172,11 +179,9 @@ export default function RecordPaymentForm({
                 className="input"
                 disabled={loading || success}
               >
-                <option value="BANK_TRANSFER">Bank Transfer</option>
+                <option value="CASH">Cash</option>
                 <option value="MTN_MOMO">MTN Mobile Money</option>
                 <option value="AIRTEL_MONEY">Airtel Money</option>
-                <option value="CARD">Card Payment</option>
-                <option value="MANUAL">Cash/Manual</option>
               </select>
             </div>
 
@@ -185,30 +190,30 @@ export default function RecordPaymentForm({
               <label className="label">Reference Number</label>
               <input
                 type="text"
-                value={formData.referenceNumber}
+                value={formData.reference}
                 onChange={(e) =>
-                  setFormData({ ...formData, referenceNumber: e.target.value })
+                  setFormData({ ...formData, reference: e.target.value })
                 }
                 className="input"
                 placeholder="e.g., TXN123456 or Receipt No."
+                maxLength={50}
                 disabled={loading || success}
               />
             </div>
 
-            {/* Bank Name (if bank transfer) */}
-            {formData.method === "BANK_TRANSFER" && (
-              <div>
-                <label className="label">Bank Name</label>
-                <input
-                  type="text"
-                  value={formData.bankName}
-                  onChange={(e) => setFormData({ ...formData, bankName: e.target.value })}
-                  className="input"
-                  placeholder="e.g., Stanbic, Centenary"
-                  disabled={loading || success}
-                />
-              </div>
-            )}
+            {/* Paid By */}
+            <div>
+              <label className="label">Paid By</label>
+              <input
+                type="text"
+                value={formData.paidBy}
+                onChange={(e) => setFormData({ ...formData, paidBy: e.target.value })}
+                className="input"
+                placeholder="Name of person who paid (if different from student)"
+                maxLength={100}
+                disabled={loading || success}
+              />
+            </div>
 
             {/* Notes */}
             <div>
@@ -219,6 +224,7 @@ export default function RecordPaymentForm({
                 className="input resize-none"
                 rows={3}
                 placeholder="Optional notes for record keeping..."
+                maxLength={500}
                 disabled={loading || success}
               />
             </div>
