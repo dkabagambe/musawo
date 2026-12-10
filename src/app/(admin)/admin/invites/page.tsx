@@ -3,10 +3,16 @@ import { can, canManageAccountRecoveryTarget } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import { getAllSettings } from "@/lib/settings";
 import { redirect } from "next/navigation";
+import Container from "@/components/ui/Container";
 import PageHeader from "@/components/ui/PageHeader";
+import Card from "@/components/ui/Card";
+import DataTable from "@/components/ui/DataTable";
+import Badge from "@/components/ui/Badge";
+import { formatDate } from "@/lib/format";
 import InviteActions from "@/components/ui/InviteActions";
-export const dynamic = "force-dynamic";
+import StudentInviteActions from "./StudentInviteActions";
 
+export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Student Invitations - Admin" };
 
@@ -60,116 +66,110 @@ export default async function PendingInvitesPage() {
       .map(([key, value]) => [key.slice("role.label.".length), value]),
   );
 
+  const studentColumns = [
+    { key: "name", label: "Name", width: "180px" },
+    { key: "email", label: "Email", width: "220px" },
+    { key: "studentNumber", label: "Registration No.", width: "140px" },
+    { key: "course", label: "Course", width: "180px" },
+    { key: "status", label: "Status", width: "140px" },
+    { key: "created", label: "Created", width: "140px" },
+    { key: "actions", label: "Actions", align: "right" as const },
+  ];
+
+  const studentData = pendingStudents.map((student) => {
+    const daysSince = Math.floor(
+      (Date.now() - new Date(student.createdAt).getTime()) / (1000 * 60 * 60 * 24)
+    );
+    
+    return {
+      name: student.name,
+      email: (
+        <span className="truncate block max-w-[220px]" title={student.email}>
+          {student.email}
+        </span>
+      ),
+      studentNumber: (
+        <span className="font-mono text-xs whitespace-nowrap">
+          {student.studentNumber || "Pending"}
+        </span>
+      ),
+      course: (
+        <span className="text-xs">
+          {student.enrolments[0]?.course.title ?? "N/A"}
+        </span>
+      ),
+      status: (
+        <Badge
+          variant={student.status === "PENDING_ACCEPTANCE" ? "warning" : "success"}
+          className="text-xs"
+        >
+          {student.status}
+        </Badge>
+      ),
+      created: (
+        <div className="text-xs">
+          <div>{formatDate(student.createdAt)}</div>
+          <div className="text-gray-400">{daysSince} days ago</div>
+        </div>
+      ),
+      actions: <StudentInviteActions studentId={student.id} />,
+    };
+  });
+
+  const staffColumns = [
+    { key: "email", label: "Email", width: "260px" },
+    { key: "role", label: "Role", width: "160px" },
+    { key: "sent", label: "Sent", width: "140px" },
+    { key: "expires", label: "Expires", width: "140px" },
+    { key: "actions", label: "Actions", align: "right" as const },
+  ];
+
+  const staffData = visibleInvites.map((invite) => ({
+    email: (
+      <span className="truncate block max-w-[260px]" title={invite.email}>
+        {invite.email}
+      </span>
+    ),
+    role: labels[invite.role] ?? invite.role,
+    sent: formatDate(invite.createdAt),
+    expires: formatDate(invite.expiresAt),
+    actions: <InviteActions inviteId={invite.id} />,
+  }));
+
   return (
-    <div className="space-y-6">
+    <Container>
       <PageHeader
         title="Invitations"
         subtitle="Manage student and staff invitations"
       />
       
       {/* Student Invitations */}
-      <div className="card">
+      <Card>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-semibold text-lg">Student Invitations</h2>
-          <span className="badge badge-info">{pendingStudents.length} pending</span>
+          <h2 className="text-base font-bold">Student Invitations</h2>
+          <Badge variant="info">{pendingStudents.length} pending</Badge>
         </div>
         
         {pendingStudents.length === 0 ? (
           <p className="text-sm text-gray-500 py-4">No pending student invitations.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-xs text-gray-500">
-                  <th className="p-3">Name</th>
-                  <th className="p-3">Email</th>
-                  <th className="p-3">Registration No.</th>
-                  <th className="p-3">Course</th>
-                  <th className="p-3">Status</th>
-                  <th className="p-3">Created</th>
-                  <th className="p-3">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {pendingStudents.map((student) => (
-                  <tr key={student.id}>
-                    <td className="p-3">{student.name}</td>
-                    <td className="p-3">{student.email}</td>
-                    <td className="p-3 font-mono text-xs">{student.studentNumber || "Pending"}</td>
-                    <td className="p-3 text-xs">
-                      {student.enrolments[0]?.course.title ?? "N/A"}
-                    </td>
-                    <td className="p-3">
-                      <span className={`badge text-xs ${
-                        student.status === "PENDING_ACCEPTANCE" ? "badge-warning" :
-                        "badge-success"
-                      }`}>
-                        {student.status}
-                      </span>
-                    </td>
-                    <td className="p-3 text-xs text-gray-500">
-                      {new Date(student.createdAt).toLocaleDateString("en-UG")}
-                      <br />
-                      <span className="text-gray-400">
-                        {Math.floor((Date.now() - new Date(student.createdAt).getTime()) / (1000 * 60 * 60 * 24))} days ago
-                      </span>
-                    </td>
-                    <td className="p-3">
-                      <StudentInviteActions studentId={student.id} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable columns={studentColumns} data={studentData} />
         )}
-      </div>
+      </Card>
 
       {/* Staff Invitations */}
-      <div className="card">
+      <Card>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-semibold text-lg">Staff Invitations</h2>
-          <span className="badge badge-info">{visibleInvites.length} pending</span>
+          <h2 className="text-base font-bold">Staff Invitations</h2>
+          <Badge variant="info">{visibleInvites.length} pending</Badge>
         </div>
         
         {visibleInvites.length === 0 ? (
           <p className="text-sm text-gray-500 py-4">No pending staff invites.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-xs text-gray-500">
-                  <th className="p-3">Email</th>
-                  <th className="p-3">Role</th>
-                  <th className="p-3">Sent</th>
-                  <th className="p-3">Expires</th>
-                  <th className="p-3">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {visibleInvites.map((invite) => (
-                  <tr key={invite.id}>
-                    <td className="p-3">{invite.email}</td>
-                    <td className="p-3">{labels[invite.role] ?? invite.role}</td>
-                    <td className="p-3 text-gray-500">
-                      {new Date(invite.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="p-3 text-gray-500">
-                      {new Date(invite.expiresAt).toLocaleDateString()}
-                    </td>
-                    <td className="p-3">
-                      <InviteActions inviteId={invite.id} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable columns={staffColumns} data={staffData} />
         )}
-      </div>
-    </div>
+      </Card>
+    </Container>
   );
 }
-
-// Client component for student invite actions
-import StudentInviteActions from "./StudentInviteActions";

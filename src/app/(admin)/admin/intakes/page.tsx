@@ -2,8 +2,14 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
-export const dynamic = "force-dynamic";
+import Container from "@/components/ui/Container";
+import PageHeader from "@/components/ui/PageHeader";
+import Card from "@/components/ui/Card";
+import DataTable from "@/components/ui/DataTable";
+import Badge from "@/components/ui/Badge";
+import { formatDate } from "@/lib/format";
 
+export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Terms and Intakes - Admin" };
 
@@ -21,64 +27,50 @@ export default async function AdminIntakesPage() {
     orderBy: { title: "asc" },
   });
 
+  const columns = [
+    { key: "label", label: "Label", width: "200px" },
+    { key: "start", label: "Start", width: "140px" },
+    { key: "end", label: "End", width: "140px" },
+    { key: "seats", label: "Seats", width: "100px", align: "center" as const },
+    { key: "status", label: "Status", width: "120px" },
+  ];
+
   return (
-    <div className="max-w-5xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl">Terms and Intakes</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            View and maintain intake periods. Prepare storage clearing when an intake closes.
-          </p>
-        </div>
-      </div>
+    <Container>
+      <PageHeader
+        title="Terms and Intakes"
+        subtitle="View and maintain intake periods. Prepare storage clearing when an intake closes."
+      />
 
       {courses.every((c) => c.intakes.length === 0) && (
-        <div className="card text-center py-10">
+        <Card className="text-center py-10">
           <p className="text-gray-500 text-sm">No intakes defined yet.</p>
-        </div>
+        </Card>
       )}
 
-      {courses.map((course) =>
-        course.intakes.length > 0 ? (
-          <section key={course.id} className="card mb-6">
-            <h2 className="font-semibold mb-4">{course.title}</h2>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-xs text-gray-400 border-b border-border">
-                    <th className="pb-2 font-semibold pr-4">Label</th>
-                    <th className="pb-2 font-semibold pr-4">Start</th>
-                    <th className="pb-2 font-semibold pr-4">End</th>
-                    <th className="pb-2 font-semibold pr-4 text-center">Seats</th>
-                    <th className="pb-2 font-semibold">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {course.intakes.map((intake) => (
-                    <tr key={intake.id}>
-                      <td className="py-2 pr-4 font-medium">{intake.label}</td>
-                      <td className="py-2 pr-4 text-gray-500">
-                        {new Date(intake.startDate).toLocaleDateString("en-UG")}
-                      </td>
-                      <td className="py-2 pr-4 text-gray-500">
-                        {new Date(intake.endDate).toLocaleDateString("en-UG")}
-                      </td>
-                      <td className="py-2 pr-4 text-center">{intake.seats}</td>
-                      <td className="py-2">
-                        {intake.isOpen ? (
-                          <span className="badge badge-success">Open</span>
-                        ) : (
-                          <span className="badge badge-danger">Closed</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        ) : null,
-      )}
-    </div>
+      <div className="space-y-6">
+        {courses.map((course) =>
+          course.intakes.length > 0 ? (
+            <Card key={course.id}>
+              <h2 className="text-base font-bold mb-4">{course.title}</h2>
+              <DataTable
+                columns={columns}
+                data={course.intakes.map((intake) => ({
+                  label: <span className="font-medium">{intake.label}</span>,
+                  start: formatDate(intake.startDate),
+                  end: formatDate(intake.endDate),
+                  seats: intake.seats,
+                  status: (
+                    <Badge variant={intake.isOpen ? "success" : "danger"} className="text-xs">
+                      {intake.isOpen ? "Open" : "Closed"}
+                    </Badge>
+                  ),
+                }))}
+              />
+            </Card>
+          ) : null,
+        )}
+      </div>
+    </Container>
   );
 }
