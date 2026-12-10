@@ -95,32 +95,69 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
 
   const totalPages = Math.ceil(total / take);
 
+  const columns: Column[] = [
+    { key: "name", label: "Name", width: "220px" },
+    { key: "studentNumber", label: "Registration No.", width: "160px" },
+    { key: "email", label: "Email", width: "240px" },
+    { key: "course", label: "Course", width: "200px" },
+    { key: "status", label: "Status", width: "140px" },
+    { key: "actions", label: "Actions", align: "right" },
+  ];
+
+  const data = students.map((student) => {
+    const enrolment = student.enrolments[0];
+    return {
+      name: student.name,
+      studentNumber: (
+        <span className="font-mono text-xs whitespace-nowrap">
+          {formatStudentNumber(student.studentNumber)}
+        </span>
+      ),
+      email: (
+        <span className="truncate block max-w-[240px]" title={student.email}>
+          {student.email}
+        </span>
+      ),
+      course: enrolment
+        ? `${enrolment.course.courseCode}${enrolment.intake ? ` - ${enrolment.intake.label}` : ''}`
+        : "N/A",
+      status: <StatusBadge status={student.status} />,
+      actions: (
+        <Link
+          href={`/admin/students/${student.id}`}
+          className={getButtonClasses({ variant: "primary", size: "sm" })}
+        >
+          <span>View</span>
+          <ChevronRight className="w-3.5 h-3.5" />
+        </Link>
+      ),
+    };
+  });
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-primary">Students</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            {total} student{total !== 1 ? "s" : ""} registered
-          </p>
-        </div>
-        <div className="flex gap-2 flex-wrap">
-          <Link
-            href="/admin/students/import"
-            className="btn-outline text-sm px-4 py-2 no-underline inline-flex items-center gap-2"
-          >
-            <Upload className="w-4 h-4" />
-            Import CSV
-          </Link>
-          <Link
-            href="/admin/students/create"
-            className="btn-primary text-sm px-4 py-2 no-underline inline-flex items-center gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            Register Student
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        title="Students"
+        count={total}
+        action={
+          <div className="flex gap-2 flex-wrap">
+            <Link
+              href="/admin/students/import"
+              className={getButtonClasses({ variant: "outline", size: "default" })}
+            >
+              <Upload className="w-4 h-4" />
+              Import CSV
+            </Link>
+            <Link
+              href="/admin/students/create"
+              className={getButtonClasses({ variant: "primary", size: "default" })}
+            >
+              <Plus className="w-4 h-4" />
+              Register Student
+            </Link>
+          </div>
+        }
+      />
 
       {/* Filters */}
       <StudentFilters
@@ -151,67 +188,10 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
           )}
         </div>
       ) : (
-        <div className="card overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border text-left text-xs text-gray-400">
-                <th className="pb-3 pt-2 pr-4 font-semibold whitespace-nowrap">Name</th>
-                <th className="pb-3 pt-2 pr-4 font-semibold whitespace-nowrap">Registration No.</th>
-                <th className="pb-3 pt-2 pr-4 font-semibold whitespace-nowrap">Email</th>
-                <th className="pb-3 pt-2 pr-4 font-semibold whitespace-nowrap">Course</th>
-                <th className="pb-3 pt-2 pr-4 font-semibold whitespace-nowrap">Status</th>
-                <th className="pb-3 pt-2 font-semibold text-right whitespace-nowrap">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {students.map((student) => {
-                const enrolment = student.enrolments[0];
-                return (
-                  <tr key={student.id} className="hover:bg-surface/40 transition-colors">
-                    <td className="py-3.5 pr-4 align-middle">
-                      <span className="font-semibold text-gray-900">{student.name}</span>
-                    </td>
-                    <td className="py-3.5 pr-4 font-mono text-xs text-gray-600 align-middle">
-                      {student.studentNumber || "Pending"}
-                    </td>
-                    <td className="py-3.5 pr-4 text-gray-600 align-middle">{student.email}</td>
-                    <td className="py-3.5 pr-4 text-xs text-gray-600 align-middle">
-                      {enrolment
-                        ? `${enrolment.course.courseCode}${enrolment.intake ? ` - ${enrolment.intake.label}` : ''}`
-                        : "N/A"}
-                    </td>
-                    <td className="py-3.5 pr-4 align-middle">
-                      <span
-                        className={`badge text-xs ${
-                          student.status === "ACTIVE"
-                            ? "badge-success"
-                            : student.status === "PENDING_VERIFICATION" || student.status === "PENDING_ACCEPTANCE"
-                            ? "badge-warning"
-                            : student.status === "DETAILS_DISPUTED"
-                            ? "badge-info"
-                            : "badge-danger"
-                        }`}
-                      >
-                        {student.status}
-                      </span>
-                    </td>
-                    <td className="py-3.5 text-right align-middle">
-                      <Link
-                        href={`/admin/students/${student.id}`}
-                        className="btn-action-primary"
-                      >
-                        <span>View</span>
-                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                        </svg>
-                      </Link>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={columns}
+          data={data}
+        />
       )}
 
       {/* Pagination */}
