@@ -22,7 +22,7 @@ export default async function PrincipalTimetablePage() {
         lte: futureLimit,
       },
     },
-    orderBy: { scheduledAt: "asc" },
+    orderBy: { scheduledAt: "desc" }, // Changed to desc - latest on top
     include: {
       course: { select: { id: true, title: true } },
       block: { select: { id: true, title: true } },
