@@ -13,8 +13,11 @@ export async function POST(
   }
 
   const { threadId } = params;
+  console.log("[LOCK] Received threadId:", threadId);
+  
   const body = await request.json();
   const { locked } = body;
+  console.log("[LOCK] Lock action:", locked, "for thread:", threadId);
 
   if (typeof locked !== "boolean") {
     return NextResponse.json(

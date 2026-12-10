@@ -13,8 +13,11 @@ export async function POST(
   }
 
   const { threadId } = params;
+  console.log("[PIN] Received threadId:", threadId);
+  
   const body = await request.json();
   const { pinned } = body;
+  console.log("[PIN] Pin action:", pinned, "for thread:", threadId);
 
   if (typeof pinned !== "boolean") {
     return NextResponse.json(

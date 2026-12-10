@@ -74,19 +74,29 @@ export default function ForumModerationView({
   const handlePin = async (threadId: string, pin: boolean) => {
     if (!canModerate) return;
 
+    console.log("[CLIENT PIN] ThreadId:", threadId, "Pin:", pin);
     setLoading(true);
     try {
-      const response = await fetch(`/api/principal/forum/threads/${threadId}/pin`, {
+      const url = `/api/principal/forum/threads/${threadId}/pin`;
+      console.log("[CLIENT PIN] Calling URL:", url);
+      
+      const response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pinned: pin }),
       });
 
-      if (!response.ok) throw new Error("Failed to update thread");
+      if (!response.ok) {
+        const error = await response.json();
+        console.error("[CLIENT PIN] Error response:", error);
+        throw new Error("Failed to update thread");
+      }
 
+      const result = await response.json();
+      console.log("[CLIENT PIN] Success:", result);
       router.refresh();
     } catch (error) {
-      console.error(error);
+      console.error("[CLIENT PIN] Exception:", error);
       alert("Failed to update thread");
     } finally {
       setLoading(false);
@@ -96,19 +106,29 @@ export default function ForumModerationView({
   const handleLock = async (threadId: string, lock: boolean) => {
     if (!canModerate) return;
 
+    console.log("[CLIENT LOCK] ThreadId:", threadId, "Lock:", lock);
     setLoading(true);
     try {
-      const response = await fetch(`/api/principal/forum/threads/${threadId}/lock`, {
+      const url = `/api/principal/forum/threads/${threadId}/lock`;
+      console.log("[CLIENT LOCK] Calling URL:", url);
+      
+      const response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ locked: lock }),
       });
 
-      if (!response.ok) throw new Error("Failed to update thread");
+      if (!response.ok) {
+        const error = await response.json();
+        console.error("[CLIENT LOCK] Error response:", error);
+        throw new Error("Failed to update thread");
+      }
 
+      const result = await response.json();
+      console.log("[CLIENT LOCK] Success:", result);
       router.refresh();
     } catch (error) {
-      console.error(error);
+      console.error("[CLIENT LOCK] Exception:", error);
       alert("Failed to update thread");
     } finally {
       setLoading(false);
