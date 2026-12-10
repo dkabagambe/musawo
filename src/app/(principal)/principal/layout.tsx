@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import type { ApprovalRequestType } from "@prisma/client";
 
+export const dynamic = "force-dynamic";
+
 // Principal approval types from /app/(principal)/principal/approvals-inbox/page.tsx
 const PRINCIPAL_TYPES: ApprovalRequestType[] = [
   "ADMISSION", "MARKS_CHANGE", "PAYMENT_PROOF",
