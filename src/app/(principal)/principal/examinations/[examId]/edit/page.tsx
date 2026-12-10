@@ -47,11 +47,41 @@ export default async function EditExamPage({ params }: Props) {
     notFound();
   }
 
+  // Parse JSON fields before passing to client component
+  const examWithParsedQuestions = {
+    ...exam,
+    questions: exam.questions.map((q) => {
+      let parsedOptions = q.options;
+      
+      // Parse JSON string options for MCQ questions
+      if (q.type === 'MCQ' && q.options) {
+        try {
+          parsedOptions = typeof q.options === 'string' 
+            ? JSON.parse(q.options) 
+            : q.options;
+        } catch (e) {
+          console.error(`Failed to parse options for question ${q.id}:`, e);
+          parsedOptions = [];
+        }
+      }
+      
+      return {
+        id: q.id,
+        type: q.type,
+        question: q.question,
+        points: q.points,
+        options: parsedOptions,
+        correctAnswer: q.correctAnswer,
+        createdAt: q.createdAt,
+      };
+    }),
+  };
+
   return (
     <ExamBuilder
       mode="edit"
       courses={courses}
-      exam={exam}
+      exam={examWithParsedQuestions}
       userId={session.user.id}
     />
   );
