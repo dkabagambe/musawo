@@ -48,9 +48,14 @@ export default function ExamBuilder({ mode, courses, exam, userId }: Props) {
         })),
       };
 
+      console.log("[EXAM SAVE] Mode:", mode, "Exam ID:", exam?.id);
+      console.log("[EXAM SAVE] Data:", JSON.stringify(data, null, 2));
+
       const url = mode === "create"
         ? "/api/principal/examinations"
         : `/api/principal/examinations/${exam.id}`;
+
+      console.log("[EXAM SAVE] URL:", url);
 
       const response = await fetch(url, {
         method: mode === "create" ? "POST" : "PATCH",
@@ -58,13 +63,20 @@ export default function ExamBuilder({ mode, courses, exam, userId }: Props) {
         body: JSON.stringify(data),
       });
 
-      if (!response.ok) throw new Error("Failed to save exam");
+      console.log("[EXAM SAVE] Response status:", response.status);
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error("[EXAM SAVE] Error response:", errorData);
+        throw new Error(errorData.error || "Failed to save exam");
+      }
 
       const result = await response.json();
+      console.log("[EXAM SAVE] Success:", result);
       router.push("/principal/examinations");
     } catch (error) {
-      console.error(error);
-      alert("Failed to save exam");
+      console.error("[EXAM SAVE] Exception:", error);
+      alert(`Failed to save exam: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setLoading(false);
     }

@@ -43,7 +43,11 @@ export async function PATCH(
 
   try {
     const body = await req.json();
+    console.log("[EXAM UPDATE] Exam ID:", params.examId);
+    console.log("[EXAM UPDATE] Request body:", JSON.stringify(body, null, 2));
+    
     const validated = updateExamSchema.parse(body);
+    console.log("[EXAM UPDATE] Validation passed");
 
     const existing = await db.exam.findUnique({
       where: { id: params.examId },
@@ -51,8 +55,11 @@ export async function PATCH(
     });
 
     if (!existing) {
+      console.log("[EXAM UPDATE] Exam not found:", params.examId);
       return NextResponse.json({ error: "Exam not found" }, { status: 404 });
     }
+
+    console.log("[EXAM UPDATE] Found existing exam:", existing.title);
 
     // Update exam
     const updateData: any = {};
@@ -72,22 +79,29 @@ export async function PATCH(
 
     // Handle questions if provided
     if (validated.questions) {
+      console.log("[EXAM UPDATE] Updating questions, count:", validated.questions.length);
+      
       // Delete all existing questions and recreate
       await db.quizQuestion.deleteMany({
         where: { examId: params.examId },
       });
+      console.log("[EXAM UPDATE] Deleted existing questions");
 
       updateData.questions = {
-        create: validated.questions.map((q) => ({
-          type: q.type,
-          text: q.question, // Field is 'text' not 'question' in the schema
-          points: q.points,
-          options: q.options || null, // Store as JSON (already in correct format)
-          correctAnswer: q.correctAnswer,
-        })),
+        create: validated.questions.map((q) => {
+          console.log("[EXAM UPDATE] Creating question:", q.type, q.question?.substring(0, 50));
+          return {
+            type: q.type,
+            text: q.question, // Field is 'text' not 'question' in the schema
+            points: q.points,
+            options: q.options || null, // Store as JSON (already in correct format)
+            correctAnswer: q.correctAnswer,
+          };
+        }),
       };
     }
 
+    console.log("[EXAM UPDATE] Calling db.exam.update");
     const exam = await db.exam.update({
       where: { id: params.examId },
       data: updateData,
@@ -96,6 +110,7 @@ export async function PATCH(
         course: { select: { title: true } },
       },
     });
+    console.log("[EXAM UPDATE] Update successful, questions created:", exam.questions.length);
 
     // Audit log
     await db.auditLog.create({
@@ -115,9 +130,12 @@ export async function PATCH(
     return NextResponse.json(exam);
   } catch (error) {
     if (error instanceof z.ZodError) {
+      console.error("[EXAM UPDATE] Validation error:", error.errors);
       return NextResponse.json({ error: error.errors }, { status: 400 });
     }
-    console.error("Failed to update exam:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    console.error("[EXAM UPDATE] Exception:", error);
+    return NextResponse.json({ 
+      error: error instanceof Error ? error.message : "Internal server error" 
+    }, { status: 500 });
   }
 }
