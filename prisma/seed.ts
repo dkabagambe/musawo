@@ -1470,43 +1470,55 @@ async function main() {
   // ── Intakes ───────────────────────────────────────────────────
   const intake1 = await prisma.intake.upsert({
     where: { id: "intake-running" },
-    update: {},
+    update: {
+      startDate: new Date(2026, 10, 1), // November 1, 2026
+      endDate: new Date(2027, 1, 28), // February 28, 2027
+      isOpen: false, // Started in past, should be closed for new admissions
+    },
     create: {
       id: "intake-running",
       courseId: courses["medical-home-caregiver"].id,
       label: "November 2026 Intake",
-      startDate: monthsAgo(3),
-      endDate: weeksFrom(9),
+      startDate: new Date(2026, 10, 1), // November 1, 2026
+      endDate: new Date(2027, 1, 28), // February 28, 2027
       seats: 40,
-      isOpen: true,
+      isOpen: false, // Started in past, should be closed for new admissions
     },
   });
 
   const intake2 = await prisma.intake.upsert({
     where: { id: "intake-upcoming" },
-    update: {},
+    update: {
+      startDate: new Date(2027, 3, 1), // April 1, 2027
+      endDate: new Date(2027, 6, 31), // July 31, 2027
+      isOpen: true, // Future intake, open for admissions
+    },
     create: {
       id: "intake-upcoming",
       courseId: courses["medical-home-caregiver"].id,
       label: "April 2027 Intake",
-      startDate: weeksFrom(3),
-      endDate: weeksFrom(15),
+      startDate: new Date(2027, 3, 1), // April 1, 2027
+      endDate: new Date(2027, 6, 31), // July 31, 2027
       seats: 40,
-      isOpen: true,
+      isOpen: true, // Future intake, open for admissions
     },
   });
 
   const intakeBasic = await prisma.intake.upsert({
     where: { id: "intake-basic" },
-    update: {},
+    update: {
+      startDate: new Date(2026, 7, 1), // August 1, 2026
+      endDate: new Date(2026, 10, 30), // November 30, 2026
+      isOpen: false, // Past intake, closed
+    },
     create: {
       id: "intake-basic",
       courseId: courses["basic-home-caregiver"].id,
       label: "August 2026 Intake",
-      startDate: monthsAgo(2),
-      endDate: weeksFrom(6),
+      startDate: new Date(2026, 7, 1), // August 1, 2026
+      endDate: new Date(2026, 10, 30), // November 30, 2026
       seats: 30,
-      isOpen: true,
+      isOpen: false, // Past intake, closed
     },
   });
 
