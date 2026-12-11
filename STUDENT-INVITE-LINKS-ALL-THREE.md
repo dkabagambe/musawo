@@ -10,7 +10,7 @@
 - **Student Number:** 2026/BHC/016
 - **Course:** Certificate in Basic Home Care
 - **Status:** Account created, awaiting student acceptance
-- **Invite Link:** https://mtc.ac.ug/invite/50cbdd9e21ff91b0b115afe829c5648e8c4b3804bbe117fffc50fc5688196256
+- **Invite Link:** https://mtc.ac.ug/invite/4044d54eeeb6e9120e33ab03b6bde1ec4bc28c014bf1273310a83d8fe5287281
 
 ### Message to send:
 ```
@@ -22,7 +22,7 @@ Student Number: 2026/BHC/016
 Course: Certificate in Basic Home Care
 
 Click the link below to set your password and activate your account:
-https://mtc.ac.ug/invite/50cbdd9e21ff91b0b115afe829c5648e8c4b3804bbe117fffc50fc5688196256
+https://mtc.ac.ug/invite/4044d54eeeb6e9120e33ab03b6bde1ec4bc28c014bf1273310a83d8fe5287281
 
 The link expires in 7 days.
 
@@ -36,7 +36,7 @@ Welcome to Musawo Training Center!
 - **Student Number:** 2026/BHC/015
 - **Course:** Certificate in Basic Home Care
 - **Status:** Account created, awaiting student acceptance
-- **Invite Link:** https://mtc.ac.ug/invite/c1d4bec4be9a9ae5af43447e157ac6248b9682d5e1bfa4d765859491566a5276
+- **Invite Link:** https://mtc.ac.ug/invite/b9b8892f188a08367c0d6568dd93d4e61e29b7e9d7262aad358452367eb8e70f
 
 ### Message to send:
 ```
@@ -48,7 +48,7 @@ Student Number: 2026/BHC/015
 Course: Certificate in Basic Home Care
 
 Click the link below to set your password and activate your account:
-https://mtc.ac.ug/invite/c1d4bec4be9a9ae5af43447e157ac6248b9682d5e1bfa4d765859491566a5276
+https://mtc.ac.ug/invite/b9b8892f188a08367c0d6568dd93d4e61e29b7e9d7262aad358452367eb8e70f
 
 The link expires in 7 days.
 
@@ -62,7 +62,7 @@ Welcome to Musawo Training Center!
 - **Student Number:** 2026/BHC/017
 - **Course:** Certificate in Basic Home Care
 - **Status:** Admin-created account (no Principal approval required), awaiting student acceptance
-- **Invite Link:** https://mtc.ac.ug/invite/97d0aa23ea2f8dbc7bba1ed40ec26ce44d23872297dc6f14332210968c95dbdf
+- **Invite Link:** https://mtc.ac.ug/invite/fe116396f7aa96b9537ddca2a68778f10ea944cc9f90fa5bb9d8e02e436a0e5f
 
 ### Message to send:
 ```
@@ -74,7 +74,7 @@ Student Number: 2026/BHC/017
 Course: Certificate in Basic Home Care
 
 Click the link below to set your password and activate your account:
-https://mtc.ac.ug/invite/97d0aa23ea2f8dbc7bba1ed40ec26ce44d23872297dc6f14332210968c95dbdf
+https://mtc.ac.ug/invite/fe116396f7aa96b9537ddca2a68778f10ea944cc9f90fa5bb9d8e02e436a0e5f
 
 The link expires in 7 days.
 
