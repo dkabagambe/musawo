@@ -31,89 +31,89 @@ import {
 const NAV: Array<{ item: NavItem; permission: Parameters<typeof can>[1] }> = [
   // ── Overview ────────────────────────────────────────────────────
   {
-    item: { href: "/system", label: "Dashboard", icon: <LayoutDashboard className="w-4 h-4" />, group: "Overview" },
+    item: { href: "/system", label: "Dashboard", icon: <LayoutDashboard className="w-4 h-4" />, group: "overview" },
     permission: "integrations.edit",
   },
   {
-    item: { href: "/system/health", label: "System Health", icon: <Monitor className="w-4 h-4" />, group: "Overview" },
+    item: { href: "/system/health", label: "System Health", icon: <Monitor className="w-4 h-4" />, group: "overview" },
     permission: "health.view",
   },
   {
-    item: { href: "/system/performance", label: "Performance", icon: <Zap className="w-4 h-4" />, group: "Overview" },
+    item: { href: "/system/performance", label: "Performance", icon: <Zap className="w-4 h-4" />, group: "overview" },
     permission: "health.view",
   },
   {
-    item: { href: "/system/alerts", label: "Alerts", icon: <AlertTriangle className="w-4 h-4" />, group: "Overview" },
+    item: { href: "/system/alerts", label: "Alerts", icon: <AlertTriangle className="w-4 h-4" />, group: "overview" },
     permission: "health.view",
   },
   // ── Operations ──────────────────────────────────────────────────
   {
-    item: { href: "/system/support", label: "Support Tickets", icon: <LifeBuoy className="w-4 h-4" />, group: "Operations" },
+    item: { href: "/system/support", label: "Support Tickets", icon: <LifeBuoy className="w-4 h-4" />, group: "operations" },
     permission: "support.manage",
   },
   {
-    item: { href: "/system/jobs", label: "Scheduled Jobs", icon: <Clock className="w-4 h-4" />, group: "Operations" },
+    item: { href: "/system/jobs", label: "Scheduled Jobs", icon: <Clock className="w-4 h-4" />, group: "operations" },
     permission: "integrations.edit",
   },
   {
-    item: { href: "/system/email-sms-queue", label: "Email and SMS Queue", icon: <Mail className="w-4 h-4" />, group: "Operations" },
+    item: { href: "/system/email-sms-queue", label: "Email and SMS Queue", icon: <Mail className="w-4 h-4" />, group: "operations" },
     permission: "integrations.edit",
   },
   // ── Data Safety ─────────────────────────────────────────────────
   {
-    item: { href: "/system/backups", label: "Backups", icon: <Database className="w-4 h-4" />, group: "Data Safety" },
+    item: { href: "/system/backups", label: "Backups", icon: <Database className="w-4 h-4" />, group: "system" },
     permission: "backups.manage",
   },
   {
-    item: { href: "/system/database", label: "Database", icon: <Database className="w-4 h-4" />, group: "Data Safety" },
+    item: { href: "/system/database", label: "Database", icon: <Database className="w-4 h-4" />, group: "system" },
     permission: "integrations.edit",
   },
   {
-    item: { href: "/system/storage", label: "Storage", icon: <HardDrive className="w-4 h-4" />, group: "Data Safety" },
+    item: { href: "/system/storage", label: "Storage", icon: <HardDrive className="w-4 h-4" />, group: "system" },
     permission: "integrations.edit",
   },
   // ── Security ────────────────────────────────────────────────────
   {
-    item: { href: "/system/security-events", label: "Security Events", icon: <Shield className="w-4 h-4" />, group: "Security" },
+    item: { href: "/system/security-events", label: "Security Events", icon: <Shield className="w-4 h-4" />, group: "audit" },
     permission: "integrations.edit",
   },
   {
-    item: { href: "/system/accounts", label: "Account Support", icon: <Users className="w-4 h-4" />, group: "Security" },
+    item: { href: "/system/accounts", label: "Account Support", icon: <Users className="w-4 h-4" />, group: "audit" },
     permission: "integrations.edit",
   },
   {
-    item: { href: "/system/break-glass", label: "Break-glass Requests", icon: <Key className="w-4 h-4" />, group: "Security" },
+    item: { href: "/system/break-glass", label: "Break-glass Requests", icon: <Key className="w-4 h-4" />, group: "audit" },
     permission: "integrations.edit",
   },
   // ── Configuration ───────────────────────────────────────────────
   {
-    item: { href: "/system/settings", label: "Settings", icon: <Settings className="w-4 h-4" />, group: "Configuration" },
+    item: { href: "/system/settings", label: "Settings", icon: <Settings className="w-4 h-4" />, group: "settings" },
     permission: "settings.view",
   },
   {
-    item: { href: "/system/integrations", label: "Integrations", icon: <Plug className="w-4 h-4" />, group: "Configuration" },
+    item: { href: "/system/integrations", label: "Integrations", icon: <Plug className="w-4 h-4" />, group: "settings" },
     permission: "integrations.edit",
   },
   {
-    item: { href: "/system/feature-flags", label: "Feature Flags", icon: <Flag className="w-4 h-4" />, group: "Configuration" },
+    item: { href: "/system/feature-flags", label: "Feature Flags", icon: <Flag className="w-4 h-4" />, group: "settings" },
     permission: "integrations.edit",
   },
   {
-    item: { href: "/system/maintenance", label: "Maintenance Mode", icon: <Power className="w-4 h-4" />, group: "Configuration" },
+    item: { href: "/system/maintenance", label: "Maintenance Mode", icon: <Power className="w-4 h-4" />, group: "settings" },
     permission: "integrations.edit",
   },
   // ── Logs ────────────────────────────────────────────────────────
   {
-    item: { href: "/system/audit", label: "Audit Events", icon: <FileText className="w-4 h-4" />, group: "Logs" },
+    item: { href: "/system/audit", label: "Audit Events", icon: <FileText className="w-4 h-4" />, group: "logs" },
     permission: "audit.view",
   },
   {
-    item: { href: "/system/logs", label: "System Logs", icon: <BarChart2 className="w-4 h-4" />, group: "Logs" },
+    item: { href: "/system/logs", label: "System Logs", icon: <BarChart2 className="w-4 h-4" />, group: "logs" },
     permission: "integrations.edit",
   },
   // ── Account ─────────────────────────────────────────────────────
   {
-    item: { href: "/system/profile", label: "Profile", icon: <User className="w-4 h-4" />, group: "Support and Account" },
+    item: { href: "/system/profile", label: "Profile", icon: <User className="w-4 h-4" />, group: "account" },
     permission: "integrations.edit",
   },
 ];

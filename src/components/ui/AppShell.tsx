@@ -188,6 +188,8 @@ const SIDEBAR_GROUP_NAMES: Record<string, string> = {
   governance: "Governance",
   communication: "Communication",
   account: "Account",
+  system: "System",
+  logs: "Logs",
 };
 
 const TAB_LABELS: Record<DashboardTab, string> = {
