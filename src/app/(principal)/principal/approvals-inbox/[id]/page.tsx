@@ -66,13 +66,26 @@ export default async function ApprovalDetailPage({ params }: Props) {
       initiator:  { select: { id: true, name: true, role: true, email: true } },
       reviewer:   { select: { name: true } },
       decidedBy:  { select: { name: true } },
-      student:    { select: { id: true, name: true, studentNumber: true, email: true, phone: true, status: true } },
-      course:     { select: { id: true, title: true, courseCode: true } },
-      exam:       { select: { id: true, title: true } },
     },
   });
 
   if (!request) notFound();
+
+  // Fetch related data separately if IDs exist
+  const student = request.studentId ? await db.user.findUnique({
+    where: { id: request.studentId },
+    select: { id: true, name: true, studentNumber: true, email: true, phone: true, status: true },
+  }) : null;
+
+  const course = request.courseId ? await db.course.findUnique({
+    where: { id: request.courseId },
+    select: { id: true, title: true, courseCode: true },
+  }) : null;
+
+  const exam = request.examId ? await db.exam.findUnique({
+    where: { id: request.examId },
+    select: { id: true, title: true },
+  }) : null;
 
   const age = ageDays(request.createdAt);
   const canDecide = ["SUBMITTED", "IN_REVIEW"].includes(request.status) && !request.decidedById;
@@ -118,33 +131,33 @@ export default async function ApprovalDetailPage({ params }: Props) {
         </div>
 
         {/* Student details (if applicable) */}
-        {request.student && (
+        {student && (
           <div className="mb-4 p-3 bg-surface rounded-lg">
             <h3 className="font-semibold text-sm mb-2">Student Information</h3>
             <dl className="grid grid-cols-2 gap-2 text-xs">
               <dt className="text-gray-500">Name:</dt>
-              <dd className="font-medium">{request.student.name}</dd>
+              <dd className="font-medium">{student.name}</dd>
               <dt className="text-gray-500">Student Number:</dt>
-              <dd className="font-medium">{request.student.studentNumber}</dd>
+              <dd className="font-medium">{student.studentNumber}</dd>
               <dt className="text-gray-500">Email:</dt>
-              <dd className="font-medium">{request.student.email}</dd>
+              <dd className="font-medium">{student.email}</dd>
               <dt className="text-gray-500">Phone:</dt>
-              <dd className="font-medium">{request.student.phone ?? "N/A"}</dd>
+              <dd className="font-medium">{student.phone ?? "N/A"}</dd>
               <dt className="text-gray-500">Status:</dt>
-              <dd className="font-medium">{request.student.status}</dd>
+              <dd className="font-medium">{student.status}</dd>
             </dl>
           </div>
         )}
 
         {/* Course details (if applicable) */}
-        {request.course && (
+        {course && (
           <div className="mb-4 p-3 bg-surface rounded-lg">
             <h3 className="font-semibold text-sm mb-2">Course Information</h3>
             <dl className="grid grid-cols-2 gap-2 text-xs">
               <dt className="text-gray-500">Course:</dt>
-              <dd className="font-medium">{request.course.title}</dd>
+              <dd className="font-medium">{course.title}</dd>
               <dt className="text-gray-500">Code:</dt>
-              <dd className="font-medium">{request.course.courseCode ?? "N/A"}</dd>
+              <dd className="font-medium">{course.courseCode ?? "N/A"}</dd>
             </dl>
           </div>
         )}

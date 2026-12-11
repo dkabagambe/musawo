@@ -154,7 +154,7 @@ async function handleReturn(request: any, principalId: string, note: string) {
   await db.approvalRequest.update({
     where: { id: request.id },
     data: {
-      status: "DRAFT", // Return to draft so initiator can revise
+      status: "SUBMITTED", // Return to submitted so initiator can revise and resubmit
       reviewerId: principalId,
       reviewedAt: new Date(),
       reviewNote: note,

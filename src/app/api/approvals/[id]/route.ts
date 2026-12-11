@@ -290,8 +290,7 @@ export async function PATCH(
           where: { enrolmentId: enrolment.id, status: { in: ["COMPLETED"] } },
           select: { amount: true },
         });
-        // Include the just-approved payment amount
-        const totalPaid = allPayments.reduce((sum, p) => sum + p.amount, 0) + payment.amount;
+        const totalPaid = allPayments.reduce((sum, p) => sum + p.amount, 0);
         const paidPercent = (enrolment as { totalFeeUgx?: number | null }).totalFeeUgx && (enrolment as { totalFeeUgx?: number | null }).totalFeeUgx! > 0
           ? Math.min(100, Math.round((totalPaid / (enrolment as { totalFeeUgx?: number | null }).totalFeeUgx!) * 100))
           : 0;

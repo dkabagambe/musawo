@@ -68,22 +68,34 @@ export default function ApprovalDecisionForm({ requestId, requestType, actions }
     e.preventDefault();
     
     if (!selectedAction) return;
-    if (config?.needsNote && !note.trim()) {
-      setError("A note is required for this action");
+    if (config?.needsNote && note.trim().length < 5) {
+      setError("A note of at least 5 characters is required for this action");
       return;
     }
 
     setLoading(true);
     setError(null);
 
+    // Map the form action to the shape expected by PATCH /api/approvals/[id]
+    const buildBody = () => {
+      if (selectedAction === "FORWARD") {
+        return { action: "FORWARD", reviewNote: note.trim() || undefined };
+      }
+      if (selectedAction === "SEND_BACK" || selectedAction === "RETURN" || selectedAction === "REQUEST_INFO") {
+        return { action: "SEND_BACK", decisionNote: note.trim() };
+      }
+      // APPROVE, REJECT, CONFIRM
+      return {
+        decision:     selectedAction === "APPROVE" || selectedAction === "CONFIRM" ? "APPROVED" : "REJECTED",
+        decisionNote: note.trim() || (selectedAction === "APPROVE" || selectedAction === "CONFIRM" ? "Approved by Principal" : "Rejected by Principal"),
+      };
+    };
+
     try {
-      const res = await fetch(`/api/principal/approvals/${requestId}/decide`, {
-        method: "POST",
+      const res = await fetch(`/api/approvals/${requestId}`, {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: selectedAction,
-          note: note.trim() || undefined,
-        }),
+        body: JSON.stringify(buildBody()),
       });
 
       const data = await res.json();
