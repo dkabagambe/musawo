@@ -18,8 +18,8 @@ export default async function MaintenanceModePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Maintenance Mode</h1>
-        <p className="text-muted-foreground mt-1">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Maintenance Mode</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
           Control system-wide maintenance mode. Students and instructors will see a maintenance page while active.
         </p>
       </div>

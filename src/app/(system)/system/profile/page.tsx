@@ -39,8 +39,8 @@ export default async function SystemProfilePage() {
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           Back to dashboard
         </Link>
-        <h1 className="text-2xl font-bold text-primary">Profile & Security</h1>
-        <p className="text-sm text-gray-500 mt-0.5">Manage your account details and security settings</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Profile & Security</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">Manage your account details and security settings</p>
       </div>
 
       <div className="card">
@@ -54,7 +54,7 @@ export default async function SystemProfilePage() {
             />
           </div>
           <div className="pt-1">
-            <p className="font-semibold text-lg text-primary">{user.name}</p>
+            <p className="font-semibold text-lg text-gray-900 dark:text-gray-100">{user.name}</p>
             <p className="text-xs text-gray-400 uppercase tracking-wide">IT Admin</p>
             <p className="text-xs text-gray-400">
               Member since{" "}

@@ -106,7 +106,7 @@ export default async function ITSupportTicketPage({
         </Link>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-xl font-bold text-primary leading-tight">{ticket.subject}</h1>
+            <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 leading-tight">{ticket.subject}</h1>
             <p className="text-xs text-gray-400 mt-1">
               {ticket.category} &middot; Opened{" "}
               {ticket.createdAt.toLocaleDateString("en-UG", { dateStyle: "medium" })}

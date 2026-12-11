@@ -20,8 +20,8 @@ export default async function AccountSupportPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Account Support</h1>
-        <p className="text-gray-500 mt-1">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Account Support</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
           Look up users and perform account management actions. Technical data only, no business data.
         </p>
       </div>

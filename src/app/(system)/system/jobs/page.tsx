@@ -47,8 +47,8 @@ export default async function JobsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-primary">Scheduled Jobs</h1>
-        <p className="text-sm text-gray-500 mt-0.5">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Scheduled Jobs</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
           All background jobs with their last run status.
         </p>
       </div>

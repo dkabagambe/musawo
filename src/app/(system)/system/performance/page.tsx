@@ -13,8 +13,8 @@ export default async function PerformancePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-primary">Performance Metrics</h1>
-        <p className="text-sm text-gray-500 mt-0.5">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Performance Metrics</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
           Request duration, error rates, and slowest routes. Metrics collected for all requests.
         </p>
       </div>

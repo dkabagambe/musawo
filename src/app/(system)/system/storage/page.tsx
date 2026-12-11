@@ -13,8 +13,8 @@ export default async function StoragePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-primary">Storage Management</h1>
-        <p className="text-sm text-gray-500 mt-0.5">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Storage Management</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
           S3-compatible storage health, usage statistics, and retention oversight.
         </p>
       </div>

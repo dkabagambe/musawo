@@ -16,8 +16,8 @@ export default async function SystemSupportPage() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold text-primary">Support Tickets</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Support Tickets</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
             All incoming support requests from students and staff. SLA target: {slaHours} hours for first response.
           </p>
         </div>
