@@ -1,4 +1,5 @@
 # Live Class Testing Guide - Certificate in Basic Home Care
+
 **Date:** December 11, 2026  
 **Tutor:** Joel (tutor@mtc.ac.ug - Joelm@2026)  
 **Course:** Certificate in Basic Home Care
@@ -22,6 +23,7 @@
 ## Prerequisites Check
 
 Before starting, verify:
+
 - [ ] Dev server is running (http://localhost:3000)
 - [ ] Database is accessible
 - [ ] Joel (tutor@mtc.ac.ug) has access to "Certificate in Basic Home Care" course
@@ -58,6 +60,7 @@ Before starting, verify:
    - Expected: Class appears in "Upcoming" section
 
 **Test Checklist:**
+
 - [ ] Form validates all required fields
 - [ ] Class appears after submission
 - [ ] No console errors
@@ -70,13 +73,14 @@ Before starting, verify:
 4. **Start the Class**
    - Find the newly created class in "Upcoming" section
    - Click "Start class" button
-   - Expected: 
+   - Expected:
      - Button changes to "Stop class"
      - Class status becomes "LIVE"
      - "Open room" button appears
      - Additional panels appear: Presentation, Groups, Group Work
 
 **Test Checklist:**
+
 - [ ] "Start class" button works
 - [ ] Status changes to LIVE
 - [ ] "Open room" link is present
@@ -97,6 +101,7 @@ Before starting, verify:
    - Expected: Button text changes back to "Students muted"
 
 **Test Checklist:**
+
 - [ ] Button toggles between "Students muted" and "Students may speak"
 - [ ] No errors in console
 - [ ] State persists on page refresh
@@ -124,12 +129,14 @@ Before starting, verify:
    - Expected: Students from the enrolled list are assigned
 
 **Alternative: Manual Assignment**
-   - Switch to "Manual" mode
-   - Create groups by clicking "+ Add group"
-   - Drag students into groups
-   - Click "Save groups"
+
+- Switch to "Manual" mode
+- Create groups by clicking "+ Add group"
+- Drag students into groups
+- Click "Save groups"
 
 **Test Checklist:**
+
 - [ ] Group panel expands
 - [ ] Random assignment creates groups
 - [ ] Group size setting is respected (or close to it)
@@ -159,6 +166,7 @@ Before starting, verify:
     - Click "Save" or attendance is auto-saved
 
 **Test Checklist:**
+
 - [ ] Roll call page loads
 - [ ] All enrolled students appear
 - [ ] Can mark each student as Present/Absent/Late
@@ -185,6 +193,7 @@ Before starting, verify:
     - Expected: PDF file downloads with attendance table
 
 **Test Checklist:**
+
 - [ ] CSV export button exists
 - [ ] CSV file downloads
 - [ ] CSV contains correct student data
@@ -203,6 +212,7 @@ Before starting, verify:
     - Expected: Presentation link is saved and visible to students
 
 **Test Checklist:**
+
 - [ ] Presentation panel is visible
 - [ ] Can enter URL
 - [ ] "Share" button works
@@ -226,7 +236,7 @@ Before starting, verify:
 
 16. **Join the Class**
     - Click "Join class" or "Open room" button
-    - Expected: 
+    - Expected:
       - If self check-in enabled: Automatically marked as present
       - Join URL opens in new tab (Google Meet link)
 
@@ -243,6 +253,7 @@ Before starting, verify:
     - Expected: Opens in new tab
 
 **Test Checklist (Student 1):**
+
 - [ ] Student can login successfully
 - [ ] Dashboard loads
 - [ ] Classes page shows LIVE class
@@ -260,6 +271,7 @@ Before starting, verify:
     - Check that at least one group has 5 students (or close)
 
 **Test Checklist (All Students):**
+
 - [ ] Student 2 login and join works
 - [ ] Student 3 login and join works
 - [ ] Student 4 login and join works
@@ -280,6 +292,7 @@ Before starting, verify:
     - Expected: Submission saved with group ID
 
 **Test Checklist:**
+
 - [ ] Group work panel visible to students
 - [ ] Can enter text or upload files
 - [ ] Submit button works
@@ -297,6 +310,7 @@ Before starting, verify:
     - Expected: Can see group members and their work
 
 **Test Checklist:**
+
 - [ ] Group work panel shows all groups
 - [ ] Can see which groups submitted
 - [ ] Can view group submissions
@@ -314,6 +328,7 @@ Before starting, verify:
       - Class moves to "Past classes" section
 
 **Test Checklist:**
+
 - [ ] "Stop class" button works
 - [ ] Status updates correctly
 - [ ] Class appears in past classes
@@ -329,12 +344,13 @@ Before starting, verify:
     - Enter a recording URL in the input field (if visible)
     - Example: `https://drive.google.com/file/d/example-recording-id/view`
     - Click "Save replay"
-    - Expected: 
+    - Expected:
       - Recording status updates
       - "Replay saved" indicator appears
       - Students can access recording
 
 **Test Checklist:**
+
 - [ ] Recording input field visible
 - [ ] Can enter URL
 - [ ] Save button works
@@ -347,51 +363,52 @@ Before starting, verify:
 
 ### Tutor Portal Features
 
-| Feature | Status | Notes |
-|---------|--------|-------|
-| Login as Joel | ⬜ | |
-| Navigate to Classes | ⬜ | |
-| Create new live class | ⬜ | |
-| Schedule future class | ⬜ | |
-| Start class | ⬜ | |
-| Stop class | ⬜ | |
-| Mute all students | ⬜ | |
-| Unmute all students | ⬜ | |
-| Open room link | ⬜ | |
-| Access roll call | ⬜ | |
-| Mark attendance | ⬜ | |
-| Export attendance CSV | ⬜ | |
-| Export attendance PDF | ⬜ | |
-| Share presentation link | ⬜ | |
-| Create breakaway groups (random) | ⬜ | |
-| Create breakaway groups (manual) | ⬜ | |
-| View group members | ⬜ | |
-| Set group Meet links | ⬜ | |
-| View group submissions | ⬜ | |
-| Add recording link | ⬜ | |
+| Feature                          | Status | Notes |
+| -------------------------------- | ------ | ----- |
+| Login as Joel                    | ⬜     |       |
+| Navigate to Classes              | ⬜     |       |
+| Create new live class            | ⬜     |       |
+| Schedule future class            | ⬜     |       |
+| Start class                      | ⬜     |       |
+| Stop class                       | ⬜     |       |
+| Mute all students                | ⬜     |       |
+| Unmute all students              | ⬜     |       |
+| Open room link                   | ⬜     |       |
+| Access roll call                 | ⬜     |       |
+| Mark attendance                  | ⬜     |       |
+| Export attendance CSV            | ⬜     |       |
+| Export attendance PDF            | ⬜     |       |
+| Share presentation link          | ⬜     |       |
+| Create breakaway groups (random) | ⬜     |       |
+| Create breakaway groups (manual) | ⬜     |       |
+| View group members               | ⬜     |       |
+| Set group Meet links             | ⬜     |       |
+| View group submissions           | ⬜     |       |
+| Add recording link               | ⬜     |       |
 
 ### Student Portal Features
 
-| Feature | Status | Notes |
-|---------|--------|-------|
-| Login as Student 1 | ⬜ | |
-| Login as Student 2 | ⬜ | |
-| Login as Student 3 | ⬜ | |
-| Login as Student 4 | ⬜ | |
-| View live classes | ⬜ | |
-| Join live class | ⬜ | |
-| Self check-in | ⬜ | |
-| View group assignment | ⬜ | |
-| View group members | ⬜ | |
-| View presentation link | ⬜ | |
-| Submit group work | ⬜ | |
-| View recording after class | ⬜ | |
+| Feature                    | Status | Notes |
+| -------------------------- | ------ | ----- |
+| Login as Student 1         | ⬜     |       |
+| Login as Student 2         | ⬜     |       |
+| Login as Student 3         | ⬜     |       |
+| Login as Student 4         | ⬜     |       |
+| View live classes          | ⬜     |       |
+| Join live class            | ⬜     |       |
+| Self check-in              | ⬜     |       |
+| View group assignment      | ⬜     |       |
+| View group members         | ⬜     |       |
+| View presentation link     | ⬜     |       |
+| Submit group work          | ⬜     |       |
+| View recording after class | ⬜     |       |
 
 ---
 
 ## Known Issues to Test For
 
 ### High Priority
+
 - [ ] Class doesn't start (stuck on SCHEDULED)
 - [ ] Mute toggle doesn't persist
 - [ ] Breakaway groups fail to create
@@ -401,6 +418,7 @@ Before starting, verify:
 - [ ] Group assignments don't appear for students
 
 ### Medium Priority
+
 - [ ] Self check-in doesn't mark attendance
 - [ ] Presentation link doesn't save
 - [ ] Group work submission fails
@@ -408,6 +426,7 @@ Before starting, verify:
 - [ ] Past classes don't show up
 
 ### Low Priority
+
 - [ ] UI styling issues
 - [ ] Mobile responsiveness
 - [ ] Dark mode display issues
@@ -418,6 +437,7 @@ Before starting, verify:
 ## Console Error Checklist
 
 While testing, monitor browser console for:
+
 - [ ] No React hydration errors
 - [ ] No failed API calls (check Network tab)
 - [ ] No "Cannot read property of undefined" errors
@@ -429,6 +449,7 @@ While testing, monitor browser console for:
 ## Browser Testing
 
 Test in:
+
 - [ ] Chrome/Edge (primary)
 - [ ] Firefox
 - [ ] Safari (if available)
@@ -438,6 +459,7 @@ Test in:
 ## Mobile Testing
 
 Test on:
+
 - [ ] Mobile Chrome (Android or iOS)
 - [ ] Mobile Safari (iOS)
 - [ ] Responsive mode in desktop browser (375px, 768px, 1024px)
@@ -457,6 +479,7 @@ Test on:
 ## Final Verification
 
 After completing all tests:
+
 - [ ] All planned features work
 - [ ] No "Coming soon" messages
 - [ ] No broken links
@@ -476,15 +499,15 @@ If issues found, document:
 Bug: [Short description]
 Severity: [Critical / High / Medium / Low]
 Steps to Reproduce:
-1. 
-2. 
-3. 
+1.
+2.
+3.
 
 Expected Result:
 
 Actual Result:
 
-Browser: 
+Browser:
 Console Errors:
 Screenshots: [if applicable]
 ```
@@ -493,3 +516,16 @@ Screenshots: [if applicable]
 
 **Testing should take approximately 30-45 minutes for a complete run-through.**
 **Document all findings and report any issues immediately.**
+
+Quick steps:
+
+1. Open http://localhost:3000/dev/login
+2. Click tutor@mtc.ac.ug (mailto:tutor@mtc.ac.ug)
+3. Go to /tutor/classes
+4. Create and start a class
+5. Test mute controls
+6. Create breakaway groups (5 students)
+7. Open roll call
+8. Export attendance
+9. Login as 4 students
+10. Verify everything works

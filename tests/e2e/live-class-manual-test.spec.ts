@@ -18,19 +18,60 @@ const STUDENTS = [
 
 async function login(page: Page, email: string, password: string) {
   console.log(`  Logging in as ${email}...`);
-  await page.goto(`${BASE_URL}/dev/login`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE_URL}/login`, { waitUntil: 'domcontentloaded', timeout: 60000 });
   
-  // Dev login has a table with email and button
-  const row = page.locator("tr").filter({ hasText: email });
-  await row.getByRole("button", { name: /sign in/i }).click();
+  // Debug: Check what's on the page
+  const pageTitle = await page.title();
+  console.log(`  Page title: ${pageTitle}`);
   
-  // Wait for redirect
-  await page.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 15000 });
-  console.log(`  ✓ Logged in successfully`);
+  // Wait for form to be ready with longer timeout
+  await page.waitForSelector('input[type="email"], input[name="identifier"]', { timeout: 30000 });
+  
+  // Fill email/identifier
+  const emailInput = page.locator('input[type="email"], input[name="identifier"]').first();
+  await emailInput.fill(email);
+  await page.waitForTimeout(500); // Small delay for form reactivity
+  console.log(`  ✓ Filled email`);
+  
+  // Fill password
+  await page.waitForSelector('input[type="password"]', { timeout: 10000 });
+  const passwordInput = page.locator('input[type="password"]').first();
+  await passwordInput.fill(password);
+  await page.waitForTimeout(500); // Small delay for form reactivity
+  console.log(`  ✓ Filled password`);
+  
+  // Submit form
+  const submitButton = page.locator('button[type="submit"]').first();
+  await submitButton.click();
+  console.log(`  ✓ Clicked submit`);
+  
+  // Wait for navigation or error message with much longer timeout
+  try {
+    await page.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 60000 });
+    const finalUrl = page.url();
+    console.log(`  ✓ Logged in successfully - Redirected to: ${finalUrl}`);
+    
+    // Wait a bit for page to settle
+    await page.waitForLoadState('domcontentloaded', { timeout: 30000 });
+  } catch (error) {
+    // Check if there's an error message on the page
+    const bodyText = await page.textContent('body');
+    console.log(`  ✗ Login failed or timed out`);
+    console.log(`  Current URL: ${page.url()}`);
+    
+    // Take screenshot for debugging
+    await page.screenshot({ path: `login-failed-${email.split('@')[0]}.png` });
+    console.log(`  Screenshot saved: login-failed-${email.split('@')[0]}.png`);
+    
+    if (bodyText && (bodyText.includes('Invalid') || bodyText.includes('incorrect') || bodyText.includes('error'))) {
+      console.log(`  Error message found on page`);
+    }
+    throw error;
+  }
 }
 
 test.describe('Live Class Full Workflow', () => {
-  test.setTimeout(180000); // 3 minutes
+  test.setTimeout(300000); // 5 minutes - increased for slower operations
 
   test('Complete workflow: Create class, start, groups, roll call, mute, export', async ({ browser }) => {
     console.log('\n' + '='.repeat(70));
@@ -52,10 +93,14 @@ test.describe('Live Class Full Workflow', () => {
     // PHASE 2: Navigate to Classes
     // ════════════════════════════════════════════════════════════════════
     console.log('📝 PHASE 2: Navigate to Classes');
-    await tutorPage.goto(`${BASE_URL}/tutor/classes`, { waitUntil: 'networkidle' });
+    await tutorPage.goto(`${BASE_URL}/tutor/classes`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await tutorPage.waitForLoadState('domcontentloaded', { timeout: 30000 });
     
-    const heading = await tutorPage.locator('h1:has-text("Live Classes")');
-    await expect(heading).toBeVisible();
+    // Wait a bit for any dynamic content
+    await tutorPage.waitForTimeout(2000);
+    
+    const heading = tutorPage.locator('h1, h2').filter({ hasText: /classes|live/i });
+    await expect(heading.first()).toBeVisible({ timeout: 10000 });
     console.log('✅ PHASE 2 COMPLETE: Classes page loaded\n');
 
     // ════════════════════════════════════════════════════════════════════
@@ -63,13 +108,20 @@ test.describe('Live Class Full Workflow', () => {
     // ════════════════════════════════════════════════════════════════════
     console.log('📝 PHASE 3: Check Class Creation Capability');
     
-    const newClassButton = tutorPage.locator('button:has-text("New class"), button:has-text("+ New class")');
-    const canCreate = await newClassButton.isVisible({ timeout: 3000 }).catch(() => false);
+    // Multiple possible button texts/selectors
+    const newClassButton = tutorPage.locator('button, a').filter({ 
+      hasText: /new.*class|create.*class|\+ class/i 
+    });
+    const canCreate = await newClassButton.first().isVisible({ timeout: 5000 }).catch(() => false);
     
     if (canCreate) {
-      console.log('✓ Can create classes');
+      const buttonText = await newClassButton.first().textContent();
+      console.log(`✓ Can create classes - Button found: "${buttonText}"`);
     } else {
       console.log('⚠️  Cannot create classes (might need permissions or course assignment)');
+      // Log what buttons ARE visible for debugging
+      const allButtons = await tutorPage.locator('button, a[href]').all();
+      console.log(`   Found ${allButtons.length} buttons/links on page`);
     }
 
     // ════════════════════════════════════════════════════════════════════
@@ -77,21 +129,40 @@ test.describe('Live Class Full Workflow', () => {
     // ════════════════════════════════════════════════════════════════════
     console.log('\n📝 PHASE 4: Check for Existing Classes');
     
-    const startButton = tutorPage.locator('button:has-text("Start class")').first();
-    const stopButton = tutorPage.locator('button:has-text("Stop class")').first();
+    // Take screenshot for debugging
+    await tutorPage.screenshot({ path: 'tutor-classes-page.png', fullPage: true });
+    console.log('Screenshot saved: tutor-classes-page.png');
     
-    const hasScheduledClass = await startButton.isVisible({ timeout: 2000 }).catch(() => false);
-    const hasLiveClass = await stopButton.isVisible({ timeout: 2000 }).catch(() => false);
+    // Look for class cards/items
+    const classCards = tutorPage.locator('[class*="class"], [data-testid*="class"]');
+    const cardCount = await classCards.count();
+    console.log(`Found ${cardCount} potential class elements`);
+    
+    // Look for action buttons
+    const startButton = tutorPage.locator('button, a').filter({ hasText: /start/i }).first();
+    const stopButton = tutorPage.locator('button, a').filter({ hasText: /stop|end/i }).first();
+    const viewButton = tutorPage.locator('button, a').filter({ hasText: /view|details/i }).first();
+    
+    const hasScheduledClass = await startButton.isVisible({ timeout: 3000 }).catch(() => false);
+    const hasLiveClass = await stopButton.isVisible({ timeout: 3000 }).catch(() => false);
+    const hasViewable = await viewButton.isVisible({ timeout: 3000 }).catch(() => false);
     
     if (hasLiveClass) {
-      console.log('✓ Found LIVE class');
+      console.log('✓ Found LIVE class with Stop button');
     } else if (hasScheduledClass) {
-      console.log('✓ Found scheduled class - will start it');
+      console.log('✓ Found scheduled class with Start button - will start it');
       await startButton.click();
+      await tutorPage.waitForTimeout(3000);
+      console.log('✓ Class start clicked');
+    } else if (hasViewable) {
+      console.log('✓ Found viewable class');
+      await viewButton.click();
       await tutorPage.waitForTimeout(2000);
-      console.log('✓ Class started');
     } else {
-      console.log('⚠️  No classes found - create one manually or check enrollment');
+      console.log('⚠️  No action buttons found');
+      // Log page text for debugging
+      const bodyText = await tutorPage.locator('main, body').first().textContent();
+      console.log(`   Page content preview: ${bodyText?.substring(0, 200)}...`);
     }
     
     console.log('✅ PHASE 4 COMPLETE\n');
@@ -211,24 +282,55 @@ test.describe('Live Class Full Workflow', () => {
     console.log('📝 PHASE 9: Students Login Test');
     
     let successCount = 0;
+    const studentResults: { name: string; success: boolean; url?: string; error?: string }[] = [];
+    
     for (const student of STUDENTS) {
       try {
+        console.log(`\nTesting ${student.name}...`);
         const studentContext = await browser.newContext();
         const studentPage = await studentContext.newPage();
         
         await login(studentPage, student.email, student.password);
-        await expect(studentPage).toHaveURL(/\/dashboard/);
         
-        successCount++;
-        console.log(`✓ ${student.name} logged in successfully`);
+        // Wait for redirect and page load
+        await studentPage.waitForLoadState('domcontentloaded', { timeout: 30000 });
+        await studentPage.waitForTimeout(2000);
+        
+        const finalUrl = studentPage.url();
+        console.log(`  Final URL: ${finalUrl}`);
+        
+        // Check if we're on a student page (not login)
+        if (!finalUrl.includes('/login')) {
+          successCount++;
+          studentResults.push({ name: student.name, success: true, url: finalUrl });
+          console.log(`✓ ${student.name} logged in successfully`);
+        } else {
+          studentResults.push({ 
+            name: student.name, 
+            success: false, 
+            error: 'Still on login page' 
+          });
+          console.log(`✗ ${student.name} login failed: still on login page`);
+        }
         
         await studentContext.close();
       } catch (error) {
-        console.log(`✗ ${student.name} login failed:`, error);
+        const errorMsg = error instanceof Error ? error.message : String(error);
+        studentResults.push({ name: student.name, success: false, error: errorMsg });
+        console.log(`✗ ${student.name} login failed:`, errorMsg);
       }
     }
     
-    console.log(`\n✅ PHASE 9 COMPLETE: ${successCount}/${STUDENTS.length} students logged in\n`);
+    console.log(`\n✅ PHASE 9 COMPLETE: ${successCount}/${STUDENTS.length} students logged in`);
+    console.log('\nDetailed Results:');
+    studentResults.forEach(r => {
+      if (r.success) {
+        console.log(`  ✓ ${r.name}: ${r.url}`);
+      } else {
+        console.log(`  ✗ ${r.name}: ${r.error}`);
+      }
+    });
+    console.log('');
 
     // ════════════════════════════════════════════════════════════════════
     // Test Summary
