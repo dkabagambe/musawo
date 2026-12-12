@@ -7,7 +7,7 @@ type Student = {
   id: string;
   registrationNumber: string | null;
   name: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   status: string;
 };
@@ -74,7 +74,7 @@ export default function ExportClassList({
         ? [
             s.registrationNumber || "N/A",
             s.name,
-            s.email,
+            s.email || "N/A",
             s.phone || "N/A",
             s.status,
           ]
@@ -177,7 +177,7 @@ export default function ExportClassList({
                   </td>
                   <td className="py-2 pr-4">{student.name}</td>
                   {includeContact && (
-                    <td className="py-2 pr-4 text-gray-500">{student.email}</td>
+                    <td className="py-2 pr-4 text-gray-500">{student.email || "N/A"}</td>
                   )}
                   {includeContact && (
                     <td className="py-2 pr-4 text-gray-500">

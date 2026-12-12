@@ -11,7 +11,7 @@ type Student = {
   id: string;
   studentNumber: string | null;
   name: string;
-  email: string;
+  email: string | null;
   status: string;
   enrolments: Array<{
     status: string;
