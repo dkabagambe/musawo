@@ -133,10 +133,13 @@ export default function TutorClassesPage() {
         setError(d.error ?? "Failed to create class.");
         return;
       }
-      const newClass = await res.json();
-      setClasses((prev) => [newClass, ...prev]);
+      const result = await res.json();
+      // API returns { created: [class, ...], count: n }
+      const newClasses = result.created || [];
+      setClasses((prev) => [...newClasses, ...prev]);
       setShowForm(false);
       setForm({ courseId: "", blockName: "", title: "", description: "", scheduledAt: "", durationMin: "60", joinUrl: "", platform: "google_meet", selfCheckIn: false });
+      setClassMessage(`Successfully scheduled ${result.count} class${result.count > 1 ? 'es' : ''}!`);
     } catch {
       setError("Something went wrong.");
     } finally {
