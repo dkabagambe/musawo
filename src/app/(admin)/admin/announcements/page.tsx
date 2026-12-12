@@ -26,7 +26,7 @@ export default async function AdminAnnouncementsPage() {
     redirect("/403");
 
   // Fetch courses and intakes for targeting
-  const [courses, intakes, announcements] = await Promise.all([
+  const [courses, intakes, announcementsRaw] = await Promise.all([
     db.course.findMany({
       where: { status: "PUBLISHED" },
       select: { id: true, title: true, courseCode: true },
@@ -48,6 +48,12 @@ export default async function AdminAnnouncementsPage() {
       take: 50,
     }),
   ]);
+
+  // Serialize dates for client component
+  const announcements = announcementsRaw.map(a => ({
+    ...a,
+    createdAt: a.createdAt.toISOString(),
+  }));
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
