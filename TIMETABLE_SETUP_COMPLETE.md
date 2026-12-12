@@ -46,12 +46,16 @@
 
 ## 👨‍🏫 TUTOR ASSIGNMENTS
 
-| Tutor | Email | Courses Taught |
-|-------|-------|----------------|
-| **Dr. Mathias Senyondo** (Director) | director@mtc.ac.ug | HBC102 (co-tutor), HBC203, HBC206 |
-| **Ms. Nankya Shanita** (Principal) | principal@mtc.ac.ug | HBC101, HBC107, HBC201, HBC204, HBC208 |
-| **Dr. Mirembe Joel** | tutor@mtc.ac.ug | HBC102 (co-tutor), HBC202 |
-| **Ms. Angella Namwanje** | tutor1@mtc.ac.ug | HBC103, HBC104, HBC105, HBC106, HBC108, HBC207 |
+| Tutor | Email (Teaching) | Admin Email | Courses Taught |
+|-------|------------------|-------------|----------------|
+| **Dr. Mathias Senyondo** (Director) | mathias.tutor@mtc.ac.ug | director@mtc.ac.ug | HBC102 (co-tutor), HBC203, HBC206 |
+| **Ms. Nankya Shanita** (Principal) | shanitah.tutor@mtc.ac.ug | principal@mtc.ac.ug | HBC101, HBC107, HBC201, HBC204, HBC208 |
+| **Dr. Mirembe Joel** | tutor@mtc.ac.ug | - | HBC102 (co-tutor), HBC202 |
+| **Ms. Angella Namwanje** | tutor1@mtc.ac.ug | - | HBC103, HBC104, HBC105, HBC106, HBC108, HBC207 |
+
+**Important:** The Principal and Director have separate accounts:
+- Use **principal@mtc.ac.ug** and **director@mtc.ac.ug** for administrative tasks
+- Use **shanitah.tutor@mtc.ac.ug** and **mathias.tutor@mtc.ac.ug** for teaching and course management
 
 ---
 
@@ -149,18 +153,19 @@
 
 ## 🔐 STAFF CREDENTIALS
 
-All staff passwords remain as configured:
+### Administrative Accounts:
+- Director: director@mtc.ac.ug / Director@2026
+- Principal: principal@mtc.ac.ug / Principal@2026
+- Admin: admin@mtc.ac.ug / Admin@2026
+- IT Admin: itadmin@mtc.ac.ug / Makeit@2026
 
-| Role | Email | Password |
-|------|-------|----------|
-| Director | director@mtc.ac.ug | Director@2026 |
-| Principal | principal@mtc.ac.ug | Principal@2026 |
-| Admin | admin@mtc.ac.ug | Admin@2026 |
-| IT Admin | itadmin@mtc.ac.ug | Makeit@2026 |
-| Instructor | tutor@mtc.ac.ug | Joelm@2026 |
-| Instructor | tutor1@mtc.ac.ug | Tutor@2026 |
+### Tutor Accounts (For Teaching):
+- Shanitah (Principal as Tutor): shanitah.tutor@mtc.ac.ug / Shanitah@2026
+- Mathias (Director as Tutor): mathias.tutor@mtc.ac.ug / Mathias@2026
+- Joel: tutor@mtc.ac.ug / Joelm@2026
+- Angella: tutor1@mtc.ac.ug / Tutor@2026 / 0701488029
 
-**Note:** Ms. Angella Namwanje (tutor1@mtc.ac.ug) - Phone: 0701488029
+**Note:** Principal and Director use separate accounts for admin vs teaching roles.
 
 ---
 

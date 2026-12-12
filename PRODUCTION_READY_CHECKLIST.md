@@ -79,12 +79,12 @@ According to the timetable, create these courses:
 - [ ] HBC 102 - Basic Human Body Structure and Function
 - [ ] HBC 202 - Care of Older Persons, Dementia and Mental Health
 
-**Dr. Mathias Senyondo (director@mtc.ac.ug)**:
+**Dr. Mathias Senyondo (mathias.tutor@mtc.ac.ug)**:
 - [ ] HBC 102 - Basic Human Body Structure and Function (co-tutor)
 - [ ] HBC 203 - Stroke, Immobility and Rehabilitation
 - [ ] HBC 206 - Palliative and End-of-Life Care
 
-**Ms. Nankya Shanita (principal@mtc.ac.ug)**:
+**Ms. Nankya Shanita (shanitah.tutor@mtc.ac.ug)**:
 - [ ] HBC 101 - Introduction to Home-Based Care (Online)
 - [ ] HBC 107 - Personal, Family and Community Health
 - [ ] HBC 201 - Home-Based Care Practice, Assessment and Care Planning
@@ -150,12 +150,18 @@ According to the timetable, create these courses:
 All passwords are documented in: **`NEW_ACCOUNTS_AND_PASSWORDS.md`**
 
 ### Staff Login Credentials:
+
+**Administrative Accounts:**
 - Director: director@mtc.ac.ug / Director@2026
 - Principal: principal@mtc.ac.ug / Principal@2026
 - Admin: admin@mtc.ac.ug / Admin@2026
 - IT Admin: itadmin@mtc.ac.ug / Makeit@2026
-- Tutor (Joel): tutor@mtc.ac.ug / Joelm@2026
-- Tutor (Angella): tutor1@mtc.ac.ug / Tutor@2026 / 0701488029
+
+**Tutor Accounts (For Teaching):**
+- Shanitah (Tutor): shanitah.tutor@mtc.ac.ug / Shanitah@2026
+- Mathias (Tutor): mathias.tutor@mtc.ac.ug / Mathias@2026
+- Joel: tutor@mtc.ac.ug / Joelm@2026
+- Angella: tutor1@mtc.ac.ug / Tutor@2026 / 0701488029
 
 ---
 

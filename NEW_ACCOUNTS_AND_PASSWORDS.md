@@ -9,14 +9,27 @@
 
 ### Existing Accounts (Passwords Updated)
 
+## 🔐 STAFF ACCOUNTS
+
+### Administrative Accounts
+
 | Name                  | Email                   | Password        | Role          | Phone         |
 |-----------------------|-------------------------|-----------------|---------------|---------------|
 | Mathias Senyondo      | director@mtc.ac.ug      | Director@2026   | DIRECTOR      | -             |
 | Nankya Shanita        | principal@mtc.ac.ug     | Principal@2026  | PRINCIPAL     | -             |
 | Rahiima Nakiyimba     | admin@mtc.ac.ug         | Admin@2026      | ADMIN         | -             |
 | Daniel Kabagambe      | itadmin@mtc.ac.ug       | Makeit@2026     | SYSTEM_IT     | -             |
-| Mirembe Joel          | tutor@mtc.ac.ug         | Joelm@2026      | INSTRUCTOR    | -             |
-| Angella Namwanje      | tutor1@mtc.ac.ug        | Tutor@2026      | INSTRUCTOR    | 0701488029    |
+
+### Tutor Accounts (For Teaching)
+
+| Name                  | Email                      | Password        | Role          | Phone         | Notes                              |
+|-----------------------|----------------------------|-----------------|---------------|--------------|------------------------------------|
+| Nankya Shanita        | shanitah.tutor@mtc.ac.ug   | Shanitah@2026   | INSTRUCTOR    | -            | Principal's tutor account          |
+| Mathias Senyondo      | mathias.tutor@mtc.ac.ug    | Mathias@2026    | INSTRUCTOR    | -            | Director's tutor account           |
+| Mirembe Joel          | tutor@mtc.ac.ug            | Joelm@2026      | INSTRUCTOR    | -            | Full-time instructor               |
+| Angella Namwanje      | tutor1@mtc.ac.ug           | Tutor@2026      | INSTRUCTOR    | 0701488029   | Full-time instructor               |
+
+**Note:** The Principal and Director have separate tutor accounts for teaching their courses. Use the admin accounts (principal@mtc.ac.ug, director@mtc.ac.ug) for administrative tasks and the tutor accounts (shanitah.tutor@mtc.ac.ug, mathias.tutor@mtc.ac.ug) for teaching.
 
 ---
 
