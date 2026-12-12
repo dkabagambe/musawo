@@ -12,7 +12,7 @@ export default async function TimetablePage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
 
-  // Fetch all classes for the student's enrolled courses (all statuses)
+  // Fetch only upcoming/scheduled classes for the student's enrolled courses
   const enrolments = await db.enrolment.findMany({
     where: { userId: session.user.id, status: { in: ["ACTIVE", "PARTIALLY_PAID", "COMPLETED", "OVERDUE"] } },
     select: { courseId: true },
@@ -24,8 +24,17 @@ export default async function TimetablePage() {
     );
   }
 
+  // Get start of today in EAT timezone to filter out past classes
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+
   const classes = await db.liveClass.findMany({
-    where: { courseId: { in: courseIds } },
+    where: { 
+      courseId: { in: courseIds },
+      status: { in: ["SCHEDULED", "RESCHEDULED", "LIVE"] },
+      // Only show classes scheduled for today or future
+      scheduledAt: { gte: startOfToday }
+    },
     orderBy: { scheduledAt: "asc" },
     include: {
       course: { select: { id: true, title: true, courseCode: true } },
