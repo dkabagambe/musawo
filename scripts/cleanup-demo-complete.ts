@@ -65,7 +65,7 @@ async function main() {
   await prisma.platformPresence.deleteMany({ where: { userId: { in: userIds } } });
   await prisma.approvalRequest.deleteMany({ where: { initiatorId: { in: userIds } } });
   await prisma.approvalRequest.deleteMany({ where: { studentId: { in: userIds } } });
-  await prisma.studentDocument.deleteMany({ where: { studentId: { in: userIds } } });
+  await prisma.studentDocument.deleteMany({ where: { userId: { in: userIds } } });
   await prisma.application.deleteMany({ where: { createdUserId: { in: userIds } } });
   await prisma.intakeGroupMember.deleteMany({ where: { userId: { in: userIds } } });
   await prisma.notificationPref.deleteMany({ where: { userId: { in: userIds } } });
