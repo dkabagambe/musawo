@@ -179,8 +179,10 @@ export default function TutorClassesPage() {
     }
   }
 
-  const upcoming = classes.filter((c) => new Date(c.scheduledAt) > new Date() || c.status === "LIVE");
-  const scheduled = classes.filter((c) => new Date(c.scheduledAt) <= new Date() && c.status !== "LIVE");
+  // Scheduled = not yet done (SCHEDULED, RESCHEDULED, LIVE — regardless of time)
+  const scheduled = classes.filter((c) => ["SCHEDULED", "RESCHEDULED", "LIVE"].includes(c.status));
+  // Past = completed or cancelled
+  const past = classes.filter((c) => ["COMPLETED", "CANCELLED"].includes(c.status));
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -263,14 +265,14 @@ export default function TutorClassesPage() {
         <p className="text-gray-400 text-center py-8">Loading…</p>
       ) : (
         <>
-          {/* ── Upcoming & Live ─────────────────────────────────── */}
+          {/* ── Upcoming classes ───────────────────────────────── */}
           <section className="mb-8">
-            <h2 className="text-lg font-semibold mb-4">Upcoming ({upcoming.length})</h2>
-            {upcoming.length === 0 ? (
+            <h2 className="text-lg font-semibold mb-4">Upcoming classes ({scheduled.length})</h2>
+            {scheduled.length === 0 ? (
               <p className="text-gray-400 text-sm">No upcoming classes.</p>
             ) : (
               <div className="space-y-3">
-                {upcoming.map((cls) => (
+                {scheduled.map((cls) => (
                   <React.Fragment key={cls.id}>
                     {cls.status === "LIVE" ? (
                       <LiveClassPanel
@@ -279,36 +281,37 @@ export default function TutorClassesPage() {
                         onStop={() => handleStartStop(cls)}
                       />
                     ) : (
-                    <div className="card flex items-center gap-4">
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm">{cls.title}</p>
-                        <p className="text-xs text-gray-400">
-                          {cls.course.title} · {new Date(cls.scheduledAt).toLocaleString("en-UG")} · {cls.durationMin} min
-                        </p>
+                      <div className="card flex items-center gap-4">
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-sm">{cls.title}</p>
+                          <p className="text-xs text-gray-400">
+                            {cls.course.title} · {new Date(cls.scheduledAt).toLocaleString("en-UG")} · {cls.durationMin} min
+                            {cls.status === "RESCHEDULED" && <span className="ml-1 text-amber-600 font-medium">· Rescheduled</span>}
+                          </p>
+                        </div>
+                        <a href={`/tutor/attendance?classId=${cls.id}`} className="btn-outline text-xs no-underline">
+                          Roll call
+                        </a>
+                        {canManageClasses && (
+                          <button
+                            type="button"
+                            className="btn-primary text-xs"
+                            onClick={() => handleStartStop(cls)}
+                          >
+                            Start class
+                          </button>
+                        )}
+                        {canManageClasses && (
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(cls)}
+                            className="p-1.5 rounded-lg text-gray-400 hover:text-danger hover:bg-danger/10 transition-colors"
+                            aria-label={`Delete ${cls.title}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
                       </div>
-                      <a href={`/tutor/attendance?classId=${cls.id}`} className="btn-outline text-xs no-underline">
-                        Roll call
-                      </a>
-                      {canManageClasses && (
-                        <button
-                          type="button"
-                          className="btn-primary text-xs"
-                          onClick={() => handleStartStop(cls)}
-                        >
-                          Start class
-                        </button>
-                      )}
-                      {canManageClasses && (
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(cls)}
-                          className="p-1.5 rounded-lg text-gray-400 hover:text-danger hover:bg-danger/10 transition-colors"
-                          aria-label={`Delete ${cls.title}`}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
                     )}
                     {cls.status === "LIVE" && canManageClasses && (
                       <div className="mt-3 space-y-3">
@@ -323,23 +326,19 @@ export default function TutorClassesPage() {
             )}
           </section>
 
-          {/* ── Scheduled classes (past) ─────────────────────────── */}
-          <section>
-            <h2 className="text-lg font-semibold mb-4">
-              Scheduled classes ({scheduled.length})
-            </h2>
-            {scheduled.length === 0 ? (
-              <p className="text-gray-400 text-sm">No past scheduled classes.</p>
-            ) : (
+          {/* ── Past classes ─────────────────────────────────────── */}
+          {past.length > 0 && (
+            <section>
+              <h2 className="text-lg font-semibold mb-4">Past classes ({past.length})</h2>
               <div className="space-y-2">
-                {scheduled.map((cls) => (
+                {past.map((cls) => (
                   <div key={cls.id} className="card flex flex-wrap items-center gap-3 py-3">
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium">{cls.title}</p>
                       <p className="text-xs text-gray-400">
                         {cls.course.title} · {new Date(cls.scheduledAt).toLocaleDateString("en-UG")}
                         {" · "}
-                        <span className={`font-medium ${cls.status === "CANCELLED" ? "text-danger" : cls.status === "COMPLETED" ? "text-success" : "text-gray-500"}`}>
+                        <span className={`font-medium ${cls.status === "CANCELLED" ? "text-danger" : "text-success"}`}>
                           {cls.status.toLowerCase()}
                         </span>
                       </p>
@@ -398,8 +397,8 @@ export default function TutorClassesPage() {
                   </div>
                 ))}
               </div>
-            )}
-          </section>
+            </section>
+          )}
         </>
       )}
 

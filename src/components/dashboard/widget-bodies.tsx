@@ -352,8 +352,7 @@ async function ClassListBody({ userId, role, fullPageHref }: WidgetBodyProps) {
   const where: Prisma.LiveClassWhereInput =
     role === "STUDENT"
       ? {
-          scheduledAt: { gt: new Date() },
-          status: "SCHEDULED",
+          status: { in: ["SCHEDULED", "RESCHEDULED", "LIVE"] },
           course: {
             enrolments: {
               some: {

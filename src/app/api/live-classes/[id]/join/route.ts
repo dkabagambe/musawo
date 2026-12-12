@@ -10,21 +10,45 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const liveClass = await db.liveClass.findUnique({ where: { id: params.id } });
   if (!liveClass || liveClass.status !== "LIVE") return NextResponse.json({ error: "Class is not live" }, { status: 409 });
-  const [enrolment, rows] = await Promise.all([
-    db.enrolment.findUnique({ where: { userId_courseId: { userId: session.user.id, courseId: liveClass.courseId } } }),
-    db.$queryRaw<Array<{ admissionRequestedAt: Date | null; admittedAt: Date | null; speakStatus: string | null }>>`SELECT "admissionRequestedAt", "admittedAt", "speakStatus"::text AS "speakStatus" FROM attendance WHERE "liveClassId" = ${liveClass.id} AND "userId" = ${session.user.id}`,
-  ]);
-  if (!enrolment || !["ACTIVE", "PARTIALLY_PAID", "COMPLETED"].includes(enrolment.status) || getAccessLevel(enrolment) === "NONE" || !can(session.user.role, "classes.join")) return NextResponse.json({ error: "A paid student enrolment is required" }, { status: 403 });
-  const attendance = rows[0];
-  const joinUrl = attendance?.admittedAt
-    ? liveClass.platform === "bbb"
-      ? await getProviderJoinUrl({ classId: liveClass.id, userId: session.user.id, name: session.user.name ?? "Student", role: "VIEWER", provider: "bbb" })
-      : liveClass.joinUrl
-    : null;
+  const enrolment = await db.enrolment.findUnique({
+    where: { userId_courseId: { userId: session.user.id, courseId: liveClass.courseId } },
+  });
+  if (!enrolment || !["ACTIVE", "PARTIALLY_PAID", "COMPLETED"].includes(enrolment.status) || getAccessLevel(enrolment) === "NONE" || !can(session.user.role, "classes.join"))
+    return NextResponse.json({ error: "A paid student enrolment is required" }, { status: 403 });
+
+  // Check if student has been admitted by instructor
+  const attendance = await db.$queryRaw<Array<{ admittedAt: Date | null; speakStatus: string | null }>>`
+    SELECT "admittedAt", "speakStatus"::text FROM attendance 
+    WHERE "liveClassId" = ${liveClass.id} AND "userId" = ${session.user.id}
+  `;
+
+  // If not admitted yet, return waiting state
+  if (!attendance[0]?.admittedAt) {
+    // Ensure admission request is recorded
+    await db.attendance.upsert({
+      where: { liveClassId_userId: { liveClassId: liveClass.id, userId: session.user.id } },
+      create: { liveClassId: liveClass.id, userId: session.user.id },
+      update: {},
+    });
+    await db.$executeRaw`UPDATE attendance SET
+      "admissionRequestedAt" = COALESCE("admissionRequestedAt", NOW())
+      WHERE "liveClassId" = ${liveClass.id} AND "userId" = ${session.user.id}`;
+    
+    return NextResponse.json({ 
+      state: "waiting",
+      message: "Waiting for instructor to admit you to the class" 
+    }, { status: 202 });
+  }
+
+  // Student has been admitted - provide join URL
+  const joinUrl = liveClass.platform === "bbb"
+    ? await getProviderJoinUrl({ classId: liveClass.id, userId: session.user.id, name: session.user.name ?? "Student", role: "VIEWER", provider: "bbb" })
+    : liveClass.joinUrl;
+
   return NextResponse.json({
-    state: attendance?.admittedAt ? "admitted" : attendance?.admissionRequestedAt ? "waiting" : "not_requested",
-    speakStatus: attendance?.speakStatus ?? "LISTEN_ONLY",
-    ...(joinUrl ? { joinUrl } : {}),
+    state: "admitted",
+    joinUrl,
+    speakStatus: attendance[0]?.speakStatus ?? "LISTEN_ONLY",
   });
 }
 
