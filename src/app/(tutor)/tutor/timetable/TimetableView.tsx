@@ -694,6 +694,61 @@ function ListView({
   );
 }
 
+// ─── Delete Confirm Modal ─────────────────────────────────────────────────────
+
+function DeleteConfirmModal({
+  cls,
+  onConfirm,
+  onCancel,
+  deleting,
+}: {
+  cls: TimetableClass;
+  onConfirm: () => void;
+  onCancel: () => void;
+  deleting: boolean;
+}) {
+  return (
+    <div
+      role="dialog"
+      aria-label="Confirm delete"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+      onClick={onCancel}
+    >
+      <div
+        className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start gap-3">
+          <div className="flex-shrink-0 w-10 h-10 rounded-full bg-danger/10 flex items-center justify-center">
+            <AlertTriangle className="w-5 h-5 text-danger" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h2 className="font-bold text-gray-900 dark:text-gray-100">Delete class?</h2>
+            <p className="text-sm text-gray-500 mt-1">
+              <span className="font-medium text-gray-700 dark:text-gray-300">{cls.title}</span> will be permanently removed. This cannot be undone.
+            </p>
+          </div>
+          <button onClick={onCancel} className="flex-shrink-0 p-1 rounded-lg hover:bg-surface transition-colors">
+            <X className="w-4 h-4 text-gray-400" />
+          </button>
+        </div>
+        <div className="flex gap-3 pt-2">
+          <button onClick={onCancel} disabled={deleting} className="btn-outline flex-1">
+            Cancel
+          </button>
+          <button
+            onClick={onConfirm}
+            disabled={deleting}
+            className="flex-1 bg-danger text-white rounded-xl px-4 py-2 text-sm font-semibold hover:bg-red-600 transition-colors disabled:opacity-50"
+          >
+            {deleting ? "Deleting…" : "Delete"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── This Week Panel ─────────────────────────────────────────────────────────
 
 function ThisWeekPanel({
@@ -820,6 +875,8 @@ export default function TimetableView({ initialClasses, courses, userId }: Props
   const [showCreate, setShowCreate] = useState(false);
   const [rescheduleTarget, setRescheduleTarget] = useState<TimetableClass | null>(null);
   const [cancelTarget, setCancelTarget] = useState<TimetableClass | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<TimetableClass | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   // Build stable course-to-colour map
   const courseColourMap = React.useMemo(() => {
@@ -936,18 +993,26 @@ export default function TimetableView({ initialClasses, courses, userId }: Props
     }
   }, []);
 
-  const handleDelete = useCallback(async (cls: TimetableClass) => {
-    if (!confirm(`Delete "${cls.title}"? This cannot be undone.`)) return;
+  const handleDelete = useCallback((cls: TimetableClass) => {
+    setDeleteTarget(cls);
+    setSelectedClass(null);
+  }, []);
+
+  const confirmDelete = useCallback(async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      const res = await fetch(`/api/tutor/classes/${cls.id}`, { method: "DELETE" });
+      const res = await fetch(`/api/tutor/classes/${deleteTarget.id}`, { method: "DELETE" });
       if (res.ok) {
-        setClasses((prev) => prev.filter((c) => c.id !== cls.id));
-        setSelectedClass(null);
+        setClasses((prev) => prev.filter((c) => c.id !== deleteTarget.id));
+        setDeleteTarget(null);
       }
     } catch {
       // silent
+    } finally {
+      setDeleting(false);
     }
-  }, []);
+  }, [deleteTarget]);
 
   const colourForClass = (cls: TimetableClass) =>
     COURSE_COLOURS[(courseColourMap.get(cls.course.id) ?? 0) % COURSE_COLOURS.length]!;
@@ -1151,6 +1216,14 @@ export default function TimetableView({ initialClasses, courses, userId }: Props
           cls={cancelTarget}
           onClose={() => setCancelTarget(null)}
           onCancelled={handleCancelled}
+        />
+      )}
+      {deleteTarget && (
+        <DeleteConfirmModal
+          cls={deleteTarget}
+          onConfirm={confirmDelete}
+          onCancel={() => setDeleteTarget(null)}
+          deleting={deleting}
         />
       )}
     </div>

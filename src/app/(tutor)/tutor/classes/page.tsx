@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Trash2 } from "lucide-react";
+import { Trash2, AlertTriangle, X } from "lucide-react";
 import PresentationPanel from "@/components/live/PresentationPanel";
 import GroupPanel from "@/components/live/GroupPanel";
 import GroupWorkPanel from "@/components/live/GroupWorkPanel";
@@ -26,6 +26,57 @@ interface Course {
   blocks: { id: string; title: string; order: number }[];
 }
 
+function DeleteConfirmModal({
+  cls,
+  onConfirm,
+  onCancel,
+  deleting,
+}: {
+  cls: LiveClass;
+  onConfirm: () => void;
+  onCancel: () => void;
+  deleting: boolean;
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+      onClick={onCancel}
+    >
+      <div
+        className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start gap-3">
+          <div className="flex-shrink-0 w-10 h-10 rounded-full bg-danger/10 flex items-center justify-center">
+            <AlertTriangle className="w-5 h-5 text-danger" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h2 className="font-bold text-gray-900 dark:text-gray-100">Delete class?</h2>
+            <p className="text-sm text-gray-500 mt-1">
+              <span className="font-medium text-gray-700 dark:text-gray-300">{cls.title}</span> will be permanently removed. This cannot be undone.
+            </p>
+          </div>
+          <button onClick={onCancel} className="flex-shrink-0 p-1 rounded-lg hover:bg-surface transition-colors">
+            <X className="w-4 h-4 text-gray-400" />
+          </button>
+        </div>
+        <div className="flex gap-3 pt-2">
+          <button onClick={onCancel} className="btn-outline flex-1" disabled={deleting}>
+            Cancel
+          </button>
+          <button
+            onClick={onConfirm}
+            disabled={deleting}
+            className="flex-1 bg-danger text-white rounded-xl px-4 py-2 text-sm font-semibold hover:bg-red-600 transition-colors disabled:opacity-50"
+          >
+            {deleting ? "Deleting…" : "Delete"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function TutorClassesPage() {
   const [classes, setClasses] = useState<LiveClass[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -40,6 +91,8 @@ export default function TutorClassesPage() {
   const [error, setError] = useState("");
   const [classMessage, setClassMessage] = useState("");
   const [recordingUrls, setRecordingUrls] = useState<Record<string, string>>({});
+  const [deleteTarget, setDeleteTarget] = useState<LiveClass | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -113,10 +166,16 @@ export default function TutorClassesPage() {
     }
   }
 
-  async function handleDelete(cls: LiveClass) {
-    if (!confirm(`Delete "${cls.title}"? This cannot be undone.`)) return;
-    const res = await fetch(`/api/tutor/classes/${cls.id}`, { method: "DELETE" });
-    if (res.ok) setClasses((prev) => prev.filter((c) => c.id !== cls.id));
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/tutor/classes/${deleteTarget.id}`, { method: "DELETE" });
+      if (res.ok) setClasses((prev) => prev.filter((c) => c.id !== deleteTarget.id));
+    } finally {
+      setDeleting(false);
+      setDeleteTarget(null);
+    }
   }
 
   const upcoming = classes.filter((c) => new Date(c.scheduledAt) > new Date() || c.status === "LIVE");
@@ -257,7 +316,7 @@ export default function TutorClassesPage() {
                       {canManageClasses && cls.status !== "LIVE" && (
                         <button
                           type="button"
-                          onClick={() => handleDelete(cls)}
+                          onClick={() => setDeleteTarget(cls)}
                           className="p-1.5 rounded-lg text-gray-400 hover:text-danger hover:bg-danger/10 transition-colors"
                           aria-label={`Delete ${cls.title}`}
                         >
@@ -343,7 +402,7 @@ export default function TutorClassesPage() {
                     {canManageClasses && (
                       <button
                         type="button"
-                        onClick={() => handleDelete(cls)}
+                        onClick={() => setDeleteTarget(cls)}
                         className="p-1.5 rounded-lg text-gray-400 hover:text-danger hover:bg-danger/10 transition-colors"
                         aria-label={`Delete ${cls.title}`}
                       >
@@ -356,6 +415,15 @@ export default function TutorClassesPage() {
             )}
           </section>
         </>
+      )}
+
+      {deleteTarget && (
+        <DeleteConfirmModal
+          cls={deleteTarget}
+          onConfirm={confirmDelete}
+          onCancel={() => setDeleteTarget(null)}
+          deleting={deleting}
+        />
       )}
     </div>
   );
