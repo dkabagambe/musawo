@@ -80,7 +80,12 @@ export default function StudentJoinClass({ classId, isLive: initialIsLive, sched
     if (nearlyLive) {
       return <span className="max-w-40 text-right text-xs text-amber-700 animate-pulse">Starting soon - checking...</span>;
     }
-    return <span className="max-w-32 text-right text-xs text-gray-400">Link appears when class starts</span>;
+    return (
+      <div className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium text-gray-500">Class not started yet</span>
+        <span className="text-xs text-gray-400">Your instructor hasn&apos;t started this class. You&apos;ll be able to join once they start it.</span>
+      </div>
+    );
   }
 
   if (state === "admitted" && joinUrl) {

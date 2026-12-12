@@ -273,6 +273,34 @@ export async function POST(req: NextRequest) {
           ON CONFLICT ("liveClassId", channel, "remindAt") DO NOTHING`;
       }
     }
+
+    // Notify enrolled students immediately so the class appears on their timetable
+    const enrolledStudents = await db.enrolment.findMany({
+      where: {
+        courseId,
+        status: { in: ["ACTIVE", "PARTIALLY_PAID", "COMPLETED"] },
+        user: { role: "STUDENT" },
+      },
+      select: { userId: true },
+    });
+    if (enrolledStudents.length > 0) {
+      const scheduledLocal = at.toLocaleString("en-UG", {
+        timeZone: "Africa/Kampala",
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+      await db.notification.createMany({
+        data: enrolledStudents.map(({ userId }) => ({
+          userId,
+          channel: "IN_APP" as const,
+          type: "CLASS_SCHEDULED",
+          subject: `New class scheduled: ${title}`,
+          body: `${lc.course.title} — "${title}" has been scheduled for ${scheduledLocal} EAT. Check your timetable to see the details.`,
+          metadata: { liveClassId: lc.id, courseId, scheduledAt: at.toISOString() },
+        })),
+      });
+    }
+
     return lc;
   }
 
