@@ -1,4 +1,5 @@
 "use client";
+"use client";
 
 import React, { useState, useCallback } from "react";
 import {
@@ -20,6 +21,7 @@ import {
 import CreateClassModal from "./CreateClassModal";
 import RescheduleModal from "./RescheduleModal";
 import CancelModal from "./CancelModal";
+import LiveClassPanel from "@/components/live/LiveClassPanel";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -801,6 +803,22 @@ function ThisWeekPanel({
             const statusInfo = STATUS_LABEL[cls.status] ?? { label: cls.status, cls: "badge" };
             const isToday = isSameDay(start, now);
             const isLive = cls.status === "LIVE";
+
+            if (isLive) {
+              return (
+                <div key={cls.id} className="space-y-2">
+                  <div className="flex items-center gap-2 px-1">
+                    <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">{cls.title}</span>
+                    <span className="text-xs text-gray-400">{cls.course.title}</span>
+                  </div>
+                  <LiveClassPanel
+                    classId={cls.id}
+                    joinUrl={cls.joinUrl}
+                    onStop={() => onStartStop(cls)}
+                  />
+                </div>
+              );
+            }
 
             return (
               <button

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Trash2, AlertTriangle, X } from "lucide-react";
+import LiveClassPanel from "@/components/live/LiveClassPanel";
 import PresentationPanel from "@/components/live/PresentationPanel";
 import GroupPanel from "@/components/live/GroupPanel";
 import GroupWorkPanel from "@/components/live/GroupWorkPanel";
@@ -271,6 +272,13 @@ export default function TutorClassesPage() {
               <div className="space-y-3">
                 {upcoming.map((cls) => (
                   <React.Fragment key={cls.id}>
+                    {cls.status === "LIVE" ? (
+                      <LiveClassPanel
+                        classId={cls.id}
+                        joinUrl={cls.joinUrl}
+                        onStop={() => handleStartStop(cls)}
+                      />
+                    ) : (
                     <div className="card flex items-center gap-4">
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-sm">{cls.title}</p>
@@ -284,36 +292,13 @@ export default function TutorClassesPage() {
                       {canManageClasses && (
                         <button
                           type="button"
-                          className={`btn-outline text-xs ${cls.status === "LIVE" ? "text-danger border-danger/40" : ""}`}
+                          className="btn-primary text-xs"
                           onClick={() => handleStartStop(cls)}
                         >
-                          {cls.status === "LIVE" ? "Stop class" : "Start class"}
+                          Start class
                         </button>
                       )}
-                      {canManageClasses && cls.status === "LIVE" && (
-                        <button
-                          type="button"
-                          className="btn-outline text-xs"
-                          onClick={async () => {
-                            const allow = !cls.studentsMaySpeak;
-                            const response = await fetch("/api/tutor/classes", {
-                              method: "PATCH",
-                              headers: { "Content-Type": "application/json" },
-                              body: JSON.stringify({ classId: cls.id, action: "students_may_speak", studentsMaySpeak: allow }),
-                            });
-                            if (response.ok)
-                              setClasses((rows) => rows.map((row) => row.id === cls.id ? { ...row, studentsMaySpeak: allow } : row));
-                          }}
-                        >
-                          {cls.studentsMaySpeak ? "Students may speak" : "Students muted"}
-                        </button>
-                      )}
-                      {cls.status === "LIVE" && (
-                        <a href={cls.joinUrl} target="_blank" rel="noopener noreferrer" className="btn-primary text-xs px-4 py-1.5 no-underline">
-                          Open room
-                        </a>
-                      )}
-                      {canManageClasses && cls.status !== "LIVE" && (
+                      {canManageClasses && (
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(cls)}
@@ -324,7 +309,8 @@ export default function TutorClassesPage() {
                         </button>
                       )}
                     </div>
-                    {(cls.status === "LIVE" || cls.status === "SCHEDULED") && canManageClasses && (
+                    )}
+                    {cls.status === "LIVE" && canManageClasses && (
                       <div className="mt-3 space-y-3">
                         <PresentationPanel classId={cls.id} />
                         <GroupPanel classId={cls.id} courseId={cls.course.id} />
