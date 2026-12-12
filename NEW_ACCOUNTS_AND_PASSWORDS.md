@@ -15,21 +15,21 @@
 
 | Name                  | Email                   | Password        | Role          | Phone         |
 |-----------------------|-------------------------|-----------------|---------------|---------------|
-| Mathias Senyondo      | director@mtc.ac.ug      | Director@2026   | DIRECTOR      | -             |
-| Nankya Shanita        | principal@mtc.ac.ug     | Principal@2026  | PRINCIPAL     | -             |
-| Rahiima Nakiyimba     | admin@mtc.ac.ug         | Admin@2026      | ADMIN         | -             |
-| Daniel Kabagambe      | itadmin@mtc.ac.ug       | Makeit@2026     | SYSTEM_IT     | -             |
+| Mathias Senyondo      | director@mtc.ac.ug      | Director@2026   | DIRECTOR      | 0785423523    |
+| Nankya Shanita        | principal@mtc.ac.ug     | Principal@2026  | PRINCIPAL     | 0705713768    |
+| Rahiima Nakiyimba     | admin@mtc.ac.ug         | Admin@2026      | ADMIN         | 0742417770    |
+| Daniel Kabagambe      | itadmin@mtc.ac.ug       | Makeit@2026     | SYSTEM_IT     | 0705686573    |
 
 ### Tutor Accounts (For Teaching)
 
 | Name                  | Email                      | Password        | Role          | Phone         | Notes                              |
 |-----------------------|----------------------------|-----------------|---------------|--------------|------------------------------------|
-| Nankya Shanita        | shanitah.tutor@mtc.ac.ug   | Shanitah@2026   | INSTRUCTOR    | -            | Principal's tutor account          |
-| Mathias Senyondo      | mathias.tutor@mtc.ac.ug    | Mathias@2026    | INSTRUCTOR    | -            | Director's tutor account           |
-| Mirembe Joel          | tutor@mtc.ac.ug            | Joelm@2026      | INSTRUCTOR    | -            | Full-time instructor               |
+| Nankya Shanita        | shanitah.tutor@mtc.ac.ug   | Shanitah@2026   | INSTRUCTOR    | 0705713768   | Principal's tutor account          |
+| Mathias Senyondo      | mathias.tutor@mtc.ac.ug    | Mathias@2026    | INSTRUCTOR    | 0785423523   | Director's tutor account           |
+| Mirembe Joel          | tutor@mtc.ac.ug            | Joelm@2026      | INSTRUCTOR    | 0777114327   | Full-time instructor               |
 | Angella Namwanje      | tutor1@mtc.ac.ug           | Tutor@2026      | INSTRUCTOR    | 0701488029   | Full-time instructor               |
 
-**Note:** The Principal and Director have separate tutor accounts for teaching their courses. Use the admin accounts (principal@mtc.ac.ug, director@mtc.ac.ug) for administrative tasks and the tutor accounts (shanitah.tutor@mtc.ac.ug, mathias.tutor@mtc.ac.ug) for teaching.
+**Note:** The Principal and Director have separate tutor accounts for teaching their courses. Use the admin accounts (principal@mtc.ac.ug, director@mtc.ac.ug) for administrative tasks and the tutor accounts (shanitah.tutor@mtc.ac.ug, mathias.tutor@mtc.ac.ug) for teaching. The tutor accounts reference the same contact phone numbers as their administrative accounts.
 
 ---
 
@@ -109,7 +109,7 @@ Please provide the following information for Taaka Bridget:
 If you encounter any issues:
 - Contact: Daniel Kabagambe (IT Admin)
 - Email: itadmin@mtc.ac.ug
-- Phone: +256709184468
+- Phone: 0705686573
 
 ---
 

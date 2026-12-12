@@ -19,26 +19,27 @@
 
 **Administrative Accounts:**
 
-| Name                  | Email                   | Password        | Role          | Status  |
-|-----------------------|-------------------------|-----------------|---------------|---------|
-| Mathias Senyondo      | director@mtc.ac.ug      | Director@2026   | DIRECTOR      | ✅ Active |
-| Nankya Shanita        | principal@mtc.ac.ug     | Principal@2026  | PRINCIPAL     | ✅ Active |
-| Rahiima Nakiyimba     | admin@mtc.ac.ug         | Admin@2026      | ADMIN         | ✅ Active |
-| Daniel Kabagambe      | itadmin@mtc.ac.ug       | Makeit@2026     | SYSTEM_IT     | ✅ Active |
+| Name                  | Email                   | Password        | Role          | Phone         | Status  |
+|-----------------------|-------------------------|-----------------|---------------|---------------|---------|
+| Mathias Senyondo      | director@mtc.ac.ug      | Director@2026   | DIRECTOR      | 0785423523    | ✅ Active |
+| Nankya Shanita        | principal@mtc.ac.ug     | Principal@2026  | PRINCIPAL     | 0705713768    | ✅ Active |
+| Rahiima Nakiyimba     | admin@mtc.ac.ug         | Admin@2026      | ADMIN         | 0742417770    | ✅ Active |
+| Daniel Kabagambe      | itadmin@mtc.ac.ug       | Makeit@2026     | SYSTEM_IT     | 0705686573    | ✅ Active |
 
 **Tutor Accounts (For Teaching):**
 
 | Name                  | Email                      | Password        | Role          | Phone         | Status  |
 |-----------------------|----------------------------|-----------------|---------------|---------------|---------|
-| Nankya Shanita        | shanitah.tutor@mtc.ac.ug   | Shanitah@2026   | INSTRUCTOR    | -             | ✅ Active |
-| Mathias Senyondo      | mathias.tutor@mtc.ac.ug    | Mathias@2026    | INSTRUCTOR    | -             | ✅ Active |
-| Mirembe Joel          | tutor@mtc.ac.ug            | Joelm@2026      | INSTRUCTOR    | -             | ✅ Active |
+| Nankya Shanita        | shanitah.tutor@mtc.ac.ug   | Shanitah@2026   | INSTRUCTOR    | 0705713768    | ✅ Active |
+| Mathias Senyondo      | mathias.tutor@mtc.ac.ug    | Mathias@2026    | INSTRUCTOR    | 0785423523    | ✅ Active |
+| Mirembe Joel          | tutor@mtc.ac.ug            | Joelm@2026      | INSTRUCTOR    | 0777114327    | ✅ Active |
 | Angella Namwanje      | tutor1@mtc.ac.ug           | Tutor@2026      | INSTRUCTOR    | 0701488029    | ✅ Active |
 
 **Notes:** 
 - Principal and Director have separate tutor accounts for teaching
 - Use principal@mtc.ac.ug and director@mtc.ac.ug for administrative work
 - Use shanitah.tutor@mtc.ac.ug and mathias.tutor@mtc.ac.ug for teaching
+- Tutor accounts reference the same phone numbers as administrative accounts
 
 ### ✅ Student Demo Accounts Retained
 

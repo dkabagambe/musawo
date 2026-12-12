@@ -152,15 +152,15 @@ All passwords are documented in: **`NEW_ACCOUNTS_AND_PASSWORDS.md`**
 ### Staff Login Credentials:
 
 **Administrative Accounts:**
-- Director: director@mtc.ac.ug / Director@2026
-- Principal: principal@mtc.ac.ug / Principal@2026
-- Admin: admin@mtc.ac.ug / Admin@2026
-- IT Admin: itadmin@mtc.ac.ug / Makeit@2026
+- Director: director@mtc.ac.ug / Director@2026 / 0785423523
+- Principal: principal@mtc.ac.ug / Principal@2026 / 0705713768
+- Admin: admin@mtc.ac.ug / Admin@2026 / 0742417770
+- IT Admin: itadmin@mtc.ac.ug / Makeit@2026 / 0705686573
 
 **Tutor Accounts (For Teaching):**
-- Shanitah (Tutor): shanitah.tutor@mtc.ac.ug / Shanitah@2026
-- Mathias (Tutor): mathias.tutor@mtc.ac.ug / Mathias@2026
-- Joel: tutor@mtc.ac.ug / Joelm@2026
+- Shanitah (Tutor): shanitah.tutor@mtc.ac.ug / Shanitah@2026 / 0705713768
+- Mathias (Tutor): mathias.tutor@mtc.ac.ug / Mathias@2026 / 0785423523
+- Joel: tutor@mtc.ac.ug / Joelm@2026 / 0777114327
 - Angella: tutor1@mtc.ac.ug / Tutor@2026 / 0701488029
 
 ---

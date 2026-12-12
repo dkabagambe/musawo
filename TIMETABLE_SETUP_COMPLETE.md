@@ -57,6 +57,12 @@
 - Use **principal@mtc.ac.ug** and **director@mtc.ac.ug** for administrative tasks
 - Use **shanitah.tutor@mtc.ac.ug** and **mathias.tutor@mtc.ac.ug** for teaching and course management
 
+**Contact Information:**
+- **Nankya Shanita:** 0705713768
+- **Mathias Senyondo:** 0785423523
+- **Mirembe Joel:** 0777114327
+- **Angella Namwanje:** 0701488029
+
 ---
 
 ## 📅 ACADEMIC CALENDAR (Nov 2026 - Mar 2027)
