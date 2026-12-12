@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 type Course = {
   id: string;
   title: string;
-  courseCode: string;
+  courseCode: string | null;
 };
 
 type Intake = {
