@@ -26,10 +26,10 @@ type LiveClass = {
   id: string;
   title: string;
   scheduledAt: Date;
-  durationMinutes: number;
+  durationMinutes: number | null;
   venue: string | null;
   meetLink: string | null;
-  maxStudents: number;
+  maxStudents: number | null;
   status: string;
   course: Course;
   block: {
@@ -71,11 +71,13 @@ export default function TimetableEditClient({
     scheduledDate.toTimeString().slice(0, 5)
   );
   const [durationMinutes, setDurationMinutes] = useState(
-    liveClass.durationMinutes.toString()
+    (liveClass.durationMinutes ?? 60).toString()
   );
   const [venue, setVenue] = useState(liveClass.venue || "");
   const [meetLink, setMeetLink] = useState(liveClass.meetLink || "");
-  const [maxStudents, setMaxStudents] = useState(liveClass.maxStudents.toString());
+  const [maxStudents, setMaxStudents] = useState(
+    (liveClass.maxStudents ?? 30).toString()
+  );
 
   const selectedCourse = courses.find((c) => c.id === courseId);
 
