@@ -663,6 +663,107 @@ function ListView({
   );
 }
 
+// ─── This Week Panel ─────────────────────────────────────────────────────────
+
+function ThisWeekPanel({
+  classes,
+  courseColourMap,
+  onSelectClass,
+}: {
+  classes: TimetableClass[];
+  courseColourMap: Map<string, number>;
+  onSelectClass: (cls: TimetableClass) => void;
+}) {
+  const now = new Date();
+  const weekEnd = addDays(now, 7);
+
+  const upcoming = classes
+    .filter((c) => {
+      if (c.status === "CANCELLED") return false;
+      const d = new Date(c.scheduledAt);
+      return d >= now && d < weekEnd;
+    })
+    .sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime());
+
+  return (
+    <div className="bg-primary/5 border border-primary/20 rounded-2xl p-4 space-y-3">
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+          <Calendar className="w-4 h-4" />
+          Upcoming this week
+        </h2>
+        <span className="text-xs text-gray-400">
+          {upcoming.length === 0
+            ? "No classes in the next 7 days"
+            : `${upcoming.length} class${upcoming.length !== 1 ? "es" : ""}`}
+        </span>
+      </div>
+
+      {upcoming.length === 0 ? (
+        <p className="text-xs text-gray-400 py-2 text-center">
+          Schedule a class using the &quot;New class&quot; button above.
+        </p>
+      ) : (
+        <div className="space-y-2">
+          {upcoming.map((cls) => {
+            const colIdx = courseColourMap.get(cls.course.id) ?? 0;
+            const colour = COURSE_COLOURS[colIdx % COURSE_COLOURS.length]!;
+            const start = new Date(cls.scheduledAt);
+            const end = getEndTime(cls);
+            const statusInfo = STATUS_LABEL[cls.status] ?? { label: cls.status, cls: "badge" };
+            const isToday = isSameDay(start, now);
+            const isLive = cls.status === "LIVE";
+
+            return (
+              <button
+                key={cls.id}
+                onClick={() => onSelectClass(cls)}
+                className={`w-full text-left bg-white dark:bg-gray-800 rounded-xl border ${colour.border} border-l-4 p-3 flex items-center gap-3 hover:shadow-sm transition-shadow`}
+              >
+                {/* Date block */}
+                <div className={`flex-shrink-0 w-10 h-10 rounded-lg flex flex-col items-center justify-center text-center ${isToday ? "bg-primary text-white" : `${colour.bg}`}`}>
+                  <span className={`text-[9px] font-bold uppercase leading-none ${isToday ? "text-white/80" : colour.text}`}>
+                    {start.toLocaleDateString("en-UG", { weekday: "short" })}
+                  </span>
+                  <span className={`text-sm font-extrabold leading-tight ${isToday ? "text-white" : colour.text}`}>
+                    {start.getDate()}
+                  </span>
+                </div>
+                {/* Details */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-semibold text-sm text-primary truncate">{cls.title}</span>
+                    <span className={`badge text-xs ${statusInfo.cls}`}>{statusInfo.label}</span>
+                    {isLive && <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />}
+                  </div>
+                  <p className="text-xs text-gray-500 truncate">{cls.course.title}</p>
+                  <p className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
+                    <Clock className="w-3 h-3" />
+                    {fmtTime(start)} – {fmtTime(end)}
+                    {cls.venue && <><MapPin className="w-3 h-3 ml-2" />{cls.venue}</>}
+                  </p>
+                </div>
+                {/* Join link badge */}
+                {isLive && cls.joinUrl && (
+                  <a
+                    href={cls.joinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="flex-shrink-0 btn-primary text-xs flex items-center gap-1 no-underline"
+                  >
+                    <Video className="w-3 h-3" /> Join
+                  </a>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── Main TimetableView ───────────────────────────────────────────────────────
 
 export default function TimetableView({ initialClasses, courses, userId }: Props) {
@@ -795,6 +896,13 @@ export default function TimetableView({ initialClasses, courses, userId }: Props
           </button>
         </div>
       </div>
+
+      {/* ── This week panel ─────────────────────────────────────── */}
+      <ThisWeekPanel
+        classes={classes}
+        courseColourMap={courseColourMap}
+        onSelectClass={setSelectedClass}
+      />
 
       {/* ── Course legend ────────────────────────────────────────── */}
       {courses.length > 0 && (
