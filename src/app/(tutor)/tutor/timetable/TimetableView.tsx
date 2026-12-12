@@ -565,11 +565,13 @@ function ListView({
   courseColourMap,
   overlapIds,
   onSelectClass,
+  onDelete,
 }: {
   classes: TimetableClass[];
   courseColourMap: Map<string, number>;
   overlapIds: Set<string>;
   onSelectClass: (cls: TimetableClass) => void;
+  onDelete: (cls: TimetableClass) => void;
 }) {
   const today = new Date();
 
@@ -676,15 +678,32 @@ function ListView({
                         </span>
                       </div>
                     </div>
-                    {/* Join link */}
-                    {cls.status === "LIVE" && (
-                      <span className="flex-shrink-0 badge badge-danger text-xs animate-pulse">LIVE</span>
-                    )}
-                    {cls.joinUrl && cls.status === "SCHEDULED" && (
-                      <span className="flex-shrink-0 text-xs text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Video className="w-4 h-4" />
-                      </span>
-                    )}
+                    {/* Action buttons */}
+                    <div className="flex-shrink-0 flex items-center gap-2">
+                      {/* Delete button - visible when not LIVE */}
+                      {cls.status !== "LIVE" && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDelete(cls);
+                          }}
+                          className="p-2 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors opacity-0 group-hover:opacity-100"
+                          aria-label="Delete class"
+                          title="Delete class"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                      {/* Join link */}
+                      {cls.status === "LIVE" && (
+                        <span className="flex-shrink-0 badge badge-danger text-xs animate-pulse">LIVE</span>
+                      )}
+                      {cls.joinUrl && cls.status === "SCHEDULED" && (
+                        <span className="flex-shrink-0 text-xs text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Video className="w-4 h-4" />
+                        </span>
+                      )}
+                    </div>
                   </button>
                 );
               })}
@@ -1191,6 +1210,7 @@ export default function TimetableView({ initialClasses, courses, userId }: Props
           courseColourMap={courseColourMap}
           overlapIds={overlapIds}
           onSelectClass={setSelectedClass}
+          onDelete={handleDelete}
         />
       )}
 

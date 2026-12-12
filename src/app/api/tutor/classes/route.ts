@@ -72,6 +72,8 @@ const ClassActionSchema = z.discriminatedUnion("action", [
  * Returns any SCHEDULED or LIVE classes for the same instructor (or same non-null
  * venue) that overlap with the requested time window.
  * excludeId: skip the class itself (for reschedule).
+ * 
+ * Two time ranges overlap if: startA < endB AND endA > startB
  */
 async function detectConflicts(
   tutorId: string,
@@ -82,26 +84,17 @@ async function detectConflicts(
 ) {
   const endAt = new Date(startAt.getTime() + durationMin * 60_000);
 
-  const conflicts = await db.liveClass.findMany({
+  // Fetch all potentially conflicting classes
+  // We'll filter more precisely in memory since Prisma can't compute end times
+  const candidates = await db.liveClass.findMany({
     where: {
       id: excludeId ? { not: excludeId } : undefined,
-      status: { in: ["SCHEDULED", "LIVE"] },
+      status: { in: ["SCHEDULED", "LIVE", "RESCHEDULED"] }, // Include RESCHEDULED
       OR: [
-        // same instructor overlap
-        {
-          tutorId,
-          scheduledAt: { lt: endAt },
-          // end time > startAt — Prisma can't do computed columns, use raw comparison
-        },
-        // same venue overlap (if venue is specified and non-empty)
-        ...(venue
-          ? [
-              {
-                venue,
-                scheduledAt: { lt: endAt },
-              },
-            ]
-          : []),
+        // same instructor
+        { tutorId },
+        // same venue (if venue is specified and non-empty)
+        ...(venue ? [{ venue }] : []),
       ],
     },
     select: {
@@ -114,10 +107,24 @@ async function detectConflicts(
     },
   });
 
-  // Filter: only those whose END time is after the new START time
-  return conflicts.filter((c) => {
-    const cEnd = new Date(c.scheduledAt.getTime() + c.durationMin * 60_000);
-    return cEnd > startAt;
+  // Filter to only those that actually overlap
+  // Overlap condition: startA < endB AND endA > startB
+  return candidates.filter((c) => {
+    const cStart = c.scheduledAt.getTime();
+    const cEnd = cStart + c.durationMin * 60_000;
+    const newStart = startAt.getTime();
+    const newEnd = endAt.getTime();
+    
+    // Check if they overlap: startA < endB AND endA > startB
+    const overlaps = newStart < cEnd && newEnd > cStart;
+    
+    // For venue conflicts, only report if it's actually the same venue
+    if (overlaps && venue && c.venue === venue) return true;
+    
+    // For instructor conflicts, only report if it's the same instructor
+    if (overlaps && c.tutorId === tutorId) return true;
+    
+    return false;
   });
 }
 
