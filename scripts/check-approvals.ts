@@ -1,9 +1,9 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, ApprovalRequestType } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
 async function main() {
-  const PRINCIPAL_TYPES = [
+  const PRINCIPAL_TYPES: ApprovalRequestType[] = [
     "ADMISSION", "MARKS_CHANGE", "PAYMENT_PROOF",
     "RESULTS_PUBLICATION", "EQUIPMENT_REQUEST",
     "STORAGE_CLEARING", "CERTIFICATE_ISSUANCE",
