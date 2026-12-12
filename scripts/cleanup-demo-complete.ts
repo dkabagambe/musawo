@@ -54,7 +54,7 @@ async function main() {
   await prisma.notification.deleteMany({ where: { userId: { in: userIds } } });
   await prisma.gradeEntry.deleteMany({ where: { userId: { in: userIds } } });
   await prisma.supportTicket.deleteMany({ where: { userId: { in: userIds } } });
-  await prisma.supportReply.deleteMany({ where: { userId: { in: userIds } } });
+  await prisma.supportReply.deleteMany({ where: { authorId: { in: userIds } } });
   await prisma.announcement.deleteMany({ where: { createdById: { in: userIds } } });
   await prisma.dashboardWidgetPreference.deleteMany({ where: { userId: { in: userIds } } });
   await prisma.userAvatar.deleteMany({ where: { userId: { in: userIds } } });
