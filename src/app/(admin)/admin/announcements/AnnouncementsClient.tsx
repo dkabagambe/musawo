@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, RefreshCcw, Send } from "lucide-react";
+import { Pencil, Plus, RefreshCcw, Send, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 type Course = {
@@ -40,6 +40,7 @@ export default function AnnouncementsClient({
 }: Props) {
   const router = useRouter();
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [audienceType, setAudienceType] = useState("STAFF");
@@ -49,44 +50,84 @@ export default function AnnouncementsClient({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
+  function openCreate() {
+    setEditingId(null);
+    setTitle("");
+    setBody("");
+    setAudienceType("STAFF");
+    setTargetCourseId("");
+    setTargetIntakeId("");
+    setChannel("IN_APP");
+    setError("");
+    setShowForm(true);
+  }
+
+  function openEdit(ann: Announcement) {
+    setEditingId(ann.id);
+    setTitle(ann.title);
+    setBody(ann.body);
+    setAudienceType(ann.audienceType);
+    setTargetCourseId(ann.course?.courseCode ?? "");
+    setTargetIntakeId(ann.targetIntake?.label ?? "");
+    setChannel("IN_APP");
+    setError("");
+    setShowForm(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function closeForm() {
+    setShowForm(false);
+    setEditingId(null);
+    setError("");
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setSubmitting(true);
 
     try {
-      const response = await fetch("/api/admin/announcements", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title,
-          body,
-          audienceType,
-          targetCourseId: targetCourseId || null,
-          targetIntakeId: targetIntakeId || null,
-          channel,
-        }),
-      });
+      if (editingId) {
+        // ── Edit existing announcement ───────────────────────────────────
+        const response = await fetch(`/api/announcements/${editingId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, body }),
+        });
+        if (!response.ok) {
+          const result = await response.json();
+          throw new Error(result.error ?? "Could not update announcement");
+        }
+        closeForm();
+        router.refresh();
+      } else {
+        // ── Create new announcement ──────────────────────────────────────
+        const response = await fetch("/api/admin/announcements", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title,
+            body,
+            audienceType,
+            targetCourseId: targetCourseId || null,
+            targetIntakeId: targetIntakeId || null,
+            channel,
+          }),
+        });
 
-      if (!response.ok) {
-        const result = await response.json();
-        const errorMessage = result.message 
-          ? `${result.error}: ${result.message}` 
-          : result.error ?? "Could not create announcement";
-        throw new Error(errorMessage);
+        if (!response.ok) {
+          const result = await response.json();
+          const errorMessage = result.message
+            ? `${result.error}: ${result.message}`
+            : result.error ?? "Could not create announcement";
+          throw new Error(errorMessage);
+        }
+
+        closeForm();
+        router.refresh();
       }
-
-      // Reset form
-      setTitle("");
-      setBody("");
-      setAudienceType("STAFF");
-      setTargetCourseId("");
-      setTargetIntakeId("");
-      setChannel("IN_APP");
-      setShowForm(false);
-      router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create announcement");
+      setError(err instanceof Error ? err.message : "Could not save announcement");
     } finally {
       setSubmitting(false);
     }
@@ -120,7 +161,7 @@ export default function AnnouncementsClient({
         <div className="flex justify-between items-center">
           <button
             type="button"
-            onClick={() => setShowForm(true)}
+            onClick={openCreate}
             className="btn-primary inline-flex items-center gap-2"
           >
             <Plus className="h-4 w-4" /> New Announcement
@@ -139,16 +180,15 @@ export default function AnnouncementsClient({
       {showForm && (
         <form onSubmit={handleSubmit} className="card p-6 space-y-4">
           <div className="flex justify-between items-start">
-            <h2 className="text-lg font-semibold">Create Announcement</h2>
+            <h2 className="text-lg font-semibold">
+              {editingId ? "Edit Announcement" : "Create Announcement"}
+            </h2>
             <button
               type="button"
-              onClick={() => {
-                setShowForm(false);
-                setError("");
-              }}
+              onClick={closeForm}
               className="text-gray-400 hover:text-gray-600"
             >
-              ✕
+              <X className="h-4 w-4" />
             </button>
           </div>
 
@@ -257,7 +297,7 @@ export default function AnnouncementsClient({
             </label>
           )}
 
-          {audienceType === "ALL" && (
+          {audienceType === "ALL" && !editingId && (
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm text-yellow-800">
               ℹ️ Institution-wide announcements require Principal approval before being sent.
             </div>
@@ -270,14 +310,13 @@ export default function AnnouncementsClient({
               className="btn-primary inline-flex items-center gap-2"
             >
               <Send className="h-4 w-4" />
-              {submitting ? "Sending..." : audienceType === "ALL" ? "Submit for Approval" : "Send Now"}
+              {submitting
+                ? editingId ? "Saving..." : "Sending..."
+                : editingId ? "Save changes" : audienceType === "ALL" ? "Submit for Approval" : "Send Now"}
             </button>
             <button
               type="button"
-              onClick={() => {
-                setShowForm(false);
-                setError("");
-              }}
+              onClick={closeForm}
               className="btn-secondary"
             >
               Cancel
@@ -309,9 +348,19 @@ export default function AnnouncementsClient({
                       {new Date(announcement.createdAt).toLocaleString("en-UG")}
                     </p>
                   </div>
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[announcement.status as keyof typeof statusColors] ?? statusColors.DRAFT}`}>
-                    {announcement.status.replace("_", " ")}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openEdit(announcement)}
+                      className="p-1.5 rounded-lg text-gray-400 hover:text-primary hover:bg-primary/10 transition-colors"
+                      aria-label={`Edit: ${announcement.title}`}
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[announcement.status as keyof typeof statusColors] ?? statusColors.DRAFT}`}>
+                      {announcement.status.replace("_", " ")}
+                    </span>
+                  </div>
                 </div>
                 <p className="text-sm text-gray-700 whitespace-pre-wrap">
                   {announcement.body}

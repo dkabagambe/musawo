@@ -44,7 +44,9 @@ export default async function TutorAnnouncementsPage() {
         id: item.id,
         title: item.title,
         body: item.body,
+        pinned: item.pinned,
         course: item.course?.title ?? "Site-wide",
+        courseId: item.courseId ?? "",
         createdAt: item.createdAt.toISOString(),
       }))}
     />
