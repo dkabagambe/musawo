@@ -136,9 +136,20 @@ export async function GET(req: NextRequest) {
     return handleICSExport(session.user.id, session.user.name ?? "Instructor");
   }
 
+  // Filter to only 1 week ahead
+  const now = new Date();
+  const oneWeekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
   const classes = await db.liveClass.findMany({
-    where: { course: teachingCourseWhere(session.user.id) },
-    orderBy: { scheduledAt: "desc" },
+    where: { 
+      course: teachingCourseWhere(session.user.id),
+      scheduledAt: { 
+        gte: now,
+        lte: oneWeekFromNow
+      },
+      status: { in: ["SCHEDULED", "RESCHEDULED", "LIVE"] }
+    },
+    orderBy: { scheduledAt: "desc" }, // Newest first
     include: {
       course: { select: { id: true, title: true } },
       block: { select: { id: true, title: true } },

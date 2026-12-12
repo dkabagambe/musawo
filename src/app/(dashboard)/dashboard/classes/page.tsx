@@ -17,6 +17,9 @@ export default async function StudentClassesPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
 
+  const now = new Date();
+  const oneWeekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+
   const [liveNow, upcoming] = await Promise.all([
     db.liveClass.findMany({
       where: {
@@ -24,14 +27,18 @@ export default async function StudentClassesPage() {
         course: { enrolments: { some: { userId: session.user.id, status: { in: ["ACTIVE", "PARTIALLY_PAID", "COMPLETED"] } } } },
       },
       include: { course: { select: { id: true, title: true } }, tutor: { select: { name: true } } },
+      orderBy: { scheduledAt: "desc" }, // Newest first
     }),
     db.liveClass.findMany({
       where: {
         status: { in: ["SCHEDULED", "RESCHEDULED"] },
-        scheduledAt: { gte: new Date() },
+        scheduledAt: { 
+          gte: now,
+          lte: oneWeekFromNow // Only within next 7 days
+        },
         course: { enrolments: { some: { userId: session.user.id, status: { in: ["ACTIVE", "PARTIALLY_PAID", "COMPLETED"] } } } },
       },
-      orderBy: { scheduledAt: "asc" },
+      orderBy: { scheduledAt: "desc" }, // Newest first
       take: 20,
       include: { course: { select: { id: true, title: true } }, tutor: { select: { name: true } } },
     }),

@@ -219,6 +219,9 @@ async function TaskListBody({ userId, role, fullPageHref }: WidgetBodyProps) {
 /* metrics  (instructor general - At a glance) */
 async function MetricsBody({ userId }: WidgetBodyProps) {
   const teachingWhere = teachingCourseWhere(userId);
+  const now = new Date();
+  const oneWeekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+  
   const [courses, students, classes, reviews] = await Promise.all([
     db.course.count({ where: teachingWhere }),
     db.enrolment.count({
@@ -230,10 +233,11 @@ async function MetricsBody({ userId }: WidgetBodyProps) {
     db.liveClass.count({
       where: {
         course: teachingWhere,
-        OR: [
-          { scheduledAt: { gt: new Date() }, status: "SCHEDULED" },
-          { status: "LIVE" },
-        ],
+        scheduledAt: { 
+          gte: now,
+          lte: oneWeekFromNow // Only within next 7 days
+        },
+        status: { in: ["SCHEDULED", "RESCHEDULED", "LIVE"] },
       },
     }),
     db.examAttempt.count({
@@ -349,10 +353,17 @@ async function HoldsBody({ userId, fullPageHref }: WidgetBodyProps) {
 
 /* class-list  (student/instructor general - Upcoming Classes) */
 async function ClassListBody({ userId, role, fullPageHref }: WidgetBodyProps) {
+  const now = new Date();
+  const oneWeekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+  
   const where: Prisma.LiveClassWhereInput =
     role === "STUDENT"
       ? {
           status: { in: ["SCHEDULED", "RESCHEDULED", "LIVE"] },
+          scheduledAt: { 
+            gte: now,
+            lte: oneWeekFromNow // Only within next 7 days
+          },
           course: {
             enrolments: {
               some: {
@@ -364,14 +375,15 @@ async function ClassListBody({ userId, role, fullPageHref }: WidgetBodyProps) {
         }
       : {
           course: teachingCourseWhere(userId),
-          OR: [
-            { scheduledAt: { gt: new Date() }, status: "SCHEDULED" },
-            { status: "LIVE" },
-          ],
+          scheduledAt: { 
+            gte: now,
+            lte: oneWeekFromNow // Only within next 7 days
+          },
+          status: { in: ["SCHEDULED", "RESCHEDULED", "LIVE"] },
         };
   const upcoming = await db.liveClass.findMany({
     where,
-    orderBy: { scheduledAt: "asc" },
+    orderBy: { scheduledAt: "desc" }, // Newest first
     take: 6,
     include: { course: { select: { title: true } } },
   });

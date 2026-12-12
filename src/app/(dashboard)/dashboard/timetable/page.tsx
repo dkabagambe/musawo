@@ -27,15 +27,19 @@ export default async function TimetablePage() {
   // Get start of today in EAT timezone to filter out past classes
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+  const oneWeekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
 
   const classes = await db.liveClass.findMany({
     where: { 
       courseId: { in: courseIds },
       status: { in: ["SCHEDULED", "RESCHEDULED", "LIVE"] },
-      // Only show classes scheduled for today or future
-      scheduledAt: { gte: startOfToday }
+      // Only show classes scheduled for today or within the next 7 days
+      scheduledAt: { 
+        gte: startOfToday,
+        lte: oneWeekFromNow
+      }
     },
-    orderBy: { scheduledAt: "asc" },
+    orderBy: { scheduledAt: "desc" }, // Newest first
     include: {
       course: { select: { id: true, title: true, courseCode: true } },
       tutor: { select: { id: true, name: true, avatarUrl: true } },
