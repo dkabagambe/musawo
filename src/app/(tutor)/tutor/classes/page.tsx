@@ -85,7 +85,7 @@ export default function TutorClassesPage() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
-    courseId: "", blockId: "", title: "", description: "",
+    courseId: "", blockName: "", title: "", description: "",
     scheduledAt: "", durationMin: "60", joinUrl: "", platform: "google_meet", selfCheckIn: false,
   });
   const [submitting, setSubmitting] = useState(false);
@@ -125,7 +125,7 @@ export default function TutorClassesPage() {
           scheduledAt: scheduledAtISO,
           joinUrl: form.joinUrl || undefined,
           durationMin: Number(form.durationMin),
-          blockId: form.blockId || undefined,
+          blockName: form.blockName || undefined,
         }),
       });
       if (!res.ok) {
@@ -136,7 +136,7 @@ export default function TutorClassesPage() {
       const newClass = await res.json();
       setClasses((prev) => [newClass, ...prev]);
       setShowForm(false);
-      setForm({ courseId: "", blockId: "", title: "", description: "", scheduledAt: "", durationMin: "60", joinUrl: "", platform: "google_meet", selfCheckIn: false });
+      setForm({ courseId: "", blockName: "", title: "", description: "", scheduledAt: "", durationMin: "60", joinUrl: "", platform: "google_meet", selfCheckIn: false });
     } catch {
       setError("Something went wrong.");
     } finally {
@@ -212,17 +212,22 @@ export default function TutorClassesPage() {
           <form onSubmit={handleSubmit} className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="label" htmlFor="courseId">Course</label>
-              <select id="courseId" value={form.courseId} onChange={(e) => setForm((f) => ({ ...f, courseId: e.target.value, blockId: "" }))} className="input" required>
+              <select id="courseId" value={form.courseId} onChange={(e) => setForm((f) => ({ ...f, courseId: e.target.value, blockName: "" }))} className="input" required>
                 <option value="">Select course…</option>
                 {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
               </select>
             </div>
             <div>
-              <label className="label" htmlFor="blockId">Block (optional)</label>
-              <select id="blockId" value={form.blockId} onChange={(e) => setForm((f) => ({ ...f, blockId: e.target.value }))} className="input">
-                <option value="">No specific block</option>
-                {selectedCourse?.blocks.map((b) => <option key={b.id} value={b.id}>Block {b.order}: {b.title}</option>)}
-              </select>
+              <label className="label" htmlFor="blockName">Block/Topic (optional)</label>
+              <input 
+                id="blockName" 
+                type="text"
+                value={form.blockName} 
+                onChange={(e) => setForm((f) => ({ ...f, blockName: e.target.value }))} 
+                className="input"
+                placeholder="e.g., Block 1, Module 2, Week 3"
+              />
+              <p className="mt-1 text-xs text-gray-400">Enter the block, module, or topic name for this class.</p>
             </div>
             <div className="sm:col-span-2">
               <label className="label" htmlFor="title">Title</label>

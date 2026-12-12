@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 const CreateClassSchema = z.object({
   courseId: z.string().cuid(),
-  blockId: z.string().cuid().optional(),
+  blockName: z.string().max(200).optional(), // Changed from blockId to blockName
   title: z.string().min(3).max(200),
   description: z.string().max(1000).optional(),
   scheduledAt: z.string().datetime(),
@@ -192,7 +192,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
   }
 
-  const { courseId, blockId, title, description, scheduledAt, durationMin, selfCheckIn, venue, repeatWeeklyUntil } =
+  const { courseId, blockName, title, description, scheduledAt, durationMin, selfCheckIn, venue, repeatWeeklyUntil } =
     parsed.data;
   const platform =
     parsed.data.platform === "google_meet" || parsed.data.platform === "zoom"
@@ -219,10 +219,17 @@ export async function POST(req: NextRequest) {
   // Extract userId once so nested functions can use it without null narrowing issues
   const tutorId = session.user.id;
 
-  if (blockId) {
-    const block = await db.block.findFirst({ where: { id: blockId, courseId }, select: { id: true } });
-    if (!block)
-      return NextResponse.json({ error: "The selected unit does not belong to this course." }, { status: 400 });
+  // Try to find matching block by name (case-insensitive)
+  let blockId: string | null = null;
+  if (blockName) {
+    const matchingBlock = await db.block.findFirst({
+      where: {
+        courseId,
+        title: { contains: blockName, mode: 'insensitive' }
+      },
+      select: { id: true }
+    });
+    blockId = matchingBlock?.id ?? null;
   }
 
   const startAt = new Date(scheduledAt);
