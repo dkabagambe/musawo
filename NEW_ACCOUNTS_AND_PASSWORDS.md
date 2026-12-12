@@ -9,20 +9,14 @@
 
 ### Existing Accounts (Passwords Updated)
 
-| Name                  | Email                   | Password        | Role          |
-|-----------------------|-------------------------|-----------------|---------------|
-| Mathias Senyondo      | director@mtc.ac.ug      | Director@2026   | DIRECTOR      |
-| Nankya Shanita        | principal@mtc.ac.ug     | Principal@2026  | PRINCIPAL     |
-| Rahiima Nakiyimba     | admin@mtc.ac.ug         | Admin@2026      | ADMIN         |
-| Daniel Kabagambe      | itadmin@mtc.ac.ug       | Makeit@2026     | SYSTEM_IT     |
-| Mirembe Joel          | tutor@mtc.ac.ug         | Joelm@2026      | INSTRUCTOR    |
-| Instructor            | tutor1@mtc.ac.ug        | Tutor@2026      | INSTRUCTOR    |
-
-### New Accounts Created
-
-| Name     | Email               | Password        | Role          | Notes                              |
-|----------|---------------------|-----------------|---------------|------------------------------------|
-| Angella  | angella@mtc.ac.ug   | Angella@2026    | INSTRUCTOR    | Teaches Physical Home-Based Care   |
+| Name                  | Email                   | Password        | Role          | Phone         |
+|-----------------------|-------------------------|-----------------|---------------|---------------|
+| Mathias Senyondo      | director@mtc.ac.ug      | Director@2026   | DIRECTOR      | -             |
+| Nankya Shanita        | principal@mtc.ac.ug     | Principal@2026  | PRINCIPAL     | -             |
+| Rahiima Nakiyimba     | admin@mtc.ac.ug         | Admin@2026      | ADMIN         | -             |
+| Daniel Kabagambe      | itadmin@mtc.ac.ug       | Makeit@2026     | SYSTEM_IT     | -             |
+| Mirembe Joel          | tutor@mtc.ac.ug         | Joelm@2026      | INSTRUCTOR    | -             |
+| Angella Namwanje      | tutor1@mtc.ac.ug        | Tutor@2026      | INSTRUCTOR    | 0701488029    |
 
 ---
 

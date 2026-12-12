@@ -46,8 +46,10 @@ const STAFF_ACCOUNTS = {
   },
   'tutor1@mtc.ac.ug': {
     password: 'Tutor@2026',
-    name: 'Instructor',
+    name: 'Angella Namwanje',
     role: UserRole.INSTRUCTOR,
+    professionalTitle: 'Ms.',
+    phone: '0701488029',
   },
 };
 
@@ -101,14 +103,8 @@ const REAL_STUDENTS = [
 ];
 
 // New tutor accounts to create (from timetable)
-const NEW_TUTORS = {
-  'angella@mtc.ac.ug': {
-    password: 'Angella@2026',
-    name: 'Angella',
-    role: UserRole.INSTRUCTOR,
-    professionalTitle: 'Ms.',
-  },
-};
+// Note: tutor1@mtc.ac.ug is now Angella Namwanje (updated from generic "Instructor")
+const NEW_TUTORS = {};
 
 async function main() {
   console.log('🧹 Starting production cleanup...\n');
@@ -247,6 +243,7 @@ async function main() {
         status: 'ACTIVE',
         emailVerified: new Date(),
         professionalTitle: data.professionalTitle || null,
+        phone: (data as any).phone || null,
       },
       create: {
         email,
@@ -257,6 +254,7 @@ async function main() {
         emailVerified: new Date(),
         dataConsentAt: new Date(),
         professionalTitle: data.professionalTitle || null,
+        phone: (data as any).phone || null,
       },
     });
     

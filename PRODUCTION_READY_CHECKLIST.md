@@ -68,7 +68,7 @@ According to the timetable, create these courses:
 
 #### 3. Assign Tutors to Courses
 
-**Ms. Angella (angella@mtc.ac.ug)** - Physical sessions:
+**Ms. Angella Namwanje (tutor1@mtc.ac.ug)** - Physical sessions:
 - [ ] HBC 103 - Basics of Home-Based Care
 - [ ] HBC 104 - First Aid and Emergency Care
 - [ ] HBC 105 - Nutrition, Feeding and Hydration Support
@@ -155,8 +155,7 @@ All passwords are documented in: **`NEW_ACCOUNTS_AND_PASSWORDS.md`**
 - Admin: admin@mtc.ac.ug / Admin@2026
 - IT Admin: itadmin@mtc.ac.ug / Makeit@2026
 - Tutor (Joel): tutor@mtc.ac.ug / Joelm@2026
-- Tutor 1: tutor1@mtc.ac.ug / Tutor@2026
-- **NEW:** Angella: angella@mtc.ac.ug / Angella@2026
+- Tutor (Angella): tutor1@mtc.ac.ug / Tutor@2026 / 0701488029
 
 ---
 

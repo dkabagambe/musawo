@@ -17,22 +17,16 @@
 
 ### ✅ Staff Accounts Retained & Updated
 
-| Name                  | Email                   | Password        | Role          | Status  |
-|-----------------------|-------------------------|-----------------|---------------|---------|
-| Mathias Senyondo      | director@mtc.ac.ug      | Director@2026   | DIRECTOR      | ✅ Active |
-| Nankya Shanita        | principal@mtc.ac.ug     | Principal@2026  | PRINCIPAL     | ✅ Active |
-| Rahiima Nakiyimba     | admin@mtc.ac.ug         | Admin@2026      | ADMIN         | ✅ Active |
-| Daniel Kabagambe      | itadmin@mtc.ac.ug       | Makeit@2026     | SYSTEM_IT     | ✅ Active |
-| Mirembe Joel          | tutor@mtc.ac.ug         | Joelm@2026      | INSTRUCTOR    | ✅ Active |
-| Instructor            | tutor1@mtc.ac.ug        | Tutor@2026      | INSTRUCTOR    | ✅ Active |
+| Name                  | Email                   | Password        | Role          | Phone         | Status  |
+|-----------------------|-------------------------|-----------------|---------------|---------------|---------|
+| Mathias Senyondo      | director@mtc.ac.ug      | Director@2026   | DIRECTOR      | -             | ✅ Active |
+| Nankya Shanita        | principal@mtc.ac.ug     | Principal@2026  | PRINCIPAL     | -             | ✅ Active |
+| Rahiima Nakiyimba     | admin@mtc.ac.ug         | Admin@2026      | ADMIN         | -             | ✅ Active |
+| Daniel Kabagambe      | itadmin@mtc.ac.ug       | Makeit@2026     | SYSTEM_IT     | -             | ✅ Active |
+| Mirembe Joel          | tutor@mtc.ac.ug         | Joelm@2026      | INSTRUCTOR    | -             | ✅ Active |
+| Angella Namwanje      | tutor1@mtc.ac.ug        | Tutor@2026      | INSTRUCTOR    | 0701488029    | ✅ Active |
 
-### 🆕 New Tutor Account Created
-
-| Name     | Email               | Password        | Role          |
-|----------|---------------------|-----------------|---------------|
-| Angella  | angella@mtc.ac.ug   | Angella@2026    | INSTRUCTOR    |
-
-**Note:** Ms. Angella teaches the Physical Home-Based Care courses according to the timetable.
+**Note:** Ms. Angella Namwanje teaches the Physical Home-Based Care courses according to the timetable.
 
 ### ✅ Student Demo Accounts Retained
 
