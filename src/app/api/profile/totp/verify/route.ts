@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
-import { authenticator } from "otplib";
+import { TOTP } from "otplib";
 import crypto from "crypto";
 import { hash as bcryptHash } from "bcryptjs";
 
@@ -44,8 +44,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Verify the code
-    const isValid = authenticator.verify({
+    // Verify the code using TOTP
+    const totp = new TOTP();
+    const isValid = totp.verify({
       token: code,
       secret: tempSecret,
     });

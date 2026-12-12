@@ -59,7 +59,7 @@ export default function AccountActions({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ applicationId }),
       });
-      const d = (await res.json()) as { error?: string; details?: string[] | Record<string, unknown>[] };
+      const d = (await res.json()) as { error?: string; details?: string[] | Record<string, unknown>[]; message?: string };
       if (!res.ok) {
         let errorMsg = d.error ?? "Failed to create the account.";
         if (d.details && Array.isArray(d.details)) {

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
-import { authenticator } from "otplib";
+import { TOTP, generateSecret, generateURI } from "otplib";
 import QRCode from "qrcode";
 import crypto from "crypto";
 
@@ -15,14 +15,15 @@ export async function POST() {
 
   try {
     // Generate a new TOTP secret
-    const secret = authenticator.generateSecret();
+    const secret = generateSecret();
     
     // Create OTP auth URL
-    const otpauth = authenticator.keyuri(
-      session.user.email ?? session.user.name,
-      APP_NAME,
-      secret
-    );
+    const otpauth = generateURI({
+      accountName: session.user.email ?? session.user.name ?? '',
+      issuer: APP_NAME,
+      secret: secret,
+      type: 'totp'
+    });
 
     // Generate QR code
     const qrCode = await QRCode.toDataURL(otpauth);
