@@ -38,7 +38,8 @@
     "fix:approvals": "tsx scripts/fix-approval-status.ts",
     "fix:theme": "tsx scripts/set-default-theme.ts",
     "seed:test": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' scripts/seed-test.ts",
-    "load:30": "ts-node -r tsconfig-paths/register --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' scripts/load-30.ts"
+    "load:30": "ts-node -r tsconfig-paths/register --compiler-options '{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' scripts/load-30.ts",
+    "cleanup:past-classes": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' scripts/delete-past-classes.ts"
   },
   "dependencies": {
     "@auth/core": "0.41.3",
