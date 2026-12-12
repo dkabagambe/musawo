@@ -242,8 +242,8 @@ async function main() {
         passwordHash,
         status: 'ACTIVE',
         emailVerified: new Date(),
-        professionalTitle: data.professionalTitle || null,
-        phone: (data as any).phone || null,
+        professionalTitle: 'professionalTitle' in data ? data.professionalTitle : null,
+        phone: 'phone' in data ? data.phone : null,
       },
       create: {
         email,
@@ -253,8 +253,8 @@ async function main() {
         status: 'ACTIVE',
         emailVerified: new Date(),
         dataConsentAt: new Date(),
-        professionalTitle: data.professionalTitle || null,
-        phone: (data as any).phone || null,
+        professionalTitle: 'professionalTitle' in data ? data.professionalTitle : null,
+        phone: 'phone' in data ? data.phone : null,
       },
     });
     
@@ -265,32 +265,32 @@ async function main() {
   console.log('\nStep 4: Creating new tutor accounts...');
   
   for (const [email, data] of Object.entries(NEW_TUTORS)) {
-    const passwordHash = await hash(data.password, BCRYPT_SALT_ROUNDS);
+    const passwordHash = await hash((data as any).password, BCRYPT_SALT_ROUNDS);
     
     await prisma.user.upsert({
       where: { email },
       update: {
-        name: data.name,
-        role: data.role,
+        name: (data as any).name,
+        role: (data as any).role,
         passwordHash,
         status: 'ACTIVE',
         emailVerified: new Date(),
-        professionalTitle: data.professionalTitle || null,
+        professionalTitle: 'professionalTitle' in data ? (data as any).professionalTitle : null,
       },
       create: {
         email,
-        name: data.name,
-        role: data.role,
+        name: (data as any).name,
+        role: (data as any).role,
         passwordHash,
         status: 'ACTIVE',
         emailVerified: new Date(),
         dataConsentAt: new Date(),
-        professionalTitle: data.professionalTitle || null,
+        professionalTitle: 'professionalTitle' in data ? (data as any).professionalTitle : null,
       },
     });
     
-    newAccounts.push({ email, password: data.password, role: data.role });
-    console.log(`  ✓ ${email} (${data.name})`);
+    newAccounts.push({ email, password: (data as any).password, role: (data as any).role });
+    console.log(`  ✓ ${email} (${(data as any).name})`);
   }
 
   // Step 5: Update student demo accounts
