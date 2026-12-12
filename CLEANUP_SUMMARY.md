@@ -54,11 +54,11 @@
 
 | Name                      | Email                                | Student Number  | Status        |
 |---------------------------|--------------------------------------|-----------------|---------------|
-| Nakitende Jovia           | ssemwangarogers88@gmail.com          | 2026/BHC/017    | ✅ Active     |
+| Nakiwuge Flavia           | matovurichard201@gmail.com           | 2026/BHC/003    | ✅ Active     |
+| Lucky Prossy              | luckyprossy123@gmail.com             | 2026/BHC/004    | ✅ Active     |
+| Arinda Joan               | nagathjudith@gmail.com               | 2026/BHC/005    | ✅ Active     |
 | Twinomugisha Macklean     | twinomugishamacklean02@gmail.com     | 2026/BHC/016    | ✅ Active     |
-| Nakiwuge Flavia           | matovurichard201@gmail.com           | 2026/BHC/015    | ✅ Active     |
-| Lucky Prossy              | luckyprossy123@gmail.com             | -               | ✅ Active     |
-| Arinda Joan               | nagathjudith@gmail.com               | -               | ✅ Active     |
+| Nakitende Jovia           | ssemwangarogers88@gmail.com          | 2026/BHC/017    | ✅ Active     |
 
 ### ⚠️ Missing Student
 

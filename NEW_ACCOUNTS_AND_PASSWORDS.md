@@ -52,11 +52,11 @@ These students will set their own passwords via invitation links:
 
 | Name                      | Email                                | Student Number  | Status        |
 |---------------------------|--------------------------------------|-----------------|---------------|
-| Nakitende Jovia           | ssemwangarogers88@gmail.com          | 2026/BHC/017    | Invited       |
-| Twinomugisha Macklean     | twinomugishamacklean02@gmail.com     | 2026/BHC/016    | Invited       |
-| Nakiwuge Flavia           | matovurichard201@gmail.com           | 2026/BHC/015    | Invited       |
-| Lucky Prossy              | luckyprossy123@gmail.com             | -               | Needs Invite  |
-| Arinda Joan               | nagathjudith@gmail.com               | -               | Needs Invite  |
+| Nakiwuge Flavia           | matovurichard201@gmail.com           | 2026/BHC/003    | Active        |
+| Lucky Prossy              | luckyprossy123@gmail.com             | 2026/BHC/004    | Active        |
+| Arinda Joan               | nagathjudith@gmail.com               | 2026/BHC/005    | Active        |
+| Twinomugisha Macklean     | twinomugishamacklean02@gmail.com     | 2026/BHC/016    | Active        |
+| Nakitende Jovia           | ssemwangarogers88@gmail.com          | 2026/BHC/017    | Active        |
 | Taaka Bridget             | *EMAIL NEEDED*                       | -               | Needs Info    |
 
 ---
