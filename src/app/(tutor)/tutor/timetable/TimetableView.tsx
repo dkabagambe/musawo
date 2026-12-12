@@ -15,6 +15,7 @@ import {
   Video,
   AlertTriangle,
   RefreshCw,
+  Trash2,
 } from "lucide-react";
 import CreateClassModal from "./CreateClassModal";
 import RescheduleModal from "./RescheduleModal";
@@ -151,6 +152,8 @@ function DetailPanel({
   isOverlap,
   onReschedule,
   onCancel,
+  onStartStop,
+  onDelete,
 }: {
   cls: TimetableClass;
   onClose: () => void;
@@ -158,12 +161,16 @@ function DetailPanel({
   isOverlap: boolean;
   onReschedule: (cls: TimetableClass) => void;
   onCancel: (cls: TimetableClass) => void;
+  onStartStop: (cls: TimetableClass) => void;
+  onDelete: (cls: TimetableClass) => void;
 }) {
   const start = new Date(cls.scheduledAt);
   const end = getEndTime(cls);
   const statusInfo = STATUS_LABEL[cls.status] ?? { label: cls.status, cls: "badge" };
-  const canAct =
-    cls.status === "SCHEDULED" || cls.status === "RESCHEDULED";
+  const canAct = cls.status === "SCHEDULED" || cls.status === "RESCHEDULED";
+  const canStart = canAct;
+  const canStop = cls.status === "LIVE";
+  const canDelete = cls.status !== "LIVE";
 
   return (
     <div
@@ -299,15 +306,31 @@ function DetailPanel({
             >
               Roll call
             </a>
-            {cls.status === "LIVE" && (
+            {canStop && (
               <a
                 href={cls.joinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-primary text-xs no-underline"
+                className="btn-primary text-xs no-underline flex items-center gap-1"
               >
-                Join live
+                <Video className="w-3 h-3" /> Open room
               </a>
+            )}
+            {canStart && (
+              <button
+                onClick={() => { onStartStop(cls); onClose(); }}
+                className="btn-primary text-xs flex items-center gap-1.5"
+              >
+                Start class
+              </button>
+            )}
+            {canStop && (
+              <button
+                onClick={() => { onStartStop(cls); onClose(); }}
+                className="btn-outline text-xs text-danger border-danger/40 hover:bg-danger/5 flex items-center gap-1.5"
+              >
+                Stop class
+              </button>
             )}
             {canAct && (
               <>
@@ -324,6 +347,14 @@ function DetailPanel({
                   <X className="w-3 h-3" /> Cancel class
                 </button>
               </>
+            )}
+            {canDelete && (
+              <button
+                onClick={() => { onDelete(cls); onClose(); }}
+                className="btn-outline text-xs text-danger border-danger/40 hover:bg-danger/5 flex items-center gap-1.5 ml-auto"
+              >
+                <Trash2 className="w-3 h-3" /> Delete
+              </button>
             )}
           </div>
         </div>
@@ -669,10 +700,12 @@ function ThisWeekPanel({
   classes,
   courseColourMap,
   onSelectClass,
+  onStartStop,
 }: {
   classes: TimetableClass[];
   courseColourMap: Map<string, number>;
   onSelectClass: (cls: TimetableClass) => void;
+  onStartStop: (cls: TimetableClass) => void;
 }) {
   const now = new Date();
   const weekEnd = addDays(now, 7);
@@ -752,9 +785,21 @@ function ThisWeekPanel({
                     onClick={(e) => e.stopPropagation()}
                     className="flex-shrink-0 btn-primary text-xs flex items-center gap-1 no-underline"
                   >
-                    <Video className="w-3 h-3" /> Join
+                    <Video className="w-3 h-3" /> Open room
                   </a>
                 )}
+                {/* Start / Stop button */}
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); onStartStop(cls); }}
+                  className={`flex-shrink-0 text-xs px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                    isLive
+                      ? "bg-danger/10 text-danger hover:bg-danger/20 border border-danger/30"
+                      : "bg-primary/10 text-primary hover:bg-primary/20 border border-primary/30"
+                  }`}
+                >
+                  {isLive ? "Stop" : "Start"}
+                </button>
               </button>
             );
           })}
@@ -867,6 +912,43 @@ export default function TimetableView({ initialClasses, courses, userId }: Props
     setSelectedClass(null);
   }, []);
 
+  const handleStartStop = useCallback(async (cls: TimetableClass) => {
+    const action = cls.status === "LIVE" ? "stop" : "start";
+    try {
+      const res = await fetch("/api/tutor/classes", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ classId: cls.id, action }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const newStatus = action === "start" ? "LIVE" : "COMPLETED";
+        setClasses((prev) =>
+          prev.map((c) =>
+            c.id === cls.id
+              ? { ...c, status: data.class?.status ?? newStatus, joinUrl: data.joinUrl ?? c.joinUrl }
+              : c
+          )
+        );
+      }
+    } catch {
+      // silent — user can retry
+    }
+  }, []);
+
+  const handleDelete = useCallback(async (cls: TimetableClass) => {
+    if (!confirm(`Delete "${cls.title}"? This cannot be undone.`)) return;
+    try {
+      const res = await fetch(`/api/tutor/classes/${cls.id}`, { method: "DELETE" });
+      if (res.ok) {
+        setClasses((prev) => prev.filter((c) => c.id !== cls.id));
+        setSelectedClass(null);
+      }
+    } catch {
+      // silent
+    }
+  }, []);
+
   const colourForClass = (cls: TimetableClass) =>
     COURSE_COLOURS[(courseColourMap.get(cls.course.id) ?? 0) % COURSE_COLOURS.length]!;
 
@@ -902,6 +984,7 @@ export default function TimetableView({ initialClasses, courses, userId }: Props
         classes={classes}
         courseColourMap={courseColourMap}
         onSelectClass={setSelectedClass}
+        onStartStop={handleStartStop}
       />
 
       {/* ── Course legend ────────────────────────────────────────── */}
@@ -1043,6 +1126,8 @@ export default function TimetableView({ initialClasses, courses, userId }: Props
             setCancelTarget(cls);
             setSelectedClass(null);
           }}
+          onStartStop={handleStartStop}
+          onDelete={handleDelete}
         />
       )}
 

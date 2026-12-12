@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { Trash2 } from "lucide-react";
 import PresentationPanel from "@/components/live/PresentationPanel";
 import GroupPanel from "@/components/live/GroupPanel";
 import GroupWorkPanel from "@/components/live/GroupWorkPanel";
@@ -59,11 +60,9 @@ export default function TutorClassesPage() {
     setError("");
     setSubmitting(true);
     try {
-      // Convert datetime-local to ISO 8601 datetime string
-      const scheduledAtISO = form.scheduledAt 
+      const scheduledAtISO = form.scheduledAt
         ? new Date(form.scheduledAt).toISOString()
         : "";
-      
       const res = await fetch("/api/tutor/classes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -78,11 +77,6 @@ export default function TutorClassesPage() {
       if (!res.ok) {
         const d = await res.json();
         setError(d.error ?? "Failed to create class.");
-        // Show validation details if available
-        if (d.details) {
-          console.error("Validation errors:", d.details);
-          setError(`${d.error}: ${JSON.stringify(d.details.fieldErrors || d.details)}`);
-        }
         return;
       }
       const newClass = await res.json();
@@ -96,23 +90,63 @@ export default function TutorClassesPage() {
     }
   }
 
+  async function handleStartStop(cls: LiveClass) {
+    const action = cls.status === "LIVE" ? "stop" : "start";
+    const response = await fetch("/api/tutor/classes", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ classId: cls.id, action }),
+    });
+    if (response.ok) {
+      const result = await response.json();
+      setClasses((rows) =>
+        rows.map((row) =>
+          row.id === cls.id
+            ? { ...row, status: result.class?.status ?? (action === "start" ? "LIVE" : "COMPLETED"), joinUrl: result.joinUrl ?? row.joinUrl }
+            : row
+        )
+      );
+      if (result.externalRoomMustBeEnded)
+        setClassMessage("Platform room still open. End the meeting in Google Meet or Zoom to disconnect existing guests.");
+      if (result.recordingPending)
+        setClassMessage("Recording pending. Add a replay link once the provider finishes processing it.");
+    }
+  }
+
+  async function handleDelete(cls: LiveClass) {
+    if (!confirm(`Delete "${cls.title}"? This cannot be undone.`)) return;
+    const res = await fetch(`/api/tutor/classes/${cls.id}`, { method: "DELETE" });
+    if (res.ok) setClasses((prev) => prev.filter((c) => c.id !== cls.id));
+  }
+
   const upcoming = classes.filter((c) => new Date(c.scheduledAt) > new Date() || c.status === "LIVE");
-  const past = classes.filter((c) => new Date(c.scheduledAt) <= new Date() && c.status !== "LIVE");
+  const scheduled = classes.filter((c) => new Date(c.scheduledAt) <= new Date() && c.status !== "LIVE");
 
   return (
     <div className="max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl">Live Classes</h1>
-        {canManageClasses && <button onClick={() => setShowForm((v) => !v)} className="btn-primary text-sm">
-          {showForm ? "Cancel" : "+ New class"}
-        </button>}
+        {canManageClasses && (
+          <button onClick={() => setShowForm((v) => !v)} className="btn-primary text-sm">
+            {showForm ? "Cancel" : "+ New class"}
+          </button>
+        )}
       </div>
-      {classMessage && <p role="status" className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">{classMessage}</p>}
+
+      {classMessage && (
+        <p role="status" className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          {classMessage}
+        </p>
+      )}
 
       {showForm && (
         <div className="card mb-8">
           <h2 className="font-semibold mb-4">Schedule a new class</h2>
-          {error && <div role="alert" className="bg-danger/10 border border-danger/20 text-danger text-sm rounded-xl px-4 py-3 mb-4">{error}</div>}
+          {error && (
+            <div role="alert" className="bg-danger/10 border border-danger/20 text-danger text-sm rounded-xl px-4 py-3 mb-4">
+              {error}
+            </div>
+          )}
           <form onSubmit={handleSubmit} className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="label" htmlFor="courseId">Course</label>
@@ -152,71 +186,175 @@ export default function TutorClassesPage() {
               <input id="joinUrl" type="url" required value={form.joinUrl} onChange={(e) => setForm((f) => ({ ...f, joinUrl: e.target.value }))} className="input" placeholder="https://meet.google.com/… or https://zoom.us/j/…" />
               <p className="mt-1 text-xs text-gray-400">Provide the meeting link for students to join your class.</p>
             </div>
-            <label className="sm:col-span-2 flex items-center gap-2 text-sm text-gray-600"><input type="checkbox" checked={form.selfCheckIn} onChange={(event) => setForm((f) => ({ ...f, selfCheckIn: event.target.checked }))} />Allow self check-in from 15 minutes before class until 30 minutes after start</label>
+            <label className="sm:col-span-2 flex items-center gap-2 text-sm text-gray-600">
+              <input type="checkbox" checked={form.selfCheckIn} onChange={(event) => setForm((f) => ({ ...f, selfCheckIn: event.target.checked }))} />
+              Allow self check-in from 15 minutes before class until 30 minutes after start
+            </label>
             <div className="sm:col-span-2">
-              <button type="submit" disabled={submitting} className="btn-primary">{submitting ? "Scheduling…" : "Schedule class"}</button>
+              <button type="submit" disabled={submitting} className="btn-primary">
+                {submitting ? "Scheduling…" : "Schedule class"}
+              </button>
             </div>
           </form>
         </div>
       )}
 
-      {loading ? <p className="text-gray-400 text-center py-8">Loading…</p> : (
+      {loading ? (
+        <p className="text-gray-400 text-center py-8">Loading…</p>
+      ) : (
         <>
+          {/* ── Upcoming & Live ─────────────────────────────────── */}
           <section className="mb-8">
             <h2 className="text-lg font-semibold mb-4">Upcoming ({upcoming.length})</h2>
-            {upcoming.length === 0 ? <p className="text-gray-400 text-sm">No upcoming classes.</p> : (
+            {upcoming.length === 0 ? (
+              <p className="text-gray-400 text-sm">No upcoming classes.</p>
+            ) : (
               <div className="space-y-3">
                 {upcoming.map((cls) => (
                   <React.Fragment key={cls.id}>
-                  <div className="card flex items-center gap-4">
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm">{cls.title}</p>
-                      <p className="text-xs text-gray-400">{cls.course.title} · {new Date(cls.scheduledAt).toLocaleString("en-UG")} · {cls.durationMin} min</p>
+                    <div className="card flex items-center gap-4">
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-sm">{cls.title}</p>
+                        <p className="text-xs text-gray-400">
+                          {cls.course.title} · {new Date(cls.scheduledAt).toLocaleString("en-UG")} · {cls.durationMin} min
+                        </p>
+                      </div>
+                      <a href={`/tutor/attendance?classId=${cls.id}`} className="btn-outline text-xs no-underline">
+                        Roll call
+                      </a>
+                      {canManageClasses && (
+                        <button
+                          type="button"
+                          className={`btn-outline text-xs ${cls.status === "LIVE" ? "text-danger border-danger/40" : ""}`}
+                          onClick={() => handleStartStop(cls)}
+                        >
+                          {cls.status === "LIVE" ? "Stop class" : "Start class"}
+                        </button>
+                      )}
+                      {canManageClasses && cls.status === "LIVE" && (
+                        <button
+                          type="button"
+                          className="btn-outline text-xs"
+                          onClick={async () => {
+                            const allow = !cls.studentsMaySpeak;
+                            const response = await fetch("/api/tutor/classes", {
+                              method: "PATCH",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ classId: cls.id, action: "students_may_speak", studentsMaySpeak: allow }),
+                            });
+                            if (response.ok)
+                              setClasses((rows) => rows.map((row) => row.id === cls.id ? { ...row, studentsMaySpeak: allow } : row));
+                          }}
+                        >
+                          {cls.studentsMaySpeak ? "Students may speak" : "Students muted"}
+                        </button>
+                      )}
+                      {cls.status === "LIVE" && (
+                        <a href={cls.joinUrl} target="_blank" rel="noopener noreferrer" className="btn-primary text-xs px-4 py-1.5 no-underline">
+                          Open room
+                        </a>
+                      )}
+                      {canManageClasses && cls.status !== "LIVE" && (
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(cls)}
+                          className="p-1.5 rounded-lg text-gray-400 hover:text-danger hover:bg-danger/10 transition-colors"
+                          aria-label={`Delete ${cls.title}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
-                    <a href={`/tutor/attendance?classId=${cls.id}`} className="btn-outline text-xs no-underline">Roll call</a>
-                    {canManageClasses && <button type="button" className="btn-outline text-xs" onClick={async () => {
-                      const action = cls.status === "LIVE" ? "stop" : "start";
-                      const response = await fetch("/api/tutor/classes", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ classId: cls.id, action }) });
-                      if (response.ok) { const result = await response.json(); setClasses((rows) => rows.map((row) => row.id === cls.id ? { ...row, status: result.status, joinUrl: result.joinUrl ?? row.joinUrl } : row)); if (result.externalRoomMustBeEnded) setClassMessage("The platform has closed admission. End the room in Meet, Zoom or the external provider to close the meeting for existing guests."); if (result.recordingPending) setClassMessage("Recording pending. Add a replay link after the provider finishes processing it."); }
-                    }}>{cls.status === "LIVE" ? "Stop class" : "Start class"}</button>}
-                    {canManageClasses && cls.status === "LIVE" && <button type="button" className="btn-outline text-xs" onClick={async () => {
-                      const allow = !cls.studentsMaySpeak;
-                      const response = await fetch("/api/tutor/classes", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ classId: cls.id, action: "students_may_speak", studentsMaySpeak: allow }) });
-                      if (response.ok) setClasses((rows) => rows.map((row) => row.id === cls.id ? { ...row, studentsMaySpeak: allow } : row));
-                    }}>{cls.studentsMaySpeak ? "Students may speak" : "Students muted"}</button>}
-                    {cls.status === "LIVE" && <a href={cls.joinUrl} target="_blank" rel="noopener noreferrer" className="btn-primary text-xs px-4 py-1.5 no-underline">Open room</a>}
-                  </div>
-                  {(cls.status === "LIVE" || cls.status === "SCHEDULED") && canManageClasses && (
-                    <div className="mt-3 space-y-3">
-                      <PresentationPanel classId={cls.id} />
-                      <GroupPanel classId={cls.id} courseId={cls.course.id} />
-                      <GroupWorkPanel classId={cls.id} isInstructor />
-                    </div>
-                  )}
+                    {(cls.status === "LIVE" || cls.status === "SCHEDULED") && canManageClasses && (
+                      <div className="mt-3 space-y-3">
+                        <PresentationPanel classId={cls.id} />
+                        <GroupPanel classId={cls.id} courseId={cls.course.id} />
+                        <GroupWorkPanel classId={cls.id} isInstructor />
+                      </div>
+                    )}
                   </React.Fragment>
                 ))}
               </div>
             )}
           </section>
-          {past.length > 0 && (
-            <section>
-              <h2 className="text-lg font-semibold mb-4">Past classes</h2>
+
+          {/* ── Scheduled classes (past) ─────────────────────────── */}
+          <section>
+            <h2 className="text-lg font-semibold mb-4">
+              Scheduled classes ({scheduled.length})
+            </h2>
+            {scheduled.length === 0 ? (
+              <p className="text-gray-400 text-sm">No past scheduled classes.</p>
+            ) : (
               <div className="space-y-2">
-                {past.slice(0, 10).map((cls) => (
+                {scheduled.map((cls) => (
                   <div key={cls.id} className="card flex flex-wrap items-center gap-3 py-3">
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium">{cls.title}</p>
-                      <p className="text-xs text-gray-400">{cls.course.title} · {new Date(cls.scheduledAt).toLocaleDateString("en-UG")}</p>
+                      <p className="text-xs text-gray-400">
+                        {cls.course.title} · {new Date(cls.scheduledAt).toLocaleDateString("en-UG")}
+                        {" · "}
+                        <span className={`font-medium ${cls.status === "CANCELLED" ? "text-danger" : cls.status === "COMPLETED" ? "text-success" : "text-gray-500"}`}>
+                          {cls.status.toLowerCase()}
+                        </span>
+                      </p>
                     </div>
-                    <a href={`/api/tutor/attendance/export?classId=${cls.id}&format=csv`} className="btn-outline text-xs no-underline" download>Attendance CSV</a>
-                    <a href={`/api/tutor/attendance/export?classId=${cls.id}&format=pdf`} className="btn-outline text-xs no-underline" download>Attendance PDF</a>
-                    {canManageClasses && !cls.recordingUrl && <div className="flex flex-1 gap-2 min-w-64"><input aria-label="Class replay link" className="input !py-1.5 text-xs" type="url" placeholder="Replay link, if available" value={recordingUrls[cls.id] ?? ""} onChange={(event) => setRecordingUrls((value) => ({ ...value, [cls.id]: event.target.value }))} /><button type="button" className="btn-outline text-xs" onClick={async () => { const response = await fetch("/api/tutor/classes", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ classId: cls.id, action: "recording", recordingUrl: recordingUrls[cls.id] }) }); if (response.ok) { setClasses((rows) => rows.map((row) => row.id === cls.id ? { ...row, recordingUrl: recordingUrls[cls.id] } : row)); setClassMessage("Replay saved for enrolled students."); } }}>Save replay</button><span className="text-xs text-amber-700">Recording pending</span></div>}
-                    {cls.recordingUrl && <a href={cls.recordingUrl} target="_blank" rel="noopener noreferrer" className="btn-outline text-xs">Replay saved</a>}
+                    <a href={`/api/tutor/attendance/export?classId=${cls.id}&format=csv`} className="btn-outline text-xs no-underline" download>
+                      Attendance CSV
+                    </a>
+                    <a href={`/api/tutor/attendance/export?classId=${cls.id}&format=pdf`} className="btn-outline text-xs no-underline" download>
+                      Attendance PDF
+                    </a>
+                    {canManageClasses && !cls.recordingUrl && cls.status === "COMPLETED" && (
+                      <div className="flex flex-1 gap-2 min-w-64">
+                        <input
+                          aria-label="Class replay link"
+                          className="input !py-1.5 text-xs"
+                          type="url"
+                          placeholder="Replay link, if available"
+                          value={recordingUrls[cls.id] ?? ""}
+                          onChange={(event) => setRecordingUrls((v) => ({ ...v, [cls.id]: event.target.value }))}
+                        />
+                        <button
+                          type="button"
+                          className="btn-outline text-xs"
+                          onClick={async () => {
+                            const response = await fetch("/api/tutor/classes", {
+                              method: "PATCH",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ classId: cls.id, action: "recording", recordingUrl: recordingUrls[cls.id] }),
+                            });
+                            if (response.ok) {
+                              setClasses((rows) => rows.map((row) => row.id === cls.id ? { ...row, recordingUrl: recordingUrls[cls.id] } : row));
+                              setClassMessage("Replay saved for enrolled students.");
+                            }
+                          }}
+                        >
+                          Save replay
+                        </button>
+                        <span className="text-xs text-amber-700 self-center">Recording pending</span>
+                      </div>
+                    )}
+                    {cls.recordingUrl && (
+                      <a href={cls.recordingUrl} target="_blank" rel="noopener noreferrer" className="btn-outline text-xs">
+                        Replay saved
+                      </a>
+                    )}
+                    {canManageClasses && (
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(cls)}
+                        className="p-1.5 rounded-lg text-gray-400 hover:text-danger hover:bg-danger/10 transition-colors"
+                        aria-label={`Delete ${cls.title}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
-            </section>
-          )}
+            )}
+          </section>
         </>
       )}
     </div>
