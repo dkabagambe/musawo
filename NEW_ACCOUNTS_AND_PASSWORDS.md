@@ -1,0 +1,110 @@
+# New Accounts and Passwords - MTC Production
+
+**Generated on:** December 12, 2026  
+**Status:** Production Ready
+
+---
+
+## 🔐 STAFF ACCOUNTS
+
+### Existing Accounts (Passwords Updated)
+
+| Name                  | Email                   | Password        | Role          |
+|-----------------------|-------------------------|-----------------|---------------|
+| Mathias Senyondo      | director@mtc.ac.ug      | Director@2026   | DIRECTOR      |
+| Nankya Shanita        | principal@mtc.ac.ug     | Principal@2026  | PRINCIPAL     |
+| Rahiima Nakiyimba     | admin@mtc.ac.ug         | Admin@2026      | ADMIN         |
+| Daniel Kabagambe      | itadmin@mtc.ac.ug       | Makeit@2026     | SYSTEM_IT     |
+| Mirembe Joel          | tutor@mtc.ac.ug         | Joelm@2026      | INSTRUCTOR    |
+| Instructor            | tutor1@mtc.ac.ug        | Tutor@2026      | INSTRUCTOR    |
+
+### New Accounts Created
+
+| Name     | Email               | Password        | Role          | Notes                              |
+|----------|---------------------|-----------------|---------------|------------------------------------|
+| Angella  | angella@mtc.ac.ug   | Angella@2026    | INSTRUCTOR    | Teaches Physical Home-Based Care   |
+
+---
+
+## 👨‍🎓 STUDENT DEMO ACCOUNTS
+
+These are test accounts for demos and training:
+
+| Email                  | Password        |
+|------------------------|-----------------|
+| student1@mtc.ac.ug     | Default@2026    |
+| student2@mtc.ac.ug     | Default@2027    |
+| student3@mtc.ac.ug     | Default@2028    |
+| student4@mtc.ac.ug     | Default@2029    |
+
+---
+
+## 👩‍🎓 REAL ENROLLED STUDENTS
+
+These students will set their own passwords via invitation links:
+
+| Name                      | Email                                | Student Number  | Status        |
+|---------------------------|--------------------------------------|-----------------|---------------|
+| Nakitende Jovia           | ssemwangarogers88@gmail.com          | 2026/BHC/017    | Invited       |
+| Twinomugisha Macklean     | twinomugishamacklean02@gmail.com     | 2026/BHC/016    | Invited       |
+| Nakiwuge Flavia           | matovurichard201@gmail.com           | 2026/BHC/015    | Invited       |
+| Lucky Prossy              | luckyprossy123@gmail.com             | -               | Needs Invite  |
+| Arinda Joan               | nagathjudith@gmail.com               | -               | Needs Invite  |
+| Taaka Bridget             | *EMAIL NEEDED*                       | -               | Needs Info    |
+
+---
+
+## 📋 NOTES FOR TAAKA BRIDGET
+
+Please provide the following information for Taaka Bridget:
+- Email address
+- Phone number
+- Date of birth
+- District
+- Highest qualification
+- Emergency contact
+
+---
+
+## ⚠️ SECURITY REMINDERS
+
+1. **Share passwords securely** - Use encrypted channels
+2. **Change default passwords** - Staff should change passwords on first login
+3. **Keep this document secure** - Delete or encrypt after distribution
+4. **Monitor login attempts** - Check audit logs regularly
+
+---
+
+## 🚀 NEXT STEPS
+
+1. **Run the cleanup script:**
+   ```bash
+   npx tsx scripts/cleanup-for-production.ts
+   ```
+
+2. **Distribute credentials** to staff members securely
+
+3. **Send invitation links** to students who haven't been invited yet:
+   - Lucky Prossy
+   - Arinda Joan
+   - Taaka Bridget (once you have their email)
+
+4. **Verify logins** for all accounts
+
+5. **Set up courses** according to the timetable:
+   - Certificate in Basic Home Care
+   - Certificate in Medical Home Care
+
+---
+
+## 📞 SUPPORT
+
+If you encounter any issues:
+- Contact: Daniel Kabagambe (IT Admin)
+- Email: itadmin@mtc.ac.ug
+- Phone: +256709184468
+
+---
+
+**Document Version:** 1.0  
+**Last Updated:** December 12, 2026
