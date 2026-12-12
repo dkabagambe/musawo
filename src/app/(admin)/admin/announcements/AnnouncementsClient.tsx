@@ -22,8 +22,8 @@ type Announcement = {
   audienceType: string;
   status: string;
   createdAt: string;
-  createdBy: { name: string };
-  course: { courseCode: string } | null;
+  createdBy: { name: string } | null;
+  course: { courseCode: string | null } | null;
   targetIntake: { label: string } | null;
 };
 
