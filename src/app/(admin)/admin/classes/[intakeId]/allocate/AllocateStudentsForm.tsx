@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 type Student = {
   id: string;
   name: string;
-  email: string;
+  email: string | null;
   registrationNumber: string | null;
 };
 
@@ -42,7 +42,7 @@ export default function AllocateStudentsForm({
   const filteredAvailable = availableStudents.filter(
     (s) =>
       s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      s.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (s.email && s.email.toLowerCase().includes(searchTerm.toLowerCase())) ||
       (s.registrationNumber &&
         s.registrationNumber.toLowerCase().includes(searchTerm.toLowerCase())),
   );
@@ -165,7 +165,7 @@ export default function AllocateStudentsForm({
                   <div className="flex-1">
                     <p className="font-medium">{student.name}</p>
                     <p className="text-xs text-gray-500">
-                      {student.registrationNumber} - {student.email}
+                      {student.registrationNumber} - {student.email || "No email"}
                     </p>
                   </div>
                   {!isMoving ? (
@@ -272,7 +272,7 @@ export default function AllocateStudentsForm({
                   <div className="flex-1">
                     <p className="font-medium">{student.name}</p>
                     <p className="text-xs text-gray-500">
-                      {student.registrationNumber || "No reg. number"} - {student.email}
+                      {student.registrationNumber || "No reg. number"} - {student.email || "No email"}
                     </p>
                   </div>
                 </label>
