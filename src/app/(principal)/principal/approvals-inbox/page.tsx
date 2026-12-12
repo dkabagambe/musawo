@@ -107,8 +107,6 @@ export default async function ApprovalsInboxPage({ searchParams }: Props) {
     take: 100,
     include: {
       initiator: { select: { name: true, role: true } },
-      student:   { select: { name: true, studentNumber: true } },
-      course:    { select: { title: true } },
       decidedBy: { select: { name: true } },
     },
   });
@@ -191,10 +189,10 @@ export default async function ApprovalsInboxPage({ searchParams }: Props) {
             
             // Build a descriptive title
             let title = TYPE_LABELS[r.type] ?? r.type.replace(/_/g, " ");
-            if (r.student) {
-              title += ` - ${r.student.name}`;
-            } else if (r.course) {
-              title += ` - ${r.course.title}`;
+            // Use reason for details since we don't have relations
+            if (r.reason) {
+              const reasonPreview = r.reason.length > 50 ? r.reason.substring(0, 50) + '...' : r.reason;
+              title += ` - ${reasonPreview}`;
             }
 
             return (
@@ -212,11 +210,6 @@ export default async function ApprovalsInboxPage({ searchParams }: Props) {
                       {STATUS_LABEL[r.status] ?? r.status.replace(/_/g, " ")}
                     </span>
                   </div>
-                  {r.student?.studentNumber && (
-                    <p className="text-xs text-gray-400 mb-1">
-                      Student #{r.student.studentNumber}
-                    </p>
-                  )}
                   <p className="text-xs text-gray-500 line-clamp-2">{r.reason}</p>
                   <p className="text-xs mt-1">
                     <span className="text-gray-400">

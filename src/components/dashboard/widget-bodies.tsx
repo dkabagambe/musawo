@@ -3516,7 +3516,6 @@ async function PrincipalAdmissionsAwaitingBody({ fullPageHref }: WidgetBodyProps
     },
     include: {
       initiator: { select: { name: true } },
-      student:   { select: { name: true } },
     },
     orderBy: { createdAt: "asc" },
     take: 5,
@@ -3537,7 +3536,7 @@ async function PrincipalAdmissionsAwaitingBody({ fullPageHref }: WidgetBodyProps
           href={`${detailHref}/${adm.id}`}
           icon={<Users size={16} />}
         >
-          {adm.student?.name ?? "Student application"}
+          {adm.reason || "Student application"}
         </ListRow>
       ))}
       <ViewMoreLink href={listHref}>View all admissions</ViewMoreLink>
@@ -3555,7 +3554,6 @@ async function PrincipalResultsAwaitingBody({ fullPageHref }: WidgetBodyProps) {
     },
     include: {
       initiator: { select: { name: true } },
-      course:    { select: { title: true } },
     },
     orderBy: { createdAt: "asc" },
     take: 5,
@@ -3576,7 +3574,7 @@ async function PrincipalResultsAwaitingBody({ fullPageHref }: WidgetBodyProps) {
           href={`${detailHref}/${result.id}`}
           icon={<ClipboardCheck size={16} />}
         >
-          {result.course?.title ?? "Results"} from {result.initiator?.name ?? "Instructor"}
+          Results from {result.initiator?.name ?? "Instructor"}
         </ListRow>
       ))}
       <ViewMoreLink href={listHref}>View all results</ViewMoreLink>

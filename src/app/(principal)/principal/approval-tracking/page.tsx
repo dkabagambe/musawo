@@ -84,8 +84,6 @@ export default async function ApprovalTrackingPage({ searchParams }: Props) {
     include: {
       initiator:  { select: { name: true, role: true } },
       decidedBy:  { select: { name: true } },
-      student:    { select: { name: true, studentNumber: true } },
-      course:     { select: { title: true } },
     },
   });
 
@@ -151,10 +149,10 @@ export default async function ApprovalTrackingPage({ searchParams }: Props) {
             const isPending = ["SUBMITTED", "IN_REVIEW"].includes(r.status);
 
             let title = TYPE_LABELS[r.type] ?? r.type.replace(/_/g, " ");
-            if (r.student) {
-              title += ` - ${r.student.name}`;
-            } else if (r.course) {
-              title += ` - ${r.course.title}`;
+            // Use reason for details since we don't have relations
+            if (r.reason) {
+              const reasonPreview = r.reason.length > 50 ? r.reason.substring(0, 50) + '...' : r.reason;
+              title += ` - ${reasonPreview}`;
             }
 
             return (
@@ -171,11 +169,6 @@ export default async function ApprovalTrackingPage({ searchParams }: Props) {
                       {STATUS_LABEL[r.status] ?? r.status.replace(/_/g, " ")}
                     </span>
                   </div>
-                  {r.student?.studentNumber && (
-                    <p className="text-xs text-gray-400 mb-1">
-                      Student #{r.student.studentNumber}
-                    </p>
-                  )}
                   <p className="text-xs text-gray-500 line-clamp-2 mb-1">{r.reason}</p>
                   {r.reviewNote && (
                     <p className="text-xs text-gray-600 italic mb-1">
