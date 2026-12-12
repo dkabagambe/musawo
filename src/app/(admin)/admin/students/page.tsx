@@ -125,7 +125,7 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
       actions: (
         <Link
           href={`/admin/students/${student.id}`}
-          className={getButtonClasses({ variant: "primary", size: "sm" })}
+          className={getButtonClasses({ variant: "primary", size: "small" })}
         >
           <span>View</span>
           <ChevronRight className="w-3.5 h-3.5" />
@@ -143,14 +143,14 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
           <div className="flex gap-2 flex-wrap">
             <Link
               href="/admin/students/import"
-              className={getButtonClasses({ variant: "outline", size: "default" })}
+              className={getButtonClasses({ variant: "secondary", size: "medium" })}
             >
               <Upload className="w-4 h-4" />
               Import CSV
             </Link>
             <Link
               href="/admin/students/create"
-              className={getButtonClasses({ variant: "primary", size: "default" })}
+              className={getButtonClasses({ variant: "primary", size: "medium" })}
             >
               <Plus className="w-4 h-4" />
               Register Student

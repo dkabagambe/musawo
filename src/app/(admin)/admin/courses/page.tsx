@@ -66,7 +66,7 @@ export default async function AdminCoursesPage() {
           <Link
             href={`/courses/${c.slug}`}
             target="_blank"
-            className={getButtonClasses({ variant: "accent", size: "sm" })}
+            className={getButtonClasses({ variant: "primary", size: "small" })}
           >
             <span>View</span>
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
