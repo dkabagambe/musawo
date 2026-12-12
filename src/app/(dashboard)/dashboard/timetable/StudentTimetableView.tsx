@@ -268,14 +268,6 @@ function StudentDetailPanel({
             </div>
           )}
 
-          {/* Recording */}
-          {cls.recordingUrl && cls.status === "COMPLETED" && (
-            <div className="flex items-center gap-3 bg-surface rounded-xl px-4 py-3">
-              <span className="text-xs font-semibold text-success">Recording available</span>
-              <a href="/dashboard/recordings" className="text-xs text-primary hover:underline">Watch replay</a>
-            </div>
-          )}
-
           {/* Live: Join button */}
           {isLive && (
             <div className="border-t border-border pt-4">

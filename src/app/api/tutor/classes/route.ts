@@ -271,7 +271,7 @@ export async function POST(req: NextRequest) {
     const checkinOpensAt = selfCheckIn ? new Date(at.getTime() - 15 * 60_000) : null;
     const checkinClosesAt = selfCheckIn ? new Date(at.getTime() + 30 * 60_000) : null;
     await db.$executeRaw`UPDATE live_classes SET
-      "recordingEnabled" = true,
+      "recordingEnabled" = false,
       "minimumAttendancePercent" = (SELECT "minimumAttendancePercent" FROM courses WHERE id = ${courseId}),
       "selfCheckInOpensAt" = ${checkinOpensAt},
       "selfCheckInClosesAt" = ${checkinClosesAt}
@@ -490,7 +490,7 @@ export async function PATCH(req: NextRequest) {
         classId: liveClass.id,
         title: liveClass.title,
         moderatorName: session.user.name ?? "Instructor",
-        recording: true,
+        recording: false, // Recording disabled
         provider:
           liveClass.platform === "bbb" ? "bbb" : liveClass.platform === "jitsi" ? "jitsi" : "link",
       }),
@@ -510,24 +510,14 @@ export async function PATCH(req: NextRequest) {
 
   const status = parsed.data.action === "start" ? "LIVE" : "COMPLETED";
   const updated = await db.liveClass.update({ where: { id: liveClass.id }, data: { status } });
-  if (status === "COMPLETED")
-    await db.$executeRaw`UPDATE live_classes SET "recordingStatus" = CASE WHEN "recordingUrl" IS NULL THEN 'PENDING' ELSE 'AVAILABLE' END WHERE id = ${liveClass.id}`;
-  if (status === "COMPLETED" && liveClass.platform !== "bbb" && !liveClass.recordingUrl) {
-    const tutor = await db.user.findUnique({ where: { id: liveClass.tutorId }, select: { name: true, email: true } });
-    if (tutor)
-      await (await import("@/lib/live/reminders")).remindInstructorToAddReplay({
-        email: tutor.email,
-        name: tutor.name,
-        title: liveClass.title,
-      }).catch(() => undefined);
-  }
+  // Recording disabled - no status updates or reminders needed
 
   return NextResponse.json({
     id: updated.id,
     status: updated.status,
     provider: liveClass.platform,
     joinUrl: updated.joinUrl,
-    recordingPending: status === "COMPLETED" && liveClass.platform !== "bbb" && !liveClass.recordingUrl,
+    recordingPending: false, // Recording disabled
     externalRoomMustBeEnded: status === "COMPLETED" && liveClass.platform === "link",
   });
 }

@@ -131,7 +131,6 @@ export default async function StudentClassesPage() {
 
       <div className="flex gap-3">
         <Link href="/dashboard/timetable" className="btn-outline text-sm no-underline">Full timetable</Link>
-        <Link href="/dashboard/recordings" className="btn-ghost text-sm no-underline">Missed a class? Watch replay</Link>
       </div>
     </div>
   );

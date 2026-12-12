@@ -91,7 +91,6 @@ export default function TutorClassesPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [classMessage, setClassMessage] = useState("");
-  const [recordingUrls, setRecordingUrls] = useState<Record<string, string>>({});
   const [deleteTarget, setDeleteTarget] = useState<LiveClass | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -165,8 +164,7 @@ export default function TutorClassesPage() {
       );
       if (result.externalRoomMustBeEnded)
         setClassMessage("Platform room still open. End the meeting in Google Meet or Zoom to disconnect existing guests.");
-      if (result.recordingPending)
-        setClassMessage("Recording pending. Add a replay link once the provider finishes processing it.");
+      // Recording message removed - not using recordings
     }
   }
 
@@ -357,41 +355,6 @@ export default function TutorClassesPage() {
                     <a href={`/api/tutor/attendance/export?classId=${cls.id}&format=pdf`} className="btn-outline text-xs no-underline" download>
                       Attendance PDF
                     </a>
-                    {canManageClasses && !cls.recordingUrl && cls.status === "COMPLETED" && (
-                      <div className="flex flex-1 gap-2 min-w-64">
-                        <input
-                          aria-label="Class replay link"
-                          className="input !py-1.5 text-xs"
-                          type="url"
-                          placeholder="Replay link, if available"
-                          value={recordingUrls[cls.id] ?? ""}
-                          onChange={(event) => setRecordingUrls((v) => ({ ...v, [cls.id]: event.target.value }))}
-                        />
-                        <button
-                          type="button"
-                          className="btn-outline text-xs"
-                          onClick={async () => {
-                            const response = await fetch("/api/tutor/classes", {
-                              method: "PATCH",
-                              headers: { "Content-Type": "application/json" },
-                              body: JSON.stringify({ classId: cls.id, action: "recording", recordingUrl: recordingUrls[cls.id] }),
-                            });
-                            if (response.ok) {
-                              setClasses((rows) => rows.map((row) => row.id === cls.id ? { ...row, recordingUrl: recordingUrls[cls.id] } : row));
-                              setClassMessage("Replay saved for enrolled students.");
-                            }
-                          }}
-                        >
-                          Save replay
-                        </button>
-                        <span className="text-xs text-amber-700 self-center">Recording pending</span>
-                      </div>
-                    )}
-                    {cls.recordingUrl && (
-                      <a href={cls.recordingUrl} target="_blank" rel="noopener noreferrer" className="btn-outline text-xs">
-                        Replay saved
-                      </a>
-                    )}
                     {canManageClasses && (
                       <button
                         type="button"
