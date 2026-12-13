@@ -24,7 +24,7 @@ interface Programme {
   intakeLabel: string | null;
   tutor: { name: string };
   enrolments: Array<{ id: string }>;
-  intakes: Array<{ id: string; label: string | null }>;
+  intakes: Array<{ id: string; label: string | null; startDate: Date }>;
   departments: Array<{
     department: { id: string; name: string };
   }>;
@@ -112,20 +112,26 @@ export default function ProgrammesClient({ courses, departments, canEdit, canPub
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredCourses.map((c) => (
-            <ProgrammeCard
-              key={c.id}
-              title={c.title}
-              status={c.status as "DRAFT" | "PUBLISHED" | "ARCHIVED"}
-              description={c.shortDescription || c.description}
-              tutor={c.tutor.name}
-              enrolled={c.enrolments.length}
-              intakeLabel={c.intakes[0]?.label || undefined}
-              fee={c.fullFeeUgx}
-              href={`/courses/${c.id}`}
-              courseCode={c.courseCode}
-            />
-          ))}
+          {filteredCourses.map((c) => {
+            // Show November 2026 intake uniformly for all courses
+            const nov2026Intake = c.intakes.find(i => i.label?.includes("November 2026"));
+            const intakeLabel = nov2026Intake?.label;
+            
+            return (
+              <ProgrammeCard
+                key={c.id}
+                title={c.title}
+                status={c.status as "DRAFT" | "PUBLISHED" | "ARCHIVED"}
+                description={c.shortDescription || c.description}
+                tutor={c.tutor.name}
+                enrolled={c.enrolments.length}
+                intakeLabel={intakeLabel}
+                fee={c.fullFeeUgx}
+                href={`/courses/${c.id}`}
+                courseCode={c.courseCode}
+              />
+            );
+          })}
         </div>
       )}
 

@@ -16,7 +16,11 @@ export default async function PrincipalProgrammesPage() {
     include: {
       tutor: { select: { name: true } },
       enrolments: { select: { id: true } },
-      intakes: { where: { isOpen: true }, select: { id: true, label: true } },
+      intakes: { 
+        where: { isOpen: true }, 
+        select: { id: true, label: true, startDate: true },
+        orderBy: { startDate: "asc" },
+      },
       departments: {
         include: {
           department: { select: { id: true, name: true } },
