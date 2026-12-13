@@ -63,6 +63,13 @@ export default function MaterialsView({
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState(searchQuery);
   const [previewMaterial, setPreviewMaterial] = useState<Material | null>(null);
+  const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
+  const [deletingMaterial, setDeletingMaterial] = useState<Material | null>(null);
+
+  const [editForm, setEditForm] = useState({
+    title: "",
+    isFreePreview: false,
+  });
 
   const handleFilterChange = (key: string, value: string) => {
     const params = new URLSearchParams();
@@ -79,6 +86,63 @@ export default function MaterialsView({
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     handleFilterChange("search", search);
+  };
+
+  const handleEditClick = (material: Material) => {
+    setEditingMaterial(material);
+    setEditForm({
+      title: material.title,
+      isFreePreview: material.isFreePreview,
+    });
+  };
+
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingMaterial) return;
+
+    setLoading(true);
+    try {
+      const response = await fetch(`/api/principal/materials/${editingMaterial.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(editForm),
+      });
+
+      if (!response.ok) throw new Error("Failed to update material");
+
+      router.refresh();
+      setEditingMaterial(null);
+    } catch (error) {
+      console.error(error);
+      alert("Failed to update material");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteClick = (material: Material) => {
+    setDeletingMaterial(material);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deletingMaterial) return;
+
+    setLoading(true);
+    try {
+      const response = await fetch(`/api/principal/materials/${deletingMaterial.id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) throw new Error("Failed to delete material");
+
+      router.refresh();
+      setDeletingMaterial(null);
+    } catch (error) {
+      console.error(error);
+      alert("Failed to delete material");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleArchive = async (materialId: string, archive: boolean) => {
@@ -104,7 +168,6 @@ export default function MaterialsView({
 
       if (!response.ok) throw new Error(`Failed to ${action} material`);
 
-      alert(`Material ${archive ? "archived" : "restored"} successfully`);
       router.refresh();
     } catch (error) {
       console.error(error);
@@ -115,21 +178,11 @@ export default function MaterialsView({
   };
 
   const formatDuration = (seconds: number | null) => {
-    if (!seconds) return "-";
+    if (!seconds) return null;
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
-
-  // Group by block
-  const groupedMaterials = materials.reduce((acc, material) => {
-    const blockKey = `${material.block.course.courseCode} - ${material.block.title}`;
-    if (!acc[blockKey]) {
-      acc[blockKey] = [];
-    }
-    acc[blockKey].push(material);
-    return acc;
-  }, {} as Record<string, Material[]>);
 
   return (
     <div className="max-w-7xl mx-auto">
@@ -138,7 +191,7 @@ export default function MaterialsView({
         <div>
           <h1 className="text-2xl font-bold">Learning Materials</h1>
           <p className="text-sm text-gray-500 mt-1">
-            Browse, search, preview, and manage all course materials. Students stream only, no downloads.
+            Manage all course materials across programmes
           </p>
         </div>
         {canUpload && (
@@ -155,7 +208,7 @@ export default function MaterialsView({
           <form onSubmit={handleSearch} className="flex gap-2">
             <input
               type="text"
-              placeholder="Search materials by title or content..."
+              placeholder="Search materials..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="input flex-1"
@@ -224,7 +277,7 @@ export default function MaterialsView({
         </div>
       </div>
 
-      {/* Results */}
+      {/* Results - Card Grid */}
       {materials.length === 0 ? (
         <div className="card text-center py-16">
           <p className="text-3xl mb-3">📖</p>
@@ -237,79 +290,221 @@ export default function MaterialsView({
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {Object.entries(groupedMaterials).map(([blockTitle, blockMaterials]) => (
-            <div key={blockTitle} className="card">
-              <h2 className="font-semibold text-base mb-3 text-gray-700 dark:text-gray-300">
-                {blockTitle}
-              </h2>
-              <div className="space-y-2">
-                {blockMaterials.map((material) => (
-                  <div
-                    key={material.id}
-                    className="flex items-center gap-3 py-2 border-b border-border last:border-0"
-                  >
-                    <span className="text-xl flex-shrink-0">
-                      {LESSON_ICON[material.type] ?? "📄"}
-                    </span>
-                    
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">{material.title}</p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-xs text-gray-400">{material.type}</span>
-                        {material.durationSec && (
-                          <>
-                            <span className="text-xs text-gray-300">•</span>
-                            <span className="text-xs text-gray-400">
-                              {formatDuration(material.durationSec)}
-                            </span>
-                          </>
-                        )}
-                        {material._count.progress > 0 && (
-                          <>
-                            <span className="text-xs text-gray-300">•</span>
-                            <span className="text-xs text-gray-400">
-                              {material._count.progress} student{material._count.progress !== 1 ? "s" : ""}
-                            </span>
-                          </>
-                        )}
-                      </div>
-                    </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {materials.map((material) => (
+            <div
+              key={material.id}
+              className="card hover:shadow-lg transition-shadow flex flex-col"
+            >
+              {/* Icon and type */}
+              <div className="flex items-start justify-between mb-3">
+                <div className="text-4xl">{LESSON_ICON[material.type] ?? "📄"}</div>
+                <div className="flex flex-col items-end gap-1">
+                  <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                    {material.type}
+                  </span>
+                  {material.isFreePreview && (
+                    <span className="badge badge-info text-xs">Preview</span>
+                  )}
+                  {material.archivedAt && (
+                    <span className="badge badge-secondary text-xs">Archived</span>
+                  )}
+                </div>
+              </div>
 
-                    {material.isFreePreview && (
-                      <span className="badge badge-info text-xs flex-shrink-0">Preview</span>
-                    )}
+              {/* Title */}
+              <h3 className="font-semibold text-sm mb-2 line-clamp-2 flex-grow">
+                {material.title}
+              </h3>
 
-                    {material.archivedAt && (
-                      <span className="badge badge-secondary text-xs flex-shrink-0">Archived</span>
-                    )}
+              {/* Course info */}
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                {material.block.course.courseCode}
+              </p>
+              <p className="text-xs text-gray-600 dark:text-gray-400 mb-3 line-clamp-1">
+                {material.block.title}
+              </p>
 
-                    {/* Actions */}
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                      <button
-                        onClick={() => setPreviewMaterial(material)}
-                        className="btn-secondary text-xs px-2 py-1"
-                        title="Preview (protected viewer)"
-                      >
-                        👁️ Preview
-                      </button>
-
-                      {canArchive && (
-                        <button
-                          onClick={() => handleArchive(material.id, !material.archivedAt)}
-                          disabled={loading}
-                          className="btn-secondary text-xs px-2 py-1"
-                          title={material.archivedAt ? "Restore" : "Archive"}
-                        >
-                          {material.archivedAt ? "↩️" : "🗃️"}
-                        </button>
-                      )}
-                    </div>
+              {/* Stats */}
+              <div className="flex items-center gap-3 text-xs text-gray-500 mb-3 pb-3 border-t border-border pt-3">
+                {material.durationSec && (
+                  <div className="flex items-center gap-1">
+                    <span>⏱️</span>
+                    <span>{formatDuration(material.durationSec)}</span>
                   </div>
-                ))}
+                )}
+                {material._count.progress > 0 && (
+                  <div className="flex items-center gap-1">
+                    <span>👥</span>
+                    <span>{material._count.progress}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Actions */}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => setPreviewMaterial(material)}
+                  className="btn-secondary text-xs"
+                  title="Preview"
+                >
+                  👁️ View
+                </button>
+                <button
+                  onClick={() => handleEditClick(material)}
+                  className="btn-secondary text-xs"
+                  title="Edit"
+                >
+                  ✏️ Edit
+                </button>
+                {canArchive && !material.archivedAt && (
+                  <button
+                    onClick={() => handleArchive(material.id, true)}
+                    disabled={loading}
+                    className="btn-secondary text-xs"
+                    title="Archive"
+                  >
+                    🗃️ Archive
+                  </button>
+                )}
+                {canArchive && material.archivedAt && (
+                  <button
+                    onClick={() => handleArchive(material.id, false)}
+                    disabled={loading}
+                    className="btn-secondary text-xs"
+                    title="Restore"
+                  >
+                    ↩️ Restore
+                  </button>
+                )}
+                <button
+                  onClick={() => handleDeleteClick(material)}
+                  className="btn-danger text-xs"
+                  title="Delete"
+                >
+                  🗑️ Delete
+                </button>
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingMaterial && (
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50"
+          onClick={() => setEditingMaterial(null)}
+        >
+          <div
+            className="card w-full max-w-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold">Edit Material</h2>
+              <button
+                onClick={() => setEditingMaterial(null)}
+                className="btn-ghost text-lg"
+              >
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={handleEditSubmit} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">
+                  Title <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editForm.title}
+                  onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
+                  className="input w-full"
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="isFreePreview"
+                  checked={editForm.isFreePreview}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, isFreePreview: e.target.checked })
+                  }
+                  className="w-4 h-4"
+                />
+                <label htmlFor="isFreePreview" className="text-sm font-medium">
+                  Free Preview (visible to non-enrolled students)
+                </label>
+              </div>
+
+              <div className="flex gap-3 justify-end pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingMaterial(null)}
+                  className="btn-ghost"
+                  disabled={loading}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary" disabled={loading}>
+                  {loading ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deletingMaterial && (
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50"
+          onClick={() => setDeletingMaterial(null)}
+        >
+          <div
+            className="card w-full max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold">Delete Material</h2>
+              <button
+                onClick={() => setDeletingMaterial(null)}
+                className="btn-ghost text-lg"
+              >
+                ×
+              </button>
+            </div>
+
+            <p className="text-sm text-gray-700 dark:text-gray-300 mb-4">
+              Are you sure you want to delete <strong>{deletingMaterial.title}</strong>?
+            </p>
+
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-3 rounded-lg mb-4">
+              <p className="text-sm text-red-700 dark:text-red-300">
+                <strong>⚠️ Warning:</strong> This action cannot be undone. The material will be
+                permanently deleted.
+              </p>
+            </div>
+
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => setDeletingMaterial(null)}
+                className="btn-ghost"
+                disabled={loading}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDeleteConfirm}
+                className="btn-danger"
+                disabled={loading}
+              >
+                {loading ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -365,13 +560,12 @@ export default function MaterialsView({
                 )}
               </div>
 
-              <div className="mt-4 p-4 bg-yellow-50 dark:bg-yellow-950 rounded-lg text-sm">
-                <p className="font-medium text-yellow-800 dark:text-yellow-200 mb-2">
-                  🔒 Protected Viewer
+              <div className="mt-4 p-4 bg-blue-50 dark:bg-blue-950 rounded-lg text-sm">
+                <p className="font-medium text-blue-800 dark:text-blue-200 mb-2">
+                  🔒 Protected Content
                 </p>
-                <p className="text-xs text-yellow-700 dark:text-yellow-300">
-                  Students can only view/stream materials within the platform. No download buttons.
-                  All views are tracked and audit logged.
+                <p className="text-xs text-blue-700 dark:text-blue-300">
+                  Students can only view/stream materials within the platform. No downloads allowed.
                 </p>
               </div>
             </div>
