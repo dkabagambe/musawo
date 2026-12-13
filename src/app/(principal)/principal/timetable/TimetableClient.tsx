@@ -237,206 +237,382 @@ export default function TimetableClient({
   const courseBlocks = formData.courseId ? blocks[formData.courseId] || [] : [];
 
   return (
-    <div className="max-w-6xl mx-auto">
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Timetable Management</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Create, schedule, and manage live classes
-          </p>
+    <div className="max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="mb-8">
+        <div className="flex items-start justify-between gap-4 flex-wrap mb-4">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">Class Timetable</h1>
+            <p className="text-gray-600 dark:text-gray-400">
+              Schedule and manage live classes for all courses
+            </p>
+          </div>
+          {canEdit && (
+            <button onClick={handleCreate} className="btn-primary">
+              <span className="text-lg mr-2">+</span>
+              Schedule New Class
+            </button>
+          )}
         </div>
-        <div className="flex items-center gap-2">
-          <div className="btn-group">
+
+        {/* View Toggle */}
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-medium text-gray-600 dark:text-gray-400">View:</span>
+          <div className="inline-flex rounded-lg border border-gray-300 dark:border-gray-600 overflow-hidden">
             <button
               onClick={() => setView("week")}
-              className={`btn-sm ${view === "week" ? "btn-primary" : "btn-ghost"}`}
+              className={`px-4 py-2 text-sm font-medium transition-colors ${
+                view === "week"
+                  ? "bg-primary text-white"
+                  : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+              }`}
             >
-              Week
+              📅 Calendar View
             </button>
             <button
               onClick={() => setView("list")}
-              className={`btn-sm ${view === "list" ? "btn-primary" : "btn-ghost"}`}
+              className={`px-4 py-2 text-sm font-medium transition-colors border-l border-gray-300 dark:border-gray-600 ${
+                view === "list"
+                  ? "bg-primary text-white"
+                  : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+              }`}
             >
-              List
+              📋 List View
             </button>
           </div>
-          {canEdit && (
-            <button onClick={handleCreate} className="btn-primary text-sm">
-              + Schedule Class
-            </button>
-          )}
         </div>
       </div>
 
+      {/* Empty State */}
       {classes.length === 0 ? (
-        <div className="card text-center py-16">
-          <p className="text-3xl mb-3">📅</p>
-          <p className="text-gray-500 text-sm">No classes scheduled yet.</p>
-          {canEdit && (
-            <button onClick={handleCreate} className="btn-primary mt-4">
-              Schedule First Class
-            </button>
-          )}
+        <div className="card text-center py-20">
+          <div className="max-w-md mx-auto">
+            <div className="text-6xl mb-4">📅</div>
+            <h3 className="text-xl font-semibold mb-2">No Classes Scheduled</h3>
+            <p className="text-gray-600 dark:text-gray-400 mb-6">
+              Get started by scheduling your first live class
+            </p>
+            {canEdit && (
+              <button onClick={handleCreate} className="btn-primary btn-lg">
+                <span className="text-lg mr-2">+</span>
+                Schedule First Class
+              </button>
+            )}
+          </div>
         </div>
       ) : view === "list" ? (
-        <div className="space-y-3">
-          {classes.map((liveClass) => (
-            <div key={liveClass.id} className="card hover:shadow-md transition-shadow">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <h2 className="font-semibold">{liveClass.title}</h2>
-                    <span
-                      className={`badge text-xs ${
-                        liveClass.status === "SCHEDULED"
-                          ? "badge-info"
-                          : liveClass.status === "LIVE"
-                            ? "badge-success"
-                            : liveClass.status === "COMPLETED"
-                              ? "badge-neutral"
-                              : "badge-danger"
-                      }`}
-                    >
-                      {liveClass.status}
-                    </span>
-                    {liveClass.cancelReason && (
-                      <span className="text-xs text-danger">Cancelled</span>
-                    )}
+        /* List View */
+        /* List View */
+        <div className="space-y-4">
+          {classes.map((liveClass) => {
+            const isPast = new Date(liveClass.scheduledAt) < new Date();
+            const isToday =
+              format(new Date(liveClass.scheduledAt), "yyyy-MM-dd") ===
+              format(new Date(), "yyyy-MM-dd");
+
+            return (
+              <div
+                key={liveClass.id}
+                className={`card hover:shadow-lg transition-all ${
+                  isToday ? "border-l-4 border-l-primary" : ""
+                }`}
+              >
+                <div className="flex items-start justify-between gap-6">
+                  {/* Left: Time & Status */}
+                  <div className="flex-shrink-0 text-center min-w-[120px]">
+                    <div className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">
+                      {format(new Date(liveClass.scheduledAt), "EEE, MMM d")}
+                    </div>
+                    <div className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
+                      {format(new Date(liveClass.scheduledAt), "h:mm")}
+                    </div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">
+                      {format(new Date(liveClass.scheduledAt), "a")}
+                    </div>
+                    <div className="mt-3">
+                      <span
+                        className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full ${
+                          liveClass.status === "SCHEDULED"
+                            ? "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
+                            : liveClass.status === "LIVE"
+                              ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
+                              : liveClass.status === "COMPLETED"
+                                ? "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300"
+                                : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+                        }`}
+                      >
+                        {liveClass.status}
+                      </span>
+                    </div>
                   </div>
-                  <p className="text-sm text-gray-600 mb-1">
-                    {liveClass.course.title}
-                    {liveClass.block && ` - ${liveClass.block.title}`}
-                  </p>
-                  <p className="text-sm text-gray-500">
-                    👤 {liveClass.tutor.name} • 📅{" "}
-                    {format(new Date(liveClass.scheduledAt), "PPp")} •{" "}
-                    ⏱️ {liveClass.durationMin}min • 📍 {liveClass.venue || "Online"}
-                  </p>
-                  {liveClass._count.attendance > 0 && (
-                    <p className="text-xs text-gray-400 mt-1">
-                      {liveClass._count.attendance} student(s) registered
-                    </p>
-                  )}
-                  {liveClass.cancelReason && (
-                    <p className="text-xs text-danger mt-2">
-                      Reason: {liveClass.cancelReason}
-                    </p>
-                  )}
-                </div>
-                {canEdit && liveClass.status === "SCHEDULED" && (
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => handleEdit(liveClass)}
-                      className="btn-ghost text-xs"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      onClick={() => handleReschedule(liveClass)}
-                      className="btn-ghost text-xs"
-                    >
-                      Reschedule
-                    </button>
-                    <button
-                      onClick={() => handleCancel(liveClass)}
-                      className="btn-ghost text-danger text-xs"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="space-y-6">
-          {dates.map((date) => (
-            <div key={date}>
-              <h2 className="font-bold text-lg mb-3">
-                {format(new Date(date), "EEEE, MMMM d, yyyy")}
-              </h2>
-              <div className="space-y-2">
-                {grouped[date]
-                  .sort(
-                    (a, b) =>
-                      new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime(),
-                  )
-                  .map((liveClass) => (
-                    <div
-                      key={liveClass.id}
-                      className="card border-l-4 border-l-primary hover:shadow-md transition-shadow"
-                    >
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="font-mono text-sm font-semibold">
-                              {format(new Date(liveClass.scheduledAt), "h:mm a")}
+
+                  {/* Middle: Class Details */}
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-lg font-semibold mb-2 text-gray-900 dark:text-white">
+                      {liveClass.title}
+                    </h3>
+
+                    <div className="space-y-2 text-sm">
+                      <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                        <span className="font-medium">📚 Course:</span>
+                        <span>{liveClass.course.title}</span>
+                        {liveClass.block && (
+                          <>
+                            <span className="text-gray-400">•</span>
+                            <span className="text-gray-600 dark:text-gray-400">
+                              {liveClass.block.title}
                             </span>
-                            <span className="text-gray-400">→</span>
-                            <span className="font-mono text-sm text-gray-600">
-                              {format(
-                                addDays(
-                                  new Date(liveClass.scheduledAt),
-                                  liveClass.durationMin / (24 * 60),
-                                ),
-                                "h:mm a",
-                              )}
-                            </span>
-                            <span className="badge badge-info text-xs">
-                              {liveClass.durationMin}min
-                            </span>
-                          </div>
-                          <h3 className="font-semibold">{liveClass.title}</h3>
-                          <p className="text-sm text-gray-600">
-                            {liveClass.course.title} • {liveClass.tutor.name} •{" "}
-                            {liveClass.venue || "Online"}
-                          </p>
+                          </>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                        <span className="font-medium">👨‍🏫 Instructor:</span>
+                        <span>{liveClass.tutor.name}</span>
+                      </div>
+
+                      <div className="flex items-center gap-4 text-gray-600 dark:text-gray-400">
+                        <div className="flex items-center gap-1">
+                          <span>⏱️</span>
+                          <span>{liveClass.durationMin} minutes</span>
                         </div>
-                        {canEdit && liveClass.status === "SCHEDULED" && (
-                          <div className="flex gap-1">
-                            <button
-                              onClick={() => handleEdit(liveClass)}
-                              className="btn-ghost btn-sm text-xs"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              onClick={() => handleCancel(liveClass)}
-                              className="btn-ghost btn-sm text-danger text-xs"
-                            >
-                              Cancel
-                            </button>
+                        <div className="flex items-center gap-1">
+                          <span>📍</span>
+                          <span>{liveClass.venue || "Online"}</span>
+                        </div>
+                        {liveClass._count.attendance > 0 && (
+                          <div className="flex items-center gap-1">
+                            <span>👥</span>
+                            <span>{liveClass._count.attendance} registered</span>
                           </div>
                         )}
                       </div>
+
+                      {liveClass.cancelReason && (
+                        <div className="mt-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                          <p className="text-sm font-medium text-red-800 dark:text-red-300">
+                            ❌ Cancelled: {liveClass.cancelReason}
+                          </p>
+                        </div>
+                      )}
                     </div>
-                  ))}
+                  </div>
+
+                  {/* Right: Actions */}
+                  {canEdit && liveClass.status === "SCHEDULED" && !liveClass.cancelReason && (
+                    <div className="flex flex-col gap-2 flex-shrink-0">
+                      <button
+                        onClick={() => handleEdit(liveClass)}
+                        className="btn-secondary text-sm px-4"
+                        title="Edit class details"
+                      >
+                        ✏️ Edit
+                      </button>
+                      <button
+                        onClick={() => handleReschedule(liveClass)}
+                        className="btn-secondary text-sm px-4"
+                        title="Change schedule"
+                      >
+                        🔄 Reschedule
+                      </button>
+                      <button
+                        onClick={() => handleCancel(liveClass)}
+                        className="btn-danger text-sm px-4"
+                        title="Cancel this class"
+                      >
+                        🗑️ Cancel
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
+        </div>
+      ) : (
+        /* Calendar/Week View */
+        <div className="space-y-8">
+          {dates.map((date) => {
+            const isToday = date === format(new Date(), "yyyy-MM-dd");
+            const isPast = new Date(date) < new Date(new Date().setHours(0, 0, 0, 0));
+
+            return (
+              <div key={date} className={`${isPast ? "opacity-60" : ""}`}>
+                {/* Date Header */}
+                <div
+                  className={`flex items-center gap-3 mb-4 pb-3 border-b-2 ${
+                    isToday
+                      ? "border-primary"
+                      : "border-gray-200 dark:border-gray-700"
+                  }`}
+                >
+                  <div
+                    className={`text-3xl font-bold ${
+                      isToday ? "text-primary" : "text-gray-900 dark:text-white"
+                    }`}
+                  >
+                    {format(new Date(date), "d")}
+                  </div>
+                  <div>
+                    <div
+                      className={`text-lg font-semibold ${
+                        isToday ? "text-primary" : "text-gray-900 dark:text-white"
+                      }`}
+                    >
+                      {format(new Date(date), "EEEE")}
+                    </div>
+                    <div className="text-sm text-gray-600 dark:text-gray-400">
+                      {format(new Date(date), "MMMM yyyy")}
+                      {isToday && (
+                        <span className="ml-2 px-2 py-0.5 bg-primary text-white text-xs font-semibold rounded-full">
+                          Today
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Classes for this date */}
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {grouped[date]
+                    .sort(
+                      (a, b) =>
+                        new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime(),
+                    )
+                    .map((liveClass) => (
+                      <div
+                        key={liveClass.id}
+                        className="card hover:shadow-lg transition-all group border-l-4 border-l-primary"
+                      >
+                        {/* Time Badge */}
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex items-center gap-2">
+                            <div className="bg-primary/10 dark:bg-primary/20 px-3 py-1 rounded-lg">
+                              <div className="text-lg font-bold text-primary">
+                                {format(new Date(liveClass.scheduledAt), "h:mm a")}
+                              </div>
+                            </div>
+                            <div className="text-xs text-gray-600 dark:text-gray-400">
+                              <div>{liveClass.durationMin} min</div>
+                            </div>
+                          </div>
+
+                          {/* Status Badge */}
+                          <span
+                            className={`text-xs px-2 py-1 rounded-full font-medium ${
+                              liveClass.status === "SCHEDULED"
+                                ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
+                                : liveClass.status === "LIVE"
+                                  ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300"
+                                  : liveClass.status === "COMPLETED"
+                                    ? "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                                    : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+                            }`}
+                          >
+                            {liveClass.status}
+                          </span>
+                        </div>
+
+                        {/* Class Info */}
+                        <h3 className="font-semibold text-base mb-2 text-gray-900 dark:text-white line-clamp-2">
+                          {liveClass.title}
+                        </h3>
+
+                        <div className="space-y-1.5 text-sm text-gray-600 dark:text-gray-400 mb-4">
+                          <div className="flex items-center gap-1.5">
+                            <span>📚</span>
+                            <span className="line-clamp-1">{liveClass.course.title}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <span>👨‍🏫</span>
+                            <span className="line-clamp-1">{liveClass.tutor.name}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <span>📍</span>
+                            <span>{liveClass.venue || "Online"}</span>
+                          </div>
+                          {liveClass._count.attendance > 0 && (
+                            <div className="flex items-center gap-1.5 text-primary font-medium">
+                              <span>👥</span>
+                              <span>{liveClass._count.attendance} registered</span>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Actions */}
+                        {canEdit && liveClass.status === "SCHEDULED" && !liveClass.cancelReason && (
+                          <div className="flex gap-2 pt-3 border-t border-gray-200 dark:border-gray-700">
+                            <button
+                              onClick={() => handleEdit(liveClass)}
+                              className="flex-1 btn-secondary text-xs py-2"
+                              title="Edit"
+                            >
+                              ✏️
+                            </button>
+                            <button
+                              onClick={() => handleReschedule(liveClass)}
+                              className="flex-1 btn-secondary text-xs py-2"
+                              title="Reschedule"
+                            >
+                              🔄
+                            </button>
+                            <button
+                              onClick={() => handleCancel(liveClass)}
+                              className="flex-1 btn-danger text-xs py-2"
+                              title="Cancel"
+                            >
+                              🗑️
+                            </button>
+                          </div>
+                        )}
+
+                        {liveClass.cancelReason && (
+                          <div className="mt-3 p-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded text-xs text-red-700 dark:text-red-300">
+                            ❌ {liveClass.cancelReason}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
       {/* Create/Edit Dialog */}
       {showDialog && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-surface rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6">
-              <h2 className="text-xl font-bold mb-4">
-                {editingClass ? "Edit Class" : "Schedule New Class"}
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4 flex items-center justify-between">
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                {editingClass ? "✏️ Edit Class" : "➕ Schedule New Class"}
               </h2>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {error && (
-                  <div className="alert alert-error">
-                    <span>{error}</span>
-                  </div>
-                )}
+              <button
+                onClick={() => {
+                  setShowDialog(false);
+                  setEditingClass(null);
+                  setConflicts([]);
+                }}
+                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-2xl"
+              >
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-6 space-y-5">
+              {error && (
+                <div className="bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 p-4 rounded">
+                  <p className="text-sm font-medium text-red-800 dark:text-red-300">{error}</p>
+                </div>
+              )}
 
                 <div>
-                  <label className="label">Course *</label>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                    Course <span className="text-red-500">*</span>
+                  </label>
                   <select
-                    className="input"
+                    className="input w-full"
                     value={formData.courseId}
                     onChange={(e) => {
                       setFormData({ ...formData, courseId: e.target.value, blockId: "" });
@@ -447,16 +623,18 @@ export default function TimetableClient({
                     <option value="">Select course...</option>
                     {courses.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {c.title} {c.courseCode && `(${c.courseCode})`}
+                        {c.courseCode ? `${c.courseCode} - ` : ""}{c.title}
                       </option>
                     ))}
                   </select>
                 </div>
 
                 <div>
-                  <label className="label">Block (Optional)</label>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                    Block <span className="text-gray-500 text-xs">(Optional)</span>
+                  </label>
                   <select
-                    className="input"
+                    className="input w-full"
                     value={formData.blockId}
                     onChange={(e) => setFormData({ ...formData, blockId: e.target.value })}
                   >
@@ -470,9 +648,11 @@ export default function TimetableClient({
                 </div>
 
                 <div>
-                  <label className="label">Instructor *</label>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                    Instructor <span className="text-red-500">*</span>
+                  </label>
                   <select
-                    className="input"
+                    className="input w-full"
                     value={formData.tutorId}
                     onChange={(e) => {
                       setFormData({ ...formData, tutorId: e.target.value });
@@ -491,10 +671,12 @@ export default function TimetableClient({
                 </div>
 
                 <div>
-                  <label className="label">Class Title *</label>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                    Class Title <span className="text-red-500">*</span>
+                  </label>
                   <input
                     type="text"
-                    className="input"
+                    className="input w-full"
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                     placeholder="e.g., Introduction to Home Care"
@@ -503,10 +685,12 @@ export default function TimetableClient({
                 </div>
 
                 <div>
-                  <label className="label">Scheduled Date & Time *</label>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                    Scheduled Date & Time <span className="text-red-500">*</span>
+                  </label>
                   <input
                     type="datetime-local"
-                    className="input"
+                    className="input w-full"
                     value={formData.scheduledAt}
                     onChange={(e) => {
                       setFormData({ ...formData, scheduledAt: e.target.value });
@@ -519,10 +703,12 @@ export default function TimetableClient({
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="label">Duration (minutes) *</label>
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                      Duration (minutes) <span className="text-red-500">*</span>
+                    </label>
                     <input
                       type="number"
-                      className="input"
+                      className="input w-full"
                       value={formData.durationMin}
                       onChange={(e) => {
                         setFormData({ ...formData, durationMin: parseInt(e.target.value) });
@@ -535,10 +721,12 @@ export default function TimetableClient({
                     />
                   </div>
                   <div>
-                    <label className="label">Venue</label>
+                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                      Venue
+                    </label>
                     <input
                       type="text"
-                      className="input"
+                      className="input w-full"
                       value={formData.venue}
                       onChange={(e) => {
                         setFormData({ ...formData, venue: e.target.value });
@@ -551,10 +739,12 @@ export default function TimetableClient({
                 </div>
 
                 <div>
-                  <label className="label">Meeting Link *</label>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                    Meeting Link <span className="text-red-500">*</span>
+                  </label>
                   <input
                     type="url"
-                    className="input"
+                    className="input w-full"
                     value={formData.joinUrl}
                     onChange={(e) => setFormData({ ...formData, joinUrl: e.target.value })}
                     placeholder="https://meet.google.com/..."
@@ -563,10 +753,13 @@ export default function TimetableClient({
                 </div>
 
                 {conflicts.length > 0 && (
-                  <div className="alert alert-warning">
+                  <div className="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-500 p-4 rounded">
                     <div>
-                      <h3 className="font-semibold mb-2">⚠️ Scheduling Conflicts Detected</h3>
-                      <ul className="text-sm space-y-1">
+                      <h3 className="font-semibold text-yellow-800 dark:text-yellow-300 mb-2 flex items-center gap-2">
+                        <span>⚠️</span>
+                        <span>Scheduling Conflicts Detected</span>
+                      </h3>
+                      <ul className="text-sm space-y-1 text-yellow-700 dark:text-yellow-400 ml-6 list-disc">
                         {conflicts.map((c, i) => (
                           <li key={i}>
                             <strong>{c.type === "instructor" ? "Instructor" : "Venue"}:</strong>{" "}
@@ -574,14 +767,14 @@ export default function TimetableClient({
                           </li>
                         ))}
                       </ul>
-                      <p className="text-xs mt-2">
+                      <p className="text-xs mt-2 text-yellow-600 dark:text-yellow-500">
                         You can still schedule this class, but conflicts should be resolved.
                       </p>
                     </div>
                   </div>
                 )}
 
-                <div className="flex gap-3 justify-end">
+                <div className="flex gap-3 justify-end pt-4 border-t border-gray-200 dark:border-gray-700">
                   <button
                     type="button"
                     onClick={() => {
@@ -589,13 +782,17 @@ export default function TimetableClient({
                       setEditingClass(null);
                       setConflicts([]);
                     }}
-                    className="btn-ghost"
+                    className="btn-secondary px-6"
                     disabled={loading}
                   >
                     Cancel
                   </button>
-                  <button type="submit" className="btn-primary" disabled={loading}>
-                    {loading ? "Saving..." : editingClass ? "Update Class" : "Schedule Class"}
+                  <button type="submit" className="btn-primary px-6" disabled={loading}>
+                    {loading
+                      ? "Saving..."
+                      : editingClass
+                        ? "✓ Update Class"
+                        : "✓ Schedule Class"}
                   </button>
                 </div>
               </form>
@@ -606,49 +803,59 @@ export default function TimetableClient({
 
       {/* Cancel Dialog */}
       {showCancelDialog && cancelingClass && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-surface rounded-lg shadow-xl max-w-md w-full p-6">
-            <h2 className="text-xl font-bold mb-4">Cancel Class</h2>
-            <p className="text-sm text-gray-600 mb-4">
-              Are you sure you want to cancel "{cancelingClass.title}"? Students and the instructor
-              will be notified.
-            </p>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const form = e.currentTarget;
-                const reason = (form.elements.namedItem("reason") as HTMLTextAreaElement).value;
-                confirmCancel(reason);
-              }}
-            >
-              <div className="mb-4">
-                <label className="label">Cancellation Reason *</label>
-                <textarea
-                  name="reason"
-                  className="input"
-                  rows={3}
-                  placeholder="Explain why this class is being cancelled..."
-                  required
-                  minLength={10}
-                />
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full">
+            <div className="p-6">
+              <h2 className="text-2xl font-bold mb-4 text-gray-900 dark:text-white">
+                🗑️ Cancel Class
+              </h2>
+              <p className="text-sm text-gray-700 dark:text-gray-300 mb-4">
+                Are you sure you want to cancel <strong>"{cancelingClass.title}"</strong>?
+              </p>
+              <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3 mb-4">
+                <p className="text-sm text-yellow-800 dark:text-yellow-300">
+                  ⚠️ Students and the instructor will be notified about this cancellation.
+                </p>
               </div>
-              <div className="flex gap-3 justify-end">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowCancelDialog(false);
-                    setCancelingClass(null);
-                  }}
-                  className="btn-ghost"
-                  disabled={loading}
-                >
-                  Keep Class
-                </button>
-                <button type="submit" className="btn-danger" disabled={loading}>
-                  {loading ? "Cancelling..." : "Cancel Class"}
-                </button>
-              </div>
-            </form>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const form = e.currentTarget;
+                  const reason = (form.elements.namedItem("reason") as HTMLTextAreaElement).value;
+                  confirmCancel(reason);
+                }}
+              >
+                <div className="mb-4">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                    Cancellation Reason <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    name="reason"
+                    className="input w-full"
+                    rows={4}
+                    placeholder="Explain why this class is being cancelled..."
+                    required
+                    minLength={10}
+                  />
+                </div>
+                <div className="flex gap-3 justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowCancelDialog(false);
+                      setCancelingClass(null);
+                    }}
+                    className="btn-secondary px-6"
+                    disabled={loading}
+                  >
+                    Keep Class
+                  </button>
+                  <button type="submit" className="btn-danger px-6" disabled={loading}>
+                    {loading ? "Cancelling..." : "Cancel Class"}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}

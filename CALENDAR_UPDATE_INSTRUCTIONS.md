@@ -49,6 +49,21 @@ This will:
 2. Create 10 new calendar events based on the official MTC School Program
 3. Display a summary of created events
 
+## To Update Production Timetable
+
+Run this script on the production database:
+
+```bash
+DATABASE_URL="postgresql://neondb_owner:npg_UbN5Edvj1DKP@ep-purple-pond-bc8ow353-pooler.c-16.us-east-1.aws.neon.tech/neondb?sslmode=require" npx tsx scripts/update-timetable-from-official.ts
+```
+
+This will:
+1. Clear all existing timetable classes
+2. Create classes for Theory Block 1 (Dec 7-23, 2026) based on official timetables
+3. Basic Home Care: Monday-Friday classes
+4. Medical Home Care: Saturday-Sunday classes
+5. Display a summary of created classes
+
 ## Class Timetables
 
 ### Basic Home Care (BHC)
