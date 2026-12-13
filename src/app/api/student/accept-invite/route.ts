@@ -87,6 +87,8 @@ export async function POST(req: NextRequest) {
       : null;
     const course = application?.course ?? walkInCourse;
     const provisionalUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    const intakeId = application?.intakeId ?? invite.intakeId ?? null;
+    
     if (course) {
       await db.enrolment.upsert({
         where: { userId_courseId: { userId: student.id, courseId: course.id } },
@@ -94,7 +96,7 @@ export async function POST(req: NextRequest) {
         create: {
           userId: student.id,
           courseId: course.id,
-          intakeId: application?.intakeId ?? invite.intakeId ?? null,
+          intakeId,
           totalAmountUgx: course.fullFeeUgx ?? 0,
           status: "PENDING_PAYMENT",
           provisionalUntil,
@@ -106,6 +108,39 @@ export async function POST(req: NextRequest) {
         where: { userId: student.id, courseId: course.id, provisionalUntil: null },
         data: { provisionalUntil },
       });
+
+      // ── Auto-assign to IntakeGroup ────────────────────────────────
+      // If the student has an intake, automatically assign them to the
+      // default group for their intake so they're grouped with cohort peers
+      if (intakeId) {
+        // Find or create a "Default" group for this intake
+        let defaultGroup = await db.intakeGroup.findFirst({
+          where: { intakeId, name: "Default" },
+        });
+
+        if (!defaultGroup) {
+          defaultGroup = await db.intakeGroup.create({
+            data: {
+              intakeId,
+              name: "Default",
+            },
+          });
+        }
+
+        // Add student to the group if not already a member
+        const existingMembership = await db.intakeGroupMember.findFirst({
+          where: { groupId: defaultGroup.id, userId: student.id },
+        });
+
+        if (!existingMembership) {
+          await db.intakeGroupMember.create({
+            data: {
+              groupId: defaultGroup.id,
+              userId: student.id,
+            },
+          });
+        }
+      }
     }
 
     // Mark invite consumed
