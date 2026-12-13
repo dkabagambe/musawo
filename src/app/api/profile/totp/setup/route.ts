@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
-import { TOTP, generateSecret, generateURI } from "otplib";
+import { generateSecret, generateURI } from "otplib";
 import QRCode from "qrcode";
-import crypto from "crypto";
 
 const APP_NAME = "MTC";
 

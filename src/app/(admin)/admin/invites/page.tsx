@@ -84,7 +84,7 @@ export default async function PendingInvitesPage() {
     return {
       name: student.name,
       email: (
-        <span className="truncate block max-w-[220px]" title={student.email}>
+        <span className="truncate block max-w-[220px]" title={student.email ?? undefined}>
           {student.email}
         </span>
       ),
@@ -126,7 +126,7 @@ export default async function PendingInvitesPage() {
 
   const staffData = visibleInvites.map((invite) => ({
     email: (
-      <span className="truncate block max-w-[260px]" title={invite.email}>
+      <span className="truncate block max-w-[260px]" title={invite.email ?? undefined}>
         {invite.email}
       </span>
     ),

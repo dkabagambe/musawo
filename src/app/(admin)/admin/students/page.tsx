@@ -114,7 +114,7 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
         </span>
       ),
       email: (
-        <span className="truncate block max-w-[240px]" title={student.email}>
+        <span className="truncate block max-w-[240px]" title={student.email ?? undefined}>
           {student.email}
         </span>
       ),
