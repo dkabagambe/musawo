@@ -42,13 +42,9 @@ export default async function AdminProgrammesPage() {
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {courses.map((c) => {
-            // Get the nearest upcoming intake
-            const nextIntake = c.intakes[0];
-            const intakeLabel = nextIntake 
-              ? (c.intakes.length > 1 
-                  ? `${nextIntake.label} (+${c.intakes.length - 1} more)` 
-                  : nextIntake.label)
-              : undefined;
+            // Show November 2026 intake uniformly for all courses
+            const nov2026Intake = c.intakes.find(i => i.label.includes("November 2026"));
+            const intakeLabel = nov2026Intake?.label;
             
             return (
               <ProgrammeCard
