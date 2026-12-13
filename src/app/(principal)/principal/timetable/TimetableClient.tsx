@@ -1,5 +1,6 @@
 "use client";
 
+// Timetable management for Principal dashboard
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { format, addDays } from "date-fns";
@@ -367,7 +368,7 @@ export default function TimetableClient({
                       </div>
 
                       <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                        <span className="font-medium">👨‍🏫 Instructor:</span>
+                        <span className="font-medium">👨 Instructor:</span>
                         <span>{liveClass.tutor.name}</span>
                       </div>
 
@@ -524,7 +525,7 @@ export default function TimetableClient({
                             <span className="line-clamp-1">{liveClass.course.title}</span>
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <span>👨‍🏫</span>
+                            <span>👨</span>
                             <span className="line-clamp-1">{liveClass.tutor.name}</span>
                           </div>
                           <div className="flex items-center gap-1.5">
@@ -798,7 +799,6 @@ export default function TimetableClient({
               </form>
             </div>
           </div>
-        </div>
       )}
 
       {/* Cancel Dialog */}
