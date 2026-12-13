@@ -63,6 +63,10 @@ export default function DocumentsClient({
   const [replaceUploading, setReplaceUploading] = useState(false);
   const replaceInputRef = useRef<HTMLInputElement>(null);
 
+  // Delete confirmation state
+  const [deleting, setDeleting] = useState<DocumentItem | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
   async function handleUpload() {
     if (!selectedStudent || !title.trim() || !file) {
       setError("Select a student, enter a title, and choose a file.");
@@ -162,13 +166,17 @@ export default function DocumentsClient({
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Delete this document? This cannot be undone.")) return;
+    setDeleteLoading(true);
+    setError("");
     try {
       const res = await fetch(`/api/admin/documents/${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Delete failed.");
       setDocuments((prev) => prev.filter((d) => d.id !== id));
+      setDeleting(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Delete failed.");
+    } finally {
+      setDeleteLoading(false);
     }
   }
 
@@ -317,6 +325,65 @@ export default function DocumentsClient({
         </div>
       )}
 
+      {/* Delete confirmation modal */}
+      {deleting && (
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold text-red-600">Delete Document</h3>
+              <button
+                type="button"
+                onClick={() => { setDeleting(null); setError(""); }}
+                disabled={deleteLoading}
+                className="text-gray-400 hover:text-gray-700 disabled:opacity-50"
+                aria-label="Close"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <div className="space-y-3">
+              <p className="text-sm text-gray-700">
+                Are you sure you want to delete this document?
+              </p>
+              <div className="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                <p className="text-sm font-semibold text-gray-900">{deleting.title}</p>
+                <p className="text-xs text-gray-500 mt-1">Student: {deleting.user.name}</p>
+                <p className="text-xs text-gray-500">Type: {TYPE_LABELS[deleting.type] ?? deleting.type}</p>
+              </div>
+              <p className="text-sm text-red-600 font-medium">
+                ⚠️ This action cannot be undone.
+              </p>
+            </div>
+            {error && (
+              <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">{error}</div>
+            )}
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => { setDeleting(null); setError(""); }}
+                disabled={deleteLoading}
+                className="btn-outline text-sm disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleDelete(deleting.id)}
+                disabled={deleteLoading}
+                className="btn-primary text-sm disabled:opacity-50"
+                style={{ backgroundColor: '#ef4444', borderColor: '#ef4444' }}
+              >
+                {deleteLoading ? (
+                  <><Loader2 className="w-4 h-4 animate-spin" /> Deleting...</>
+                ) : (
+                  <><Trash2 className="w-4 h-4" /> Delete Document</>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Document list */}
       <div className="card p-0 overflow-hidden">
         <div className="p-4 border-b border-gray-100 flex items-center justify-between gap-4 flex-wrap">
@@ -398,7 +465,7 @@ export default function DocumentsClient({
                         </button>
                         <button
                           type="button"
-                          onClick={() => void handleDelete(doc.id)}
+                          onClick={() => { setDeleting(doc); setError(""); }}
                           className="portal-icon-button text-red-500 hover:text-red-700"
                           aria-label={`Delete ${doc.title}`}
                           title="Delete"
