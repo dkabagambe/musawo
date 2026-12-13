@@ -143,21 +143,20 @@ export async function GET(req: NextRequest) {
     return handleICSExport(session.user.id, session.user.name ?? "Instructor");
   }
 
-  // Filter to only 1 week ahead, starting from beginning of today
-  const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-  const oneWeekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+  // Show all classes for the current term (Dec 7, 2026 - Jan 24, 2027)
+  const termStart = new Date('2026-12-07');
+  const termEnd = new Date('2027-01-24');
 
   const classes = await db.liveClass.findMany({
     where: { 
       course: teachingCourseWhere(session.user.id),
       scheduledAt: { 
-        gte: startOfToday, // From start of today
-        lte: oneWeekFromNow
+        gte: termStart,
+        lte: termEnd
       },
-      status: { in: ["SCHEDULED", "RESCHEDULED", "LIVE"] }
+      status: { in: ["SCHEDULED", "RESCHEDULED", "LIVE", "COMPLETED"] } // Include COMPLETED to show past classes
     },
-    orderBy: { scheduledAt: "desc" }, // Newest first
+    orderBy: { scheduledAt: "asc" }, // Earliest first
     include: {
       course: { select: { id: true, title: true } },
       block: { select: { id: true, title: true } },

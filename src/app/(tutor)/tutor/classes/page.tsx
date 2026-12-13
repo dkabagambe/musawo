@@ -180,10 +180,19 @@ export default function TutorClassesPage() {
     }
   }
 
-  // Scheduled = not yet done (SCHEDULED, RESCHEDULED, LIVE — regardless of time)
-  const scheduled = classes.filter((c) => ["SCHEDULED", "RESCHEDULED", "LIVE"].includes(c.status));
-  // Past = completed or cancelled
-  const past = classes.filter((c) => ["COMPLETED", "CANCELLED"].includes(c.status));
+  // Separate upcoming vs past based on scheduledAt time
+  const now = new Date();
+  const scheduled = classes.filter((c) => {
+    const classTime = new Date(c.scheduledAt);
+    const isUpcoming = classTime >= now || c.status === "LIVE";
+    return isUpcoming && ["SCHEDULED", "RESCHEDULED", "LIVE"].includes(c.status);
+  });
+  
+  const past = classes.filter((c) => {
+    const classTime = new Date(c.scheduledAt);
+    const isPast = classTime < now && c.status !== "LIVE";
+    return isPast || ["COMPLETED", "CANCELLED"].includes(c.status);
+  });
 
   return (
     <div className="max-w-4xl mx-auto">
