@@ -30,13 +30,13 @@ export default async function AdminCoursesPage() {
   });
 
   const columns = [
-    { key: "title", label: "Title", width: "300px" },
-    { key: "tutor", label: "Tutor", width: "180px" },
-    { key: "status", label: "Status", width: "120px" },
-    { key: "blocks", label: "Blocks", width: "100px", align: "center" as const },
-    { key: "lessons", label: "Lessons", width: "100px", align: "center" as const },
-    { key: "enrolled", label: "Enrolled", width: "100px", align: "center" as const },
-    { key: "actions", label: "Actions", align: "right" as const },
+    { key: "title", label: "Title", width: "280px" },
+    { key: "tutor", label: "Tutor", width: "160px" },
+    { key: "status", label: "Status", width: "110px", align: "center" as const },
+    { key: "blocks", label: "Blocks", width: "80px", align: "center" as const },
+    { key: "lessons", label: "Lessons", width: "80px", align: "center" as const },
+    { key: "enrolled", label: "Enrolled", width: "90px", align: "center" as const },
+    { key: "actions", label: "Actions", type: "actions" as const, align: "right" as const },
   ];
 
   const data = courses.map((c) => {
@@ -44,12 +44,20 @@ export default async function AdminCoursesPage() {
     
     return {
       title: (
-        <div>
-          <p className="truncate font-semibold text-gray-900 max-w-xs">{c.title}</p>
-          <p className="text-xs text-gray-400 font-mono mt-0.5">{c.slug}</p>
+        <div className="min-w-0">
+          <p className="font-bold text-gray-900 dark:text-gray-100 leading-tight line-clamp-2">
+            {c.title}
+          </p>
+          <p className="text-xs text-gray-500 dark:text-gray-400 font-mono mt-1 truncate">
+            {c.slug}
+          </p>
         </div>
       ),
-      tutor: c.tutor.name,
+      tutor: (
+        <span className="text-sm text-gray-700 dark:text-gray-300">
+          {c.tutor.name}
+        </span>
+      ),
       status: (
         <Badge 
           variant={c.status === "PUBLISHED" ? "success" : c.status === "DRAFT" ? "warning" : "danger"}
@@ -58,9 +66,9 @@ export default async function AdminCoursesPage() {
           {c.status === "PUBLISHED" ? "Published" : c.status === "DRAFT" ? "Draft" : "Archived"}
         </Badge>
       ),
-      blocks: c._count.blocks,
-      lessons: totalLessons,
-      enrolled: c._count.enrolments,
+      blocks: <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">{c._count.blocks}</span>,
+      lessons: <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">{totalLessons}</span>,
+      enrolled: <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">{c._count.enrolments}</span>,
       actions: (
         <div className="flex justify-end items-center gap-2">
           <Link
@@ -68,10 +76,7 @@ export default async function AdminCoursesPage() {
             target="_blank"
             className={getButtonClasses({ variant: "primary", size: "small" })}
           >
-            <span>View</span>
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-            </svg>
+            View
           </Link>
           <ToggleStatusButton
             courseId={c.id}

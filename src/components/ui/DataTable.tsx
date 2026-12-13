@@ -11,6 +11,7 @@ export interface Column<T = any> {
   width?: string;
   render?: (value: any, row: T) => ReactNode;
   align?: "left" | "center" | "right";
+  sticky?: boolean;
 }
 
 interface DataTableProps<T = any> {
@@ -19,6 +20,7 @@ interface DataTableProps<T = any> {
   keyField?: string;
   emptyMessage?: string;
   stickyHeader?: boolean;
+  stickyActions?: boolean;
   zebra?: boolean;
   hover?: boolean;
   responsive?: boolean;
@@ -32,17 +34,16 @@ const columnTypeWidths: Record<ColumnType, string> = {
   date: "120px",
   amount: "140px",
   text: "auto",
-  actions: "auto",
+  actions: "160px",
 };
 
 /**
  * DataTable component with fixed column layout, responsive behavior, and consistent styling
- * - Fixed column widths per type (ID 140px, name 220px, email 240px with ellipsis, status 110px, date 120px)
- * - Sticky header with bold uppercase style aligned with content
+ * - Sensible column widths with wrap support for long text
+ * - Sticky header with bold uppercase style
+ * - Sticky actions column on the right (always visible)
  * - 56px rows with subtle hover
- * - Optional zebra striping
- * - Sticky first column on narrow screens
- * - Becomes stacked cards on mobile (<768px)
+ * - Becomes stacked cards below 768px
  */
 export default function DataTable<T = any>({
   columns,
@@ -50,6 +51,7 @@ export default function DataTable<T = any>({
   keyField = "id",
   emptyMessage = "No data available",
   stickyHeader = true,
+  stickyActions = true,
   zebra = false,
   hover = true,
   responsive = true,
@@ -65,27 +67,29 @@ export default function DataTable<T = any>({
   return (
     <>
       {/* Desktop table (768px and up) */}
-      <div className={`hidden md:block bg-white rounded-card border border-border ${responsive ? "" : "block"}`}>
+      <div className={`hidden md:block bg-white dark:bg-gray-800 rounded-card border border-border ${responsive ? "" : "block"}`}>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-max">
-            <thead className={`bg-surface border-b border-border ${stickyHeader ? "sticky top-0 z-10" : ""}`}>
+          <table className="w-full">
+            <thead className={`bg-surface dark:bg-gray-900 border-b border-border ${stickyHeader ? "sticky top-0 z-20" : ""}`}>
               <tr>
-                {columns.map((col) => {
+                {columns.map((col, index) => {
                   const width = col.width || columnTypeWidths[col.type || "text"];
                   const align = col.align || (col.type === "amount" || col.type === "actions" ? "right" : "left");
+                  const isActionsCol = col.type === "actions";
                   
                   return (
                     <th
                       key={col.key}
                       className={`
                         px-4 py-3
-                        text-table-header uppercase
-                        text-gray-600
+                        text-xs uppercase tracking-wide
+                        text-gray-700 dark:text-gray-300
                         font-bold
                         whitespace-nowrap
                         ${align === "right" ? "text-right" : align === "center" ? "text-center" : "text-left"}
+                        ${isActionsCol && stickyActions ? "sticky right-0 bg-surface dark:bg-gray-900 z-10" : ""}
                       `}
-                      style={{ width: width !== "auto" ? width : undefined }}
+                      style={{ width: width !== "auto" ? width : undefined, minWidth: width !== "auto" ? width : undefined }}
                     >
                       {col.label}
                     </th>
@@ -101,16 +105,16 @@ export default function DataTable<T = any>({
                   <tr
                     key={key}
                     className={`
-                      h-14
                       transition-colors
-                      ${hover ? "hover:bg-surface/50" : ""}
-                      ${zebra && rowIndex % 2 === 1 ? "bg-surface/30" : ""}
+                      ${hover ? "hover:bg-surface/50 dark:hover:bg-gray-700/50" : ""}
+                      ${zebra && rowIndex % 2 === 1 ? "bg-surface/30 dark:bg-gray-800/30" : ""}
                     `}
                   >
                     {columns.map((col) => {
                       const value = row[col.key];
                       const align = col.align || (col.type === "amount" || col.type === "actions" ? "right" : "left");
                       const content = col.render ? col.render(value, row) : value;
+                      const isActionsCol = col.type === "actions";
                       
                       let cellContent = content;
                       
@@ -124,14 +128,14 @@ export default function DataTable<T = any>({
                           );
                         } else if (col.type === "name") {
                           cellContent = (
-                            <span className="font-semibold text-gray-900 whitespace-nowrap">
+                            <span className="font-semibold text-gray-900 dark:text-gray-100">
                               {value || "-"}
                             </span>
                           );
                         } else if (col.type === "email") {
                           cellContent = (
                             <span
-                              className="block truncate text-gray-600"
+                              className="block truncate text-gray-600 dark:text-gray-400"
                               title={value || undefined}
                               style={{ maxWidth: "240px" }}
                             >
@@ -140,19 +144,19 @@ export default function DataTable<T = any>({
                           );
                         } else if (col.type === "date") {
                           cellContent = (
-                            <span className="text-gray-600 text-small whitespace-nowrap">
+                            <span className="text-gray-600 dark:text-gray-400 text-sm whitespace-nowrap">
                               {value || "-"}
                             </span>
                           );
                         } else if (col.type === "amount") {
                           cellContent = (
-                            <span className="font-semibold text-gray-900 whitespace-nowrap font-feature-settings-tnum">
+                            <span className="font-semibold text-gray-900 dark:text-gray-100 whitespace-nowrap tabular-nums">
                               {value || "-"}
                             </span>
                           );
                         } else if (col.type === "text") {
                           cellContent = (
-                            <span className="text-gray-600 line-clamp-2">
+                            <span className="text-gray-700 dark:text-gray-300">
                               {value || "-"}
                             </span>
                           );
@@ -163,11 +167,12 @@ export default function DataTable<T = any>({
                         <td
                           key={col.key}
                           className={`
-                            px-4 py-3.5
-                            text-body
+                            px-4 py-4
+                            text-sm
                             align-middle
                             ${align === "right" ? "text-right" : align === "center" ? "text-center" : "text-left"}
-                            ${col.type === "actions" ? "whitespace-nowrap" : ""}
+                            ${isActionsCol ? "whitespace-nowrap" : ""}
+                            ${isActionsCol && stickyActions ? "sticky right-0 bg-white dark:bg-gray-800 z-10 shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.1)]" : ""}
                           `}
                         >
                           {cellContent}
@@ -184,19 +189,19 @@ export default function DataTable<T = any>({
 
       {/* Mobile cards (below 768px) */}
       {responsive && (
-        <div className="md:hidden space-y-3">
+        <div className="md:hidden space-y-4">
           {data.map((row, rowIndex) => {
             const key = row[keyField] || rowIndex;
             
             return (
               <div
                 key={key}
-                className="bg-white rounded-card border border-border p-4 space-y-3"
+                className="bg-white dark:bg-gray-800 rounded-card border border-border p-6 space-y-4"
               >
                 {columns.map((col) => {
                   if (col.type === "actions") {
                     return (
-                      <div key={col.key} className="pt-2 border-t border-border">
+                      <div key={col.key} className="pt-4 border-t border-border flex justify-end">
                         {col.render ? col.render(row[col.key], row) : row[col.key]}
                       </div>
                     );
@@ -206,11 +211,11 @@ export default function DataTable<T = any>({
                   const content = col.render ? col.render(value, row) : value;
                   
                   return (
-                    <div key={col.key} className="flex justify-between gap-4">
-                      <span className="text-xs font-semibold text-gray-500 uppercase">
+                    <div key={col.key} className="flex justify-between items-start gap-4">
+                      <span className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide flex-shrink-0">
                         {col.label}
                       </span>
-                      <span className="text-body text-gray-900 text-right">
+                      <span className="text-sm text-gray-900 dark:text-gray-100 text-right">
                         {content || "-"}
                       </span>
                     </div>

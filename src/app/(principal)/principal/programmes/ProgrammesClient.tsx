@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import ProgrammeFormDialog from "./ProgrammeFormDialog";
+import ProgrammeCard from "@/components/ui/ProgrammeCard";
+import Container from "@/components/ui/Container";
+import PageHeader from "@/components/ui/PageHeader";
 import Link from "next/link";
 
 interface Programme {
@@ -34,12 +37,6 @@ interface Props {
   canPublish: boolean;
 }
 
-const STATUS_BADGE: Record<string, string> = {
-  DRAFT: "badge-warning",
-  PUBLISHED: "badge-success",
-  ARCHIVED: "badge-neutral",
-};
-
 export default function ProgrammesClient({ courses, departments, canEdit, canPublish }: Props) {
   const [showDialog, setShowDialog] = useState(false);
   const [editingProgramme, setEditingProgramme] = useState<Programme | null>(null);
@@ -66,28 +63,26 @@ export default function ProgrammesClient({ courses, departments, canEdit, canPub
   };
 
   return (
-    <div className="max-w-6xl mx-auto">
-      <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
-        <div>
-          <h1 className="text-2xl font-bold">Academic Programmes</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            {courses.length} programme{courses.length !== 1 ? "s" : ""}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          {canEdit && (
-            <button onClick={handleCreate} className="btn-primary text-sm">
-              + Create Programme
-            </button>
-          )}
-          <Link href="/principal/courses" className="btn-ghost text-sm no-underline">
-            Manage Course Units
-          </Link>
-        </div>
-      </div>
+    <Container>
+      <PageHeader 
+        title="Academic Programmes" 
+        description={`${courses.length} programme${courses.length !== 1 ? "s" : ""}`}
+        actions={
+          <div className="flex gap-2">
+            {canEdit && (
+              <button onClick={handleCreate} className="btn-primary text-sm font-semibold">
+                + Create Programme
+              </button>
+            )}
+            <Link href="/principal/courses" className="btn-ghost text-sm font-semibold no-underline">
+              Manage Course Units
+            </Link>
+          </div>
+        }
+      />
 
-      <div className="flex items-center gap-2 mb-4">
-        <label className="text-sm font-medium">Filter:</label>
+      <div className="flex items-center gap-2 mb-6">
+        <label className="text-sm font-bold">Filter:</label>
         <select
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
@@ -108,96 +103,51 @@ export default function ProgrammesClient({ courses, departments, canEdit, canPub
 
       {filteredCourses.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-3xl mb-3">📚</p>
-          <p className="text-gray-500 text-sm">
+          <p className="text-5xl mb-4" aria-hidden="true">📚</p>
+          <p className="text-gray-600 dark:text-gray-400 text-sm">
             {filter === "ALL"
               ? "No programmes configured yet."
               : `No ${filter.toLowerCase()} programmes.`}
           </p>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filteredCourses.map((c) => (
-            <div key={c.id} className="card hover:shadow-md transition-shadow">
-              <div className="flex items-start justify-between gap-3 mb-3">
-                <div className="flex-1">
-                  <h2 className="font-semibold text-base">{c.title}</h2>
-                  {c.courseCode && (
-                    <span className="font-mono text-xs text-gray-400">{c.courseCode}</span>
-                  )}
-                </div>
-                <div className="flex flex-col items-end gap-1">
-                  <span
-                    className={`badge text-xs flex-shrink-0 ${
-                      STATUS_BADGE[c.status] ?? "badge-info"
-                    }`}
-                  >
-                    {c.status}
-                  </span>
-                  {c.category === "PROFESSIONAL" && (
-                    <span className="badge badge-info text-xs">Professionals</span>
-                  )}
-                </div>
-              </div>
-
-              {c.departments.length > 0 && (
-                <p className="text-xs text-gray-500 mb-2">
-                  📂 {c.departments.map((d) => d.department.name).join(", ")}
-                </p>
-              )}
-
-              <p className="text-sm text-gray-500 line-clamp-2 mb-3">
-                {c.shortDescription ?? c.description}
-              </p>
-
-              <div className="flex items-center gap-4 text-xs text-gray-400 flex-wrap mb-3">
-                <span>👤 {c.tutor.name}</span>
-                <span>👥 {c.enrolments.length} enrolled</span>
-                {c.durationMonths && <span>⏱ {c.durationMonths} months</span>}
-              </div>
-
-              {c.intakes.length > 0 && (
-                <p className="text-xs text-green-600 font-medium mb-2">
-                  ✓ Open intake: {c.intakes[0].label ?? "Current"}
-                </p>
-              )}
-
-              {c.fullFeeUgx && (
-                <p className="text-sm text-primary font-medium mb-3">
-                  UGX {c.fullFeeUgx.toLocaleString()}
-                  {c.internationalFeeUgx
-                    ? ` / USD ${c.internationalFeeUgx.toLocaleString()}`
-                    : ""}
-                  {c.instalmentCount > 1 && (
-                    <span className="text-xs text-gray-500">
-                      {" "}
-                      ({c.instalmentCount} instalments)
-                    </span>
-                  )}
-                </p>
-              )}
-
-              {canEdit && (
-                <div className="flex gap-2 pt-2 border-t border-border">
-                  <button
-                    onClick={() => handleEdit(c)}
-                    className="btn-ghost text-xs flex-1"
-                  >
-                    ✏ Edit
-                  </button>
-                  <button className="btn-ghost text-xs text-gray-400" disabled>
-                    📋 View Details
-                  </button>
-                </div>
-              )}
-            </div>
+            <ProgrammeCard
+              key={c.id}
+              title={c.title}
+              status={c.status as "DRAFT" | "PUBLISHED" | "ARCHIVED"}
+              description={c.shortDescription || c.description}
+              tutor={c.tutor.name}
+              enrolled={c.enrolments.length}
+              intakeLabel={c.intakes[0]?.label || undefined}
+              fee={c.fullFeeUgx}
+              href={`/courses/${c.id}`}
+              courseCode={c.courseCode}
+            />
           ))}
         </div>
       )}
 
-      <div className="mt-6 card bg-amber-50 border-amber-200">
-        <p className="text-sm text-amber-900 mb-2">
+      <div className="mt-8 card bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800">
+        <p className="text-sm text-amber-900 dark:text-amber-200 mb-2">
           <strong>ℹ Director Approval Required:</strong>
+        </p>
+        <p className="text-sm text-amber-800 dark:text-amber-300">
+          New programmes and modifications require Director approval before taking effect.
+        </p>
+      </div>
+
+      {showDialog && (
+        <ProgrammeFormDialog
+          programme={editingProgramme}
+          departments={departments}
+          onClose={handleCloseDialog}
+        />
+      )}
+    </Container>
+  );
+}
         </p>
         <p className="text-sm text-amber-700">
           All programme changes (create, modify, archive) require Director approval before taking

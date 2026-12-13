@@ -2,8 +2,11 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
-export const dynamic = "force-dynamic";
+import ProgrammeCard from "@/components/ui/ProgrammeCard";
+import Container from "@/components/ui/Container";
+import PageHeader from "@/components/ui/PageHeader";
 
+export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Programmes - Admin" };
 
@@ -20,47 +23,36 @@ export default async function AdminProgrammesPage() {
     },
   });
 
-  const STATUS_BADGE: Record<string, string> = {
-    DRAFT:     "badge-warning",
-    PUBLISHED: "badge-success",
-    ARCHIVED:  "badge-danger",
-  };
-
   return (
-    <div className="max-w-5xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold">Academic Programmes</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          View-only. Programme changes require Director approval via the Principal.
-        </p>
-      </div>
+    <Container>
+      <PageHeader 
+        title="Academic Programmes" 
+        description="View-only. Programme changes require Director approval via the Principal."
+      />
 
       {courses.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-3xl mb-3">📚</p>
-          <p className="text-gray-500 text-sm">No programmes found.</p>
+          <p className="text-5xl mb-4" aria-hidden="true">📚</p>
+          <p className="text-gray-600 dark:text-gray-400 text-sm">No programmes found.</p>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {courses.map((c) => (
-            <div key={c.id} className="card">
-              <div className="flex items-start justify-between gap-3 mb-2">
-                <h2 className="font-semibold">{c.title}</h2>
-                <span className={`badge text-xs flex-shrink-0 ${STATUS_BADGE[c.status] ?? "badge-info"}`}>
-                  {c.status}
-                </span>
-              </div>
-              <p className="text-xs text-gray-500 mb-2 line-clamp-2">{c.shortDescription ?? c.description}</p>
-              <div className="text-xs text-gray-400 space-y-0.5">
-                <p>Tutor: {c.tutor.name}</p>
-                <p>{c._count.enrolments} enrolled</p>
-                {c.intakes[0] && <p className="text-green-600">Open: {c.intakes[0].label}</p>}
-                {c.fullFeeUgx && <p>UGX {c.fullFeeUgx.toLocaleString()}</p>}
-              </div>
-            </div>
+            <ProgrammeCard
+              key={c.id}
+              title={c.title}
+              status={c.status}
+              description={c.shortDescription || c.description}
+              tutor={c.tutor.name}
+              enrolled={c._count.enrolments}
+              intakeLabel={c.intakes[0]?.label}
+              fee={c.fullFeeUgx}
+              href={`/courses/${c.slug}`}
+              courseCode={c.courseCode}
+            />
           ))}
         </div>
       )}
-    </div>
+    </Container>
   );
 }
