@@ -130,9 +130,11 @@ export default function ConversationPanel({
   }, [loadConversations]);
 
   // ── Open conversation with pre-specified user ──────────────────────────
+  // Wait until the initial conversations load is done before trying to find
+  // or create the conversation — otherwise we always hit POST (which students
+  // are not allowed to do) because the list is still empty on first render.
   useEffect(() => {
-    if (!openWithUser) return;
-    // Find or create conversation
+    if (!openWithUser || loadingConvos) return;
     async function openOrCreate() {
       const existing = conversations.find(
         (c) => c.otherUser?.id === openWithUser!.id,
@@ -141,7 +143,8 @@ export default function ConversationPanel({
         setActiveId(existing.id);
         return;
       }
-      // Create
+      // Conversation not in list — try to start one (staff/instructors only;
+      // the API will return 403 for roles that cannot initiate conversations).
       const res = await fetch("/api/conversations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -155,7 +158,7 @@ export default function ConversationPanel({
     }
     openOrCreate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openWithUser]);
+  }, [openWithUser, loadingConvos]);
 
   // ── When activeId changes: load messages + start polling ──────────────
   useEffect(() => {

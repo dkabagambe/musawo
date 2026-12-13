@@ -1,16 +1,20 @@
 "use client";
 
-import ConversationPanel from "@/components/messaging/ConversationPanel";
+import ConversationPanel, { ConversationUser } from "@/components/messaging/ConversationPanel";
 
 interface Props {
   currentUserId: string;
+  openWithUser?: ConversationUser | null;
 }
 
-export default function StudentMessagesClient({ currentUserId }: Props) {
+export default function StudentMessagesClient({ currentUserId, openWithUser }: Props) {
   return (
-    <ConversationPanel
-      currentUserId={currentUserId}
-      fullPage={true}
-    />
+    <div className="flex-1 min-h-0 overflow-hidden h-full">
+      <ConversationPanel
+        currentUserId={currentUserId}
+        openWithUser={openWithUser}
+        fullPage={true}
+      />
+    </div>
   );
 }

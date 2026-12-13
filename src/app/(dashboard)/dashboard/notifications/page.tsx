@@ -59,7 +59,11 @@ function notificationHref(n: Notification): string | null {
   switch (n.type) {
     case "NEW_MESSAGE":
     case "DIRECT_MESSAGE":
-      return "/dashboard/messages";
+      // fromUserId is stored in metadata when the notification is created;
+      // pass it as ?with= so the messages page auto-opens that conversation.
+      return typeof meta.fromUserId === "string"
+        ? `/dashboard/messages?with=${encodeURIComponent(meta.fromUserId)}`
+        : "/dashboard/messages";
     case "CLASS_REMINDER":
     case "LIVE_CLASS_STARTED":
     case "CLASS_CANCELLED":
