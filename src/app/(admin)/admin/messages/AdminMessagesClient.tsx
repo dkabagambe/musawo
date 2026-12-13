@@ -11,6 +11,7 @@ type User = {
 
 type Message = {
   id: string;
+  type: string;
   subject: string | null;
   body: string;
   readAt: string | null;
