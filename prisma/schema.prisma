@@ -454,6 +454,9 @@ model Enrolment {
   provisionalUntil   DateTime?
   paidPercent        Int                  @default(0)
   countryCode        String               @default("UG")
+  discountAmountUgx  Int                  @default(0)
+  discountReason     String?
+  bursaryApplied     Boolean              @default(false)
   course             Course               @relation(fields: [courseId], references: [id])
   intake             Intake?              @relation(fields: [intakeId], references: [id])
   user               User                 @relation(fields: [userId], references: [id])

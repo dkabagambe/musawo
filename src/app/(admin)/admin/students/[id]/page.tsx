@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import Link from "next/link";
-import { ArrowLeft, DollarSign } from "lucide-react";
+import { ArrowLeft, DollarSign, GraduationCap } from "lucide-react";
 import RecordPaymentForm from "./RecordPaymentForm";
+import ApplyBursaryForm from "./ApplyBursaryForm";
 
 export const metadata = { title: "Student Detail - Admin" };
 export const dynamic = "force-dynamic";
@@ -137,9 +138,11 @@ export default async function AdminStudentDetailPage({ params }: Props) {
         ) : (
           <div className="space-y-4">
             {student.enrolments.map((enrolment) => {
-              const courseFees = enrolment.course.fullFeeUgx || 0;
-              const totalPaid = enrolment.payments.reduce((sum, p) => sum + p.amount, 0);
+              const originalFee = enrolment.course.fullFeeUgx || 0;
+              const courseFees = enrolment.totalAmountUgx || originalFee;
+              const totalPaid = enrolment.paidAmountUgx || 0;
               const balance = courseFees - totalPaid;
+              const hasDiscount = enrolment.bursaryApplied || (enrolment.discountAmountUgx ?? 0) > 0;
 
               return (
                 <div key={enrolment.id} className="border border-border rounded-lg p-4 space-y-3">
@@ -172,8 +175,27 @@ export default async function AdminStudentDetailPage({ params }: Props) {
 
                   {/* Payment Summary */}
                   <div className="bg-surface rounded-lg p-3 space-y-1.5 text-sm">
+                    {hasDiscount && (
+                      <>
+                        <div className="flex items-center justify-between pb-2 border-b border-border">
+                          <div className="flex items-center gap-2">
+                            <GraduationCap className="w-4 h-4 text-primary" />
+                            <span className="font-medium text-primary">
+                              {enrolment.discountReason || "Bursary"} Applied
+                            </span>
+                          </div>
+                          <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                            -UGX {(enrolment.discountAmountUgx ?? 0).toLocaleString()}
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-gray-400">
+                          <span>Original Course Fee:</span>
+                          <span className="line-through">UGX {originalFee.toLocaleString()}</span>
+                        </div>
+                      </>
+                    )}
                     <div className="flex justify-between">
-                      <span className="text-gray-500">Course Fees:</span>
+                      <span className="text-gray-500">{hasDiscount ? "Discounted" : "Course"} Fee:</span>
                       <span className="font-medium">UGX {courseFees.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between">
@@ -233,17 +255,30 @@ export default async function AdminStudentDetailPage({ params }: Props) {
                     </div>
                   )}
 
-                  {/* Record Payment Button */}
-                  {can(session.user.role, "payments.collect") && balance > 0 && (
-                    <div className="pt-2">
-                      <RecordPaymentForm
+                  {/* Action Buttons */}
+                  {can(session.user.role, "students.manage") && (
+                    <div className="pt-2 flex gap-2">
+                      <ApplyBursaryForm
                         enrolmentId={enrolment.id}
                         courseName={enrolment.course.title}
-                        courseFees={courseFees}
-                        totalPaid={totalPaid}
+                        originalFee={originalFee}
+                        currentTotalFee={courseFees}
+                        currentPaid={totalPaid}
                         studentName={student.name}
-                        studentId={student.id}
+                        bursaryApplied={hasDiscount}
+                        currentDiscount={enrolment.discountAmountUgx ?? 0}
+                        currentDiscountReason={enrolment.discountReason}
                       />
+                      {can(session.user.role, "payments.collect") && balance > 0 && (
+                        <RecordPaymentForm
+                          enrolmentId={enrolment.id}
+                          courseName={enrolment.course.title}
+                          courseFees={courseFees}
+                          totalPaid={totalPaid}
+                          studentName={student.name}
+                          studentId={student.id}
+                        />
+                      )}
                     </div>
                   )}
                 </div>
