@@ -125,10 +125,10 @@ export async function PATCH(req: NextRequest, context: RouteContext) {
           scheduledAt: new Date(updateData.scheduledAt),
         }),
         ...(updateData.durationMinutes && {
-          durationMinutes: updateData.durationMinutes,
+          durationMin: updateData.durationMinutes,
         }),
         ...(updateData.venue !== undefined && { venue: updateData.venue }),
-        ...(updateData.meetLink !== undefined && { meetLink: updateData.meetLink }),
+        ...(updateData.meetLink !== undefined && { joinUrl: updateData.meetLink }),
         ...(updateData.maxStudents && { maxStudents: updateData.maxStudents }),
       },
     });
