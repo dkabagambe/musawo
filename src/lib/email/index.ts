@@ -290,17 +290,19 @@ function renderTemplate(
 export async function sendEmail(params: SendEmailParams): Promise<void> {
   const html = renderTemplate(params.template, params.variables);
 
-  // In demo/staging (or when no API key), log to console and store in memory for /dev/mail preview
+  // In demo mode (no API key or DEMO_ key), log to console and store in memory for /dev/mail preview
   const apiKey = process.env.RESEND_API_KEY;
-  const appEnv = process.env.APP_ENV ?? "development";
-  const isDemo = appEnv !== "production" || !apiKey || apiKey.startsWith("DEMO_");
+  const isDemo = !apiKey || apiKey.startsWith("DEMO_");
 
   if (isDemo) {
     const { pushDevEmail } = await import("./dev-store");
     pushDevEmail({ to: params.to, subject: params.subject, html });
     console.log(`[email] to=${params.to} subject="${params.subject}" (demo - not sent)`);
-    if (!apiKey || apiKey.startsWith("DEMO_") || appEnv !== "production") return;
+    return; // Don't send if no valid API key
   }
+
+  // Valid API key exists - send real email regardless of APP_ENV
+  console.log(`[email] sending to=${params.to} subject="${params.subject}"`);
 
   try {
     const resend = getResend();
