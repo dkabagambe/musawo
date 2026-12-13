@@ -25,6 +25,7 @@ export default function CalendarView({ events: initialEvents, canEdit }: Props) 
   const [events, setEvents] = useState(initialEvents);
   const [showForm, setShowForm] = useState(false);
   const [editingEvent, setEditingEvent] = useState<UnifiedEvent | null>(null);
+  const [deletingEventId, setDeletingEventId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const TYPE_ICON: Record<string, string> = {
@@ -90,8 +91,6 @@ export default function CalendarView({ events: initialEvents, canEdit }: Props) 
   };
 
   const handleDelete = async (eventId: string) => {
-    if (!confirm("Delete this calendar event? This cannot be undone.")) return;
-
     setLoading(true);
     try {
       const response = await fetch(`/api/principal/calendar?id=${eventId}`, {
@@ -101,6 +100,7 @@ export default function CalendarView({ events: initialEvents, canEdit }: Props) 
       if (!response.ok) throw new Error("Failed to delete event");
 
       router.refresh();
+      setDeletingEventId(null);
     } catch (error) {
       console.error(error);
       alert("Failed to delete event");
@@ -316,20 +316,42 @@ export default function CalendarView({ events: initialEvents, canEdit }: Props) 
 
                 {canEdit && e.type === "calendar_event" && (
                   <div className="flex gap-1">
-                    <button
-                      onClick={() => handleEdit(e)}
-                      className="btn-secondary text-xs px-2 py-1"
-                      title="Edit event"
-                    >
-                      ✏️
-                    </button>
-                    <button
-                      onClick={() => handleDelete(e.id)}
-                      className="btn-danger text-xs px-2 py-1"
-                      title="Delete event"
-                    >
-                      🗑️
-                    </button>
+                    {deletingEventId === e.id ? (
+                      <div className="flex items-center gap-2 bg-red-50 dark:bg-red-900/20 px-3 py-1 rounded">
+                        <span className="text-xs text-red-700 dark:text-red-300">Delete?</span>
+                        <button
+                          onClick={() => handleDelete(e.id)}
+                          disabled={loading}
+                          className="text-xs font-semibold text-red-600 hover:text-red-800 dark:text-red-400"
+                        >
+                          Yes
+                        </button>
+                        <button
+                          onClick={() => setDeletingEventId(null)}
+                          disabled={loading}
+                          className="text-xs font-semibold text-gray-600 hover:text-gray-800 dark:text-gray-400"
+                        >
+                          No
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <button
+                          onClick={() => handleEdit(e)}
+                          className="btn-secondary text-xs px-2 py-1"
+                          title="Edit event"
+                        >
+                          ✏️
+                        </button>
+                        <button
+                          onClick={() => setDeletingEventId(e.id)}
+                          className="btn-danger text-xs px-2 py-1"
+                          title="Delete event"
+                        >
+                          🗑️
+                        </button>
+                      </>
+                    )}
                   </div>
                 )}
               </div>
