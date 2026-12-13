@@ -251,7 +251,18 @@ export default function ConversationPanel({
 
   // ─── Render ──────────────────────────────────────────────────────────────
 
-  const isDesktop = fullPage;
+  // Use actual viewport width to decide layout — not the fullPage prop.
+  // On narrow screens we want the single-column (mobile) layout even when
+  // fullPage=true (e.g. the student dashboard messages page on a phone).
+  const [isWide, setIsWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 640px)");
+    setIsWide(mq.matches);
+    const handler = (e: MediaQueryListEvent) => setIsWide(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
+  const isDesktop = isWide;
 
   return (
     <div
