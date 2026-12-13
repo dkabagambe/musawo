@@ -134,22 +134,6 @@ export default function ProgrammesClient({ courses, departments, canEdit, canPub
           <strong>ℹ Director Approval Required:</strong>
         </p>
         <p className="text-sm text-amber-800 dark:text-amber-300">
-          New programmes and modifications require Director approval before taking effect.
-        </p>
-      </div>
-
-      {showDialog && (
-        <ProgrammeFormDialog
-          programme={editingProgramme}
-          departments={departments}
-          onClose={handleCloseDialog}
-        />
-      )}
-    </Container>
-  );
-}
-        </p>
-        <p className="text-sm text-amber-700">
           All programme changes (create, modify, archive) require Director approval before taking
           effect. When you create or edit a programme, an approval request is submitted
           automatically. Track status in{" "}
@@ -167,6 +151,7 @@ export default function ProgrammesClient({ courses, departments, canEdit, canPub
           onClose={handleCloseDialog}
         />
       )}
-    </div>
+    </Container>
   );
 }
+
