@@ -64,7 +64,7 @@ export default async function StudentClassesPage() {
     const isToday = date.toDateString() === new Date().toDateString();
     return (
       <React.Fragment>
-        <div className={`bg-white rounded-2xl border p-5 flex items-start gap-4 shadow-sm ${isLive ? "border-danger/30" : "border-border"}`}>
+        <div className={`bg-white rounded-2xl border p-5 flex flex-col sm:flex-row items-start gap-4 shadow-sm ${isLive ? "border-danger/30" : "border-border"}`}>
           <div className={`w-14 flex-shrink-0 text-center rounded-xl p-2 ${isLive ? "bg-danger" : isToday ? "bg-accent" : "bg-primary"}`}>
             <p className="text-[10px] font-bold text-white/80 uppercase leading-none">
               {date.toLocaleDateString("en-UG", { month: "short" })}
@@ -73,19 +73,21 @@ export default async function StudentClassesPage() {
             <p className="text-[10px] text-white/70 leading-none">{date.toLocaleDateString("en-UG", { weekday: "short" })}</p>
           </div>
           <div className="flex-1 min-w-0">
+            <h3 className="font-bold text-primary text-sm mb-1 truncate">{cls.title}</h3>
             <div className="flex items-center gap-2 flex-wrap mb-1">
-              <h3 className="font-bold text-primary text-sm">{cls.title}</h3>
               {isLive && <span className="text-xs font-bold bg-danger text-white px-2 py-0.5 rounded-full animate-pulse">LIVE</span>}
               {att?.canSpeak && <span className="text-xs font-semibold bg-success/10 text-success px-2 py-0.5 rounded-full">Mic allowed</span>}
               {att?.speakStatus === "REQUESTED" && <span className="text-xs bg-warning/10 text-amber-700 px-2 py-0.5 rounded-full">Hand raised</span>}
               <span className="text-xs text-gray-400 bg-surface px-2 py-0.5 rounded-full">{PLATFORM_LABEL[cls.platform] ?? cls.platform}</span>
             </div>
-            <p className="text-xs text-gray-500">{cls.course.title}</p>
-            <p className="text-xs text-gray-400 mt-0.5">
+            <p className="text-xs text-gray-500 truncate">{cls.course.title}</p>
+            <p className="text-xs text-gray-400 mt-0.5 truncate">
               {date.toLocaleTimeString("en-UG", { hour: "2-digit", minute: "2-digit" })} EAT &middot; {cls.durationMin} min &middot; {cls.tutor.name}
             </p>
           </div>
-          <StudentJoinClass classId={cls.id} isLive={isLive} scheduledAt={cls.scheduledAt.toISOString()} />
+          <div className="flex-shrink-0 w-full sm:w-auto">
+            <StudentJoinClass classId={cls.id} isLive={isLive} scheduledAt={cls.scheduledAt.toISOString()} />
+          </div>
         </div>
         {isLive && <div className="mt-2 px-1"><PresentationViewer classId={cls.id} /></div>}
         {isLive && <div className="mt-2 px-1"><MyGroupCard classId={cls.id} courseId={cls.course?.id ?? ""} /></div>}
