@@ -12,7 +12,7 @@ model User {
   studentNumber              String?                     @unique
   name                       String
   email                      String?                     @unique
-  phone                      String?                     @unique
+  phone                      String?
   emailVerified              DateTime?
   phoneVerified              DateTime?
   passwordHash               String?
