@@ -24,22 +24,22 @@ export default async function TimetablePage() {
     );
   }
 
-  // Get start of today in EAT timezone to filter out past classes
+  // Get start of current academic term (Theory Block 1: Dec 7, 2026 - Jan 24, 2027)
   const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-  const oneWeekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+  const termStart = new Date('2026-12-07'); // Start of Theory Block 1
+  const termEnd = new Date('2027-01-24');   // End of Theory Block 1
 
   const classes = await db.liveClass.findMany({
     where: { 
       courseId: { in: courseIds },
       status: { in: ["SCHEDULED", "RESCHEDULED", "LIVE"] },
-      // Only show classes scheduled for today or within the next 7 days
+      // Show all classes for the current term
       scheduledAt: { 
-        gte: startOfToday,
-        lte: oneWeekFromNow
+        gte: termStart,
+        lte: termEnd
       }
     },
-    orderBy: { scheduledAt: "desc" }, // Newest first
+    orderBy: { scheduledAt: "asc" }, // Earliest first
     include: {
       course: { select: { id: true, title: true, courseCode: true } },
       tutor: { select: { id: true, name: true, avatarUrl: true } },
