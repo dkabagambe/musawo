@@ -628,6 +628,24 @@
 
 /* ── Main content area ────────────────────────────────────────────────── */
 .portal-main { min-width: 0; flex: 1; overflow: auto; background: var(--portal-page); }
+
+/* ── Messages page full-height shell ─────────────────────────────────── */
+/* On desktop: fill portal-main which is already flex:1. Strip the
+   portal-content padding so the conversation panel reaches the edges. */
+.messages-page-shell {
+  height: 100%;
+  min-height: 500px;
+  display: flex;
+  flex-direction: column;
+}
+.portal-content:has(> .messages-page-shell) {
+  padding: 0;
+  /* portal-main is overflow:auto — make it flex so height:100% works */
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
 .portal-content {
   width: 100%;
   max-width: none;
@@ -1338,6 +1356,20 @@
 
   /* Utility: extra bottom padding to clear device safe area (home indicator) */
   .safe-bottom { padding-bottom: max(12px, env(safe-area-inset-bottom, 12px)); }
+
+  /* Messages page: strip portal-content padding and fill the viewport between
+     the topbar (60px) and the bottom nav (60px + safe-area) exactly.
+     100dvh = dynamic viewport height (excludes browser chrome like address bar). */
+  .messages-page-shell {
+    height: calc(100dvh - 60px - 60px - env(safe-area-inset-bottom, 0px));
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Strip the portal-content padding when this shell is the direct child */
+  .portal-content:has(> .messages-page-shell) {
+    padding: 0 !important;
+  }
   .portal-scrim {
     position: fixed; top: var(--banner-h, 0px); bottom: 0; left: 0; right: 0; z-index: 40; display: block; border: 0;
     background: rgb(17 24 39 / 0.48);

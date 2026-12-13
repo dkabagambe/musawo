@@ -49,22 +49,11 @@ export default async function MessagesPage({ searchParams }: Props) {
   }
 
   return (
-    <main className="max-w-6xl mx-auto space-y-4 p-4">
-      <div className="portal-page-header">
-        <h1 className="portal-page-title">Messages</h1>
-        <p className="portal-page-subtitle">
-          Direct messages with staff and students.
-        </p>
-      </div>
-      {/* On mobile the bottom nav bar is ~60px tall; subtract it so the
-          input row is never hidden behind it. On desktop the nav is hidden
-          so the extra subtraction is 0 (the CSS variable falls back to 0px). */}
-      <div style={{ height: "calc(100vh - 220px - var(--bottom-nav-h, 0px))", minHeight: 500 }}>
-        <MessagesClient
-          currentUserId={session.user.id}
-          openWithUser={openWithUser}
-        />
-      </div>
-    </main>
+    <div className="messages-page-shell">
+      <MessagesClient
+        currentUserId={session.user.id}
+        openWithUser={openWithUser}
+      />
+    </div>
   );
 }

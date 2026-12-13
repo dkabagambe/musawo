@@ -252,8 +252,8 @@ export default function ConversationPanel({
 
   return (
     <div
-      className={`flex h-full overflow-hidden bg-white dark:bg-gray-900 rounded-2xl border border-border shadow-sm ${
-        fullPage ? "min-h-[600px]" : ""
+      className={`flex h-full min-h-0 overflow-hidden bg-white dark:bg-gray-900 rounded-2xl border border-border shadow-sm ${
+        fullPage ? "" : ""
       }`}
     >
       {/* ── Conversation list (left panel) ── */}
