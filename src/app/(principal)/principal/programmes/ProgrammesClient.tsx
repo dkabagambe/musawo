@@ -41,12 +41,6 @@ interface Props {
 export default function ProgrammesClient({ courses, departments, canEdit, canPublish }: Props) {
   const [showDialog, setShowDialog] = useState(false);
   const [editingProgramme, setEditingProgramme] = useState<Programme | null>(null);
-  const [filter, setFilter] = useState<string>("ALL");
-
-  const filteredCourses = courses.filter((c) => {
-    if (filter === "ALL") return true;
-    return c.status === filter;
-  });
 
   const handleEdit = (prog: Programme) => {
     setEditingProgramme(prog);
@@ -67,53 +61,24 @@ export default function ProgrammesClient({ courses, departments, canEdit, canPub
     <Container>
       <PageHeader 
         title="Academic Programmes" 
-        description={`${courses.length} programme${courses.length !== 1 ? "s" : ""}`}
+        description={canEdit ? "Manage your academic programmes" : "View-only. Programme changes require Director approval via the Principal."}
         actions={
-          <div className="flex gap-2">
-            {canEdit && (
-              <button onClick={handleCreate} className="btn-primary text-sm font-semibold">
-                + Create Programme
-              </button>
-            )}
-            <Link href="/principal/courses" className="btn-ghost text-sm font-semibold no-underline">
-              Manage Course Units
-            </Link>
-          </div>
+          canEdit && (
+            <button onClick={handleCreate} className="btn-primary text-sm font-semibold">
+              + Create Programme
+            </button>
+          )
         }
       />
 
-      <div className="flex items-center gap-2 mb-6">
-        <label className="text-sm font-bold">Filter:</label>
-        <select
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          className="input text-sm"
-        >
-          <option value="ALL">All ({courses.length})</option>
-          <option value="PUBLISHED">
-            Published ({courses.filter((c) => c.status === "PUBLISHED").length})
-          </option>
-          <option value="DRAFT">
-            Draft ({courses.filter((c) => c.status === "DRAFT").length})
-          </option>
-          <option value="ARCHIVED">
-            Archived ({courses.filter((c) => c.status === "ARCHIVED").length})
-          </option>
-        </select>
-      </div>
-
-      {filteredCourses.length === 0 ? (
+      {courses.length === 0 ? (
         <div className="card text-center py-16">
           <p className="text-5xl mb-4" aria-hidden="true">📚</p>
-          <p className="text-gray-600 dark:text-gray-400 text-sm">
-            {filter === "ALL"
-              ? "No programmes configured yet."
-              : `No ${filter.toLowerCase()} programmes.`}
-          </p>
+          <p className="text-gray-600 dark:text-gray-400 text-sm">No programmes found.</p>
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredCourses.map((c) => {
+          {courses.map((c) => {
             // Show November 2026 intake uniformly for all courses
             const nov2026Intake = c.intakes.find(i => i.label?.includes("November 2026"));
             const intakeLabel = nov2026Intake?.label;
@@ -136,20 +101,22 @@ export default function ProgrammesClient({ courses, departments, canEdit, canPub
         </div>
       )}
 
-      <div className="mt-8 card bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800">
-        <p className="text-sm text-amber-900 dark:text-amber-200 mb-2">
-          <strong>ℹ Director Approval Required:</strong>
-        </p>
-        <p className="text-sm text-amber-800 dark:text-amber-300">
-          All programme changes (create, modify, archive) require Director approval before taking
-          effect. When you create or edit a programme, an approval request is submitted
-          automatically. Track status in{" "}
-          <Link href="/principal/approval-tracking" className="underline font-medium">
-            Approval Tracking
-          </Link>
-          .
-        </p>
-      </div>
+      {canEdit && (
+        <div className="mt-8 card bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800">
+          <p className="text-sm text-amber-900 dark:text-amber-200 mb-2">
+            <strong>ℹ Director Approval Required:</strong>
+          </p>
+          <p className="text-sm text-amber-800 dark:text-amber-300">
+            All programme changes (create, modify, archive) require Director approval before taking
+            effect. When you create or edit a programme, an approval request is submitted
+            automatically. Track status in{" "}
+            <Link href="/principal/approval-tracking" className="underline font-medium">
+              Approval Tracking
+            </Link>
+            .
+          </p>
+        </div>
+      )}
 
       {showDialog && (
         <ProgrammeFormDialog
