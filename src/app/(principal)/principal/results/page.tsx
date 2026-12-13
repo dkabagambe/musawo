@@ -90,13 +90,6 @@ export default async function PrincipalResultsPage({ searchParams }: Props) {
     },
     include: {
       initiator: { select: { name: true } },
-      exam: {
-        select: {
-          id: true,
-          title: true,
-          course: { select: { title: true, courseCode: true } },
-        },
-      },
     },
     orderBy: { createdAt: "desc" },
   });

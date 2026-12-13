@@ -541,14 +541,14 @@ export default function ResultsView({
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-semibold">{approval.exam?.title || "Exam Results"}</h3>
+                        <h3 className="font-semibold">Results Publication Request</h3>
                         <span className="badge badge-warning text-xs">{approval.status}</span>
                       </div>
                       <p className="text-sm text-gray-500">
-                        {approval.exam?.course.title || "Course"}
+                        {approval.reason}
                       </p>
                       <p className="text-xs text-gray-400 mt-2">
-                        Requested by {approval.requestedBy.name} on{" "}
+                        Requested by {approval.initiator.name} on{" "}
                         {new Date(approval.createdAt).toLocaleDateString("en-UG")}
                       </p>
                     </div>
