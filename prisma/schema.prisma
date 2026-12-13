@@ -89,6 +89,8 @@ model User {
   supportReplies             SupportReply[]
   assignedTickets            SupportTicket[]             @relation("AssignedTickets")
   supportTickets             SupportTicket[]
+  studentDocuments           StudentDocument[]           @relation("StudentDocumentUser")
+  uploadedStudentDocuments   StudentDocument[]           @relation("StudentDocumentUploader")
 
   @@index([role, status])
   @@map("users")
@@ -1472,6 +1474,8 @@ model StudentDocument {
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
   deletedAt    DateTime?
+  user         User                @relation("StudentDocumentUser", fields: [userId], references: [id], onDelete: Cascade)
+  uploadedBy   User                @relation("StudentDocumentUploader", fields: [uploadedById], references: [id])
 
   @@index([userId, deletedAt])
   @@map("student_documents")
