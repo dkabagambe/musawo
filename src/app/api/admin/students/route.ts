@@ -15,6 +15,7 @@ const CreateStudentSchema = z.object({
   phone: z.string().min(9).max(20),
   courseId: z.string().cuid(),
   intakeId: z.string().optional().or(z.literal("")).transform(val => val || undefined),
+  intakeLabel: z.string().optional().or(z.literal("")).transform(val => val || undefined),
   dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")).transform(val => val || undefined),
   gender: z.string().max(30).optional().or(z.literal("")).transform(val => val || undefined),
   district: z.string().max(100).optional().or(z.literal("")).transform(val => val || undefined),
@@ -93,6 +94,11 @@ export async function POST(req: NextRequest) {
 
   const intake = data.intakeId
     ? await db.intake.findUnique({ where: { id: data.intakeId }, select: { id: true, label: true } })
+    : data.intakeLabel
+    ? await db.intake.findFirst({
+        where: { courseId: data.courseId, label: data.intakeLabel },
+        select: { id: true, label: true },
+      })
     : null;
 
   // Create student + registration number (atomic, advisory-locked)

@@ -31,7 +31,7 @@ export default async function AdminStudentCreatePage({ searchParams }: Props) {
   }
 
   // Get courses and intakes for the form
-  const [courses, intakes] = await Promise.all([
+  const [courses, intakesRaw] = await Promise.all([
     db.course.findMany({
       where: { status: "PUBLISHED" },
       select: { id: true, title: true, courseCode: true },
@@ -39,10 +39,20 @@ export default async function AdminStudentCreatePage({ searchParams }: Props) {
     }),
     db.intake.findMany({
       where: { isOpen: true },
-      select: { id: true, label: true },
-      orderBy: { startDate: "desc" },
+      select: { label: true, startDate: true },
+      orderBy: { startDate: "asc" },
     }),
   ]);
+
+  // Deduplicate intake labels — show each period once
+  const seen = new Set<string>();
+  const intakeLabels: string[] = [];
+  for (const i of intakesRaw) {
+    if (!seen.has(i.label)) {
+      seen.add(i.label);
+      intakeLabels.push(i.label);
+    }
+  }
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -67,7 +77,7 @@ export default async function AdminStudentCreatePage({ searchParams }: Props) {
       <StudentCreateForm
         application={application}
         courses={courses}
-        intakes={intakes}
+        intakeLabels={intakeLabels}
       />
     </div>
   );
