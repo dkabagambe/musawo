@@ -42,6 +42,10 @@ export const metadata: Metadata = {
 
 // Authoritative course image mapping — ensures images are always correct
 const COURSE_IMAGES: Record<string, string> = {
+  // DB slugs (certificate-* prefix)
+  "certificate-medical-home-care": "/assets/images/hero-medical-home-care-2.jpg?v=2",
+  "certificate-basic-home-care": "/assets/images/hero-basic-home-care-2.jpg?v=2",
+  // Legacy / static slugs
   "medical-home-caregiver": "/assets/images/hero-medical-home-care-1.jpg?v=2",
   "basic-home-caregiver": "/assets/images/hero-basic-home-care-1.jpg?v=2",
   "babysitting-childcare-safety": "/assets/images/hero-childcare-1.jpg?v=2",
