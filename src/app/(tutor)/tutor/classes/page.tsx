@@ -353,17 +353,32 @@ export default function TutorClassesPage() {
                       <p className="text-xs text-gray-400">
                         {cls.course.title} · {new Date(cls.scheduledAt).toLocaleDateString("en-UG")}
                         {" · "}
-                        <span className={`font-medium ${cls.status === "CANCELLED" ? "text-danger" : "text-success"}`}>
+                        <span className={`font-medium ${cls.status === "CANCELLED" ? "text-danger" : cls.status === "COMPLETED" ? "text-success" : "text-gray-500"}`}>
                           {cls.status.toLowerCase()}
                         </span>
                       </p>
                     </div>
-                    <a href={`/api/tutor/attendance/export?classId=${cls.id}&format=csv`} className="btn-outline text-xs no-underline" download>
-                      Attendance CSV
-                    </a>
-                    <a href={`/api/tutor/attendance/export?classId=${cls.id}&format=pdf`} className="btn-outline text-xs no-underline" download>
-                      Attendance PDF
-                    </a>
+                    {/* Allow starting scheduled classes even if they're past their scheduled time */}
+                    {canManageClasses && (cls.status === "SCHEDULED" || cls.status === "RESCHEDULED") && (
+                      <button
+                        type="button"
+                        className="btn-primary text-xs"
+                        onClick={() => handleStartStop(cls)}
+                      >
+                        Start class
+                      </button>
+                    )}
+                    {/* Show attendance exports only for completed classes */}
+                    {cls.status === "COMPLETED" && (
+                      <>
+                        <a href={`/api/tutor/attendance/export?classId=${cls.id}&format=csv`} className="btn-outline text-xs no-underline" download>
+                          Attendance CSV
+                        </a>
+                        <a href={`/api/tutor/attendance/export?classId=${cls.id}&format=pdf`} className="btn-outline text-xs no-underline" download>
+                          Attendance PDF
+                        </a>
+                      </>
+                    )}
                     {canManageClasses && (
                       <button
                         type="button"
