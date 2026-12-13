@@ -44,7 +44,7 @@ export default async function ApplyPage({
       select: { id: true, slug: true, title: true, category: true, durationMonths: true },
       orderBy: { createdAt: "asc" },
     }),
-    getSetting("intake.currentLabel", "November 2026"),
+    getSetting("intake.currentLabel", "March 2027"),
   ]);
 
   return (

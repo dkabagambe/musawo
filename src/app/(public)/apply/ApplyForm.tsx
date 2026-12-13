@@ -12,6 +12,8 @@ interface Course {
   durationMonths: number | null;
 }
 
+const INTAKES = ["November 2026", "March 2027", "August 2027"];
+
 interface Props {
   courses: Course[];
   intakeLabel: string;
@@ -49,6 +51,7 @@ export default function ApplyForm({ courses, intakeLabel, preselectedSlug }: Pro
     email: "",
     phone: "",
     courseId: initialCourse?.id ?? "",
+    intake: intakeLabel,
     category: initialCourse
       ? initialCourse.category === "PROFESSIONAL" ? "PROFESSIONAL" : "OPEN"
       : "",
@@ -118,7 +121,7 @@ export default function ApplyForm({ courses, intakeLabel, preselectedSlug }: Pro
           email:                form.email.trim() || undefined,
           phone:                form.phone.trim(),
           courseId:             form.courseId,
-          intakeLabel,
+          intakeLabel:          form.intake,
           category:             form.category,
           professionalTitle:    form.professionalTitle.trim() || undefined,
           registrationNumber:   form.registrationNumber.trim() || undefined,
@@ -336,10 +339,16 @@ export default function ApplyForm({ courses, intakeLabel, preselectedSlug }: Pro
 
         <div className="space-y-1.5">
           <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">Intake</p>
-          <input
-            type="text" readOnly value={intakeLabel}
-            className="input h-11 bg-gray-50 dark:bg-slate-700 text-gray-500 cursor-not-allowed"
-          />
+          <select
+            value={form.intake}
+            onChange={(e) => setForm((f) => ({ ...f, intake: e.target.value }))}
+            className="input h-11"
+            required
+          >
+            {INTAKES.map((intake) => (
+              <option key={intake} value={intake}>{intake}</option>
+            ))}
+          </select>
         </div>
       </fieldset>
 

@@ -33,7 +33,7 @@ const FADE_MS = 500;  // 0.5s fade transition
 
 /* ─── Hero card ─────────────────────────────────────────────── */
 function HeroCard({ intakeLabel }: { intakeLabel?: string }) {
-  const label = intakeLabel ?? "November 2026 intake";
+  const label = intakeLabel ?? "March 2027 intake";
   return (
     <div
       className="rounded-2xl px-7 py-8 sm:px-9 sm:py-10"
