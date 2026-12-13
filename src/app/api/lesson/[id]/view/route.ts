@@ -1,14 +1,15 @@
 /**
  * GET /api/lesson/[id]/view
- * Returns a presigned S3 URL for tutor (instructor) to preview a lesson file.
- * The redirect URL will expire in 60 seconds.
- * Access limited to: enrolled students (via their portal) and the course's instructors.
+ * Serves a lesson file for in-browser viewing (no download).
+ * - Dev / staging (no S3): streams from local filesystem / /tmp
+ * - Production (S3 configured): streams via S3 GetObject
+ * Access limited to: enrolled students and the course's instructors.
  */
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { teachingCourseWhere } from "@/lib/teaching/scope";
-import { getPresignedDownloadUrl } from "@/lib/s3/index";
+import { getInlineObject } from "@/lib/s3/index";
 import { can } from "@/lib/rbac";
 
 export async function GET(
@@ -31,7 +32,7 @@ export async function GET(
     return NextResponse.json({ error: "Lesson not found or has no file." }, { status: 404 });
   }
 
-  // Must be the instructor for this course
+  // Must be the instructor for this course OR an enrolled student
   const isInstructor = can(session.user.role, "content.upload");
   if (isInstructor) {
     const course = await db.course.findFirst({
@@ -40,7 +41,6 @@ export async function GET(
     });
     if (!course) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   } else {
-    // Student: must be enrolled
     const enrolment = await db.enrolment.findFirst({
       where: {
         userId: session.user.id,
@@ -52,6 +52,18 @@ export async function GET(
     if (!enrolment) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const url = await getPresignedDownloadUrl(lesson.notesS3Key, 60);
-  return NextResponse.redirect(url);
+  try {
+    const { body, contentType, contentLength } = await getInlineObject(lesson.notesS3Key);
+    const headers: Record<string, string> = {
+      "Content-Type": contentType,
+      "Content-Disposition": "inline",
+      "X-Frame-Options": "SAMEORIGIN",
+      "Cache-Control": "private, no-store",
+    };
+    if (contentLength) headers["Content-Length"] = String(contentLength);
+    return new NextResponse(body as ReadableStream, { status: 200, headers });
+  } catch (err) {
+    console.error("[lesson/view]", err);
+    return NextResponse.json({ error: "File not available." }, { status: 404 });
+  }
 }

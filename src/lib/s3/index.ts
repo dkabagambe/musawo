@@ -10,10 +10,9 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 // ─── Dev-mode local filesystem storage ───────────────────────────────────────
 // When S3_ENDPOINT is not set we fall back to storing files in public/uploads/
-// so that development and staging demos work without cloud credentials.
-// In production with no S3_ENDPOINT we log a warning and treat uploads as disabled.
-const IS_DEMO = !process.env.S3_ENDPOINT && process.env.APP_ENV !== "production";
-const IS_LOCAL_DEV = IS_DEMO;
+// (or /tmp/uploads on serverless) so that development and staging demos work
+// without cloud credentials.
+const IS_LOCAL_DEV = !process.env.S3_ENDPOINT;
 
 // ─── Real S3 / MinIO client ───────────────────────────────────────────────────
 const s3 = new S3Client({
@@ -31,10 +30,10 @@ const BUCKET = process.env.S3_BUCKET ?? "mtc-files";
 // ─── Local-dev helpers ────────────────────────────────────────────────────────
 
 function localKeyToPath(key: string) {
-  // Dynamic import to avoid pulling 'path' / 'fs' into edge bundles
   const path = require("path") as typeof import("path");
-  const cwd = process.cwd();
-  return path.join(cwd, "public", "uploads", key.replace(/\//g, "__"));
+  const isServerless = process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME;
+  const base = isServerless ? "/tmp" : process.cwd();
+  return path.join(base, "public", "uploads", key.replace(/\//g, "__"));
 }
 
 export function localKeyToUrl(key: string) {
@@ -64,7 +63,7 @@ export async function getInlineObject(key: string) {
     const filePath = localKeyToPath(key);
 
     if (!fs.existsSync(filePath)) {
-      throw new Error(`Local file not found: ${filePath}`);
+      throw new Error(`File not found: ${filePath}`);
     }
 
     const buffer = fs.readFileSync(filePath);
@@ -116,12 +115,9 @@ export async function getPresignedUploadUrl(
   expiresIn = 900,
 ): Promise<string> {
   if (IS_LOCAL_DEV) {
+    // No S3 configured — use the local dev upload handler which saves to
+    // public/uploads/ (local) or /tmp/uploads (Vercel/serverless).
     return `/api/dev/upload?key=${encodeURIComponent(key)}&contentType=${encodeURIComponent(contentType)}`;
-  }
-  // Staging demo: S3 not configured → return a sentinel the UI can detect
-  if (!process.env.S3_ENDPOINT) {
-    console.warn("[s3] Upload disabled: S3_ENDPOINT not configured (demo mode)");
-    return `/api/dev/upload?key=${encodeURIComponent(key)}&contentType=${encodeURIComponent(contentType)}&disabled=1`;
   }
   const command = new PutObjectCommand({
     Bucket: BUCKET,

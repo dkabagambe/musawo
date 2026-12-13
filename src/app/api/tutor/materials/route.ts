@@ -4,17 +4,7 @@ import { db } from "@/lib/db";
 import { requirePermission, ForbiddenError } from "@/lib/rbac";
 import { z } from "zod";
 import { canAccessTeachingCourse } from "@/lib/teaching/scope";
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-
-// Initialize S3 client - will be used if credentials are configured
-const s3Client = new S3Client({
-  region: process.env.AWS_REGION || process.env.S3_REGION || "us-east-1",
-  credentials: process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY ? {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-  } : undefined,
-});
+import { getPresignedUploadUrl } from "@/lib/s3/index";
 
 // ─── Schemas ─────────────────────────────────────────────────────────────────
 
@@ -115,46 +105,23 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  // For NOTES, generate presigned upload URL
+  // For NOTES, generate presigned upload URL via the shared S3 helper.
+  // This automatically falls back to local-dev storage when S3_ENDPOINT
+  // is not configured (dev / staging without cloud credentials).
   if (lessonType === "NOTES") {
     const ext = fileName.split(".").pop()?.toLowerCase() || "pdf";
     const s3Key = `materials/${courseId}/${lesson.id}.${ext}`;
 
-    // Check if S3 is configured
-    const bucket = process.env.AWS_S3_BUCKET || process.env.S3_BUCKET;
-    if (!bucket) {
-      return NextResponse.json(
-        { 
-          error: "File upload not configured. Please contact IT to set up S3 storage.",
-          details: "AWS_S3_BUCKET environment variable is not set"
-        },
-        { status: 503 }
-      );
-    }
-
     try {
-      const command = new PutObjectCommand({
-        Bucket: bucket,
-        Key: s3Key,
-        ContentType: contentType,
-      });
-
-      const uploadUrl = await getSignedUrl(s3Client, command, { expiresIn: 3600 });
-
-      return NextResponse.json({
-        lessonId: lesson.id,
-        uploadUrl,
-        s3Key,
-        message: "Upload URL generated. Upload your file, then confirm.",
-      });
+      const uploadUrl = await getPresignedUploadUrl(s3Key, contentType, 3600);
+      return NextResponse.json({ lessonId: lesson.id, uploadUrl, s3Key });
     } catch (error) {
       console.error("S3 presigned URL error:", error);
+      // Clean up the orphaned lesson record so the tutor can retry cleanly
+      await db.lesson.delete({ where: { id: lesson.id } }).catch(() => null);
       return NextResponse.json(
-        { 
-          error: "Failed to generate upload URL. Please contact IT to check AWS configuration.",
-          details: error instanceof Error ? error.message : "Unknown error"
-        },
-        { status: 500 }
+        { error: "Failed to prepare the upload. Please contact IT to check storage configuration." },
+        { status: 500 },
       );
     }
   }
@@ -173,7 +140,7 @@ export async function PATCH(req: NextRequest) {
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
-    requirePermission(session.user.role, "materials.manage");
+    requirePermission(session.user.role, "materials.upload");
   } catch (e) {
     if (e instanceof ForbiddenError) return NextResponse.json({ error: e.message }, { status: 403 });
     throw e;
