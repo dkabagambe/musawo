@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FileText, Video, Upload, Lock, Eye, EyeOff, Clock, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
+import { FileText, Video, Upload, Lock, Eye, EyeOff, Clock, Loader2, AlertCircle, CheckCircle2, Trash2 } from "lucide-react";
 
 interface Course {
   id: string;
@@ -39,6 +39,8 @@ export default function MaterialsManager({ courses }: { courses: Course[] }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const selectedCourse = courses.find((c) => c.id === selectedCourseId);
 
@@ -183,6 +185,28 @@ export default function MaterialsManager({ courses }: { courses: Course[] }) {
       // ignore
     } finally {
       setTogglingId(null);
+    }
+  }
+
+  async function deleteLesson(lessonId: string) {
+    setDeletingId(lessonId);
+    setConfirmDeleteId(null);
+    try {
+      const res = await fetch("/api/tutor/materials", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lessonId }),
+      });
+      if (res.ok) {
+        window.location.reload();
+      } else {
+        const d = await res.json();
+        setError(d.error ?? "Failed to delete material.");
+      }
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -411,6 +435,33 @@ export default function MaterialsManager({ courses }: { courses: Course[] }) {
                         >
                           {lesson.archivedAt ? "Unarchive" : "Archive"}
                         </button>
+                        {/* Delete */}
+                        {confirmDeleteId === lesson.id ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => deleteLesson(lesson.id)}
+                              disabled={deletingId === lesson.id}
+                              className="text-xs px-2 py-1.5 rounded-lg border border-danger text-danger hover:bg-danger hover:text-white transition-colors"
+                            >
+                              {deletingId === lesson.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Yes, delete"}
+                            </button>
+                            <button
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="text-xs px-2 py-1.5 rounded-lg border border-border text-gray-400 hover:bg-surface transition-colors"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => setConfirmDeleteId(lesson.id)}
+                            disabled={deletingId === lesson.id}
+                            className="text-xs px-2 py-1.5 rounded-lg border border-border text-gray-400 hover:text-danger hover:border-danger transition-colors"
+                            title="Delete this material permanently"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))}

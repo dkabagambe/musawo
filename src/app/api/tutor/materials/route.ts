@@ -27,6 +27,10 @@ const UpdateMaterialSchema = z.object({
   archivedAt: z.string().datetime().nullable().optional(),
 });
 
+const DeleteMaterialSchema = z.object({
+  lessonId: z.string().cuid(),
+});
+
 // ─── POST: Create material (prepare upload) ──────────────────────────────────
 
 export async function POST(req: NextRequest) {
@@ -186,4 +190,69 @@ export async function PATCH(req: NextRequest) {
     lesson: updated,
     message: "Material updated successfully",
   });
+}
+
+// ─── DELETE: Remove material ─────────────────────────────────────────────────
+
+export async function DELETE(req: NextRequest) {
+  const session = await auth();
+  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  try {
+    requirePermission(session.user.role, "materials.upload");
+  } catch (e) {
+    if (e instanceof ForbiddenError) return NextResponse.json({ error: e.message }, { status: 403 });
+    throw e;
+  }
+
+  const parsed = DeleteMaterialSchema.safeParse(await req.json());
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Invalid input", details: parsed.error.flatten() },
+      { status: 400 }
+    );
+  }
+
+  const { lessonId } = parsed.data;
+
+  // Verify the lesson exists and the tutor owns its course
+  const lesson = await db.lesson.findUnique({
+    where: { id: lessonId },
+    include: {
+      block: {
+        select: {
+          id: true,
+          courseId: true,
+          lessons: { select: { id: true } },
+        },
+      },
+    },
+  });
+
+  if (!lesson) {
+    return NextResponse.json({ error: "Lesson not found" }, { status: 404 });
+  }
+
+  if (!(await canAccessTeachingCourse(lesson.block.courseId, session.user.id))) {
+    return NextResponse.json({ error: "You are not assigned to this course." }, { status: 403 });
+  }
+
+  // Delete the S3 object if one exists
+  if (lesson.notesS3Key) {
+    const { deleteObject } = await import("@/lib/s3/index");
+    await deleteObject(lesson.notesS3Key).catch((err) => {
+      console.warn("Could not delete S3 object (continuing anyway):", err);
+    });
+  }
+
+  // Delete the lesson record
+  await db.lesson.delete({ where: { id: lessonId } });
+
+  // If this was the only lesson in the block, clean up the empty block too
+  const remainingLessons = lesson.block.lessons.filter((l) => l.id !== lessonId);
+  if (remainingLessons.length === 0) {
+    await db.block.delete({ where: { id: lesson.block.id } }).catch(() => null);
+  }
+
+  return NextResponse.json({ ok: true, message: "Material deleted." });
 }
