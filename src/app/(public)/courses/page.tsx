@@ -11,7 +11,7 @@ import type { CourseItem } from "./CoursesClient";
 export const metadata: Metadata = {
   title: "Healthcare Training Courses in Uganda",
   description:
-    "Browse 8 healthcare training courses from Musawo Training Center. Hybrid classes with 70% hands-on practicals in our skills lab. Courses in nursing care, childcare, mental health support, geriatric care, and life support. Taught by licensed doctors, nurses and midwives. March 2027 intake.",
+    "Browse 8 healthcare training courses from Musawo Training Center. Hybrid classes with 70% hands-on practicals in our skills lab. Courses in nursing care, childcare, mental health support, geriatric care, and life support. Taught by licensed doctors, nurses and midwives. November 2026 intake.",
   keywords:
     "healthcare courses Uganda, nursing care certificate, caregiver training Kampala, childcare course, mental health support training, basic life support, first aid course, geriatric care training, medical home care Uganda",
   openGraph: {

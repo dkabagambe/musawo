@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: c.shortDescription
       ? `${c.shortDescription}${duration ? ` Duration: ${duration}.` : ""}${
           fee ? ` Fee: ${fee}.` : ""
-        } March 2027 intake now open.`
+        } November 2026 intake now open.`
       : undefined,
     keywords: `${c.title}, healthcare training Uganda, Musawo Training Center, certificate course Uganda`,
     openGraph: {

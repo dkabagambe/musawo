@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: "%s | Musawo Training Center",
   },
   description:
-    "Hybrid healthcare training with 70% hands-on practicals in our skills lab. Courses in nursing care, childcare, mental health and life support. March 2027 intake now open. Licensed instructors, flexible payments, job placement support.",
+    "Hybrid healthcare training with 70% hands-on practicals in our skills lab. Courses in nursing care, childcare, mental health and life support. November 2026 intake now open. Licensed instructors, flexible payments, job placement support.",
   keywords: [
     "healthcare training Uganda",
     "nursing care certificate Uganda",
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     siteName: "Musawo Training Center",
     title: "Musawo Training Center - Healthcare Training in Uganda",
     description:
-      "Hybrid healthcare training with 70% hands-on practicals. Courses in nursing care, childcare, mental health and life support. March 2027 intake now open.",
+      "Hybrid healthcare training with 70% hands-on practicals. Courses in nursing care, childcare, mental health and life support. November 2026 intake now open.",
     images: [
       {
         url: "/assets/images/hero-training-classroom-1.jpg",
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Musawo Training Center - Healthcare Training in Uganda",
     description:
-      "Hybrid healthcare training with 70% hands-on practicals. March 2027 intake now open.",
+      "Hybrid healthcare training with 70% hands-on practicals. November 2026 intake now open.",
     images: ["/assets/images/hero-training-classroom-1.jpg"],
   },
   robots: {

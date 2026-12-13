@@ -9,13 +9,13 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Apply Now",
   description:
-    "Apply for a healthcare training course at Musawo Training Center. March 2027 intake now open. Hybrid classes with 70% hands-on practicals. Flexible payment plans with MTN MoMo. Get your account within 3-5 working days.",
+    "Apply for a healthcare training course at Musawo Training Center. November 2026 intake now open. Hybrid classes with 70% hands-on practicals. Flexible payment plans with MTN MoMo. Get your account within 3-5 working days.",
   keywords:
     "apply healthcare training Uganda, enroll caregiver course, Musawo application, nursing care admission, healthcare certificate Uganda",
   openGraph: {
     title: "Apply Now - Musawo Training Center",
     description:
-      "Apply for healthcare training courses. March 2027 intake now open. Hybrid learning with hands-on practicals.",
+      "Apply for healthcare training courses. November 2026 intake now open. Hybrid learning with hands-on practicals.",
     url: "https://www.musawo.ug/apply",
     images: [
       {
@@ -44,7 +44,7 @@ export default async function ApplyPage({
       select: { id: true, slug: true, title: true, category: true, durationMonths: true },
       orderBy: { createdAt: "asc" },
     }),
-    getSetting("intake.currentLabel", "March 2027"),
+    getSetting("intake.currentLabel", "November 2026"),
   ]);
 
   return (
