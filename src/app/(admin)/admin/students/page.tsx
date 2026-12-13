@@ -119,8 +119,8 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
         </span>
       ),
       course: enrolment
-        ? `${enrolment.course.courseCode}${enrolment.intake ? ` - ${enrolment.intake.label}` : ''}`
-        : "N/A",
+        ? `${enrolment.course.title}${enrolment.intake ? ` - ${enrolment.intake.label}` : ''}`
+        : "Not enrolled",
       status: <StatusBadge status={student.status} />,
       actions: (
         <Link
