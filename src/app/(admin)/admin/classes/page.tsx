@@ -11,8 +11,11 @@ export default async function AdminClassesPage() {
   const session = await auth();
   if (!session?.user || !can(session.user.role, "students.view")) redirect("/403");
 
-  // Get all intakes with their courses and student counts
-  const intakes = await db.intake.findMany({
+  // Get intakes grouped by relevance:
+  // 1. Current/Active intakes (November 2026) - these have or will have students
+  // 2. Future intakes - for planning only
+  
+  const allIntakes = await db.intake.findMany({
     orderBy: [{ startDate: "desc" }],
     include: {
       course: {
@@ -30,6 +33,15 @@ export default async function AdminClassesPage() {
     },
   });
 
+  // Separate current (November 2026) from future intakes
+  const currentIntakes = allIntakes.filter(i => 
+    i.label.includes("November 2026") && i.isOpen
+  );
+  
+  const futureIntakes = allIntakes.filter(i => 
+    !i.label.includes("November 2026") && i.isOpen
+  );
+
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-6">
@@ -39,75 +51,111 @@ export default async function AdminClassesPage() {
         </p>
       </div>
 
-      {intakes.length === 0 ? (
-        <div className="card text-center py-16">
-          <p className="text-3xl mb-3">📚</p>
-          <p className="text-gray-500 text-sm">No class cohorts found.</p>
-          <p className="text-xs text-gray-400 mt-2">Intakes are created by the Principal.</p>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {intakes.map((intake) => (
-            <div key={intake.id} className="card">
-              <div className="flex items-start justify-between gap-4 mb-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <h2 className="font-semibold text-lg">{intake.label}</h2>
-                    {intake.isOpen ? (
-                      <span className="badge badge-success text-xs">Open</span>
-                    ) : (
-                      <span className="badge badge-danger text-xs">Closed</span>
-                    )}
+      {/* Current Active Classes - November 2026 */}
+      <div className="mb-8">
+        <h2 className="text-lg font-semibold mb-4 text-primary">
+          Current Classes (November 2026 Intake)
+        </h2>
+        
+        {currentIntakes.length === 0 ? (
+          <div className="card text-center py-12">
+            <p className="text-2xl mb-2">📚</p>
+            <p className="text-gray-500 text-sm">No current classes found.</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {currentIntakes.map((intake) => (
+              <div key={intake.id} className="card">
+                <div className="flex items-start justify-between gap-4 mb-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-1">
+                      <h3 className="font-semibold text-base">
+                        {intake.course.courseCode} - {intake.course.title}
+                      </h3>
+                      <span className="badge badge-success text-xs">Active</span>
+                    </div>
+                    <div className="flex gap-4 mt-2 text-xs text-gray-500">
+                      <span>
+                        Start: {new Date(intake.startDate).toLocaleDateString("en-UG")}
+                      </span>
+                      <span>
+                        End: {new Date(intake.endDate).toLocaleDateString("en-UG")}
+                      </span>
+                      <span>{intake.seats} seats</span>
+                    </div>
                   </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    {intake.course.courseCode} - {intake.course.title}
-                  </p>
-                  <div className="flex gap-4 mt-2 text-xs text-gray-500">
-                    <span>
-                      Start: {new Date(intake.startDate).toLocaleDateString("en-UG")}
-                    </span>
-                    <span>
-                      End: {new Date(intake.endDate).toLocaleDateString("en-UG")}
-                    </span>
-                    <span>{intake.seats} seats</span>
+
+                  <div className="text-right">
+                    <p className="text-2xl font-bold text-accent">{intake._count.enrolments}</p>
+                    <p className="text-xs text-gray-500">students</p>
                   </div>
                 </div>
 
-                <div className="text-right">
-                  <p className="text-2xl font-bold text-accent">{intake._count.enrolments}</p>
-                  <p className="text-xs text-gray-500">students</p>
+                <div className="flex gap-3 flex-wrap">
+                  <Link
+                    href={`/admin/classes/${intake.id}`}
+                    className="btn btn-sm btn-primary"
+                  >
+                    View Roster
+                  </Link>
+                  <Link
+                    href={`/admin/classes/${intake.id}/allocate`}
+                    className="btn btn-sm btn-secondary"
+                  >
+                    Allocate Students
+                  </Link>
+                  <Link
+                    href={`/admin/classes/${intake.id}/groups`}
+                    className="btn btn-sm btn-secondary"
+                  >
+                    Breakaway Groups
+                  </Link>
+                  <Link
+                    href={`/admin/classes/${intake.id}/export`}
+                    className="btn btn-sm btn-outline"
+                  >
+                    Export List
+                  </Link>
                 </div>
               </div>
+            ))}
+          </div>
+        )}
+      </div>
 
-              <div className="flex gap-3 flex-wrap">
-                <Link
-                  href={`/admin/classes/${intake.id}`}
-                  className="btn btn-sm btn-primary"
-                >
-                  View Roster
-                </Link>
-                <Link
-                  href={`/admin/classes/${intake.id}/allocate`}
-                  className="btn btn-sm btn-secondary"
-                >
-                  Allocate Students
-                </Link>
-                <Link
-                  href={`/admin/classes/${intake.id}/groups`}
-                  className="btn btn-sm btn-secondary"
-                >
-                  Breakaway Groups
-                </Link>
-                <Link
-                  href={`/admin/classes/${intake.id}/export`}
-                  className="btn btn-sm btn-outline"
-                >
-                  Export List
-                </Link>
+      {/* Future Intakes - Collapsed by default */}
+      {futureIntakes.length > 0 && (
+        <details className="card">
+          <summary className="cursor-pointer font-semibold text-sm text-gray-600 hover:text-gray-900 py-2">
+            Future Intakes ({futureIntakes.length}) - March & August 2027
+          </summary>
+          <div className="space-y-3 mt-4">
+            {futureIntakes.map((intake) => (
+              <div key={intake.id} className="border border-gray-200 rounded-lg p-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-1">
+                      <h3 className="font-medium text-sm">
+                        {intake.label} - {intake.course.courseCode}
+                      </h3>
+                      <span className="badge badge-info text-xs">Future</span>
+                    </div>
+                    <p className="text-xs text-gray-600">{intake.course.title}</p>
+                    <div className="flex gap-4 mt-1 text-xs text-gray-500">
+                      <span>
+                        Start: {new Date(intake.startDate).toLocaleDateString("en-UG")}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-lg font-semibold text-gray-400">{intake._count.enrolments}</p>
+                    <p className="text-xs text-gray-400">students</p>
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </details>
       )}
     </div>
   );
