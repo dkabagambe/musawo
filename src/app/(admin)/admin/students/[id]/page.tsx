@@ -256,19 +256,21 @@ export default async function AdminStudentDetailPage({ params }: Props) {
                   )}
 
                   {/* Action Buttons */}
-                  {can(session.user.role, "students.manage") && (
-                    <div className="pt-2 flex gap-2">
-                      <ApplyBursaryForm
-                        enrolmentId={enrolment.id}
-                        courseName={enrolment.course.title}
-                        originalFee={originalFee}
-                        currentTotalFee={courseFees}
-                        currentPaid={totalPaid}
-                        studentName={student.name}
-                        bursaryApplied={hasDiscount}
-                        currentDiscount={enrolment.discountAmountUgx ?? 0}
-                        currentDiscountReason={enrolment.discountReason}
-                      />
+                  {(can(session.user.role, "students.manage") || can(session.user.role, "payments.collect")) && (
+                    <div className="pt-2 flex gap-2 flex-wrap">
+                      {can(session.user.role, "students.manage") && (
+                        <ApplyBursaryForm
+                          enrolmentId={enrolment.id}
+                          courseName={enrolment.course.title}
+                          originalFee={originalFee}
+                          currentTotalFee={courseFees}
+                          currentPaid={totalPaid}
+                          studentName={student.name}
+                          bursaryApplied={hasDiscount}
+                          currentDiscount={enrolment.discountAmountUgx ?? 0}
+                          currentDiscountReason={enrolment.discountReason}
+                        />
+                      )}
                       {can(session.user.role, "payments.collect") && balance > 0 && (
                         <RecordPaymentForm
                           enrolmentId={enrolment.id}
