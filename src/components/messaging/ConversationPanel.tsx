@@ -478,16 +478,16 @@ export default function ConversationPanel({
             )}
 
             {/* Input */}
-            <div className="border-t border-border px-3 py-3 flex gap-2 items-end flex-shrink-0">
+            <div className="border-t border-border px-3 pt-3 pb-3 flex gap-2 items-end flex-shrink-0 safe-bottom">
               <textarea
                 ref={inputRef}
                 value={inputBody}
                 onChange={(e) => setInputBody(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Write a message... (Enter to send, Shift+Enter for new line)"
+                placeholder="Write a message… (Enter to send, Shift+Enter for new line)"
                 rows={1}
                 maxLength={2000}
-                className="input resize-none flex-1 py-2 min-h-[40px] max-h-32"
+                className="input resize-none flex-1 py-2 min-h-[44px] max-h-32 text-base md:text-sm"
                 aria-label="Message input"
                 disabled={sending}
                 style={{ lineHeight: "1.4" }}
@@ -496,7 +496,7 @@ export default function ConversationPanel({
                 type="button"
                 onClick={sendMessage}
                 disabled={!inputBody.trim() || sending}
-                className="btn-primary h-10 w-10 flex items-center justify-center rounded-full flex-shrink-0 p-0"
+                className="btn-primary h-11 w-11 flex items-center justify-center rounded-full flex-shrink-0 p-0"
                 aria-label="Send message"
               >
                 <Send className="w-4 h-4" />

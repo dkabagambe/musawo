@@ -42,8 +42,11 @@ export default function MessageDrawer({
       />
       {/* Panel */}
       <div
-        className="fixed bottom-0 right-0 z-50 flex flex-col
-          w-full max-w-[420px] h-[90vh] md:h-full md:max-h-screen
+        className="fixed z-50 flex flex-col
+          bottom-[calc(60px+env(safe-area-inset-bottom,0px))] md:bottom-0
+          right-0
+          w-full max-w-[420px]
+          h-[calc(90vh-60px-env(safe-area-inset-bottom,0px))] md:h-full md:max-h-screen
           shadow-2xl"
         role="dialog"
         aria-modal="true"

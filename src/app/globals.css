@@ -1207,6 +1207,10 @@
    them into conflicting global rules. The nav renders in the DOM on all screen
    sizes but only becomes visible (and laid out) below 768px. */
 @media (max-width: 767px) {
+  /* Expose the nav height so any fixed-height container (e.g. the messages
+     page) can subtract it and avoid its content being clipped underneath. */
+  :root { --bottom-nav-h: calc(60px + env(safe-area-inset-bottom, 0px)); }
+
   .portal-bottom-nav {
     display: flex;
     position: fixed;
@@ -1331,6 +1335,9 @@
   }
   /* Extra bottom padding so last widget is not hidden behind the bottom nav bar */
   .portal-content-with-bottom-nav { padding-bottom: calc(16px + 64px + env(safe-area-inset-bottom, 0px)); }
+
+  /* Utility: extra bottom padding to clear device safe area (home indicator) */
+  .safe-bottom { padding-bottom: max(12px, env(safe-area-inset-bottom, 12px)); }
   .portal-scrim {
     position: fixed; top: var(--banner-h, 0px); bottom: 0; left: 0; right: 0; z-index: 40; display: block; border: 0;
     background: rgb(17 24 39 / 0.48);
