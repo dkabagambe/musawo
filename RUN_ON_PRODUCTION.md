@@ -3,40 +3,40 @@
 ## 1. Fix Intake Display - All Programmes Show "Open: November 2026"
 
 ### Issue
-All courses need to show "Open: November 2026" uniformly on the programmes page.
+All courses need to show "Open: November 2026" uniformly on the programmes page, and the intake must be marked as OPEN for student applications.
 
 ### Solution
-The code has been updated and deployed, but the production database needs the November 2026 intakes created for all courses.
+Run the script to ensure all courses have November 2026 intakes that are marked as open.
 
 ### Steps to Fix Production
 
-#### Option 1: Run via SSH (if you have server access)
+#### Using the production database:
 
 ```bash
-# SSH into production server
-cd /path/to/musawo
-
-# Run the intake creation script
-npx tsx scripts/create-november-2026-intakes.ts
+# Set the production DATABASE_URL and run the fix script
+DATABASE_URL="postgresql://neondb_owner:npg_UbN5Edvj1DKP@ep-purple-pond-bc8ow353-pooler.c-16.us-east-1.aws.neon.tech/neondb?sslmode=require&connection_limit=5&pool_timeout=10&connect_timeout=10" npx tsx scripts/ensure-november-intakes-open.ts
 ```
 
-#### Option 2: Run via Vercel/Render Console
+This script will:
+- Check all courses for November 2026 intakes
+- Create the intake if it doesn't exist
+- Reopen the intake if it was closed
+- Report which courses were updated
 
-If your app is on Vercel or Render:
+### Alternative: Create Multiple Intakes
 
-1. Go to your deployment dashboard
-2. Open the console/shell
-3. Run:
+If you need to create November 2026, March 2027, and August 2027 intakes:
+
 ```bash
-npx tsx scripts/create-november-2026-intakes.ts
+DATABASE_URL="postgresql://neondb_owner:npg_UbN5Edvj1DKP@ep-purple-pond-bc8ow353-pooler.c-16.us-east-1.aws.neon.tech/neondb?sslmode=require&connection_limit=5&pool_timeout=10&connect_timeout=10" npx tsx scripts/create-november-2026-intakes.ts
 ```
 
 ### Verify After Running
 
 After running the script, check:
-1. Go to https://www.mtc.ac.ug/admin/programmes
+1. Go to https://www.mtc.ac.ug/principal/programmes
 2. All courses should now show "Open: November 2026"
-3. Display should be uniform across all programmes
+3. The green calendar icon and text should display uniformly across all programmes
 
 ---
 
