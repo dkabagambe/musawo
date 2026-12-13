@@ -45,8 +45,6 @@ export default function SemestersClient({ intakes, courses, canEdit }: Props) {
   const [formData, setFormData] = useState({
     courseId: "",
     label: "",
-    startDate: "",
-    endDate: "",
     seats: 50,
     isOpen: true,
   });
@@ -55,8 +53,6 @@ export default function SemestersClient({ intakes, courses, canEdit }: Props) {
     setFormData({
       courseId: "",
       label: "",
-      startDate: "",
-      endDate: "",
       seats: 50,
       isOpen: true,
     });
@@ -68,8 +64,6 @@ export default function SemestersClient({ intakes, courses, canEdit }: Props) {
     setFormData({
       courseId: intake.course.id,
       label: intake.label,
-      startDate: new Date(intake.startDate).toISOString().split("T")[0],
-      endDate: new Date(intake.endDate).toISOString().split("T")[0],
       seats: intake.seats,
       isOpen: intake.isOpen,
     });
@@ -155,21 +149,6 @@ export default function SemestersClient({ intakes, courses, canEdit }: Props) {
 
   const now = new Date();
 
-  // Group intakes by course for better organization
-  const intakesByCourse = intakes.reduce((acc, intake) => {
-    const courseId = intake.course.id;
-    if (!acc[courseId]) {
-      acc[courseId] = {
-        course: intake.course,
-        intakes: [],
-      };
-    }
-    acc[courseId].intakes.push(intake);
-    return acc;
-  }, {} as Record<string, { course: Course; intakes: Intake[] }>);
-
-  const courseGroups = Object.values(intakesByCourse);
-
   // Summary stats
   const activeIntakes = intakes.filter(i => {
     const startDate = new Date(i.startDate);
@@ -183,8 +162,8 @@ export default function SemestersClient({ intakes, courses, canEdit }: Props) {
     <div className="max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold">Terms (Academic Years & Semesters)</h1>
-          <p className="text-sm text-gray-500 mt-1">Intake periods across all programmes</p>
+          <h1 className="text-2xl font-bold">Academic Intakes</h1>
+          <p className="text-sm text-gray-500 mt-1">Manage intake periods for all programmes</p>
         </div>
         {canEdit && (
           <button onClick={handleCreate} className="btn-primary text-sm">
@@ -194,17 +173,7 @@ export default function SemestersClient({ intakes, courses, canEdit }: Props) {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div className="card bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border-blue-200 dark:border-blue-800">
-          <div className="flex items-center gap-3">
-            <div className="text-3xl">📚</div>
-            <div>
-              <p className="text-2xl font-bold text-blue-900 dark:text-blue-100">{courseGroups.length}</p>
-              <p className="text-xs text-blue-700 dark:text-blue-300">Programmes</p>
-            </div>
-          </div>
-        </div>
-
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <div className="card bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-green-200 dark:border-green-800">
           <div className="flex items-center gap-3">
             <div className="text-3xl">✅</div>
@@ -242,115 +211,81 @@ export default function SemestersClient({ intakes, courses, canEdit }: Props) {
           <p className="text-gray-500 text-sm">No intakes configured yet.</p>
         </div>
       ) : (
-        <div className="space-y-6">
-          {courseGroups.map((group) => (
-            <div key={group.course.id} className="card">
-              {/* Course Header */}
-              <div className="border-b border-border pb-3 mb-4">
-                <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">
-                  {group.course.title}
-                </h2>
-                {group.course.courseCode && (
-                  <p className="text-xs text-gray-500 dark:text-gray-400 font-mono mt-1">
-                    {group.course.courseCode}
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {intakes.map((intake) => {
+            const startDate = new Date(intake.startDate);
+            const endDate = new Date(intake.endDate);
+            const isActive = intake.isOpen && startDate <= now && endDate >= now;
+            const isUpcoming = startDate > now;
+            const isPast = endDate < now;
+
+            return (
+              <div key={intake.id} className="card hover:shadow-md transition-shadow">
+                <div className="mb-3">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <h3 className="font-bold text-lg text-gray-900 dark:text-gray-100">
+                      {intake.label}
+                    </h3>
+                    {isActive && (
+                      <span className="badge badge-success text-xs">Active</span>
+                    )}
+                    {isUpcoming && (
+                      <span className="badge badge-info text-xs">Upcoming</span>
+                    )}
+                    {isPast && <span className="badge text-xs">Past</span>}
+                    {!intake.isOpen && (
+                      <span className="badge badge-danger text-xs">Closed</span>
+                    )}
+                  </div>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    {intake.course.title}
                   </p>
+                  {intake.course.courseCode && (
+                    <p className="text-xs text-gray-500 dark:text-gray-400 font-mono mt-1">
+                      {intake.course.courseCode}
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-3 gap-3 py-3 border-t border-b border-border">
+                  <div className="text-center">
+                    <p className="text-xl font-bold text-primary">
+                      {intake._count.enrolments}
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">enrolled</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-xl font-semibold text-gray-700 dark:text-gray-300">
+                      {intake._count.applications}
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">applications</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-xl font-medium text-gray-600 dark:text-gray-400">
+                      {intake.seats}
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">seats</p>
+                  </div>
+                </div>
+
+                {canEdit && (
+                  <div className="flex gap-2 mt-3">
+                    <button onClick={() => handleEdit(intake)} className="btn-ghost text-xs flex-1">
+                      ✏ Edit
+                    </button>
+                    {intake.isOpen && (
+                      <button
+                        onClick={() => handleCloseIntake(intake)}
+                        className="btn-ghost text-xs text-amber-600 flex-1"
+                      >
+                        🔒 Close
+                      </button>
+                    )}
+                  </div>
                 )}
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  {group.intakes.length} intake{group.intakes.length !== 1 ? "s" : ""}
-                </p>
               </div>
-
-              {/* Intakes for this course */}
-              <div className="space-y-3">
-                {group.intakes.map((intake) => {
-                  const startDate = new Date(intake.startDate);
-                  const endDate = new Date(intake.endDate);
-                  const isActive = intake.isOpen && startDate <= now && endDate >= now;
-                  const isUpcoming = startDate > now;
-                  const isPast = endDate < now;
-
-                  return (
-                    <div
-                      key={intake.id}
-                      className="border border-border rounded-lg p-4 hover:shadow-sm transition-shadow bg-gray-50/50 dark:bg-gray-800/50"
-                    >
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2 flex-wrap">
-                            <h3 className="font-semibold text-gray-900 dark:text-gray-100">
-                              {intake.label}
-                            </h3>
-                            {isActive && (
-                              <span className="badge badge-success text-xs">Active</span>
-                            )}
-                            {isUpcoming && (
-                              <span className="badge badge-info text-xs">Upcoming</span>
-                            )}
-                            {isPast && <span className="badge text-xs">Past</span>}
-                            {!intake.isOpen && (
-                              <span className="badge badge-danger text-xs">Closed</span>
-                            )}
-                          </div>
-                          <p className="text-xs text-gray-500 dark:text-gray-400">
-                            📅 {startDate.toLocaleDateString("en-UG", {
-                              year: "numeric",
-                              month: "long",
-                              day: "numeric",
-                            })}{" "}
-                            to{" "}
-                            {endDate.toLocaleDateString("en-UG", {
-                              year: "numeric",
-                              month: "long",
-                              day: "numeric",
-                            })}
-                          </p>
-                        </div>
-
-                        <div className="flex gap-6">
-                          <div className="text-center">
-                            <p className="text-lg font-bold text-primary">
-                              {intake._count.enrolments}
-                            </p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400">enrolled</p>
-                          </div>
-                          <div className="text-center">
-                            <p className="text-lg font-semibold text-gray-700 dark:text-gray-300">
-                              {intake._count.applications}
-                            </p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400">
-                              applications
-                            </p>
-                          </div>
-                          <div className="text-center">
-                            <p className="text-lg font-medium text-gray-600 dark:text-gray-400">
-                              {intake.seats}
-                            </p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400">seats</p>
-                          </div>
-                        </div>
-                      </div>
-
-                      {canEdit && (
-                        <div className="flex gap-2 mt-3 pt-3 border-t border-border">
-                          <button onClick={() => handleEdit(intake)} className="btn-ghost text-xs">
-                            ✏ Edit
-                          </button>
-                          {intake.isOpen && (
-                            <button
-                              onClick={() => handleCloseIntake(intake)}
-                              className="btn-ghost text-xs text-amber-600"
-                            >
-                              🔒 Close Intake
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -403,39 +338,11 @@ export default function SemestersClient({ intakes, courses, canEdit }: Props) {
                   value={formData.label}
                   onChange={(e) => setFormData({ ...formData, label: e.target.value })}
                   className="input w-full"
-                  placeholder="November 2026 Cohort"
+                  placeholder="November 2026"
                 />
                 <p className="text-xs text-gray-500 mt-1">
-                  ℹ️ Official intakes: <strong>November, April, August</strong>
+                  ℹ️ Official intakes: <strong>November, March, August</strong>
                 </p>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium mb-1">
-                    Start Date <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={formData.startDate}
-                    onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                    className="input w-full"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-1">
-                    End Date <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={formData.endDate}
-                    onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                    className="input w-full"
-                  />
-                </div>
               </div>
 
               <div>
