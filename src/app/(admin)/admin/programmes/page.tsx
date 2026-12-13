@@ -19,7 +19,11 @@ export default async function AdminProgrammesPage() {
     include: {
       tutor: { select: { name: true } },
       _count: { select: { enrolments: true } },
-      intakes: { where: { isOpen: true }, select: { id: true, label: true }, take: 1 },
+      intakes: { 
+        where: { isOpen: true }, 
+        select: { id: true, label: true, startDate: true },
+        orderBy: { startDate: "asc" },
+      },
     },
   });
 
@@ -37,20 +41,30 @@ export default async function AdminProgrammesPage() {
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {courses.map((c) => (
-            <ProgrammeCard
-              key={c.id}
-              title={c.title}
-              status={c.status}
-              description={c.shortDescription || c.description}
-              tutor={c.tutor.name}
-              enrolled={c._count.enrolments}
-              intakeLabel={c.intakes[0]?.label}
-              fee={c.fullFeeUgx}
-              href={`/courses/${c.slug}`}
-              courseCode={c.courseCode}
-            />
-          ))}
+          {courses.map((c) => {
+            // Get the nearest upcoming intake
+            const nextIntake = c.intakes[0];
+            const intakeLabel = nextIntake 
+              ? (c.intakes.length > 1 
+                  ? `${nextIntake.label} (+${c.intakes.length - 1} more)` 
+                  : nextIntake.label)
+              : undefined;
+            
+            return (
+              <ProgrammeCard
+                key={c.id}
+                title={c.title}
+                status={c.status}
+                description={c.shortDescription || c.description}
+                tutor={c.tutor.name}
+                enrolled={c._count.enrolments}
+                intakeLabel={intakeLabel}
+                fee={c.fullFeeUgx}
+                href={`/courses/${c.slug}`}
+                courseCode={c.courseCode}
+              />
+            );
+          })}
         </div>
       )}
     </Container>
