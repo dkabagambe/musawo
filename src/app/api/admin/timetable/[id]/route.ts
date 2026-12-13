@@ -109,18 +109,10 @@ export async function PATCH(req: NextRequest, context: RouteContext) {
     const updated = await db.liveClass.update({
       where: { id },
       data: {
-        ...(updateData.courseId && { 
-          course: { connect: { id: updateData.courseId } }
-        }),
-        ...(updateData.blockId !== undefined && { 
-          block: updateData.blockId 
-            ? { connect: { id: updateData.blockId } }
-            : { disconnect: true }
-        }),
+        ...(updateData.courseId && { courseId: updateData.courseId }),
+        ...(updateData.blockId !== undefined && { blockId: updateData.blockId }),
         ...(updateData.title && { title: updateData.title }),
-        ...(updateData.instructorId && { 
-          tutor: { connect: { id: updateData.instructorId } }
-        }),
+        ...(updateData.instructorId && { tutorId: updateData.instructorId }),
         ...(updateData.scheduledAt && {
           scheduledAt: new Date(updateData.scheduledAt),
         }),
