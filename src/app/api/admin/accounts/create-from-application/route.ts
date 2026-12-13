@@ -117,7 +117,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (application.phone) {
-    const existingByPhone = await db.user.findUnique({
+    const existingByPhone = await db.user.findFirst({
       where: { phone: application.phone },
       select: { id: true },
     });

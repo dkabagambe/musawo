@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid input" }, { status: 400 });
   }
 
-  const user = await db.user.findUnique({ where: { phone: body.phone } });
+  const user = await db.user.findFirst({ where: { phone: body.phone } });
   if (!user) {
     // Don't reveal whether phone exists
     return NextResponse.json({ sent: true });

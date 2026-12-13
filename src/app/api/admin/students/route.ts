@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
   if (existingEmail) {
     return NextResponse.json({ error: "Email already in use" }, { status: 409 });
   }
-  const existingPhone = await db.user.findUnique({ where: { phone: data.phone }, select: { id: true } });
+  const existingPhone = await db.user.findFirst({ where: { phone: data.phone }, select: { id: true } });
   if (existingPhone) {
     return NextResponse.json({ error: "Phone number already in use" }, { status: 409 });
   }
