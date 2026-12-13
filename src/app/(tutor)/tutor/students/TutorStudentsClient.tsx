@@ -160,7 +160,7 @@ export default function TutorStudentsClient({ currentUserId, rows, courseOptions
       ) : (
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-border shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm" data-testid="students-table">
+            <table className="w-full text-sm min-w-[480px]" data-testid="students-table">
               <thead>
                 <tr className="text-left text-xs text-gray-400 border-b border-border">
                   <th className="px-5 pb-3 pt-2 font-semibold uppercase tracking-wider whitespace-nowrap">Student</th>
@@ -176,13 +176,16 @@ export default function TutorStudentsClient({ currentUserId, rows, courseOptions
                 {filtered.map((row) => (
                   <tr key={row.id} className="hover:bg-surface/50 transition-colors">
                     <td className="px-5 py-3.5 align-middle">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
                         <AvatarOrInitials
                           name={row.user.name}
                           avatarUrl={row.user.avatarUrl}
-                          size={32}
+                          size={36}
                         />
-                        <span className="font-semibold text-gray-900">{row.user.name}</span>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-gray-900 truncate leading-tight">{row.user.name}</p>
+                          <p className="text-xs text-gray-400 font-mono sm:hidden">{row.user.studentNumber ?? ""}</p>
+                        </div>
                       </div>
                     </td>
                     <td className="px-5 py-3.5 hidden sm:table-cell align-middle">
@@ -221,7 +224,7 @@ export default function TutorStudentsClient({ currentUserId, rows, courseOptions
                         : "-"}
                     </td>
                     <td className="px-5 py-3.5 text-right align-middle">
-                      <div className="flex items-center justify-end gap-2">
+                      <div className="flex items-center justify-end gap-2 flex-nowrap">
                         <button
                           type="button"
                           onClick={() => openMessage(row)}
@@ -229,7 +232,7 @@ export default function TutorStudentsClient({ currentUserId, rows, courseOptions
                           aria-label={`Message ${row.user.name}`}
                         >
                           <Mail className="w-3.5 h-3.5" />
-                          <span className="hidden sm:inline">Message</span>
+                          <span>Message</span>
                         </button>
                         <Link
                           href={`/tutor/students/${row.user.id}`}
@@ -237,9 +240,7 @@ export default function TutorStudentsClient({ currentUserId, rows, courseOptions
                           aria-label={`View ${row.user.name} details`}
                         >
                           <span>View</span>
-                          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                          </svg>
+                          <ChevronRight className="w-3.5 h-3.5" />
                         </Link>
                       </div>
                     </td>
