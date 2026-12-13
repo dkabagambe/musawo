@@ -64,6 +64,7 @@ export default async function AdminAccountsPage({ searchParams }: Props) {
 
   const [applications, total, pendingAccounts, pendingCount] = await Promise.all([
     db.application.findMany({
+      where: { createdUserId: null },
       orderBy: { createdAt: "desc" },
       take,
       skip,
@@ -72,7 +73,7 @@ export default async function AdminAccountsPage({ searchParams }: Props) {
         intake: { select: { id: true, label: true } },
       },
     }),
-    db.application.count(),
+    db.application.count({ where: { createdUserId: null } }),
     // Student accounts created from applications but not yet accepted
     db.user.findMany({
       where: { role: "STUDENT", status: "PENDING_ACCEPTANCE" },
