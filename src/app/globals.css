@@ -1458,6 +1458,16 @@
            focus-visible:outline-primary active:scale-[0.98];
   }
 
+  .btn-danger {
+    @apply btn bg-danger text-white hover:bg-red-600 shadow-sm hover:shadow-lg
+           focus-visible:outline-danger active:scale-[0.98];
+  }
+
+  .btn-danger-ghost {
+    @apply btn text-danger hover:bg-danger/10 hover:text-red-700
+           focus-visible:outline-danger active:scale-[0.98];
+  }
+
   .btn-outline {
     @apply btn border-2 border-accent text-accent hover:bg-accent hover:text-white
            focus-visible:outline-accent active:scale-[0.98];

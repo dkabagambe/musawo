@@ -48,7 +48,7 @@ function buildNav(pendingApprovals: number): NavItem[] {
     { href: "/principal/calendar",         label: "Academic Calendar",      icon: <CalendarDays className="w-4 h-4" />, group: "academics" },
     { href: "/principal/timetable",        label: "Timetable",              icon: <Calendar className="w-4 h-4" />, group: "academics" },
     
-    // Teaching and Assessment
+    // Assessment
     { href: "/principal/attendance",       label: "Attendance",             icon: <CheckSquare className="w-4 h-4" />, group: "assessment" },
     { href: "/principal/examinations",     label: "Examinations",           icon: <ClipboardCheck className="w-4 h-4" />, group: "assessment" },
     { href: "/principal/results",          label: "Results and Grading",    icon: <BarChart className="w-4 h-4" />, group: "assessment" },

@@ -183,7 +183,7 @@ const SIDEBAR_GROUP_NAMES: Record<string, string> = {
   finance: "Finance",
   people: "People",
   academics: "Academics",
-  assessment: "Teaching and Assessment",
+  assessment: "Assessment",
   operations: "Operations",
   governance: "Governance",
   communication: "Communication",
