@@ -30,7 +30,9 @@ export default async function PrincipalAdmissionsPage({ searchParams }: Props) {
   const take = 30;
   const skip = (page - 1) * take;
 
-  const where: Record<string, unknown> = {};
+  const where: Record<string, unknown> = {
+    deletedAt: null, // Exclude deleted applications
+  };
   if (statusFilter !== "ALL") where.status = statusFilter;
 
   const [applications, total, approvalsPending] = await Promise.all([
@@ -42,6 +44,7 @@ export default async function PrincipalAdmissionsPage({ searchParams }: Props) {
       include: {
         course: { select: { id: true, title: true, courseCode: true } },
         intake: { select: { id: true, label: true } },
+        user: { select: { id: true, email: true, status: true } }, // Include user info
       },
     }),
     db.application.count({ where }),
