@@ -18,11 +18,13 @@ export default async function PrincipalCalendarPage() {
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
   const [intakes, exams, classes, calendarEvents] = await Promise.all([
-    db.intake.findMany({
-      where: { endDate: { gte: thirtyDaysAgo } },
-      orderBy: { startDate: "asc" },
-      include: { course: { select: { title: true, courseCode: true } } },
-    }),
+    // Commented out intakes - dates not accurate
+    // db.intake.findMany({
+    //   where: { endDate: { gte: thirtyDaysAgo } },
+    //   orderBy: { startDate: "asc" },
+    //   include: { course: { select: { title: true, courseCode: true } } },
+    // }),
+    Promise.resolve([]), // Empty array for intakes
     db.exam.findMany({
       where: { status: "PUBLISHED" },
       orderBy: { createdAt: "desc" },
@@ -61,14 +63,15 @@ export default async function PrincipalCalendarPage() {
   };
 
   const events: UnifiedEvent[] = [
-    ...intakes.map((i) => ({
-      id: i.id,
-      date: i.startDate,
-      endDate: i.endDate,
-      label: `${i.course.title} (${i.label})`,
-      description: `Intake period for ${i.course.courseCode}`,
-      type: "intake" as const,
-    })),
+    // Removed intakes - date information not accurate
+    // ...intakes.map((i) => ({
+    //   id: i.id,
+    //   date: i.startDate,
+    //   endDate: i.endDate,
+    //   label: `${i.course.title} (${i.label})`,
+    //   description: `Intake period for ${i.course.courseCode}`,
+    //   type: "intake" as const,
+    // })),
     ...exams.map((e) => ({
       id: e.id,
       date: e.createdAt,

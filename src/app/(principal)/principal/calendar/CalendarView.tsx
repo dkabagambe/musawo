@@ -128,7 +128,7 @@ export default function CalendarView({ events: initialEvents, canEdit }: Props) 
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Academic Calendar</h1>
-          <p className="text-sm text-gray-500 mt-1">Intakes, classes, exams, and events</p>
+          <p className="text-sm text-gray-500 mt-1">Classes, exams, and events</p>
         </div>
         <div className="flex gap-2">
           <button
@@ -341,10 +341,9 @@ export default function CalendarView({ events: initialEvents, canEdit }: Props) 
       <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-950 rounded-lg text-sm">
         <p className="font-medium mb-2">📘 Calendar Notes:</p>
         <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1 ml-4 list-disc">
-          <li>📅 Intake dates are automatically imported from Intakes</li>
           <li>📝 Exam periods are derived from published exams</li>
           <li>🎓 Classes show all scheduled live sessions</li>
-          <li>🗓️ Custom calendar events can be created for holidays, deadlines, etc.</li>
+          <li>🗓️ Custom calendar events can be created for holidays, deadlines, important dates, etc.</li>
           <li>Export the calendar as .ics to subscribe in Outlook, Google Calendar, or Apple Calendar</li>
         </ul>
       </div>
