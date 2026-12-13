@@ -18,7 +18,10 @@ export default async function StudentClassesPage() {
   if (!session?.user) redirect("/login");
 
   const now = new Date();
-  const oneWeekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+  
+  // Show all classes for the current term (Dec 7, 2026 - Jan 24, 2027)
+  const termStart = new Date('2026-12-07');
+  const termEnd = new Date('2027-01-24');
 
   const [liveNow, upcoming] = await Promise.all([
     db.liveClass.findMany({
@@ -34,12 +37,11 @@ export default async function StudentClassesPage() {
         status: { in: ["SCHEDULED", "RESCHEDULED"] },
         scheduledAt: { 
           gte: now,
-          lte: oneWeekFromNow // Only within next 7 days
+          lte: termEnd // Show all future classes in current term
         },
         course: { enrolments: { some: { userId: session.user.id, status: { in: ["ACTIVE", "PARTIALLY_PAID", "COMPLETED"] } } } },
       },
-      orderBy: { scheduledAt: "desc" }, // Newest first
-      take: 20,
+      orderBy: { scheduledAt: "asc" }, // Earliest first
       include: { course: { select: { id: true, title: true } }, tutor: { select: { name: true } } },
     }),
   ]);
