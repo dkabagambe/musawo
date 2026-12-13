@@ -22,8 +22,9 @@ interface Programme {
   eligibilityText: string | null;
   targetAudience: string | null;
   intakeLabel: string | null;
+  slug: string;
   tutor: { name: string };
-  enrolments: Array<{ id: string }>;
+  _count: { enrolments: number };
   intakes: Array<{ id: string; label: string | null; startDate: Date }>;
   departments: Array<{
     department: { id: string; name: string };
@@ -124,10 +125,10 @@ export default function ProgrammesClient({ courses, departments, canEdit, canPub
                 status={c.status as "DRAFT" | "PUBLISHED" | "ARCHIVED"}
                 description={c.shortDescription || c.description}
                 tutor={c.tutor.name}
-                enrolled={c.enrolments.length}
+                enrolled={c._count.enrolments}
                 intakeLabel={intakeLabel}
                 fee={c.fullFeeUgx}
-                href={`/courses/${c.id}`}
+                href={`/courses/${c.slug}`}
                 courseCode={c.courseCode}
               />
             );

@@ -15,7 +15,7 @@ export default async function PrincipalProgrammesPage() {
     orderBy: { title: "asc" },
     include: {
       tutor: { select: { name: true } },
-      enrolments: { select: { id: true } },
+      _count: { select: { enrolments: true } },
       intakes: { 
         where: { isOpen: true }, 
         select: { id: true, label: true, startDate: true },
