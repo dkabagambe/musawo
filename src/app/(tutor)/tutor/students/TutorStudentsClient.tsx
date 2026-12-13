@@ -152,95 +152,63 @@ export default function TutorStudentsClient({ currentUserId, rows, courseOptions
 
       <p className="text-xs text-gray-400">{filtered.length} student{filtered.length !== 1 ? "s" : ""}</p>
 
-      {/* Table */}
+      {/* Student list */}
       {filtered.length === 0 ? (
         <div className="bg-white dark:bg-gray-800 rounded-2xl border border-border p-10 text-center">
           <p className="text-gray-400 text-sm">No students match your filter.</p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-border shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm min-w-[480px]" data-testid="students-table">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-border shadow-sm overflow-hidden" data-testid="students-table">
+          {/* Desktop table — md and up */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs text-gray-400 border-b border-border">
-                  <th className="px-5 pb-3 pt-2 font-semibold uppercase tracking-wider whitespace-nowrap">Student</th>
-                  <th className="px-5 pb-3 pt-2 font-semibold uppercase tracking-wider whitespace-nowrap hidden sm:table-cell">Student No.</th>
-                  <th className="px-5 pb-3 pt-2 font-semibold uppercase tracking-wider whitespace-nowrap hidden lg:table-cell">Course</th>
-                  <th className="px-5 pb-3 pt-2 font-semibold uppercase tracking-wider whitespace-nowrap">Status</th>
-                  <th className="px-5 pb-3 pt-2 font-semibold uppercase tracking-wider whitespace-nowrap hidden md:table-cell">Attendance</th>
-                  <th className="px-5 pb-3 pt-2 font-semibold uppercase tracking-wider whitespace-nowrap hidden lg:table-cell">Last active</th>
-                  <th className="px-5 pb-3 pt-2 font-semibold uppercase tracking-wider text-right whitespace-nowrap">Actions</th>
+                <tr className="text-left text-xs text-gray-400 border-b border-border bg-surface/40">
+                  <th className="px-5 py-3 font-semibold uppercase tracking-wider whitespace-nowrap">Student</th>
+                  <th className="px-4 py-3 font-semibold uppercase tracking-wider whitespace-nowrap">Student No.</th>
+                  <th className="px-4 py-3 font-semibold uppercase tracking-wider whitespace-nowrap hidden lg:table-cell">Course</th>
+                  <th className="px-4 py-3 font-semibold uppercase tracking-wider whitespace-nowrap">Status</th>
+                  <th className="px-4 py-3 font-semibold uppercase tracking-wider whitespace-nowrap hidden lg:table-cell">Attendance</th>
+                  <th className="px-4 py-3 font-semibold uppercase tracking-wider whitespace-nowrap text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {filtered.map((row) => (
-                  <tr key={row.id} className="hover:bg-surface/50 transition-colors">
-                    <td className="px-5 py-3.5 align-middle">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <AvatarOrInitials
-                          name={row.user.name}
-                          avatarUrl={row.user.avatarUrl}
-                          size={36}
-                        />
-                        <div className="min-w-0">
-                          <p className="font-semibold text-gray-900 truncate leading-tight">{row.user.name}</p>
-                          <p className="text-xs text-gray-400 font-mono sm:hidden">{row.user.studentNumber ?? ""}</p>
-                        </div>
+                  <tr key={row.id} className="hover:bg-surface/40 transition-colors">
+                    <td className="px-5 py-3 align-middle">
+                      <div className="flex items-center gap-3">
+                        <AvatarOrInitials name={row.user.name} avatarUrl={row.user.avatarUrl} size={36} />
+                        <span className="font-semibold text-gray-900 whitespace-nowrap">{row.user.name}</span>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 hidden sm:table-cell align-middle">
-                      <span className="font-mono text-xs text-gray-600">
-                        {row.user.studentNumber ?? "-"}
-                      </span>
+                    <td className="px-4 py-3 align-middle">
+                      <span className="font-mono text-xs text-gray-500 whitespace-nowrap">{row.user.studentNumber ?? "-"}</span>
                     </td>
-                    <td className="px-5 py-3.5 hidden lg:table-cell text-xs text-gray-600 max-w-40 truncate align-middle">
-                      {row.courseTitle}
+                    <td className="px-4 py-3 align-middle hidden lg:table-cell">
+                      <span className="text-xs text-gray-600 whitespace-nowrap">{row.courseTitle}</span>
                     </td>
-                    <td className="px-5 py-3.5 align-middle">
-                      <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${STATUS_CLS[row.status] ?? "bg-gray-100 text-gray-600"}`}>
+                    <td className="px-4 py-3 align-middle">
+                      <span className={`inline-flex items-center whitespace-nowrap text-xs font-semibold px-2.5 py-1 rounded-full ${STATUS_CLS[row.status] ?? "bg-gray-100 text-gray-600"}`}>
                         {STATUS_LABEL[row.status] ?? row.status}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 hidden md:table-cell align-middle">
+                    <td className="px-4 py-3 align-middle hidden lg:table-cell">
                       {row.attendancePct != null ? (
                         <div className="flex items-center gap-2">
-                          <div className="flex-1 bg-gray-100 rounded-full h-1.5 max-w-16">
-                            <div
-                              className={`rounded-full h-1.5 ${row.attendancePct >= 75 ? "bg-success" : row.attendancePct >= 50 ? "bg-amber-500" : "bg-danger"}`}
-                              style={{ width: `${row.attendancePct}%` }}
-                            />
+                          <div className="w-16 bg-gray-100 rounded-full h-1.5">
+                            <div className={`rounded-full h-1.5 ${row.attendancePct >= 75 ? "bg-success" : row.attendancePct >= 50 ? "bg-amber-500" : "bg-danger"}`} style={{ width: `${row.attendancePct}%` }} />
                           </div>
-                          <span className="text-xs text-gray-500">{row.attendancePct}%</span>
+                          <span className="text-xs text-gray-500 whitespace-nowrap">{row.attendancePct}%</span>
                         </div>
-                      ) : (
-                        <span className="text-xs text-gray-400">-</span>
-                      )}
+                      ) : <span className="text-xs text-gray-400">-</span>}
                     </td>
-                    <td className="px-5 py-3.5 hidden lg:table-cell text-xs text-gray-500 align-middle">
-                      {row.lastActiveDaysAgo != null
-                        ? row.lastActiveDaysAgo === 0
-                          ? "Today"
-                          : `${row.lastActiveDaysAgo}d ago`
-                        : "-"}
-                    </td>
-                    <td className="px-5 py-3.5 text-right align-middle">
-                      <div className="flex items-center justify-end gap-2 flex-nowrap">
-                        <button
-                          type="button"
-                          onClick={() => openMessage(row)}
-                          className="btn-action-ghost"
-                          aria-label={`Message ${row.user.name}`}
-                        >
-                          <Mail className="w-3.5 h-3.5" />
-                          <span>Message</span>
+                    <td className="px-4 py-3 align-middle text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <button type="button" onClick={() => openMessage(row)} className="btn-action-ghost whitespace-nowrap" aria-label={`Message ${row.user.name}`}>
+                          <Mail className="w-3.5 h-3.5" /><span>Message</span>
                         </button>
-                        <Link
-                          href={`/tutor/students/${row.user.id}`}
-                          className="btn-action-primary"
-                          aria-label={`View ${row.user.name} details`}
-                        >
-                          <span>View</span>
-                          <ChevronRight className="w-3.5 h-3.5" />
+                        <Link href={`/tutor/students/${row.user.id}`} className="btn-action-primary whitespace-nowrap" aria-label={`View ${row.user.name}`}>
+                          <span>View</span><ChevronRight className="w-3.5 h-3.5" />
                         </Link>
                       </div>
                     </td>
@@ -248,6 +216,33 @@ export default function TutorStudentsClient({ currentUserId, rows, courseOptions
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile cards — below md */}
+          <div className="md:hidden divide-y divide-border">
+            {filtered.map((row) => (
+              <div key={row.id} className="px-4 py-3 flex items-center gap-3">
+                <AvatarOrInitials name={row.user.name} avatarUrl={row.user.avatarUrl} size={40} />
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-gray-900 text-sm truncate">{row.user.name}</p>
+                  <p className="text-xs text-gray-400 font-mono mt-0.5">{row.user.studentNumber ?? ""}</p>
+                  <p className="text-xs text-gray-400 truncate mt-0.5">{row.courseTitle}</p>
+                </div>
+                <div className="flex flex-col items-end gap-2 flex-shrink-0">
+                  <span className={`inline-flex items-center whitespace-nowrap text-xs font-semibold px-2 py-0.5 rounded-full ${STATUS_CLS[row.status] ?? "bg-gray-100 text-gray-600"}`}>
+                    {STATUS_LABEL[row.status] ?? row.status}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button type="button" onClick={() => openMessage(row)} className="btn-action-ghost !px-2.5 !py-1.5 !text-xs" aria-label={`Message ${row.user.name}`}>
+                      <Mail className="w-3 h-3" /><span>Message</span>
+                    </button>
+                    <Link href={`/tutor/students/${row.user.id}`} className="btn-action-primary !px-2.5 !py-1.5 !text-xs" aria-label={`View ${row.user.name}`}>
+                      <span>View</span><ChevronRight className="w-3 h-3" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
