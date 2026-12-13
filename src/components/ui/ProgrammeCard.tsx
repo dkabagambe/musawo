@@ -86,8 +86,11 @@ export default function ProgrammeCard({
         
         {intakeLabel && (
           <div className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-            <Calendar className="w-4 h-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />
-            <span className="text-success dark:text-green-400">Open: {intakeLabel}</span>
+            <Calendar className="w-4 h-4 text-success dark:text-green-400 flex-shrink-0" />
+            <span className="font-medium">
+              <span className="text-success dark:text-green-400">Open: </span>
+              {intakeLabel.replace(/\s+Intake$/i, '')}
+            </span>
           </div>
         )}
       </div>
