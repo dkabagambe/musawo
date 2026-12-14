@@ -42,7 +42,6 @@ export default async function PrincipalAdmissionsPage({ searchParams }: Props) {
       include: {
         course: { select: { id: true, title: true, courseCode: true } },
         intake: { select: { id: true, label: true } },
-        user: { select: { id: true, email: true, status: true } }, // Include user info
       },
     }),
     db.application.count({ where }),
