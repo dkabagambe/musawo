@@ -32,22 +32,27 @@ The deletion now happens in a database transaction with this order:
 
 ```
 1. ✅ Attendance records (attendance table)
-2. ✅ Group work submissions (group_work_submissions)
-3. ✅ Group members (group_members)
-4. ✅ Exam attempts (attempts)
-5. ✅ Student documents (student_documents)
-6. ✅ Certificates (certificates)
-7. ✅ Payments (payments) - Must be before enrolments!
-8. ✅ Enrolments (enrolments)
-9. ✅ Forum posts (forum_posts)
-10. ✅ Forum threads (forum_threads)
-11. ✅ Announcement read records (announcement_reads)
-12. ✅ Platform presence (platform_presence)
-13. ✅ Approval requests (approval_requests) - As initiator
-14. ✅ Approval requests (approval_requests) - As student
-15. ✅ Applications (applications)
-16. ✅ User account (users) - LAST!
+2. ✅ Group members (group_members) - Removes student from groups
+3. ✅ Exam attempts (attempts)
+4. ✅ Student documents (student_documents)
+5. ✅ Certificates (certificates)
+6. ✅ Payments (payments) - Must be before enrolments!
+7. ✅ Enrolments (enrolments)
+8. ✅ Forum posts (forum_posts)
+9. ✅ Forum threads (forum_threads)
+10. ✅ Announcement read records (announcement_reads)
+11. ✅ Platform presence (platform_presence)
+12. ✅ Approval requests (approval_requests) - As initiator
+13. ✅ Approval requests (approval_requests) - As student
+14. ✅ Applications (applications)
+15. ✅ User account (users) - LAST!
 ```
+
+**Note about Group Work Submissions:**
+- Group work submissions are **NOT** directly deleted
+- They belong to the group, not individual students
+- Deleting the student's group membership removes their association
+- Submissions remain as group-level data (correct behavior)
 
 ### Key Points
 
@@ -333,3 +338,64 @@ The pattern used here (manual transaction with ordered deletes) can be applied t
 **Audit:** ✅ Enhanced logging of deleted data  
 
 The student deletion feature now works correctly and safely removes all related data in the proper order.
+
+
+---
+
+## Update: GroupWorkSubmission Fix (Dec 14, 2024)
+
+### Additional Issue Found:
+
+After deploying the initial fix, encountered another Prisma validation error:
+
+```
+Invalid `prisma.groupWorkSubmission.deleteMany()` invocation:
+Unknown argument `userId`. Available options are marked with ?.
+```
+
+### Root Cause:
+
+The `GroupWorkSubmission` model doesn't have a `userId` field. It's related through:
+- `GroupWorkSubmission` → belongs to → `ClassGroup` → has → `GroupMember[]` → references → `User`
+
+### Solution:
+
+**Removed incorrect line:**
+```typescript
+// ❌ WRONG - groupWorkSubmission doesn't have userId
+await tx.groupWorkSubmission.deleteMany({ where: { userId: student.id } });
+```
+
+**Kept correct line:**
+```typescript
+// ✅ CORRECT - groupMember has userId
+await tx.groupMember.deleteMany({ where: { userId: student.id } });
+```
+
+### Why This Works:
+
+1. Deleting `groupMember` records removes the student's association with groups
+2. Group work submissions remain as group-level data (correct behavior)
+3. Submissions don't belong to individual students; they belong to the group
+4. This is the intended data model design
+
+### Final Deletion Order (15 Steps):
+
+1. Attendance records
+2. Group members (removes student from groups)
+3. Exam attempts
+4. Student documents
+5. Certificates
+6. Payments
+7. Enrolments
+8. Forum posts
+9. Forum threads
+10. Announcement reads
+11. Platform presence
+12. Approval requests (as initiator)
+13. Approval requests (as student)
+14. Applications
+15. User account
+
+**Status:** ✅ Fully Fixed and Deployed
+**Commit:** `8e77392`
