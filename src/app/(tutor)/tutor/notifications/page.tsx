@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import NotificationsClient from "./NotificationsClient";
 import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Notifications - Teaching Portal" };
@@ -26,10 +27,12 @@ export default async function TutorNotificationsPage() {
   const unread = notifications.filter((n) => !n.readAt).length;
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
+    <Container maxWidth="narrow">
       <PageHeader
         title="Notifications"
         subtitle={unread > 0 ? `${unread} unread` : "All caught up"}
+        count={notifications.length}
+        countLabel={`${notifications.length} total`}
       />
       <NotificationsClient
         initial={notifications.map((n) => ({
@@ -46,6 +49,6 @@ export default async function TutorNotificationsPage() {
           enabled: p.enabled,
         }))}
       />
-    </div>
+    </Container>
   );
 }

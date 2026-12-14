@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { teachingCourseWhere } from "@/lib/teaching/scope";
 import { can } from "@/lib/rbac";
 import ReportsClient from "./ReportsClient";
+import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Reports - Teaching Portal" };
@@ -75,5 +77,15 @@ export default async function TutorReportsPage() {
     assignmentSubmissions: empty ? 0 : await db.assignmentSubmission.count({ where: { assignment: { courseId: { in: courseIds } } } }),
   };
 
-  return <ReportsClient totals={totals} perCourse={perCourse} />;
+  return (
+    <Container maxWidth="wide">
+      <PageHeader
+        title="Reports"
+        subtitle="Teaching analytics and performance metrics"
+        count={courses.length}
+        countLabel={`${courses.length} courses`}
+      />
+      <ReportsClient totals={totals} perCourse={perCourse} />
+    </Container>
+  );
 }

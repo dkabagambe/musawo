@@ -5,6 +5,7 @@ import { teachingCourseWhere } from "@/lib/teaching/scope";
 import Link from "next/link";
 import { MessageSquare, ArrowLeft, Pin, Lock, Plus, MessageCircle } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
 import Badge from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
 import { getButtonClasses } from "@/components/ui/Button";
@@ -91,11 +92,11 @@ export default async function TutorForumPage({
     : "/tutor/forum/new";
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
+    <Container>
       {backHref && (
         <Link
           href={backHref}
-          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary no-underline transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary no-underline transition-colors mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to My Classes
@@ -105,6 +106,8 @@ export default async function TutorForumPage({
       <PageHeader
         title={scopeTitle}
         subtitle={scopeSubtitle}
+        count={threads.length}
+        countLabel={`${threads.length} threads`}
         actions={
           <Link
             href={newHref}
@@ -118,9 +121,9 @@ export default async function TutorForumPage({
 
       {threads.length === 0 ? (
         <EmptyState
-          icon={<MessageSquare className="w-10 h-10" />}
+          icon={<MessageSquare className="w-16 h-16" />}
           title="No threads yet"
-          description="Start a discussion to engage with your students."
+          description="Start a discussion to engage with your students"
           action={
             <Link href={newHref} className={getButtonClasses({ variant: "primary" }) + " no-underline"}>
               Start the first thread
@@ -133,7 +136,7 @@ export default async function TutorForumPage({
             <Link
               key={t.id}
               href={`/tutor/forum/${t.id}`}
-              className="flex items-start gap-4 bg-white dark:bg-gray-900 rounded-2xl border border-border shadow-card hover:shadow-card-hover transition-shadow px-5 py-4 no-underline"
+              className="flex items-start gap-4 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-primary/40 transition-all px-5 py-4 no-underline"
             >
               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                 <MessageCircle className="w-5 h-5 text-primary" />
@@ -150,10 +153,10 @@ export default async function TutorForumPage({
                       <Lock className="w-3 h-3" /> Locked
                     </span>
                   )}
-                  <h2 className="font-semibold text-sm text-gray-900 dark:text-gray-100">{t.title}</h2>
+                  <h2 className="font-semibold text-gray-900 dark:text-gray-100">{t.title}</h2>
                 </div>
                 <p className="text-xs text-gray-500">
-                  {t.course.title} &middot; {t.author.name} &middot; {t._count.replies} {t._count.replies === 1 ? "reply" : "replies"}
+                  {t.course.title} · {t.author.name} · {t._count.replies} {t._count.replies === 1 ? "reply" : "replies"}
                 </p>
                 <p className="text-xs text-gray-400 mt-0.5">Updated {fmtDate(t.updatedAt)}</p>
               </div>
@@ -165,6 +168,6 @@ export default async function TutorForumPage({
           ))}
         </div>
       )}
-    </div>
+    </Container>
   );
 }
