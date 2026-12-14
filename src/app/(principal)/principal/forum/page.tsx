@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
-import ForumModerationView from "./ForumModerationView";
+import ForumModerationViewNew from "./ForumModerationViewNew";
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Discussion Forum - Principal" };
@@ -11,7 +11,7 @@ interface Props {
   searchParams: { 
     courseId?: string;
     search?: string;
-    filter?: string; // all, pinned, locked
+    filter?: string;
   };
 }
 
@@ -22,14 +22,12 @@ export default async function PrincipalForumPage({ searchParams }: Props) {
 
   const { courseId, search, filter } = searchParams;
 
-  // Fetch all courses for filter
   const courses = await db.course.findMany({
     where: { status: "PUBLISHED" },
     orderBy: { title: "asc" },
     select: { id: true, title: true, courseCode: true },
   });
 
-  // Build query filters
   const whereClause: any = {};
   
   if (courseId) {
@@ -40,6 +38,8 @@ export default async function PrincipalForumPage({ searchParams }: Props) {
     whereClause.pinned = true;
   } else if (filter === "locked") {
     whereClause.locked = true;
+  } else if (filter === "no-replies") {
+    whereClause.replies = { none: {} };
   }
 
   if (search) {
@@ -49,7 +49,6 @@ export default async function PrincipalForumPage({ searchParams }: Props) {
     ];
   }
 
-  // Fetch threads
   const threads = await db.forumThread.findMany({
     where: whereClause,
     orderBy: [
@@ -76,7 +75,7 @@ export default async function PrincipalForumPage({ searchParams }: Props) {
         select: { 
           replies: {
             where: {
-              deletedAt: null, // Only count non-deleted replies
+              deletedAt: null,
             },
           },
         } 
@@ -84,7 +83,6 @@ export default async function PrincipalForumPage({ searchParams }: Props) {
     },
   });
 
-  // Count pinned and locked threads
   const pinnedCount = await db.forumThread.count({
     where: {
       pinned: true,
@@ -98,6 +96,21 @@ export default async function PrincipalForumPage({ searchParams }: Props) {
       ...(courseId ? { courseId } : {}),
     },
   });
+
+  return (
+    <ForumModerationViewNew
+      threads={threads}
+      courses={courses}
+      selectedCourseId={courseId || null}
+      searchQuery={search || ""}
+      filterType={filter || "all"}
+      pinnedCount={pinnedCount}
+      lockedCount={lockedCount}
+      canModerate={can(session.user.role, "forum.moderate")}
+    />
+  );
+}
+
 
   return (
     <ForumModerationView
