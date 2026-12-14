@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import { getStorageUsageSummary } from "@/lib/storage/retention";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 import StorageDashboard from "@/components/storage/StorageDashboard";
+
 export const dynamic = "force-dynamic";
-
-
 export const metadata = { title: "Storage - Director" };
 
 export default async function DirectorStoragePage() {
@@ -73,14 +74,19 @@ export default async function DirectorStoragePage() {
     }));
 
     return (
-      <div className="max-w-5xl mx-auto">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold">Storage</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Read-only view of platform storage and cleanup jobs.
-            The Principal confirms cleanup; you are notified when a new job is created.
-          </p>
-        </div>
+      <div className="max-w-[1200px] mx-auto px-8 py-6">
+        <Breadcrumb
+          items={[
+            { label: "Overview", href: "/director" },
+            { label: "Storage" },
+          ]}
+          className="mb-4"
+        />
+        
+        <PageHeader
+          title="Storage"
+          subtitle="Read-only view of platform storage and cleanup jobs. The Principal confirms cleanup; you are notified when a new job is created."
+        />
 
         <StorageDashboard
           usage={usageData}
@@ -94,24 +100,29 @@ export default async function DirectorStoragePage() {
     const usage = await getStorageUsageSummary().catch(() => null);
 
     return (
-      <div className="max-w-5xl mx-auto">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold">Storage</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Read-only view of platform storage and cleanup jobs.
-            The Principal confirms cleanup; you are notified when a new job is created.
-          </p>
-        </div>
+      <div className="max-w-[1200px] mx-auto px-8 py-6">
+        <Breadcrumb
+          items={[
+            { label: "Overview", href: "/director" },
+            { label: "Storage" },
+          ]}
+          className="mb-4"
+        />
+        
+        <PageHeader
+          title="Storage"
+          subtitle="Read-only view of platform storage and cleanup jobs. The Principal confirms cleanup; you are notified when a new job is created."
+        />
 
         {usage ? (
           <StorageDashboard usage={usage} jobs={[]} canManage={false} />
         ) : (
-          <div className="card text-center py-12">
-            <p className="text-3xl mb-3" aria-hidden="true">🗄️</p>
-            <p className="text-gray-700 font-medium">Storage data unavailable</p>
-            <p className="text-sm text-gray-500 mt-1">
+          <div className="bg-white dark:bg-gray-800 rounded-lg border border-border text-center py-16 px-6">
+            <p className="text-5xl mb-4" aria-hidden="true">🗄️</p>
+            <p className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">Storage data unavailable</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 max-w-md mx-auto">
               The storage cleanup table has not been migrated yet. Run{" "}
-              <code className="font-mono text-xs bg-surface px-1.5 py-0.5 rounded">
+              <code className="font-mono text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
                 prisma migrate deploy
               </code>{" "}
               to enable this feature.
