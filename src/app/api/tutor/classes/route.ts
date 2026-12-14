@@ -149,7 +149,7 @@ export async function GET(req: NextRequest) {
 
   const classes = await db.liveClass.findMany({
     where: { 
-      course: teachingCourseWhere(session.user.id),
+      tutorId: session.user.id,
       scheduledAt: { 
         gte: termStart,
         lte: termEnd
@@ -365,7 +365,7 @@ export async function PATCH(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid class action", details: parsed.error.flatten() }, { status: 400 });
 
   const liveClass = await db.liveClass.findFirst({
-    where: { id: parsed.data.classId, course: teachingCourseWhere(session.user.id) },
+    where: { id: parsed.data.classId, tutorId: session.user.id },
     include: { course: { select: { title: true } } },
   });
   if (!liveClass) return NextResponse.json({ error: "Class not found" }, { status: 404 });
@@ -582,7 +582,7 @@ async function notifyEnrolledStudents(
 async function handleICSExport(userId: string, name: string) {
   const classes = await db.liveClass.findMany({
     where: {
-      course: teachingCourseWhere(userId),
+      tutorId: userId,
       status: { in: ["SCHEDULED", "LIVE", "RESCHEDULED"] },
       scheduledAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60_000) },
     },

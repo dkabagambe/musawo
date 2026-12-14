@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   const classId = new URL(req.url).searchParams.get("classId");
   if (!classId) return NextResponse.json({ error: "classId is required" }, { status: 400 });
   const liveClass = await db.liveClass.findFirst({
-    where: { id: classId, course: teachingCourseWhere(session.user.id) },
+    where: { id: classId, tutorId: session.user.id },
     include: { course: { select: { id: true, title: true } } },
   });
   if (!liveClass) return NextResponse.json({ error: "Class not found" }, { status: 404 });
@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
     catch (error) { if (error instanceof ForbiddenError) return NextResponse.json({ error: error.message }, { status: 403 }); throw error; }
     const parsedAll = z.object({ action: z.literal("admit_all"), classId: z.string().cuid() }).safeParse(raw);
     if (!parsedAll.success) return NextResponse.json({ error: "Invalid admission request" }, { status: 400 });
-    const liveClass = await db.liveClass.findFirst({ where: { id: parsedAll.data.classId, status: "LIVE", course: teachingCourseWhere(session.user.id) }, select: { id: true, courseId: true } });
+    const liveClass = await db.liveClass.findFirst({ where: { id: parsedAll.data.classId, status: "LIVE", tutorId: session.user.id }, select: { id: true, courseId: true } });
     if (!liveClass) return NextResponse.json({ error: "Only live classes can admit students. Please start the class first." }, { status: 400 });
     const enrolled = await db.enrolment.findMany({ where: { courseId: liveClass.courseId, user: { role: "STUDENT" }, status: { in: ["ACTIVE", "PARTIALLY_PAID", "COMPLETED"] } }, select: { userId: true } });
     await db.$transaction(enrolled.map(({ userId }) => db.attendance.upsert({ where: { liveClassId_userId: { liveClassId: liveClass.id, userId } }, create: { liveClassId: liveClass.id, userId }, update: {} })));
@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
     catch (error) { if (error instanceof ForbiddenError) return NextResponse.json({ error: error.message }, { status: 403 }); throw error; }
     const controls = z.object({ action: z.literal("controls"), classId: z.string().cuid(), studentId: z.string().cuid(), canSpeak: z.boolean().optional(), isMuted: z.boolean().optional(), isPresenter: z.boolean().optional() }).safeParse(raw);
     if (!controls.success) return NextResponse.json({ error: "Invalid interaction control" }, { status: 400 });
-    const liveClass = await db.liveClass.findFirst({ where: { id: controls.data.classId, status: "LIVE", course: teachingCourseWhere(session.user.id) }, select: { id: true, platform: true } });
+    const liveClass = await db.liveClass.findFirst({ where: { id: controls.data.classId, status: "LIVE", tutorId: session.user.id }, select: { id: true, platform: true } });
     if (!liveClass) return NextResponse.json({ error: "Only live classes support interaction controls. Please start the class first." }, { status: 400 });
     // Single-presenter rule: if granting presenter, revoke the previous presenter first
     if (controls.data.isPresenter === true) {
@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
     catch (error) { if (error instanceof ForbiddenError) return NextResponse.json({ error: error.message }, { status: 403 }); throw error; }
     const controls = z.object({ action: z.literal("controls_all"), classId: z.string().cuid(), canSpeak: z.boolean(), isMuted: z.boolean() }).safeParse(raw);
     if (!controls.success) return NextResponse.json({ error: "Invalid microphone settings" }, { status: 400 });
-    const liveClass = await db.liveClass.findFirst({ where: { id: controls.data.classId, status: "LIVE", course: teachingCourseWhere(session.user.id) }, select: { id: true, platform: true } });
+    const liveClass = await db.liveClass.findFirst({ where: { id: controls.data.classId, status: "LIVE", tutorId: session.user.id }, select: { id: true, platform: true } });
     if (!liveClass) return NextResponse.json({ error: "Only live classes support microphone controls. Please start the class first." }, { status: 400 });
     await db.$executeRaw`UPDATE attendance SET "canSpeak" = ${controls.data.canSpeak}, "isMuted" = ${controls.data.isMuted}, "speakStatus" = CASE WHEN ${controls.data.canSpeak} THEN 'CAN_SPEAK'::"SpeakStatus" ELSE 'LISTEN_ONLY'::"SpeakStatus" END WHERE "liveClassId" = ${liveClass.id}`;
     await audit({ actorId: session.user.id, action: "UPDATE", entityType: "LiveClassInteraction", entityId: liveClass.id, metadata: { allStudents: true, canSpeak: controls.data.canSpeak, isMuted: controls.data.isMuted, provider: liveClass.platform } });
@@ -114,7 +114,7 @@ export async function POST(req: NextRequest) {
         details: process.env.NODE_ENV === 'development' ? rollCall.error.issues : undefined 
       }, { status: 400 });
     }
-    const liveClass = await db.liveClass.findFirst({ where: { id: rollCall.data.classId, course: teachingCourseWhere(session.user.id) }, select: { id: true, courseId: true } });
+    const liveClass = await db.liveClass.findFirst({ where: { id: rollCall.data.classId, tutorId: session.user.id }, select: { id: true, courseId: true } });
     if (!liveClass) return NextResponse.json({ error: "Class not found" }, { status: 404 });
     const eligible = await db.enrolment.findMany({ where: { courseId: liveClass.courseId, userId: { in: rollCall.data.marks.map((mark) => mark.studentId) }, user: { role: "STUDENT" }, status: { in: ["ACTIVE", "PARTIALLY_PAID", "COMPLETED"] } }, select: { userId: true } });
     const eligibleIds = new Set(eligible.map((row) => row.userId));
@@ -130,7 +130,7 @@ export async function POST(req: NextRequest) {
     catch (error) { if (error instanceof ForbiddenError) return NextResponse.json({ error: error.message }, { status: 403 }); throw error; }
     const admission = z.object({ action: z.literal("admit"), classId: z.string().cuid(), studentIds: z.array(z.string().cuid()).min(1).max(500) }).safeParse(raw);
     if (!admission.success) return NextResponse.json({ error: "Invalid admission request" }, { status: 400 });
-    const liveClass = await db.liveClass.findFirst({ where: { id: admission.data.classId, status: "LIVE", course: teachingCourseWhere(session.user.id) }, select: { id: true } });
+    const liveClass = await db.liveClass.findFirst({ where: { id: admission.data.classId, status: "LIVE", tutorId: session.user.id }, select: { id: true } });
     if (!liveClass) return NextResponse.json({ error: "Only live classes can admit students. Please start the class first." }, { status: 400 });
     const admitted = await db.$executeRaw`
       UPDATE attendance SET "admittedAt" = NOW()
@@ -145,7 +145,7 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid attendance data" }, { status: 400 });
 
   const liveClass = await db.liveClass.findFirst({
-    where: { id: parsed.data.classId, course: teachingCourseWhere(session.user.id) },
+    where: { id: parsed.data.classId, tutorId: session.user.id },
     select: { id: true, courseId: true },
   });
   if (!liveClass) return NextResponse.json({ error: "Class not found" }, { status: 404 });

@@ -2,7 +2,6 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
-import { teachingCourseWhere } from "@/lib/teaching/scope";
 import AttendanceManager from "./AttendanceManager";
 export const dynamic = "force-dynamic";
 
@@ -18,7 +17,7 @@ export default async function TutorAttendancePage({
   if (!session?.user) redirect("/login");
   if (!can(session.user.role, "attendance.view")) redirect("/403");
   const classes = await db.liveClass.findMany({
-    where: { course: teachingCourseWhere(session.user.id) },
+    where: { tutorId: session.user.id },
     orderBy: { scheduledAt: "desc" },
     take: 100,
     include: { course: { select: { title: true } } },
