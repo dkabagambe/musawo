@@ -10,9 +10,36 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
-import { getPresignedDownloadUrl } from "@/lib/s3";
+import { getPresignedDownloadUrl, getInlineObject } from "@/lib/s3";
 
 export const runtime = "nodejs";
+
+/** Redirect to url if absolute, otherwise stream the file (dev / no-S3 mode). */
+async function serveFile(key: string, req: NextRequest): Promise<NextResponse> {
+  const url = await getPresignedDownloadUrl(key, 300);
+
+  // Absolute URL → redirect (production S3 path)
+  if (url.startsWith("http://") || url.startsWith("https://")) {
+    return NextResponse.redirect(url);
+  }
+
+  // Relative URL → no S3 configured (dev / Vercel without S3 env vars).
+  // Stream the file directly so the browser receives it.
+  try {
+    const { body, contentType, contentLength } = await getInlineObject(key);
+    const headers: Record<string, string> = {
+      "Content-Type": contentType,
+      "Content-Disposition": `inline; filename="${key.split("/").pop() ?? "file"}"`,
+    };
+    if (contentLength) headers["Content-Length"] = String(contentLength);
+    return new NextResponse(body as ReadableStream, { headers });
+  } catch {
+    // File not found in local storage — fall back to a redirect anyway
+    // which will show a 404 from the static file server.
+    const origin = new URL(req.url).origin;
+    return NextResponse.redirect(`${origin}${url}`);
+  }
+}
 
 export async function GET(req: NextRequest) {
   const session = await auth();
@@ -25,7 +52,7 @@ export async function GET(req: NextRequest) {
   //   assignment-submissions/{userId}/{assignmentId}/file.{ext}
   //   free-submissions/{userId}/{courseId}/{timestamp}.{ext}
   const isFree = key.startsWith("free-submissions/");
-  const match = isFree
+  const match  = isFree
     ? key.match(/^free-submissions\/([^/]+)\//)
     : key.match(/^assignment-submissions\/([^/]+)\/([^/]+)\//);
 
@@ -38,25 +65,20 @@ export async function GET(req: NextRequest) {
 
   // Admins / directors with grades.view can access all submissions
   if (can(role, "grades.view")) {
-    const url = await getPresignedDownloadUrl(key, 300);
-    return NextResponse.redirect(url);
+    return serveFile(key, req);
   }
 
   // Student: can only download their own submission
   if (role === "STUDENT") {
     if (ownerId !== userId)
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-
-    const url = await getPresignedDownloadUrl(key, 300);
-    return NextResponse.redirect(url);
+    return serveFile(key, req);
   }
 
   // Tutor: must teach the course this assignment/submission belongs to
-  let courseId: string | null = null;
-
   if (assignmentId) {
     const assignment = await db.assignment.findUnique({
-      where: { id: assignmentId },
+      where:  { id: assignmentId },
       select: { course: { select: { tutorId: true, coTutors: { select: { tutorId: true } } } } },
     });
     if (!assignment) return NextResponse.json({ error: "Assignment not found" }, { status: 404 });
@@ -64,9 +86,9 @@ export async function GET(req: NextRequest) {
     const isTutor = tutorId === userId || coTutors.some((ct) => ct.tutorId === userId);
     if (!isTutor) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   } else {
-    // Free submission — look up courseId from the key path
+    // Free submission — derive courseId from the key path
     const freeMatch = key.match(/^free-submissions\/[^/]+\/([^/]+)\//);
-    courseId = freeMatch?.[1] ?? null;
+    const courseId  = freeMatch?.[1] ?? null;
     if (!courseId) return NextResponse.json({ error: "Invalid file key" }, { status: 400 });
     const course = await db.course.findFirst({
       where: {
@@ -78,6 +100,5 @@ export async function GET(req: NextRequest) {
     if (!course) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const url = await getPresignedDownloadUrl(key, 300);
-  return NextResponse.redirect(url);
+  return serveFile(key, req);
 }

@@ -24,7 +24,7 @@ export async function GET(_req: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const assignments = await db.assignment.findMany({
-    where: { course: teachingCourseWhere(session.user.id) },
+    where: { tutorId: session.user.id },
     orderBy: { createdAt: "desc" },
     include: {
       course: { select: { title: true } },
@@ -53,12 +53,13 @@ export async function POST(req: NextRequest) {
 
   const assignment = await db.assignment.create({
     data: {
-      courseId:   parsed.data.courseId,
-      title:      parsed.data.title,
+      courseId:     parsed.data.courseId,
+      tutorId:      session.user.id,
+      title:        parsed.data.title,
       instructions: parsed.data.body,
-      dueDate:    parsed.data.dueDate ? new Date(parsed.data.dueDate) : null,
-      maxPoints:  parsed.data.maxPoints,
-      status:     parsed.data.status,
+      dueDate:      parsed.data.dueDate ? new Date(parsed.data.dueDate) : null,
+      maxPoints:    parsed.data.maxPoints,
+      status:       parsed.data.status,
     },
   });
 

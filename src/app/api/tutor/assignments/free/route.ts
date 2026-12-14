@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Course not found" }, { status: 404 });
 
   const submissions = await db.freeSubmission.findMany({
-    where:   { courseId },
+    where:   { courseId, tutorId: session.user.id },
     orderBy: { submittedAt: "asc" },
     include: { user: { select: { id: true, name: true, studentNumber: true } } },
   });
@@ -60,10 +60,14 @@ export async function PATCH(req: NextRequest) {
   // Load submission and verify the tutor teaches its course
   const sub = await db.freeSubmission.findUnique({
     where:  { id: submissionId },
-    select: { id: true, userId: true, courseId: true, title: true },
+    select: { id: true, userId: true, courseId: true, tutorId: true, title: true },
   });
   if (!sub)
     return NextResponse.json({ error: "Submission not found" }, { status: 404 });
+
+  // Must be the tutor this submission was directed to
+  if (sub.tutorId && sub.tutorId !== session.user.id)
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const course = await db.course.findFirst({
     where: {

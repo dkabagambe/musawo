@@ -9,6 +9,7 @@ import { z } from "zod";
 
 const CreateSchema = z.object({
   courseId:    z.string().cuid(),
+  tutorId:     z.string().cuid().optional(),
   title:       z.string().min(2).max(300),
   description: z.string().max(2000).optional(),
   textBody:    z.string().max(20000).optional(),
@@ -36,7 +37,7 @@ export async function POST(req: NextRequest) {
   if (!parsed.success)
     return NextResponse.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
 
-  const { courseId, title, description, textBody, fileS3Key } = parsed.data;
+  const { courseId, tutorId, title, description, textBody, fileS3Key } = parsed.data;
 
   // Must be enrolled in the course
   const enrolled = await db.enrolment.findFirst({
@@ -53,7 +54,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Please write an answer or attach a file" }, { status: 400 });
 
   const submission = await db.freeSubmission.create({
-    data: { userId: session.user.id, courseId, title, description, textBody, fileS3Key },
+    data: { userId: session.user.id, courseId, tutorId: tutorId ?? null, title, description, textBody, fileS3Key },
   });
 
   return NextResponse.json({ submission }, { status: 201 });

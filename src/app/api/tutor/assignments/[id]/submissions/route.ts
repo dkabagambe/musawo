@@ -17,10 +17,7 @@ const GradeSchema = z.object({
 
 async function getAssignmentForTutor(assignmentId: string, tutorId: string) {
   return db.assignment.findFirst({
-    where: {
-      id: assignmentId,
-      course: teachingCourseWhere(tutorId),
-    },
+    where: { id: assignmentId, tutorId },
     select: { id: true, courseId: true, maxPoints: true, title: true },
   });
 }

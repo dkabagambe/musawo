@@ -28,6 +28,7 @@ export default async function AssignmentsPage() {
       orderBy: { dueDate: "asc" },
       include: {
         course: { select: { title: true, slug: true } },
+        tutor:  { select: { name: true } },
         submissions: {
           where: { userId: session.user.id },
           select: { id: true, status: true, grade: true, feedback: true, submittedAt: true },
@@ -119,6 +120,7 @@ type AsgWithRelations = Awaited<
   ReturnType<typeof db.assignment.findMany<{
     include: {
       course: { select: { title: true; slug: true } };
+      tutor:  { select: { name: true } };
       submissions: { where: { userId: string }; select: { id: true; status: true; grade: true; feedback: true; submittedAt: true } };
     };
   }>>
@@ -136,7 +138,7 @@ function AssignmentCard({ a, overdue }: { a: AsgWithRelations; overdue: boolean 
         <div>
           <p className="text-xs text-gray-400 flex items-center gap-1 mb-1">
             <BookOpen className="w-3 h-3" aria-hidden="true" />
-            {a.course.title}
+            {a.course.title} &middot; <span className="font-medium">{a.tutor.name}</span>
           </p>
           <h3 className="font-semibold text-primary leading-snug">{a.title}</h3>
         </div>

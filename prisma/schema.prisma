@@ -49,8 +49,10 @@ model User {
   approvalRequestsReviewed   ApprovalRequest[]           @relation("ApprovalReviewer")
   gradedSubmissions          AssignmentSubmission[]      @relation("GraderSubmissions")
   assignmentSubmissions      AssignmentSubmission[]
+  createdAssignments         Assignment[]                @relation("TutorAssignments")
   freeSubmissions            FreeSubmission[]
   gradedFreeSubmissions      FreeSubmission[]            @relation("FreeSubmissionGrader")
+  tutoredFreeSubmissions     FreeSubmission[]            @relation("FreeSubmissionTutor")
   attendance                 Attendance[]
   auditLogs                  AuditLog[]                  @relation("ActorAuditLog")
   boardDocuments             BoardDocument[]             @relation("BoardDocAuthor")
@@ -928,6 +930,7 @@ model GradeEntry {
 model Assignment {
   id           String                 @id @default(cuid())
   courseId     String
+  tutorId      String
   blockId      String?
   title        String
   instructions String
@@ -939,8 +942,10 @@ model Assignment {
   submissions  AssignmentSubmission[]
   block        Block?                 @relation(fields: [blockId], references: [id])
   course       Course                 @relation(fields: [courseId], references: [id])
+  tutor        User                   @relation("TutorAssignments", fields: [tutorId], references: [id])
 
   @@index([courseId, status])
+  @@index([tutorId, status])
   @@index([dueDate])
   @@map("assignments")
 }
@@ -974,6 +979,7 @@ model FreeSubmission {
   id          String           @id @default(cuid())
   userId      String
   courseId    String
+  tutorId     String?
   title       String
   description String?
   textBody    String?
@@ -986,10 +992,12 @@ model FreeSubmission {
   gradedAt    DateTime?
   course      Course           @relation(fields: [courseId], references: [id])
   grader      User?            @relation("FreeSubmissionGrader", fields: [gradedBy], references: [id])
+  tutor       User?            @relation("FreeSubmissionTutor", fields: [tutorId], references: [id])
   user        User             @relation(fields: [userId], references: [id])
 
   @@index([userId, submittedAt])
   @@index([courseId, status])
+  @@index([tutorId])
   @@map("free_submissions")
 }
 
