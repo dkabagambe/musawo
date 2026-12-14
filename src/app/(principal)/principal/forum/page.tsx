@@ -110,19 +110,3 @@ export default async function PrincipalForumPage({ searchParams }: Props) {
     />
   );
 }
-
-
-  return (
-    <ForumModerationView
-      threads={threads}
-      courses={courses}
-      selectedCourseId={courseId || null}
-      searchQuery={search || ""}
-      filter={filter || "all"}
-      pinnedCount={pinnedCount}
-      lockedCount={lockedCount}
-      canModerate={can(session.user.role, "forum.moderate")}
-      userId={session.user.id}
-    />
-  );
-}
