@@ -99,49 +99,46 @@ export async function DELETE(
       // 1. Delete attendance records
       await tx.attendance.deleteMany({ where: { userId: student.id } });
 
-      // 2. Delete group work submissions
-      await tx.groupWorkSubmission.deleteMany({ where: { userId: student.id } });
-
-      // 3. Delete group members
+      // 2. Delete group members (this will cascade to group work if configured)
       await tx.groupMember.deleteMany({ where: { userId: student.id } });
 
-      // 4. Delete exam attempts
+      // 3. Delete exam attempts
       await tx.attempt.deleteMany({ where: { userId: student.id } });
 
-      // 5. Delete student documents
+      // 4. Delete student documents
       await tx.studentDocument.deleteMany({ where: { userId: student.id } });
 
-      // 6. Delete certificates
+      // 5. Delete certificates
       await tx.certificate.deleteMany({ where: { userId: student.id } });
 
-      // 7. Delete payments (must be before enrolments)
+      // 6. Delete payments (must be before enrolments)
       await tx.payment.deleteMany({ where: { enrolment: { userId: student.id } } });
 
-      // 8. Delete enrolments
+      // 7. Delete enrolments
       await tx.enrolment.deleteMany({ where: { userId: student.id } });
 
-      // 9. Delete forum posts
+      // 8. Delete forum posts
       await tx.forumPost.deleteMany({ where: { authorId: student.id } });
 
-      // 10. Delete forum threads
+      // 9. Delete forum threads
       await tx.forumThread.deleteMany({ where: { authorId: student.id } });
 
-      // 11. Delete announcements read records
+      // 10. Delete announcements read records
       await tx.announcementRead.deleteMany({ where: { userId: student.id } });
 
-      // 12. Delete platform presence
+      // 11. Delete platform presence
       await tx.platformPresence.deleteMany({ where: { userId: student.id } });
 
-      // 13. Delete approval requests (as initiator)
+      // 12. Delete approval requests (as initiator)
       await tx.approvalRequest.deleteMany({ where: { initiatorId: student.id } });
 
-      // 14. Delete approval requests (as student)
+      // 13. Delete approval requests (as student)
       await tx.approvalRequest.deleteMany({ where: { studentId: student.id } });
 
-      // 15. Delete applications (if any)
+      // 14. Delete applications (if any)
       await tx.application.deleteMany({ where: { createdUserId: student.id } });
 
-      // 16. Finally, delete the user
+      // 15. Finally, delete the user
       await tx.user.delete({ where: { id: student.id } });
     });
 
