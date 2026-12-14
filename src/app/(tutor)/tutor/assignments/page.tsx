@@ -4,10 +4,10 @@ import { db } from "@/lib/db";
 import { teachingCourseWhere } from "@/lib/teaching/scope";
 import { can } from "@/lib/rbac";
 import { ClipboardList } from "lucide-react";
-import Link from "next/link";
 import CreateAssignmentForm from "./CreateAssignmentForm";
 import FreeSubmissionsPanel from "./FreeSubmissionsPanel";
-export const revalidate = 30; // Cache for 30 seconds
+import AssignmentsList from "./AssignmentsList";
+export const revalidate = 0;
 
 export const metadata = { title: "Assignments - Teaching Portal" };
 
@@ -46,12 +46,6 @@ export default async function TutorAssignmentsPage() {
 
   const pendingGrading = assignments.reduce((s, a) => s + a.submissions.length, 0);
 
-  const STATUS_STYLE: Record<string, string> = {
-    PUBLISHED: "badge-success",
-    DRAFT: "badge-warning",
-    CLOSED: "badge",
-  };
-
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
@@ -76,46 +70,23 @@ export default async function TutorAssignmentsPage() {
           <p className="text-gray-500 text-sm">No assignments yet. Create one above.</p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {assignments.map((a) => (
-            <div
-              key={a.id}
-              className={`card ${a.submissions.length > 0 ? "border-warning/40" : ""}`}
-            >
-              {a.submissions.length > 0 && (
-                <div className="h-1 bg-warning rounded-t-xl -mt-6 -mx-6 mb-4" />
-              )}
-              <div className="flex items-start justify-between gap-4 flex-wrap">
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <h2 className="font-semibold text-primary">{a.title}</h2>
-                    <span className={`badge text-xs ${STATUS_STYLE[a.status] ?? "badge-info"}`}>
-                      {a.status}
-                    </span>
-                    {a.submissions.length > 0 && (
-                      <span className="badge badge-warning text-xs">
-                        {a.submissions.length} to grade
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-gray-500">{a.course.title}</p>
-                  <p className="text-xs text-gray-400 mt-0.5">
-                    {a._count.submissions} submission{a._count.submissions !== 1 ? "s" : ""} total
-                    {a.dueDate ? ` &middot; Due ${new Date(a.dueDate).toLocaleDateString("en-UG")}` : ""}
-                    {" "}&middot; Max {a.maxPoints} pts
-                  </p>
-                </div>
-                <Link
-                  href={`/tutor/assignments/${a.id}`}
-                  className="btn-outline text-sm no-underline flex-shrink-0"
-                >
-                  View &amp; Grade
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
+        <AssignmentsList
+          courses={courses}
+          assignments={assignments.map((a) => ({
+            id: a.id,
+            title: a.title,
+            instructions: a.instructions,
+            status: a.status,
+            maxPoints: a.maxPoints,
+            dueDate: a.dueDate ? a.dueDate.toISOString() : null,
+            courseId: a.courseId,
+            courseTitle: a.course.title,
+            totalSubmissions: a._count.submissions,
+            pendingGrading: a.submissions.length,
+          }))}
+        />
       )}
+
       {/* Free submissions from students */}
       <FreeSubmissionsPanel
         submissions={freeSubmissions.map((s) => ({

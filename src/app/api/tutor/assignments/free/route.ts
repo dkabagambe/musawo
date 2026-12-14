@@ -1,6 +1,7 @@
 /**
- * GET   /api/tutor/assignments/free?courseId=  - list free submissions for a course
- * PATCH /api/tutor/assignments/free            - grade a free submission
+ * GET    /api/tutor/assignments/free?courseId=  - list free submissions for a course
+ * PATCH  /api/tutor/assignments/free            - grade a free submission
+ * DELETE /api/tutor/assignments/free            - delete a free submission
  */
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
@@ -100,4 +101,40 @@ export async function PATCH(req: NextRequest) {
   }).catch(() => {});
 
   return NextResponse.json({ submission: updated });
+}
+
+export async function DELETE(req: NextRequest) {
+  const session = await auth();
+  if (!session?.user || !can(session.user.role, "exams.mark"))
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+  const submissionId = new URL(req.url).searchParams.get("id");
+  if (!submissionId)
+    return NextResponse.json({ error: "id is required" }, { status: 400 });
+
+  // Load submission and verify this tutor is associated with it
+  const sub = await db.freeSubmission.findUnique({
+    where:  { id: submissionId },
+    select: { id: true, tutorId: true, courseId: true },
+  });
+  if (!sub)
+    return NextResponse.json({ error: "Submission not found" }, { status: 404 });
+
+  // Must be the tutor the submission was directed to, OR a tutor of the course
+  const course = await db.course.findFirst({
+    where: {
+      id: sub.courseId,
+      OR: [
+        { tutorId: session.user.id },
+        { coTutors: { some: { tutorId: session.user.id } } },
+      ],
+    },
+    select: { id: true },
+  });
+  if (!course)
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+  await db.freeSubmission.delete({ where: { id: submissionId } });
+
+  return NextResponse.json({ ok: true });
 }

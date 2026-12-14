@@ -1,6 +1,7 @@
 /**
- * GET   /api/tutor/assignments/[id]/submissions  - list submissions for an assignment
- * PATCH /api/tutor/assignments/[id]/submissions  - grade a submission
+ * GET    /api/tutor/assignments/[id]/submissions  - list submissions for an assignment
+ * PATCH  /api/tutor/assignments/[id]/submissions  - grade a submission / return it / close assignment
+ * DELETE /api/tutor/assignments/[id]/submissions  - delete a single submission
  */
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
@@ -132,4 +133,32 @@ export async function PATCH(
   }).catch(() => {});
 
   return NextResponse.json({ submission: updated });
+}
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: { id: string } },
+) {
+  const session = await auth();
+  if (!session?.user || !can(session.user.role, "exams.mark"))
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+  const assignment = await getAssignmentForTutor(params.id, session.user.id);
+  if (!assignment)
+    return NextResponse.json({ error: "Assignment not found" }, { status: 404 });
+
+  const submissionId = new URL(req.url).searchParams.get("submissionId");
+  if (!submissionId)
+    return NextResponse.json({ error: "submissionId is required" }, { status: 400 });
+
+  const sub = await db.assignmentSubmission.findFirst({
+    where: { id: submissionId, assignmentId: params.id },
+    select: { id: true },
+  });
+  if (!sub)
+    return NextResponse.json({ error: "Submission not found" }, { status: 404 });
+
+  await db.assignmentSubmission.delete({ where: { id: submissionId } });
+
+  return NextResponse.json({ ok: true });
 }

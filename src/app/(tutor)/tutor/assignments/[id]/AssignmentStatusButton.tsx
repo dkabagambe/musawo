@@ -13,21 +13,22 @@ export default function AssignmentStatusButton({
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError]     = useState("");
 
-  if (currentStatus !== "PUBLISHED" && currentStatus !== "DRAFT") return null;
+  if (currentStatus === "DRAFT") return null;
 
-  const action = currentStatus === "PUBLISHED" ? "close" : "reopen";
-  const label = currentStatus === "PUBLISHED" ? "Close submissions" : "Reopen";
+  const isOpen  = currentStatus === "PUBLISHED";
+  const label   = isOpen ? "Close submissions" : "Reopen submissions";
+  const newStatus = isOpen ? "CLOSED" : "PUBLISHED";
 
   async function handleClick() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`/api/tutor/assignments/${assignmentId}/submissions`, {
+      const res = await fetch(`/api/tutor/assignments/${assignmentId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({ status: newStatus }),
       });
       if (!res.ok) {
         const d = await res.json() as { error?: string };
@@ -49,9 +50,13 @@ export default function AssignmentStatusButton({
         type="button"
         onClick={handleClick}
         disabled={loading}
-        className="btn-outline text-xs flex items-center gap-1"
+        className={`btn-action text-xs ${
+          isOpen
+            ? "border-warning/40 text-warning hover:bg-warning/10"
+            : "border-success/40 text-success hover:bg-success/10"
+        }`}
       >
-        {loading ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
+        {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
         {label}
       </button>
     </div>
