@@ -11,6 +11,7 @@ import { auth } from "@/lib/auth/server";
 import { can } from "@/lib/rbac";
 import RolesPermissionsView from "@/components/roles/RolesPermissionsView";
 import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 
 export const metadata: Metadata = {
   title: "Roles and Permissions - MTC",
@@ -22,7 +23,14 @@ export default async function DirectorRolesPage() {
   if (!can(session.user.role, "approvals.decide")) redirect("/director");
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
+      <Breadcrumb
+        items={[
+          { label: "Overview", href: "/director" },
+          { label: "Roles and Permissions" },
+        ]}
+        className="mb-4"
+      />
       <PageHeader
         title="Roles and Permissions"
         subtitle="Organogram, capability matrix and system access rules"

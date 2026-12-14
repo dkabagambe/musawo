@@ -3,6 +3,11 @@ import { can } from "@/lib/rbac";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import Link from "next/link";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
+import Badge, { formatStatusText } from "@/components/ui/Badge";
+import EmptyState from "@/components/ui/EmptyState";
+import { CheckCircle, FileText } from "lucide-react";
 
 export const metadata = { title: "Approval Inbox - Director" };
 
@@ -36,26 +41,6 @@ const TYPE_LABELS: Record<string, string> = {
   REFUND:                    "Refund",
 };
 
-const STATUS_BADGE: Record<string, string> = {
-  SUBMITTED:  "badge-warning",
-  IN_REVIEW:  "badge-info",
-  APPROVED:   "badge-success",
-  APPLIED:    "badge-success",
-  REJECTED:   "badge-danger",
-  EXPIRED:    "badge-danger",
-  DRAFT:      "badge-info",
-};
-
-const STATUS_LABEL: Record<string, string> = {
-  SUBMITTED:  "Waiting",
-  IN_REVIEW:  "In review",
-  APPROVED:   "Approved",
-  APPLIED:    "Applied",
-  REJECTED:   "Rejected",
-  EXPIRED:    "Expired",
-  DRAFT:      "Draft",
-};
-
 const ACTIONABLE: ApprovalRequestStatus[] = ["SUBMITTED", "IN_REVIEW"];
 
 function ageDays(date: Date): number {
@@ -69,9 +54,9 @@ function ageLabel(days: number): string {
 }
 
 function ageClass(days: number): string {
-  if (days >= 7)  return "text-danger font-semibold";
-  if (days >= 3)  return "text-amber-600 font-medium";
-  return "text-gray-400";
+  if (days >= 7)  return "text-red-600 dark:text-red-400 font-semibold";
+  if (days >= 3)  return "text-amber-600 dark:text-amber-400 font-medium";
+  return "text-gray-500 dark:text-gray-400";
 }
 
 interface Props {
@@ -119,21 +104,31 @@ export default async function ApprovalsPage({ searchParams }: Props) {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <h1 className="text-2xl mb-2">Approvals</h1>
-      <p className="text-sm text-gray-500 mb-6">
-        Requests requiring your decision, oldest first.
-      </p>
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
+      <Breadcrumb
+        items={[
+          { label: "Overview", href: "/director" },
+          { label: "Approvals" },
+        ]}
+        className="mb-4"
+      />
+
+      <PageHeader
+        title="Approvals"
+        subtitle="Requests requiring your decision, oldest first"
+        count={pendingCount}
+        countLabel={`${pendingCount} pending ${pendingCount === 1 ? "request" : "requests"}`}
+      />
 
       <div className="flex gap-2 mb-6 border-b border-border pb-2 flex-wrap">
         {TABS.map((t) => (
           <Link
             key={t.value}
             href={`/director/approvals?status=${t.value}`}
-            className={`px-4 py-2 rounded-xl text-sm font-medium no-underline transition-colors ${
+            className={`px-4 py-2 rounded-lg text-sm font-semibold no-underline transition-colors whitespace-nowrap flex-shrink-0 ${
               tab === t.value
                 ? "bg-primary text-white"
-                : "text-gray-500 hover:bg-surface"
+                : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
             }`}
           >
             {t.label}
@@ -142,56 +137,61 @@ export default async function ApprovalsPage({ searchParams }: Props) {
       </div>
 
       {requests.length === 0 ? (
-        <div className="card text-center py-10">
-          <p className="text-3xl mb-3" aria-hidden="true">
-            {tab === "PENDING" ? "✅" : "📋"}
-          </p>
-          <p className="text-gray-500 text-sm">
-            {tab === "PENDING"
-              ? "All caught up. No pending requests."
-              : `No ${tab.toLowerCase()} requests.`}
-          </p>
-        </div>
+        <EmptyState
+          icon={tab === "PENDING" ? <CheckCircle size={48} /> : <FileText size={48} />}
+          title={tab === "PENDING" ? "All caught up" : `No ${tab.toLowerCase()} requests`}
+          description={tab === "PENDING" ? "No pending requests at this time." : undefined}
+        />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {requests.map((r) => {
             const age  = ageDays(r.createdAt);
             const isPending = ACTIONABLE.includes(r.status as ApprovalRequestStatus);
+            const statusVariant = 
+              r.status === "APPROVED" || r.status === "APPLIED" ? "success" :
+              r.status === "REJECTED" || r.status === "EXPIRED" ? "danger" :
+              r.status === "IN_REVIEW" ? "info" : "warning";
+            
             return (
               <Link
                 key={r.id}
                 href={`/director/approvals/${r.id}`}
-                className="card flex items-start gap-4 hover:shadow-md transition-shadow no-underline block"
+                className="block bg-white dark:bg-gray-800 rounded-lg border border-border p-6 hover:shadow-md transition-shadow no-underline"
               >
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <h2 className="font-semibold text-sm">
-                      {TYPE_LABELS[r.type] ?? r.type.replace(/_/g, " ")}
-                    </h2>
-                    <span className={`badge text-xs ${STATUS_BADGE[r.status] ?? "badge-info"}`}>
-                      {STATUS_LABEL[r.status] ?? r.status.replace(/_/g, " ")}
-                    </span>
-                    {r.reviewer && (
-                      <span className="text-xs text-gray-400">
-                        via {r.reviewer.name}
+                <div className="flex items-start gap-4">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-3 flex-wrap mb-2">
+                      <h2 className="font-bold text-base text-gray-900 dark:text-gray-100">
+                        {TYPE_LABELS[r.type] ?? formatStatusText(r.type)}
+                      </h2>
+                      <Badge variant={statusVariant}>
+                        {r.status === "SUBMITTED" ? "Waiting" :
+                         r.status === "IN_REVIEW" ? "In review" :
+                         formatStatusText(r.status)}
+                      </Badge>
+                      {r.reviewer && (
+                        <span className="text-sm text-gray-500 dark:text-gray-400">
+                          via {r.reviewer.name}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 mb-2">{r.reason}</p>
+                    <p className="text-sm">
+                      <span className="text-gray-500 dark:text-gray-400">
+                        {r.initiator.name} ({formatStatusText(r.initiator.role)})
                       </span>
-                    )}
+                      <span className="mx-2 text-gray-300 dark:text-gray-600">•</span>
+                      <span className={isPending ? ageClass(age) : "text-gray-500 dark:text-gray-400"}>
+                        {ageLabel(age)}
+                      </span>
+                    </p>
                   </div>
-                  <p className="text-xs text-gray-500 line-clamp-2">{r.reason}</p>
-                  <p className="text-xs mt-1">
-                    <span className="text-gray-400">
-                      {r.initiator.name} ({r.initiator.role.replace(/_/g, " ")}){" "}
-                    </span>
-                    <span className={isPending ? ageClass(age) : "text-gray-400"}>
-                      {ageLabel(age)}
-                    </span>
-                  </p>
+                  {r.amount != null && (
+                    <p className="font-bold text-lg text-primary flex-shrink-0 whitespace-nowrap">
+                      UGX {r.amount.toLocaleString()}
+                    </p>
+                  )}
                 </div>
-                {r.amount != null && (
-                  <p className="font-bold text-primary flex-shrink-0">
-                    UGX {r.amount.toLocaleString()}
-                  </p>
-                )}
               </Link>
             );
           })}

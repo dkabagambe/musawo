@@ -3,11 +3,12 @@ import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import { ROLE_LABELS } from "@/lib/dashboard/widgets";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 import DirectMessageComposer from "@/components/dashboard/DirectMessageComposer";
 import MessageInbox from "@/components/dashboard/MessageInbox";
 
 export const dynamic = "force-dynamic";
-
 export const metadata = { title: "Messages - Director" };
 
 export default async function DirectorMessagesPage() {
@@ -53,20 +54,28 @@ export default async function DirectorMessagesPage() {
     .filter((m) => m.subject);
 
   return (
-    <main className="max-w-4xl mx-auto space-y-6">
-      <div className="portal-page-header">
-        <h1 className="portal-page-title">Messages</h1>
-        <p className="portal-page-subtitle">
-          Send a direct message to a staff member or student. They receive it as a notification.
-        </p>
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
+      <Breadcrumb
+        items={[
+          { label: "Overview", href: "/director" },
+          { label: "Messages" },
+        ]}
+        className="mb-4"
+      />
+      
+      <PageHeader
+        title="Messages"
+        subtitle="Send a direct message to a staff member or student. They receive it as a notification."
+      />
+
+      <div className="max-w-4xl space-y-6">
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Inbox</h2>
+          <MessageInbox />
+        </section>
+
+        <DirectMessageComposer recipients={recipients} sentMessages={sentMessages} />
       </div>
-
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Inbox</h2>
-        <MessageInbox />
-      </section>
-
-      <DirectMessageComposer recipients={recipients} sentMessages={sentMessages} />
-    </main>
+    </div>
   );
 }

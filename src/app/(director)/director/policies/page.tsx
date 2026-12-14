@@ -2,10 +2,11 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 import PoliciesEditor from "./PoliciesEditor";
+
 export const dynamic = "force-dynamic";
-
-
 export const metadata = { title: "Policies & Settings - Director" };
 
 const POLICY_KEYS = [
@@ -36,12 +37,21 @@ export default async function DirectorPoliciesPage() {
   }));
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-primary">Policies & Settings</h1>
-        <p className="text-sm text-gray-500 mt-0.5">Institution-wide policy settings. Changes take effect immediately.</p>
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
+      <Breadcrumb
+        items={[
+          { label: "Overview", href: "/director" },
+          { label: "Policies & Settings" },
+        ]}
+        className="mb-4"
+      />
+      <PageHeader
+        title="Policies & Settings"
+        subtitle="Institution-wide policy settings. Changes take effect immediately."
+      />
+      <div className="max-w-2xl">
+        <PoliciesEditor policies={policies} />
       </div>
-      <PoliciesEditor policies={policies} />
     </div>
   );
 }
