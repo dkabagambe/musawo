@@ -3,6 +3,8 @@ import { can } from "@/lib/rbac";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import Link from "next/link";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 import InboxFilters from "./InboxFilters";
 
 export const metadata = { title: "Approvals Inbox - Principal" };
@@ -139,11 +141,21 @@ export default async function ApprovalsInboxPage({ searchParams }: Props) {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <h1 className="text-2xl mb-2">Approvals Inbox</h1>
-      <p className="text-sm text-gray-500 mb-6">
-        Requests requiring your decision, oldest first.
-      </p>
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
+      <Breadcrumb
+        items={[
+          { label: "Approvals", href: "/principal" },
+          { label: "Inbox" },
+        ]}
+        className="mb-4"
+      />
+
+      <PageHeader
+        title="Approvals Inbox"
+        subtitle="Requests requiring your decision, oldest first"
+        count={pendingCount}
+        countLabel={`${pendingCount} pending`}
+      />
 
       {/* Status tabs */}
       <div className="flex gap-2 mb-4 border-b border-border pb-2 flex-wrap">

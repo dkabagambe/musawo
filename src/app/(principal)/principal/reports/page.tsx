@@ -2,9 +2,10 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
+
 export const dynamic = "force-dynamic";
-
-
 export const metadata = { title: "Academic Reports - Principal" };
 
 export default async function PrincipalReportsPage() {
@@ -58,25 +59,33 @@ export default async function PrincipalReportsPage() {
   ];
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-primary">Academic Reports</h1>
-        <p className="text-sm text-gray-500 mt-0.5">Overview of academic performance</p>
-      </div>
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
+      <Breadcrumb
+        items={[
+          { label: "Reports", href: "/principal" },
+          { label: "Academic Reports" },
+        ]}
+        className="mb-4"
+      />
+
+      <PageHeader
+        title="Academic Reports"
+        subtitle="Overview of academic performance and statistics"
+      />
 
       {/* KPI Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
         {stats.map(({ label, value }) => (
           <div key={label} className="card p-5">
             <p className="text-2xl font-extrabold text-primary">{value}</p>
-            <p className="text-xs text-gray-500 mt-0.5">{label}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{label}</p>
           </div>
         ))}
       </div>
 
       {/* Top courses by enrolments */}
       <section>
-        <h2 className="font-semibold text-lg mb-3">Enrolments by course</h2>
+        <h2 className="font-semibold text-lg mb-3 text-gray-900 dark:text-gray-100">Enrolments by course</h2>
         <div className="card overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -88,10 +97,10 @@ export default async function PrincipalReportsPage() {
             <tbody className="divide-y divide-border">
               {enrolmentsByCourse.map((e) => (
                 <tr key={e.courseId}>
-                  <td className="py-2.5 pr-4 font-medium text-primary">
+                  <td className="py-2.5 pr-4 font-medium text-gray-900 dark:text-gray-100">
                     {titleMap[e.courseId] ?? e.courseId}
                   </td>
-                  <td className="py-2.5 text-right font-bold">{e._count.id}</td>
+                  <td className="py-2.5 text-right font-bold text-gray-900 dark:text-gray-100">{e._count.id}</td>
                 </tr>
               ))}
               {enrolmentsByCourse.length === 0 && (
