@@ -49,14 +49,28 @@ Complete styling pass on all Director pages with consistent presentation: shared
 - formatDate() for all dates
 - Removed redundant STATUS_STYLE constants
 
+### ✅ /director/programmes
+- Added Breadcrumb and PageHeader
+- ProgrammesTable client component
+- DataTable with proper column widths
+- Status badges in normal case
+- Select component for filters
+- Full 1200px container width
+
+### ✅ /director/graduates
+- Added Breadcrumb and PageHeader
+- Select component for filters
+- formatDate() for all dates
+- Improved year filter chips
+- Proper table styling with consistent spacing
+- Export button in header
+
 ## Remaining Pages
 
 ### High Priority (User-Facing)
 - [ ] /director/approvals - Approval requests with status badges and dates
-- [ ] /director/programmes - Academic programmes listing
 - [ ] /director/examinations - Exams and results
 - [ ] /director/certificates - Certificate issuance
-- [ ] /director/graduates - Graduate records
 - [ ] /director/finance - Financial overview and payments
 - [ ] /director/reports - Reporting dashboard
 
