@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { Users } from "lucide-react";
 import TutorStudentsClient from "./TutorStudentsClient";
 import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
 import EmptyState from "@/components/ui/EmptyState";
 
 export const dynamic = "force-dynamic";
@@ -103,17 +104,19 @@ export default async function TutorStudentsPage() {
   );
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <Container maxWidth="wide">
       <PageHeader
         title="My Students"
         subtitle={`${enrolments.length} student${enrolments.length !== 1 ? "s" : ""} enrolled across your courses`}
+        count={enrolments.length}
+        countLabel={`${enrolments.length} total`}
       />
 
       {enrolments.length === 0 ? (
         <EmptyState
-          icon={<Users className="w-10 h-10" />}
+          icon={<Users className="w-16 h-16" />}
           title="No students yet"
-          description="Students will appear here once they enrol in your courses."
+          description="Students will appear here once they enrol in your courses"
         />
       ) : (
         <TutorStudentsClient
@@ -122,6 +125,6 @@ export default async function TutorStudentsPage() {
           courseOptions={courseOptions}
         />
       )}
-    </div>
+    </Container>
   );
 }

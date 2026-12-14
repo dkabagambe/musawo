@@ -5,6 +5,7 @@ import Link from "next/link";
 import { teachingCourseWhere } from "@/lib/teaching/scope";
 import { BookOpen, ExternalLink, Users, Layers, FileText } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
 import { getButtonClasses } from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
@@ -26,15 +27,17 @@ export default async function TutorCoursesPage() {
   });
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <Container>
       <PageHeader
         title="My Courses"
         subtitle={`${courses.length} course${courses.length !== 1 ? "s" : ""} assigned to you`}
+        count={courses.length}
+        countLabel={`${courses.length} total`}
       />
 
       {courses.length === 0 ? (
         <EmptyState
-          icon={<BookOpen className="w-10 h-10" />}
+          icon={<BookOpen className="w-16 h-16" />}
           title="No courses yet"
           description="You are not assigned to any courses. Contact the administrator to get started."
         />
@@ -46,9 +49,9 @@ export default async function TutorCoursesPage() {
             return (
               <div
                 key={c.id}
-                className="bg-white dark:bg-gray-900 rounded-2xl border border-border shadow-card hover:shadow-card-hover transition-shadow overflow-hidden flex flex-col"
+                className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-primary/40 transition-all overflow-hidden flex flex-col"
               >
-                <div className={`h-1.5 w-full ${isPublished ? "bg-success" : "bg-warning"}`} />
+                <div className={`h-1 w-full ${isPublished ? "bg-success" : "bg-warning"}`} />
                 <div className="p-5 flex flex-col flex-1">
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <h2 className="font-bold text-base text-gray-900 dark:text-gray-100 leading-snug">
@@ -98,6 +101,6 @@ export default async function TutorCoursesPage() {
           })}
         </div>
       )}
-    </div>
+    </Container>
   );
 }

@@ -5,6 +5,7 @@ import { teachingCourseWhere } from "@/lib/teaching/scope";
 import InstructorProfileForm from "./InstructorProfileForm";
 import AvatarUpload from "@/components/ui/AvatarUpload";
 import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
 import Badge from "@/components/ui/Badge";
 export const dynamic = "force-dynamic";
 
@@ -28,12 +29,15 @@ export default async function TutorProfilePage() {
   if (!user) redirect("/login");
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
-      <PageHeader title="My Profile" subtitle="Manage your account details and preferences." />
+    <Container maxWidth="narrow">
+      <PageHeader 
+        title="My Profile" 
+        subtitle="Manage your account details and preferences"
+      />
 
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-border shadow-card overflow-hidden">
+      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
         {/* Profile identity strip */}
-        <div className="flex items-center gap-5 px-6 py-5 border-b border-border bg-surface/40 dark:bg-gray-800/40">
+        <div className="flex items-center gap-5 px-6 py-5 border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/40">
           <AvatarUpload
             userId={user.id}
             avatarUrl={user.avatarUrl}
@@ -44,7 +48,7 @@ export default async function TutorProfilePage() {
             <p className="font-bold text-lg text-gray-900 dark:text-gray-100">{user.name}</p>
             <div className="flex items-center gap-2 mt-1">
               <Badge variant="active">Instructor</Badge>
-              <span className="text-xs text-gray-400">
+              <span className="text-xs text-gray-500">
                 {courseCount} course{courseCount !== 1 ? "s" : ""}
               </span>
             </div>
@@ -63,6 +67,6 @@ export default async function TutorProfilePage() {
           />
         </div>
       </div>
-    </div>
+    </Container>
   );
 }
