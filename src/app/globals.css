@@ -1565,6 +1565,14 @@
     @apply input border-danger focus:ring-danger/40 focus:border-danger;
   }
 
+  /* Auth-page input — same as .input but fixed height for form consistency */
+  .auth-input {
+    @apply input h-12;
+  }
+  .auth-input-error {
+    @apply auth-input border-danger focus:ring-danger/40 focus:border-danger;
+  }
+
   .label {
     @apply block text-sm font-semibold text-body-text mb-1.5;
   }

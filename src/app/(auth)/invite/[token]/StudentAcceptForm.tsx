@@ -183,13 +183,16 @@ export default function StudentAcceptForm({ token, student }: Props) {
           </div>
         )}
 
-        <form onSubmit={handleAccept} className="space-y-4" noValidate>
+        <form onSubmit={handleAccept} className="space-y-5" noValidate>
           {/* Password */}
           <div>
-            <label htmlFor={passId} className="block text-sm font-semibold text-gray-700 mb-1.5">
-              Password
-            </label>
+            <label htmlFor={passId} className="label">Password</label>
             <div className="relative">
+              <Lock
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+                style={{ width: "18px", height: "18px" }}
+                aria-hidden="true"
+              />
               <input
                 id={passId}
                 type={showPass ? "text" : "password"}
@@ -198,26 +201,31 @@ export default function StudentAcceptForm({ token, student }: Props) {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={8}
-                className="auth-input pr-11"
+                className="auth-input pl-10 pr-11"
                 placeholder="At least 8 characters"
               />
               <button
                 type="button"
                 onClick={() => setShowPass((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded p-0.5"
                 aria-label={showPass ? "Hide password" : "Show password"}
               >
-                {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPass
+                  ? <EyeOff style={{ width: "18px", height: "18px" }} aria-hidden="true" />
+                  : <Eye    style={{ width: "18px", height: "18px" }} aria-hidden="true" />}
               </button>
             </div>
           </div>
 
           {/* Confirm */}
           <div>
-            <label htmlFor={confirmId} className="block text-sm font-semibold text-gray-700 mb-1.5">
-              Confirm password
-            </label>
+            <label htmlFor={confirmId} className="label">Confirm password</label>
             <div className="relative">
+              <Lock
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+                style={{ width: "18px", height: "18px" }}
+                aria-hidden="true"
+              />
               <input
                 id={confirmId}
                 type={showConf ? "text" : "password"}
@@ -226,18 +234,23 @@ export default function StudentAcceptForm({ token, student }: Props) {
                 onChange={(e) => setConfirm(e.target.value)}
                 required
                 minLength={8}
-                className="auth-input pr-11"
+                className={`auth-input pl-10 pr-11 ${confirm && confirm !== password ? "auth-input-error" : ""}`}
                 placeholder="Repeat your password"
               />
               <button
                 type="button"
                 onClick={() => setShowConf((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                aria-label={showConf ? "Hide password" : "Show password"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded p-0.5"
+                aria-label={showConf ? "Hide confirm password" : "Show confirm password"}
               >
-                {showConf ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showConf
+                  ? <EyeOff style={{ width: "18px", height: "18px" }} aria-hidden="true" />
+                  : <Eye    style={{ width: "18px", height: "18px" }} aria-hidden="true" />}
               </button>
             </div>
+            {confirm && confirm !== password && (
+              <p className="form-error mt-1.5">Passwords do not match</p>
+            )}
           </div>
 
           {/* Data consent notice */}
