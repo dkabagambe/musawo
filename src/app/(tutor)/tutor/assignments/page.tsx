@@ -6,6 +6,7 @@ import { can } from "@/lib/rbac";
 import { ClipboardList } from "lucide-react";
 import Link from "next/link";
 import CreateAssignmentForm from "./CreateAssignmentForm";
+import FreeSubmissionsPanel from "./FreeSubmissionsPanel";
 export const revalidate = 30; // Cache for 30 seconds
 
 export const metadata = { title: "Assignments - Teaching Portal" };
@@ -15,7 +16,7 @@ export default async function TutorAssignmentsPage() {
   if (!session?.user) redirect("/login");
   if (!can(session.user.role, "content.upload")) redirect("/403");
 
-  const [assignments, courses] = await Promise.all([
+  const [assignments, courses, freeSubmissions] = await Promise.all([
     db.assignment.findMany({
       where: { course: teachingCourseWhere(session.user.id) },
       orderBy: { createdAt: "desc" },
@@ -32,6 +33,14 @@ export default async function TutorAssignmentsPage() {
       where: teachingCourseWhere(session.user.id),
       select: { id: true, title: true },
       orderBy: { title: "asc" },
+    }),
+    db.freeSubmission.findMany({
+      where: { course: teachingCourseWhere(session.user.id) },
+      orderBy: { submittedAt: "desc" },
+      include: {
+        user:   { select: { name: true, studentNumber: true } },
+        course: { select: { title: true } },
+      },
     }),
   ]);
 
@@ -107,6 +116,23 @@ export default async function TutorAssignmentsPage() {
           ))}
         </div>
       )}
+      {/* Free submissions from students */}
+      <FreeSubmissionsPanel
+        submissions={freeSubmissions.map((s) => ({
+          id: s.id,
+          studentName: s.user.name,
+          studentNumber: s.user.studentNumber ?? null,
+          courseTitle: s.course.title,
+          title: s.title,
+          description: s.description,
+          textBody: s.textBody,
+          fileS3Key: s.fileS3Key ?? null,
+          submittedAt: s.submittedAt.toISOString(),
+          grade: s.grade,
+          feedback: s.feedback,
+          status: s.status,
+        }))}
+      />
     </div>
   );
 }

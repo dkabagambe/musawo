@@ -3,8 +3,8 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import Link from "next/link";
 import { FileText, Clock, CheckCircle2, AlertCircle, BookOpen } from "lucide-react";
+import AssignmentsClient from "./AssignmentsClient";
 export const dynamic = "force-dynamic";
-
 
 export const metadata = { title: "Assignments - Musawo Training Center" };
 
@@ -17,92 +17,101 @@ export default async function AssignmentsPage() {
       userId: session.user.id,
       status: { in: ["ACTIVE", "COMPLETED", "PARTIALLY_PAID"] },
     },
-    select: { courseId: true },
+    select: { courseId: true, course: { select: { id: true, title: true } } },
   });
   const courseIds = enrolments.map((e) => e.courseId);
+  const courses   = enrolments.map((e) => ({ id: e.courseId, title: e.course.title }));
 
-  const assignments = await db.assignment.findMany({
-    where: { courseId: { in: courseIds }, status: "PUBLISHED" },
-    orderBy: { dueDate: "asc" },
-    include: {
-      course: { select: { title: true, slug: true } },
-      submissions: {
-        where: { userId: session.user.id },
-        select: { id: true, status: true, grade: true, feedback: true, submittedAt: true },
+  const [assignments, freeSubmissions] = await Promise.all([
+    db.assignment.findMany({
+      where: { courseId: { in: courseIds }, status: "PUBLISHED" },
+      orderBy: { dueDate: "asc" },
+      include: {
+        course: { select: { title: true, slug: true } },
+        submissions: {
+          where: { userId: session.user.id },
+          select: { id: true, status: true, grade: true, feedback: true, submittedAt: true },
+        },
       },
-    },
-  });
+    }),
+    db.freeSubmission.findMany({
+      where: { userId: session.user.id },
+      orderBy: { submittedAt: "desc" },
+      include: { course: { select: { title: true } } },
+    }),
+  ]);
 
-  const now = new Date();
+  const now       = new Date();
   const overdue   = assignments.filter((a) => a.dueDate != null && a.dueDate < now && !a.submissions[0]);
   const pending   = assignments.filter((a) => (a.dueDate == null || a.dueDate >= now) && !a.submissions[0]);
   const submitted = assignments.filter((a) => !!a.submissions[0]);
 
-  if (assignments.length === 0) {
-    return (
-      <div className="max-w-2xl mx-auto">
-        <h1 className="text-2xl font-bold text-primary mb-2">Assignments</h1>
-        <p className="text-gray-500 text-sm mb-8">Written tasks and reflections set by your tutor.</p>
+  const formalList = (
+    <>
+      {assignments.length === 0 && freeSubmissions.length === 0 && (
         <div className="card text-center py-14">
           <FileText className="w-10 h-10 text-gray-300 mx-auto mb-3" aria-hidden="true" />
           <p className="font-semibold text-gray-600 mb-1">No assignments yet</p>
           <p className="text-sm text-gray-400">
-            Your tutor hasn&apos;t posted any assignments yet. Check back soon.
+            Your tutor hasn&apos;t posted any assignments yet. Use the <strong>Submit work</strong> button above
+            to submit work your tutor gave you on Google Meet or in class.
           </p>
         </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold text-primary mb-2">Assignments</h1>
-      <p className="text-gray-500 text-sm mb-8">
-        {assignments.length} assignment{assignments.length !== 1 ? "s" : ""} across your courses.
-      </p>
+      )}
 
       {overdue.length > 0 && (
-        <section className="mb-8">
+        <section>
           <h2 className="flex items-center gap-2 text-sm font-semibold text-danger uppercase tracking-wider mb-3">
             <AlertCircle className="w-4 h-4" aria-hidden="true" />
             Overdue ({overdue.length})
           </h2>
           <div className="space-y-3">
-            {overdue.map((a) => (
-              <AssignmentCard key={a.id} a={a} overdue />
-            ))}
+            {overdue.map((a) => <AssignmentCard key={a.id} a={a} overdue />)}
           </div>
         </section>
       )}
 
       {pending.length > 0 && (
-        <section className="mb-8">
+        <section>
           <h2 className="flex items-center gap-2 text-sm font-semibold text-primary uppercase tracking-wider mb-3">
             <Clock className="w-4 h-4" aria-hidden="true" />
             To do ({pending.length})
           </h2>
           <div className="space-y-3">
-            {pending.map((a) => (
-              <AssignmentCard key={a.id} a={a} overdue={false} />
-            ))}
+            {pending.map((a) => <AssignmentCard key={a.id} a={a} overdue={false} />)}
           </div>
         </section>
       )}
 
       {submitted.length > 0 && (
-        <section className="mb-8">
+        <section>
           <h2 className="flex items-center gap-2 text-sm font-semibold text-success uppercase tracking-wider mb-3">
             <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
             Submitted ({submitted.length})
           </h2>
           <div className="space-y-3">
-            {submitted.map((a) => (
-              <AssignmentCard key={a.id} a={a} overdue={false} />
-            ))}
+            {submitted.map((a) => <AssignmentCard key={a.id} a={a} overdue={false} />)}
           </div>
         </section>
       )}
-    </div>
+    </>
+  );
+
+  return (
+    <AssignmentsClient
+      courses={courses}
+      freeSubmissions={freeSubmissions.map((s) => ({
+        id: s.id,
+        title: s.title,
+        description: s.description,
+        submittedAt: s.submittedAt.toISOString(),
+        status: s.status,
+        grade: s.grade,
+        course: { title: s.course.title },
+      }))}
+    >
+      {formalList}
+    </AssignmentsClient>
   );
 }
 
@@ -160,10 +169,7 @@ function AssignmentCard({ a, overdue }: { a: AsgWithRelations; overdue: boolean 
 
       {!sub && (
         <div className="mt-4">
-          <Link
-            href={`/dashboard/assignments/${a.id}`}
-            className="btn-secondary text-sm no-underline"
-          >
+          <Link href={`/dashboard/assignments/${a.id}`} className="btn-secondary text-sm no-underline">
             Submit assignment
           </Link>
         </div>

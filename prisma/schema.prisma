@@ -49,6 +49,8 @@ model User {
   approvalRequestsReviewed   ApprovalRequest[]           @relation("ApprovalReviewer")
   gradedSubmissions          AssignmentSubmission[]      @relation("GraderSubmissions")
   assignmentSubmissions      AssignmentSubmission[]
+  freeSubmissions            FreeSubmission[]
+  gradedFreeSubmissions      FreeSubmission[]            @relation("FreeSubmissionGrader")
   attendance                 Attendance[]
   auditLogs                  AuditLog[]                  @relation("ActorAuditLog")
   boardDocuments             BoardDocument[]             @relation("BoardDocAuthor")
@@ -205,6 +207,7 @@ model Course {
   announcements            Announcement[]
   applications             Application[]
   assignments              Assignment[]
+  freeSubmissions          FreeSubmission[]
   blocks                   Block[]
   certificates             Certificate[]
   coTutors                 CoTutor[]
@@ -962,6 +965,32 @@ model AssignmentSubmission {
   @@index([userId, submittedAt])
   @@index([assignmentId, status])
   @@map("assignment_submissions")
+}
+
+/// Student-initiated work submission — no formal Assignment record required.
+/// Used when a tutor assigns work verbally (e.g. on Google Meet) and the
+/// student submits via the portal on their own initiative.
+model FreeSubmission {
+  id          String           @id @default(cuid())
+  userId      String
+  courseId    String
+  title       String
+  description String?
+  textBody    String?
+  fileS3Key   String?
+  submittedAt DateTime         @default(now())
+  status      SubmissionStatus @default(SUBMITTED)
+  grade       Int?
+  feedback    String?
+  gradedBy    String?
+  gradedAt    DateTime?
+  course      Course           @relation(fields: [courseId], references: [id])
+  grader      User?            @relation("FreeSubmissionGrader", fields: [gradedBy], references: [id])
+  user        User             @relation(fields: [userId], references: [id])
+
+  @@index([userId, submittedAt])
+  @@index([courseId, status])
+  @@map("free_submissions")
 }
 
 model Announcement {
