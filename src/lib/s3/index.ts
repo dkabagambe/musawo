@@ -150,6 +150,33 @@ export async function uploadBuffer(
   );
 }
 
+/**
+ * Read a file from local storage (dev / no-S3 mode).
+ * Returns the file buffer and MIME type, or null if the file doesn't exist.
+ * Used to persist uploaded files into the database when S3 is not configured.
+ */
+export async function readFileFromLocalStorage(
+  key: string,
+): Promise<{ buffer: Buffer; contentType: string } | null> {
+  if (!IS_LOCAL_DEV) return null;
+  const fs = require("fs") as typeof import("fs");
+  const path = require("path") as typeof import("path");
+  const filePath = localKeyToPath(key);
+  if (!fs.existsSync(filePath)) return null;
+  const buffer = fs.readFileSync(filePath) as Buffer;
+  const ext = path.extname(filePath).toLowerCase().replace(".", "");
+  const mimeMap: Record<string, string> = {
+    pdf:  "application/pdf",
+    doc:  "application/msword",
+    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    png:  "image/png",
+    jpg:  "image/jpeg",
+    jpeg: "image/jpeg",
+  };
+  const contentType = mimeMap[ext] ?? "application/octet-stream";
+  return { buffer, contentType };
+}
+
 export async function deleteObject(key: string): Promise<void> {
   if (IS_LOCAL_DEV) {
     const fs = require("fs") as typeof import("fs");

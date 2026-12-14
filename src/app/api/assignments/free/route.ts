@@ -6,6 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { z } from "zod";
+import { readFileFromLocalStorage } from "@/lib/s3";
 
 const CreateSchema = z.object({
   courseId:    z.string().cuid(),
@@ -53,8 +54,29 @@ export async function POST(req: NextRequest) {
   if (!textBody?.trim() && !fileS3Key)
     return NextResponse.json({ error: "Please write an answer or attach a file" }, { status: 400 });
 
+  // When S3 is not configured, read the just-uploaded file from local/tmp storage
+  // and persist it in the DB so it survives Vercel container restarts.
+  let fileData: Buffer | undefined;
+  let fileMimeType: string | undefined;
+  if (fileS3Key && !process.env.S3_ENDPOINT) {
+    const result = await readFileFromLocalStorage(fileS3Key);
+    if (result) {
+      fileData = result.buffer;
+      fileMimeType = result.contentType;
+    }
+  }
+
   const submission = await db.freeSubmission.create({
-    data: { userId: session.user.id, courseId, tutorId: tutorId ?? null, title, description, textBody, fileS3Key },
+    data: {
+      userId:   session.user.id,
+      courseId,
+      tutorId:  tutorId ?? null,
+      title,
+      description,
+      textBody,
+      fileS3Key,
+      ...(fileData && { fileData, fileMimeType }),
+    },
   });
 
   return NextResponse.json({ submission }, { status: 201 });

@@ -19,7 +19,13 @@ const EditSchema = z.object({
 
 async function getOwnedAssignment(id: string, tutorId: string) {
   return db.assignment.findFirst({
-    where: { id, tutorId },
+    where: {
+      id,
+      OR: [
+        { tutorId },
+        { course: { OR: [{ tutorId }, { coTutors: { some: { tutorId } } }] } },
+      ],
+    },
     select: { id: true, courseId: true, title: true, instructions: true, dueDate: true, maxPoints: true, status: true },
   });
 }

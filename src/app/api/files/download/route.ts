@@ -14,17 +14,16 @@ import { getPresignedDownloadUrl, getInlineObject } from "@/lib/s3";
 
 export const runtime = "nodejs";
 
-/** Redirect to url if absolute, otherwise stream the file (dev / no-S3 mode). */
-async function serveFile(key: string, req: NextRequest): Promise<NextResponse> {
+/** Serve a file: S3 redirect, local-disk stream, or DB-blob fallback. */
+async function serveFile(key: string, _req: NextRequest): Promise<NextResponse> {
   const url = await getPresignedDownloadUrl(key, 300);
 
-  // Absolute URL → redirect (production S3 path)
+  // Absolute URL → redirect to signed S3 URL (production path)
   if (url.startsWith("http://") || url.startsWith("https://")) {
     return NextResponse.redirect(url);
   }
 
-  // Relative URL → no S3 configured (dev / Vercel without S3 env vars).
-  // Stream the file directly so the browser receives it.
+  // No S3 configured — try to stream from local/tmp disk first
   try {
     const { body, contentType, contentLength } = await getInlineObject(key);
     const headers: Record<string, string> = {
@@ -34,11 +33,51 @@ async function serveFile(key: string, req: NextRequest): Promise<NextResponse> {
     if (contentLength) headers["Content-Length"] = String(contentLength);
     return new NextResponse(body as ReadableStream, { headers });
   } catch {
-    // File not found in local storage — fall back to a redirect anyway
-    // which will show a 404 from the static file server.
-    const origin = new URL(req.url).origin;
-    return NextResponse.redirect(`${origin}${url}`);
+    // File not on disk (e.g. Vercel container restarted — /tmp was wiped).
+    // Fall through to DB blob fallback below.
   }
+
+  // DB blob fallback: look up fileData stored in the submission record
+  const isFree = key.startsWith("free-submissions/");
+  let fileData: Buffer | null = null;
+  let fileMimeType: string | null = null;
+
+  if (isFree) {
+    const sub = await db.freeSubmission.findFirst({
+      where: { fileS3Key: key },
+      select: { fileData: true, fileMimeType: true },
+    });
+    if (sub?.fileData) {
+      fileData = sub.fileData as Buffer;
+      fileMimeType = sub.fileMimeType;
+    }
+  } else {
+    const sub = await db.assignmentSubmission.findFirst({
+      where: { fileS3Key: key },
+      select: { fileData: true, fileMimeType: true },
+    });
+    if (sub?.fileData) {
+      fileData = sub.fileData as Buffer;
+      fileMimeType = sub.fileMimeType;
+    }
+  }
+
+  if (fileData) {
+    const contentType = fileMimeType ?? "application/octet-stream";
+    return new NextResponse(fileData, {
+      headers: {
+        "Content-Type": contentType,
+        "Content-Disposition": `inline; filename="${key.split("/").pop() ?? "file"}"`,
+        "Content-Length": String(fileData.byteLength),
+      },
+    });
+  }
+
+  // Nothing found anywhere
+  return NextResponse.json(
+    { error: "File not found. The file may have been lost. Please ask the student to re-upload." },
+    { status: 404 },
+  );
 }
 
 export async function GET(req: NextRequest) {
@@ -75,15 +114,21 @@ export async function GET(req: NextRequest) {
     return serveFile(key, req);
   }
 
-  // Tutor: must teach the course this assignment/submission belongs to
+  // Tutor: must be the assignment creator, or teach the course this assignment belongs to
   if (assignmentId) {
     const assignment = await db.assignment.findUnique({
       where:  { id: assignmentId },
-      select: { course: { select: { tutorId: true, coTutors: { select: { tutorId: true } } } } },
+      select: {
+        tutorId: true,
+        course: { select: { tutorId: true, coTutors: { select: { tutorId: true } } } },
+      },
     });
     if (!assignment) return NextResponse.json({ error: "Assignment not found" }, { status: 404 });
-    const { tutorId, coTutors } = assignment.course;
-    const isTutor = tutorId === userId || coTutors.some((ct) => ct.tutorId === userId);
+    const { tutorId: courseTutorId, coTutors } = assignment.course;
+    const isTutor =
+      assignment.tutorId === userId ||          // created this assignment
+      courseTutorId === userId ||               // primary tutor of the course
+      coTutors.some((ct) => ct.tutorId === userId); // co-tutor on the course
     if (!isTutor) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   } else {
     // Free submission — derive courseId from the key path

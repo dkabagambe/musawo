@@ -16,9 +16,22 @@ const GradeSchema = z.object({
   feedback:     z.string().max(2000).optional().nullable(),
 });
 
+/**
+ * Find an assignment that belongs to any course this tutor teaches
+ * (either as the primary tutor or a co-tutor), or was directly
+ * created by this tutor.  Using tutorId-only was too narrow and
+ * caused 404s for co-tutors and for tutors who are primary on the
+ * course but not the assignment's direct creator.
+ */
 async function getAssignmentForTutor(assignmentId: string, tutorId: string) {
   return db.assignment.findFirst({
-    where: { id: assignmentId, tutorId },
+    where: {
+      id: assignmentId,
+      OR: [
+        { tutorId },
+        { course: teachingCourseWhere(tutorId) },
+      ],
+    },
     select: { id: true, courseId: true, maxPoints: true, title: true },
   });
 }

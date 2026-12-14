@@ -955,6 +955,8 @@ model AssignmentSubmission {
   assignmentId String
   userId       String
   fileS3Key    String?
+  fileData     Bytes?
+  fileMimeType String?
   textBody     String?
   submittedAt  DateTime         @default(now())
   status       SubmissionStatus @default(SUBMITTED)
@@ -984,6 +986,8 @@ model FreeSubmission {
   description String?
   textBody    String?
   fileS3Key   String?
+  fileData    Bytes?
+  fileMimeType String?
   submittedAt DateTime         @default(now())
   status      SubmissionStatus @default(SUBMITTED)
   grade       Int?

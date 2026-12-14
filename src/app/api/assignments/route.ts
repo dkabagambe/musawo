@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { z } from "zod";
+import { readFileFromLocalStorage } from "@/lib/s3";
 
 /** GET /api/assignments - assignments for the student's enrolled courses */
 export async function GET(_req: NextRequest) {
@@ -57,10 +58,22 @@ export async function POST(req: NextRequest) {
   });
   if (!enrolled) return NextResponse.json({ error: "Not enrolled in this course" }, { status: 403 });
 
+  // When S3 is not configured, persist the uploaded file into the DB record
+  // so it survives Vercel container restarts (ephemeral /tmp).
+  let fileData: Buffer | undefined;
+  let fileMimeType: string | undefined;
+  if (fileS3Key && !process.env.S3_ENDPOINT) {
+    const result = await readFileFromLocalStorage(fileS3Key);
+    if (result) {
+      fileData = result.buffer;
+      fileMimeType = result.contentType;
+    }
+  }
+
   const submission = await db.assignmentSubmission.upsert({
     where: { assignmentId_userId: { assignmentId, userId: session.user.id } },
-    update: { textBody, fileS3Key, submittedAt: new Date(), status: "SUBMITTED" },
-    create: { assignmentId, userId: session.user.id, textBody, fileS3Key },
+    update: { textBody, fileS3Key, submittedAt: new Date(), status: "SUBMITTED", ...(fileData && { fileData, fileMimeType }) },
+    create: { assignmentId, userId: session.user.id, textBody, fileS3Key, ...(fileData && { fileData, fileMimeType }) },
   });
 
   return NextResponse.json({ submission }, { status: 201 });
