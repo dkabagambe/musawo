@@ -42,7 +42,16 @@ async function serveFile(key: string, _req: NextRequest): Promise<NextResponse> 
   let fileData: Buffer | null = null;
   let fileMimeType: string | null = null;
 
-  if (isFree) {
+  if (key.startsWith("assignment-attachments/")) {
+    const a = await db.assignment.findFirst({
+      where: { attachmentS3Key: key },
+      select: { attachmentData: true, attachmentMimeType: true },
+    });
+    if (a?.attachmentData) {
+      fileData = a.attachmentData as Buffer;
+      fileMimeType = a.attachmentMimeType;
+    }
+  } else if (isFree) {
     const sub = await db.freeSubmission.findFirst({
       where: { fileS3Key: key },
       select: { fileData: true, fileMimeType: true },
@@ -87,6 +96,54 @@ export async function GET(req: NextRequest) {
   const key = new URL(req.url).searchParams.get("key");
   if (!key) return NextResponse.json({ error: "key is required" }, { status: 400 });
 
+  const userId = session.user.id;
+  const role   = session.user.role;
+
+  // Admins / directors with grades.view can access everything
+  if (can(role, "grades.view")) {
+    return serveFile(key, req);
+  }
+
+  // ── Tutor reference attachment ─────────────────────────────────────────────
+  // Key pattern: assignment-attachments/{tutorId}/{timestamp}.{ext}
+  if (key.startsWith("assignment-attachments/")) {
+    // Find the assignment that uses this attachment key — any tutor of that
+    // course or the attachment's uploader may access it.
+    const assignment = await db.assignment.findFirst({
+      where: { attachmentS3Key: key },
+      select: {
+        tutorId: true,
+        course: { select: { tutorId: true, coTutors: { select: { tutorId: true } } } },
+      },
+    });
+    if (!assignment) {
+      // Key uploaded but not yet saved to an assignment — allow the uploader
+      const uploaderMatch = key.match(/^assignment-attachments\/([^/]+)\//);
+      if (uploaderMatch?.[1] === userId) return serveFile(key, req);
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    const isTutor =
+      assignment.tutorId === userId ||
+      assignment.course.tutorId === userId ||
+      assignment.course.coTutors.some((ct) => ct.tutorId === userId);
+
+    // Also allow enrolled students to download the reference file
+    if (!isTutor && role === "STUDENT") {
+      const enrolled = await db.enrolment.findFirst({
+        where: {
+          userId,
+          course: { assignments: { some: { attachmentS3Key: key } } },
+          status: { in: ["ACTIVE", "PARTIALLY_PAID", "COMPLETED"] },
+        },
+      });
+      if (!enrolled) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    } else if (!isTutor) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    return serveFile(key, req);
+  }
+
+  // ── Submission files ───────────────────────────────────────────────────────
   // Keys follow two patterns:
   //   assignment-submissions/{userId}/{assignmentId}/file.{ext}
   //   free-submissions/{userId}/{courseId}/{timestamp}.{ext}
@@ -99,13 +156,6 @@ export async function GET(req: NextRequest) {
 
   const ownerId      = match[1];
   const assignmentId = isFree ? null : match[2];
-  const userId = session.user.id;
-  const role   = session.user.role;
-
-  // Admins / directors with grades.view can access all submissions
-  if (can(role, "grades.view")) {
-    return serveFile(key, req);
-  }
 
   // Student: can only download their own submission
   if (role === "STUDENT") {
@@ -114,7 +164,7 @@ export async function GET(req: NextRequest) {
     return serveFile(key, req);
   }
 
-  // Tutor: must be the assignment creator, or teach the course this assignment belongs to
+  // Tutor: must be the assignment creator, or teach the course this submission belongs to
   if (assignmentId) {
     const assignment = await db.assignment.findUnique({
       where:  { id: assignmentId },
@@ -126,9 +176,9 @@ export async function GET(req: NextRequest) {
     if (!assignment) return NextResponse.json({ error: "Assignment not found" }, { status: 404 });
     const { tutorId: courseTutorId, coTutors } = assignment.course;
     const isTutor =
-      assignment.tutorId === userId ||          // created this assignment
-      courseTutorId === userId ||               // primary tutor of the course
-      coTutors.some((ct) => ct.tutorId === userId); // co-tutor on the course
+      assignment.tutorId === userId ||
+      courseTutorId === userId ||
+      coTutors.some((ct) => ct.tutorId === userId);
     if (!isTutor) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   } else {
     // Free submission — derive courseId from the key path

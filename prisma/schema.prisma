@@ -928,21 +928,24 @@ model GradeEntry {
 }
 
 model Assignment {
-  id           String                 @id @default(cuid())
-  courseId     String
-  tutorId      String
-  blockId      String?
-  title        String
-  instructions String
-  dueDate      DateTime?
-  maxPoints    Int                    @default(100)
-  status       AssignmentStatus       @default(DRAFT)
-  createdAt    DateTime               @default(now())
-  updatedAt    DateTime               @updatedAt
-  submissions  AssignmentSubmission[]
-  block        Block?                 @relation(fields: [blockId], references: [id])
-  course       Course                 @relation(fields: [courseId], references: [id])
-  tutor        User                   @relation("TutorAssignments", fields: [tutorId], references: [id])
+  id                  String                 @id @default(cuid())
+  courseId            String
+  tutorId             String
+  blockId             String?
+  title               String
+  instructions        String
+  attachmentS3Key     String?
+  attachmentData      Bytes?
+  attachmentMimeType  String?
+  dueDate             DateTime?
+  maxPoints           Int                    @default(100)
+  status              AssignmentStatus       @default(DRAFT)
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  submissions         AssignmentSubmission[]
+  block               Block?                 @relation(fields: [blockId], references: [id])
+  course              Course                 @relation(fields: [courseId], references: [id])
+  tutor               User                   @relation("TutorAssignments", fields: [tutorId], references: [id])
 
   @@index([courseId, status])
   @@index([tutorId, status])

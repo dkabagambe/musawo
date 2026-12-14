@@ -115,6 +115,16 @@ export default async function AssignmentSubmitPage({ params }: Props) {
           <div className="card bg-surface/60 p-4 mb-4">
             <h2 className="text-sm font-semibold text-gray-700 mb-2">Instructions</h2>
             <p className="text-sm text-gray-700 whitespace-pre-wrap">{assignment.instructions}</p>
+            {assignment.attachmentS3Key && (
+              <a
+                href={`/api/files/download?key=${encodeURIComponent(assignment.attachmentS3Key)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-primary/30 text-primary text-sm font-medium hover:bg-primary/5 hover:border-primary transition-colors no-underline"
+              >
+                📎 Download reference file
+              </a>
+            )}
           </div>
         )}
 

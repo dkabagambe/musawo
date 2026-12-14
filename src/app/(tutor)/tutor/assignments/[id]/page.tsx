@@ -66,6 +66,16 @@ export default async function TutorAssignmentDetailPage({
       <div className="card">
         <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Instructions</h2>
         <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">{assignment.instructions}</p>
+        {assignment.attachmentS3Key && (
+          <a
+            href={`/api/files/download?key=${encodeURIComponent(assignment.attachmentS3Key)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl border-2 border-primary/30 text-primary text-sm font-medium hover:bg-primary/5 hover:border-primary transition-colors no-underline"
+          >
+            📎 View / Download reference file
+          </a>
+        )}
       </div>
 
       {/* Stats */}
