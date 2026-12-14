@@ -7,6 +7,8 @@ import { ClipboardList } from "lucide-react";
 import CreateAssignmentForm from "./CreateAssignmentForm";
 import FreeSubmissionsPanel from "./FreeSubmissionsPanel";
 import AssignmentsList from "./AssignmentsList";
+import PageHeader from "@/components/ui/PageHeader";
+import EmptyState from "@/components/ui/EmptyState";
 export const revalidate = 0;
 
 export const metadata = { title: "Assignments - Teaching Portal" };
@@ -47,28 +49,24 @@ export default async function TutorAssignmentsPage() {
   const pendingGrading = assignments.reduce((s, a) => s + a.submissions.length, 0);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-primary">Assignments</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            {pendingGrading > 0
-              ? `${pendingGrading} submission${pendingGrading !== 1 ? "s" : ""} awaiting grading`
-              : "All submissions graded"}
-          </p>
-        </div>
-      </div>
+    <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
+      <PageHeader
+        title="Assignments"
+        subtitle={
+          pendingGrading > 0
+            ? `${pendingGrading} submission${pendingGrading !== 1 ? "s" : ""} awaiting grading`
+            : "All submissions graded"
+        }
+      />
 
-      {/* Create new assignment */}
       <CreateAssignmentForm courses={courses} />
 
       {assignments.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-border p-12 text-center">
-          <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <ClipboardList className="w-7 h-7 text-primary/40" />
-          </div>
-          <p className="text-gray-500 text-sm">No assignments yet. Create one above.</p>
-        </div>
+        <EmptyState
+          icon={<ClipboardList className="w-10 h-10" />}
+          title="No assignments yet"
+          description="Create your first assignment above to get started."
+        />
       ) : (
         <AssignmentsList
           courses={courses}
@@ -87,7 +85,6 @@ export default async function TutorAssignmentsPage() {
         />
       )}
 
-      {/* Free submissions from students */}
       <FreeSubmissionsPanel
         submissions={freeSubmissions.map((s) => ({
           id: s.id,

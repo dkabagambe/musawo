@@ -3,11 +3,18 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { teachingCourseWhere } from "@/lib/teaching/scope";
 import Link from "next/link";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, ArrowLeft, Pin, Lock, Plus, MessageCircle } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import Badge from "@/components/ui/Badge";
+import EmptyState from "@/components/ui/EmptyState";
+import { getButtonClasses } from "@/components/ui/Button";
 export const dynamic = "force-dynamic";
 
-
 export const metadata = { title: "Discussion Forum - Teaching Portal" };
+
+function fmtDate(d: Date | string) {
+  return new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
 
 export default async function TutorForumPage({
   searchParams,
@@ -26,8 +33,8 @@ export default async function TutorForumPage({
 
   const courseIds = courses.map((c) => c.id);
 
-  // Scope label
-  let scopeLabel = "Discussion Forum";
+  let scopeTitle = "Discussion Forum";
+  let scopeSubtitle = "Threads for your courses";
   let backHref: string | null = null;
 
   if (classId) {
@@ -36,7 +43,8 @@ export default async function TutorForumPage({
       select: { title: true },
     });
     if (lc) {
-      scopeLabel = `Class: ${lc.title}`;
+      scopeTitle = lc.title;
+      scopeSubtitle = "Class discussion threads";
       backHref = "/tutor/classes";
     }
   }
@@ -49,7 +57,8 @@ export default async function TutorForumPage({
     });
     if (grp) {
       groupName = grp.name;
-      scopeLabel = `Group: ${grp.name}`;
+      scopeTitle = grp.name;
+      scopeSubtitle = "Group discussion";
     }
   }
 
@@ -82,56 +91,76 @@ export default async function TutorForumPage({
     : "/tutor/forum/new";
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
       {backHref && (
-        <Link href={backHref} className="text-sm text-gray-400 hover:text-primary no-underline block">
-          &larr; Back to My Classes
+        <Link
+          href={backHref}
+          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary no-underline transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to My Classes
         </Link>
       )}
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-primary">{scopeLabel}</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            {groupName ? `Group discussion thread` : classId ? `Class discussion threads` : `Threads for your courses`}
-          </p>
-        </div>
-        <Link href={newHref} className="btn-secondary text-sm no-underline">
-          New thread
-        </Link>
-      </div>
+
+      <PageHeader
+        title={scopeTitle}
+        subtitle={scopeSubtitle}
+        actions={
+          <Link
+            href={newHref}
+            className={getButtonClasses({ variant: "primary", size: "medium" }) + " no-underline"}
+          >
+            <Plus className="w-4 h-4" />
+            New thread
+          </Link>
+        }
+      />
 
       {threads.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-border p-12 text-center">
-          <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <MessageSquare className="w-7 h-7 text-primary/40" />
-          </div>
-          <p className="text-gray-500 text-sm">No discussion threads yet.</p>
-          <Link href={newHref} className="btn-secondary text-sm no-underline mt-4 inline-flex">
-            Start the first thread
-          </Link>
-        </div>
+        <EmptyState
+          icon={<MessageSquare className="w-10 h-10" />}
+          title="No threads yet"
+          description="Start a discussion to engage with your students."
+          action={
+            <Link href={newHref} className={getButtonClasses({ variant: "primary" }) + " no-underline"}>
+              Start the first thread
+            </Link>
+          }
+        />
       ) : (
         <div className="space-y-2">
           {threads.map((t) => (
             <Link
               key={t.id}
               href={`/tutor/forum/${t.id}`}
-              className="card flex items-start gap-4 hover:shadow-md transition-shadow no-underline block"
+              className="flex items-start gap-4 bg-white dark:bg-gray-900 rounded-2xl border border-border shadow-card hover:shadow-card-hover transition-shadow px-5 py-4 no-underline"
             >
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <MessageCircle className="w-5 h-5 text-primary" />
+              </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap mb-1">
-                  {t.pinned && <span className="badge badge-info text-xs">Pinned</span>}
-                  {t.locked && <span className="badge text-xs">Locked</span>}
-                  <h2 className="font-semibold text-sm text-primary">{t.title}</h2>
+                  {t.pinned && (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                      <Pin className="w-3 h-3" /> Pinned
+                    </span>
+                  )}
+                  {t.locked && (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-gray-400">
+                      <Lock className="w-3 h-3" /> Locked
+                    </span>
+                  )}
+                  <h2 className="font-semibold text-sm text-gray-900 dark:text-gray-100">{t.title}</h2>
                 </div>
                 <p className="text-xs text-gray-500">
-                  {t.course.title} &middot; {t.author.name} &middot; {t._count.replies} repl{t._count.replies !== 1 ? "ies" : "y"}
+                  {t.course.title} &middot; {t.author.name} &middot; {t._count.replies} {t._count.replies === 1 ? "reply" : "replies"}
                 </p>
-                <p className="text-xs text-gray-400 mt-0.5">
-                  Last updated {new Date(t.updatedAt).toLocaleDateString("en-UG")}
-                </p>
+                <p className="text-xs text-gray-400 mt-0.5">Updated {fmtDate(t.updatedAt)}</p>
               </div>
-              <MessageSquare className="w-4 h-4 text-gray-300 flex-shrink-0 mt-0.5" />
+              <div className="flex items-center gap-1.5 flex-shrink-0 text-xs font-semibold text-gray-400 self-start mt-1">
+                <MessageSquare className="w-3.5 h-3.5" />
+                {t._count.replies}
+              </div>
             </Link>
           ))}
         </div>

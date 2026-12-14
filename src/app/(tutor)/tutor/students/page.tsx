@@ -5,9 +5,11 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { Users } from "lucide-react";
 import TutorStudentsClient from "./TutorStudentsClient";
+import PageHeader from "@/components/ui/PageHeader";
+import EmptyState from "@/components/ui/EmptyState";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "My Students" };
+export const metadata = { title: "My Students - Teaching Portal" };
 
 export default async function TutorStudentsPage() {
   const session = await auth();
@@ -40,7 +42,6 @@ export default async function TutorStudentsPage() {
   const userIds = Array.from(new Set(enrolments.map((e) => e.user.id)));
   const courseIds = Array.from(new Set(enrolments.map((e) => e.courseId)));
 
-  // Attendance % per student across all classes in tutor's courses
   const attendanceRows = userIds.length > 0
     ? await db.$queryRaw<Array<{ userId: string; total: bigint; present: bigint }>>`
         SELECT a."userId",
@@ -61,7 +62,6 @@ export default async function TutorStudentsPage() {
     ])
   );
 
-  // Last lesson progress activity per user (as a proxy for "last active")
   const progressRows = userIds.length > 0
     ? await db.lessonProgress.groupBy({
         by: ["userId"],
@@ -69,13 +69,11 @@ export default async function TutorStudentsPage() {
         _max: { updatedAt: true },
       })
     : [];
-  const lastActiveMap = new Map(
-    progressRows.map((r) => [r.userId, r._max.updatedAt])
-  );
+  const lastActiveMap = new Map(progressRows.map((r) => [r.userId, r._max.updatedAt]));
 
   const now = new Date();
   const rows = enrolments.map((e) => {
-    const attendancePct = attendanceMap.has(e.user.id) ? attendanceMap.get(e.user.id)! : null;
+    const attendancePct = attendanceMap.get(e.user.id) ?? null;
     const lastActive = lastActiveMap.get(e.user.id);
     const lastActiveDaysAgo = lastActive
       ? Math.floor((now.getTime() - lastActive.getTime()) / 86400000)
@@ -100,24 +98,23 @@ export default async function TutorStudentsPage() {
     };
   });
 
-  const courseOptions = Array.from(new Map(enrolments.map((e) => [e.courseId, { id: e.courseId, title: e.course.title }])).values());
+  const courseOptions = Array.from(
+    new Map(enrolments.map((e) => [e.courseId, { id: e.courseId, title: e.course.title }])).values()
+  );
 
   return (
-    <div className="max-w-6xl mx-auto space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold text-primary">My Students</h1>
-        <p className="text-gray-500 text-sm mt-1">
-          {enrolments.length} enrolled student{enrolments.length !== 1 ? "s" : ""}
-        </p>
-      </div>
+    <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+      <PageHeader
+        title="My Students"
+        subtitle={`${enrolments.length} student${enrolments.length !== 1 ? "s" : ""} enrolled across your courses`}
+      />
 
       {enrolments.length === 0 ? (
-        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-border p-12 text-center">
-          <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Users className="w-7 h-7 text-primary/40" />
-          </div>
-          <p className="text-gray-500 text-sm">No students enrolled in your courses yet.</p>
-        </div>
+        <EmptyState
+          icon={<Users className="w-10 h-10" />}
+          title="No students yet"
+          description="Students will appear here once they enrol in your courses."
+        />
       ) : (
         <TutorStudentsClient
           currentUserId={session.user.id}

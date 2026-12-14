@@ -5,7 +5,7 @@ import TutorMessagesClient from "./TutorMessagesClient";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Messages - Instructor" };
+export const metadata = { title: "Messages - Teaching Portal" };
 
 export default async function TutorMessagesPage() {
   const session = await auth();
@@ -13,16 +13,16 @@ export default async function TutorMessagesPage() {
   if (!can(session.user.role, "messaging.students.own")) redirect("/403");
 
   return (
-    <main className="max-w-5xl mx-auto space-y-4">
-      <div className="portal-page-header">
-        <h1 className="portal-page-title">Messages</h1>
-        <p className="portal-page-subtitle">
+    <div className="max-w-5xl mx-auto px-4 py-6 flex flex-col" style={{ height: "calc(100vh - 72px)" }}>
+      <div className="mb-4 flex-shrink-0">
+        <h1 className="text-[28px] font-bold text-gray-900 dark:text-gray-100 leading-tight">Messages</h1>
+        <p className="text-sm text-gray-500 mt-1">
           Direct messages with your students. Use the Message button on the Students page to start a conversation.
         </p>
       </div>
-      <div style={{ height: "calc(100vh - 220px)", minHeight: 500 }}>
+      <div className="flex-1 min-h-0">
         <TutorMessagesClient currentUserId={session.user.id} />
       </div>
-    </main>
+    </div>
   );
 }
