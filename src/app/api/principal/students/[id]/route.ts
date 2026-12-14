@@ -52,6 +52,16 @@ export async function DELETE(
       return NextResponse.json({ error: "Student not found" }, { status: 404 });
     }
 
+    // Get summary of related data before deletion
+    const relatedData = await db.$transaction([
+      db.enrolment.count({ where: { userId: student.id } }),
+      db.payment.count({ where: { enrolment: { userId: student.id } } }),
+      db.studentDocument.count({ where: { userId: student.id } }),
+      db.attendance.count({ where: { userId: student.id } }),
+    ]);
+
+    const [enrolmentCount, paymentCount, documentCount, attendanceCount] = relatedData;
+
     // Create audit log BEFORE deletion
     await db.auditLog.create({
       data: {
@@ -66,6 +76,12 @@ export async function DELETE(
           studentEmail: student.email,
           previousStatus: student.status,
           warning: "PERMANENT DELETION - All related data removed",
+          relatedDataDeleted: {
+            enrolments: enrolmentCount,
+            payments: paymentCount,
+            documents: documentCount,
+            attendance: attendanceCount,
+          },
         },
         before: {
           id: student.id,
@@ -78,9 +94,55 @@ export async function DELETE(
       },
     });
 
-    // Delete the student (cascade deletes will handle related records)
-    await db.user.delete({
-      where: { id: params.id },
+    // Delete all related data in a transaction (manual cascade delete)
+    await db.$transaction(async (tx) => {
+      // 1. Delete attendance records
+      await tx.attendance.deleteMany({ where: { userId: student.id } });
+
+      // 2. Delete group work submissions
+      await tx.groupWorkSubmission.deleteMany({ where: { userId: student.id } });
+
+      // 3. Delete group members
+      await tx.groupMember.deleteMany({ where: { userId: student.id } });
+
+      // 4. Delete exam attempts
+      await tx.attempt.deleteMany({ where: { userId: student.id } });
+
+      // 5. Delete student documents
+      await tx.studentDocument.deleteMany({ where: { userId: student.id } });
+
+      // 6. Delete certificates
+      await tx.certificate.deleteMany({ where: { userId: student.id } });
+
+      // 7. Delete payments (must be before enrolments)
+      await tx.payment.deleteMany({ where: { enrolment: { userId: student.id } } });
+
+      // 8. Delete enrolments
+      await tx.enrolment.deleteMany({ where: { userId: student.id } });
+
+      // 9. Delete forum posts
+      await tx.forumPost.deleteMany({ where: { authorId: student.id } });
+
+      // 10. Delete forum threads
+      await tx.forumThread.deleteMany({ where: { authorId: student.id } });
+
+      // 11. Delete announcements read records
+      await tx.announcementRead.deleteMany({ where: { userId: student.id } });
+
+      // 12. Delete platform presence
+      await tx.platformPresence.deleteMany({ where: { userId: student.id } });
+
+      // 13. Delete approval requests (as initiator)
+      await tx.approvalRequest.deleteMany({ where: { initiatorId: student.id } });
+
+      // 14. Delete approval requests (as student)
+      await tx.approvalRequest.deleteMany({ where: { studentId: student.id } });
+
+      // 15. Delete applications (if any)
+      await tx.application.deleteMany({ where: { createdUserId: student.id } });
+
+      // 16. Finally, delete the user
+      await tx.user.delete({ where: { id: student.id } });
     });
 
     return NextResponse.json({ 
@@ -89,6 +151,18 @@ export async function DELETE(
     });
   } catch (error) {
     console.error("Failed to delete student:", error);
+    
+    // Check if it's a foreign key constraint error
+    if (error instanceof Error && error.message.includes("foreign key constraint")) {
+      return NextResponse.json(
+        { 
+          error: "Cannot delete student", 
+          details: "Student has related data that must be removed first. Please contact support if this persists." 
+        },
+        { status: 409 }
+      );
+    }
+    
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
