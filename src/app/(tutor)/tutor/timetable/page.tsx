@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { teachingCourseWhere } from "@/lib/teaching/scope";
 import TimetableView from "./TimetableView";
+import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Timetable - Teaching Portal" };
@@ -46,10 +48,18 @@ export default async function TutorTimetablePage() {
   }));
 
   return (
-    <TimetableView
-      initialClasses={serialised}
-      courses={courses}
-      userId={session.user.id}
-    />
+    <Container maxWidth="wide">
+      <PageHeader
+        title="Timetable"
+        subtitle="View and manage your class schedule"
+        count={classes.length}
+        countLabel={`${classes.length} classes`}
+      />
+      <TimetableView
+        initialClasses={serialised}
+        courses={courses}
+        userId={session.user.id}
+      />
+    </Container>
   );
 }

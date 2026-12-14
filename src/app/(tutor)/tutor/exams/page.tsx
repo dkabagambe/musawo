@@ -7,6 +7,9 @@ import { can } from "@/lib/rbac";
 import ReviewAttempt from "./ReviewAttempt";
 import CreateExamForm from "./CreateExamForm";
 import ExamPublishButton from "./ExamPublishButton";
+import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
+import { getButtonClasses } from "@/components/ui/Button";
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Exams - Tutor" };
@@ -68,24 +71,27 @@ export default async function TutorExamsPage() {
   const totalPending = exams.reduce((s, e) => s + e.attempts.length, 0);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold text-primary">Examinations</h1>
-          <p className="text-gray-500 text-sm mt-1">
-            {totalPending > 0
-              ? `${totalPending} submission${totalPending !== 1 ? "s" : ""} awaiting review`
-              : "All submissions reviewed"}
-          </p>
-        </div>
-        <a
-          href="/api/results/export"
-          className="btn-outline text-sm no-underline flex items-center gap-1.5 flex-shrink-0"
-          download
-        >
-          <Download className="w-3.5 h-3.5" /> Download all results (CSV)
-        </a>
-      </div>
+    <Container maxWidth="wide">
+      <PageHeader
+        title="Examinations"
+        subtitle={
+          totalPending > 0
+            ? `${totalPending} submission${totalPending !== 1 ? "s" : ""} awaiting review`
+            : "All submissions reviewed"
+        }
+        count={exams.length}
+        countLabel={`${exams.length} total`}
+        action={
+          <a
+            href="/api/results/export"
+            className={getButtonClasses({ variant: "secondary", size: "small" }) + " no-underline"}
+            download
+          >
+            <Download className="w-4 h-4" />
+            All results CSV
+          </a>
+        }
+      />
 
       {/* Create exam form */}
       {canCreate && <CreateExamForm courses={courses} />}
@@ -227,6 +233,6 @@ export default async function TutorExamsPage() {
           })}
         </div>
       )}
-    </div>
+    </Container>
   );
 }

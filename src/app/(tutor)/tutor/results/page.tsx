@@ -5,6 +5,7 @@ import { teachingCourseWhere } from "@/lib/teaching/scope";
 import { can } from "@/lib/rbac";
 import InstructorResultsPublicationForm from "./ResultsPublicationForm";
 import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
 import Badge from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
 import { ClipboardList, Download } from "lucide-react";
@@ -75,10 +76,12 @@ export default async function TutorResultsPage() {
     }));
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <Container maxWidth="wide">
       <PageHeader
         title="Marks and Results"
-        subtitle="Submit marks for Admin processing, then Principal and Director approval before results are published to students."
+        subtitle="Submit marks for Admin processing, then Principal and Director approval before results are published to students"
+        count={exams.length}
+        countLabel={`${exams.length} exams`}
         actions={
           <div className="flex gap-2 flex-wrap">
             <InstructorResultsPublicationForm exams={examsForPublication} />
@@ -88,7 +91,7 @@ export default async function TutorResultsPage() {
               download
             >
               <Download className="w-4 h-4" />
-              All marks (CSV)
+              All marks CSV
             </a>
           </div>
         }
@@ -114,9 +117,9 @@ export default async function TutorResultsPage() {
 
       {exams.length === 0 ? (
         <EmptyState
-          icon={<ClipboardList className="w-10 h-10" />}
+          icon={<ClipboardList className="w-16 h-16" />}
           title="No exams yet"
-          description="Exam results will appear here once you create and students attempt exams."
+          description="Exam results will appear here once you create and students attempt exams"
         />
       ) : (
         <div className="space-y-5">
@@ -196,6 +199,6 @@ export default async function TutorResultsPage() {
           })}
         </div>
       )}
-    </div>
+    </Container>
   );
 }
