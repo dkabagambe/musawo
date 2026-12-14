@@ -30,9 +30,7 @@ export default async function PrincipalAdmissionsPage({ searchParams }: Props) {
   const take = 30;
   const skip = (page - 1) * take;
 
-  const where: Record<string, unknown> = {
-    deletedAt: null, // Exclude deleted applications
-  };
+  const where: Record<string, unknown> = {};
   if (statusFilter !== "ALL") where.status = statusFilter;
 
   const [applications, total, approvalsPending] = await Promise.all([
