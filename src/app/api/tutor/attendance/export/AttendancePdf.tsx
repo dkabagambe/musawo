@@ -1,11 +1,12 @@
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 
+// Use Courier as it's a standard PDF font that doesn't require external files
 const styles = StyleSheet.create({
-  page:    { padding: 28, fontSize: 9, fontFamily: "Helvetica" },
+  page:    { padding: 28, fontSize: 9, fontFamily: "Courier" },
   title:   { fontSize: 16, marginBottom: 4 },
   caption: { color: "#555", marginBottom: 4, fontSize: 9 },
-  unit:    { color: "#333", fontWeight: "bold", marginBottom: 14, fontSize: 9 },
-  header:  { flexDirection: "row", backgroundColor: "#e8f2ef", padding: 6, fontWeight: "bold" },
+  unit:    { color: "#333", marginBottom: 14, fontSize: 9 },
+  header:  { flexDirection: "row", backgroundColor: "#e8f2ef", padding: 6 },
   row:     { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: "#ddd", padding: 6 },
   name:    { width: "25%" },
   num:     { width: "16%" },

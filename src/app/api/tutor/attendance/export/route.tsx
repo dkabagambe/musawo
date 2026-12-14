@@ -116,6 +116,7 @@ export async function GET(req: NextRequest) {
       rows={output}
     />
   );
+
   return new NextResponse(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",
