@@ -1,11 +1,19 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Trash2, AlertTriangle, X } from "lucide-react";
+import { Calendar, Clock, Video, Users, MoreVertical, AlertTriangle, X, Plus, ChevronDown, ChevronUp } from "lucide-react";
 import LiveClassPanel from "@/components/live/LiveClassPanel";
 import PresentationPanel from "@/components/live/PresentationPanel";
 import GroupPanel from "@/components/live/GroupPanel";
 import GroupWorkPanel from "@/components/live/GroupWorkPanel";
+import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
+import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
+import EmptyState from "@/components/ui/EmptyState";
+import Drawer from "@/components/ui/Drawer";
+import Dialog from "@/components/ui/Dialog";
+import DropdownMenu from "@/components/ui/DropdownMenu";
 
 interface LiveClass {
   id: string;
@@ -27,51 +35,141 @@ interface Course {
   blocks: { id: string; title: string; order: number }[];
 }
 
-function DeleteConfirmModal({
+function formatDate(dateStr: string): string {
+  const date = new Date(dateStr);
+  const day = date.getDate();
+  const month = date.toLocaleDateString("en-US", { month: "short" });
+  const year = date.getFullYear();
+  return `${day} ${month} ${year}`;
+}
+
+function formatTime(dateStr: string): string {
+  const date = new Date(dateStr);
+  return date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
+}
+
+function formatTimeRange(start: string, durationMin: number): string {
+  const startDate = new Date(start);
+  const endDate = new Date(startDate.getTime() + durationMin * 60000);
+  const startTime = startDate.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
+  const endTime = endDate.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return `${startTime} to ${endTime}`;
+}
+
+function formatDuration(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  return mins > 0 ? `${hours} h ${mins} min` : `${hours} h`;
+}
+
+function groupClassesByTime(classes: LiveClass[]): {
+  today: LiveClass[];
+  thisWeek: LiveClass[];
+  later: LiveClass[];
+} {
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfTomorrow = new Date(startOfToday.getTime() + 86400000);
+  const endOfWeek = new Date(startOfToday.getTime() + 7 * 86400000);
+
+  const today: LiveClass[] = [];
+  const thisWeek: LiveClass[] = [];
+  const later: LiveClass[] = [];
+
+  classes.forEach((cls) => {
+    const scheduledDate = new Date(cls.scheduledAt);
+    if (scheduledDate >= startOfToday && scheduledDate < startOfTomorrow) {
+      today.push(cls);
+    } else if (scheduledDate >= startOfTomorrow && scheduledDate < endOfWeek) {
+      thisWeek.push(cls);
+    } else {
+      later.push(cls);
+    }
+  });
+
+  return { today, thisWeek, later };
+}
+
+function ClassCard({
   cls,
-  onConfirm,
-  onCancel,
-  deleting,
+  canManage,
+  onStart,
+  onDelete,
 }: {
   cls: LiveClass;
-  onConfirm: () => void;
-  onCancel: () => void;
-  deleting: boolean;
+  canManage: boolean;
+  onStart: () => void;
+  onDelete: () => void;
 }) {
+  const scheduledDate = new Date(cls.scheduledAt);
+  const day = scheduledDate.getDate();
+  const month = scheduledDate.toLocaleDateString("en-US", { month: "short" });
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
-      onClick={onCancel}
-    >
-      <div
-        className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start gap-3">
-          <div className="flex-shrink-0 w-10 h-10 rounded-full bg-danger/10 flex items-center justify-center">
-            <AlertTriangle className="w-5 h-5 text-danger" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <h2 className="font-bold text-gray-900 dark:text-gray-100">Delete class?</h2>
-            <p className="text-sm text-gray-500 mt-1">
-              <span className="font-medium text-gray-700 dark:text-gray-300">{cls.title}</span> will be permanently removed. This cannot be undone.
-            </p>
-          </div>
-          <button onClick={onCancel} className="flex-shrink-0 p-1 rounded-lg hover:bg-surface transition-colors">
-            <X className="w-4 h-4 text-gray-400" />
-          </button>
+    <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 hover:border-primary/40 transition-colors">
+      <div className="flex items-start gap-4">
+        {/* Date block */}
+        <div className="flex-shrink-0 w-16 h-16 rounded-lg bg-primary/10 flex flex-col items-center justify-center">
+          <div className="text-2xl font-bold text-primary leading-none">{day}</div>
+          <div className="text-xs font-semibold text-primary/70 uppercase mt-1">{month}</div>
         </div>
-        <div className="flex gap-3 pt-2">
-          <button onClick={onCancel} className="btn-outline flex-1" disabled={deleting}>
-            Cancel
-          </button>
-          <button
-            onClick={onConfirm}
-            disabled={deleting}
-            className="flex-1 bg-danger text-white rounded-xl px-4 py-2 text-sm font-semibold hover:bg-red-600 transition-colors disabled:opacity-50"
-          >
-            {deleting ? "Deleting…" : "Delete"}
-          </button>
+
+        {/* Content */}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-3 mb-2">
+            <h3 className="font-bold text-gray-900 dark:text-gray-100 text-lg leading-tight">{cls.title}</h3>
+          </div>
+          
+          <div className="space-y-1 text-sm text-gray-600 dark:text-gray-400">
+            <p className="font-medium text-primary">{cls.course.title}</p>
+            <div className="flex items-center gap-4 flex-wrap">
+              <span className="flex items-center gap-1.5">
+                <Clock className="w-4 h-4" />
+                {formatTimeRange(cls.scheduledAt, cls.durationMin)}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Calendar className="w-4 h-4" />
+                {formatDuration(cls.durationMin)}
+              </span>
+              <Badge variant={cls.platform === "google_meet" ? "info" : "neutral"}>
+                <Video className="w-3 h-3 mr-1 inline-block" />
+                {cls.platform === "google_meet" ? "Google Meet" : "Zoom"}
+              </Badge>
+              {cls.status === "RESCHEDULED" && <Badge variant="warning">Rescheduled</Badge>}
+            </div>
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="flex-shrink-0 flex items-center gap-2">
+          <a href={`/tutor/attendance?classId=${cls.id}`} className="no-underline">
+            <Button variant="secondary" size="small">
+              Roll call
+            </Button>
+          </a>
+          {canManage && (
+            <Button variant="primary" size="small" onClick={onStart}>
+              Start class
+            </Button>
+          )}
+          {canManage && (
+            <DropdownMenu
+              items={[
+                {
+                  label: "Reschedule",
+                  onClick: () => {
+                    // TODO: Implement reschedule
+                  },
+                },
+                {
+                  label: "Cancel class",
+                  onClick: onDelete,
+                  variant: "danger",
+                },
+              ]}
+            />
+          )}
         </div>
       </div>
     </div>
@@ -93,6 +191,7 @@ export default function TutorClassesPage() {
   const [classMessage, setClassMessage] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<LiveClass | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [showPastClasses, setShowPastClasses] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -133,7 +232,6 @@ export default function TutorClassesPage() {
         return;
       }
       const result = await res.json();
-      // API returns { created: [class, ...], count: n }
       const newClasses = result.created || [];
       setClasses((prev) => [...newClasses, ...prev]);
       setShowForm(false);
@@ -164,7 +262,6 @@ export default function TutorClassesPage() {
       );
       if (result.externalRoomMustBeEnded)
         setClassMessage("Platform room still open. End the meeting in Google Meet or Zoom to disconnect existing guests.");
-      // Recording message removed - not using recordings
     }
   }
 
@@ -180,9 +277,6 @@ export default function TutorClassesPage() {
     }
   }
 
-  // Separate upcoming vs past based on status, not time
-  // SCHEDULED/RESCHEDULED/LIVE classes are "upcoming" (ready to start or in progress)
-  // COMPLETED/CANCELLED classes are "past" (finished)
   const scheduled = classes.filter((c) => 
     ["SCHEDULED", "RESCHEDULED", "LIVE"].includes(c.status)
   );
@@ -191,217 +285,370 @@ export default function TutorClassesPage() {
     ["COMPLETED", "CANCELLED"].includes(c.status)
   );
 
+  const { today, thisWeek, later } = groupClassesByTime(scheduled);
+
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl">Live Classes</h1>
-        {canManageClasses && (
-          <button onClick={() => setShowForm((v) => !v)} className="btn-primary text-sm">
-            {showForm ? "Cancel" : "+ New class"}
-          </button>
-        )}
-      </div>
+    <Container>
+      <PageHeader
+        title="My Classes"
+        subtitle="Schedule and manage live classes with your students"
+        count={scheduled.length}
+        countLabel={`${scheduled.length} upcoming`}
+        action={
+          canManageClasses ? (
+            <Button 
+              variant="primary" 
+              size="medium" 
+              icon={<Plus className="w-4 h-4" />}
+              onClick={() => setShowForm(true)}
+            >
+              New class
+            </Button>
+          ) : undefined
+        }
+      />
 
       {classMessage && (
-        <p role="status" className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div role="status" className="mb-6 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
           {classMessage}
-        </p>
-      )}
-
-      {showForm && (
-        <div className="card mb-8">
-          <h2 className="font-semibold mb-4">Schedule a new class</h2>
-          {error && (
-            <div role="alert" className="bg-danger/10 border border-danger/20 text-danger text-sm rounded-xl px-4 py-3 mb-4">
-              {error}
-            </div>
-          )}
-          <form onSubmit={handleSubmit} className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label className="label" htmlFor="courseId">Course</label>
-              <select id="courseId" value={form.courseId} onChange={(e) => setForm((f) => ({ ...f, courseId: e.target.value, blockName: "" }))} className="input" required>
-                <option value="">Select course…</option>
-                {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="label" htmlFor="blockName">Block/Topic (optional)</label>
-              <input 
-                id="blockName" 
-                type="text"
-                value={form.blockName} 
-                onChange={(e) => setForm((f) => ({ ...f, blockName: e.target.value }))} 
-                className="input"
-                placeholder="e.g., Block 1, Module 2, Week 3"
-              />
-              <p className="mt-1 text-xs text-gray-400">Enter the block, module, or topic name for this class.</p>
-            </div>
-            <div className="sm:col-span-2">
-              <label className="label" htmlFor="title">Title</label>
-              <input id="title" type="text" required value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} className="input" placeholder="Week 1 Introduction" />
-            </div>
-            <div>
-              <label className="label" htmlFor="scheduledAt">Date & Time</label>
-              <input id="scheduledAt" type="datetime-local" required value={form.scheduledAt} onChange={(e) => setForm((f) => ({ ...f, scheduledAt: e.target.value }))} className="input" />
-            </div>
-            <div>
-              <label className="label" htmlFor="durationMin">Duration (minutes)</label>
-              <input id="durationMin" type="number" min="15" max="240" value={form.durationMin} onChange={(e) => setForm((f) => ({ ...f, durationMin: e.target.value }))} className="input" />
-            </div>
-            <div>
-              <label className="label" htmlFor="platform">Platform</label>
-              <select id="platform" value={form.platform} onChange={(e) => setForm((f) => ({ ...f, platform: e.target.value }))} className="input">
-                <option value="google_meet">Google Meet</option>
-                <option value="zoom">Zoom</option>
-              </select>
-            </div>
-            <div>
-              <label className="label" htmlFor="joinUrl">Join URL</label>
-              <input id="joinUrl" type="url" required value={form.joinUrl} onChange={(e) => setForm((f) => ({ ...f, joinUrl: e.target.value }))} className="input" placeholder="https://meet.google.com/… or https://zoom.us/j/…" />
-              <p className="mt-1 text-xs text-gray-400">Provide the meeting link for students to join your class.</p>
-            </div>
-            <label className="sm:col-span-2 flex items-center gap-2 text-sm text-gray-600">
-              <input type="checkbox" checked={form.selfCheckIn} onChange={(event) => setForm((f) => ({ ...f, selfCheckIn: event.target.checked }))} />
-              Allow self check-in from 15 minutes before class until 30 minutes after start
-            </label>
-            <div className="sm:col-span-2">
-              <button type="submit" disabled={submitting} className="btn-primary">
-                {submitting ? "Scheduling…" : "Schedule class"}
-              </button>
-            </div>
-          </form>
         </div>
       )}
 
       {loading ? (
-        <p className="text-gray-400 text-center py-8">Loading…</p>
+        <div className="py-16 text-center text-gray-400">Loading classes...</div>
       ) : (
-        <>
-          {/* ── Upcoming classes ───────────────────────────────── */}
-          <section className="mb-8">
-            <h2 className="text-lg font-semibold mb-4">Upcoming classes ({scheduled.length})</h2>
-            {scheduled.length === 0 ? (
-              <p className="text-gray-400 text-sm">No upcoming classes.</p>
-            ) : (
+        <div className="space-y-8">
+          {/* Today */}
+          {today.length > 0 && (
+            <section>
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Today</h2>
               <div className="space-y-3">
-                {scheduled.map((cls) => (
+                {today.map((cls) => (
                   <React.Fragment key={cls.id}>
                     {cls.status === "LIVE" ? (
-                      <LiveClassPanel
-                        classId={cls.id}
-                        joinUrl={cls.joinUrl}
-                        onStop={() => handleStartStop(cls)}
-                      />
+                      <>
+                        <LiveClassPanel
+                          classId={cls.id}
+                          joinUrl={cls.joinUrl}
+                          onStop={() => handleStartStop(cls)}
+                        />
+                        {canManageClasses && (
+                          <div className="space-y-3">
+                            <PresentationPanel classId={cls.id} />
+                            <GroupPanel classId={cls.id} courseId={cls.course.id} />
+                            <GroupWorkPanel classId={cls.id} isInstructor />
+                          </div>
+                        )}
+                      </>
                     ) : (
-                      <div className="card flex items-center gap-4">
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm">{cls.title}</p>
-                          <p className="text-xs text-gray-400">
-                            {cls.course.title} · {new Date(cls.scheduledAt).toLocaleString("en-UG")} · {cls.durationMin} min
-                            {cls.status === "RESCHEDULED" && <span className="ml-1 text-amber-600 font-medium">· Rescheduled</span>}
-                          </p>
-                        </div>
-                        <a href={`/tutor/attendance?classId=${cls.id}`} className="btn-outline text-xs no-underline">
-                          Roll call
-                        </a>
-                        {canManageClasses && (
-                          <button
-                            type="button"
-                            className="btn-primary text-xs"
-                            onClick={() => handleStartStop(cls)}
-                          >
-                            Start class
-                          </button>
-                        )}
-                        {canManageClasses && (
-                          <button
-                            type="button"
-                            onClick={() => setDeleteTarget(cls)}
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-danger hover:bg-danger/10 transition-colors"
-                            aria-label={`Delete ${cls.title}`}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-                    )}
-                    {cls.status === "LIVE" && canManageClasses && (
-                      <div className="mt-3 space-y-3">
-                        <PresentationPanel classId={cls.id} />
-                        <GroupPanel classId={cls.id} courseId={cls.course.id} />
-                        <GroupWorkPanel classId={cls.id} isInstructor />
-                      </div>
+                      <ClassCard
+                        cls={cls}
+                        canManage={canManageClasses}
+                        onStart={() => handleStartStop(cls)}
+                        onDelete={() => setDeleteTarget(cls)}
+                      />
                     )}
                   </React.Fragment>
                 ))}
               </div>
-            )}
-          </section>
+            </section>
+          )}
 
-          {/* ── Past classes ─────────────────────────────────────── */}
-          {past.length > 0 && (
+          {/* This week */}
+          {thisWeek.length > 0 && (
             <section>
-              <h2 className="text-lg font-semibold mb-4">Past classes ({past.length})</h2>
-              <div className="space-y-2">
-                {past.map((cls) => (
-                  <div key={cls.id} className="card flex flex-wrap items-center gap-3 py-3">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">{cls.title}</p>
-                      <p className="text-xs text-gray-400">
-                        {cls.course.title} · {new Date(cls.scheduledAt).toLocaleDateString("en-UG")}
-                        {" · "}
-                        <span className={`font-medium ${cls.status === "CANCELLED" ? "text-danger" : cls.status === "COMPLETED" ? "text-success" : "text-gray-500"}`}>
-                          {cls.status.toLowerCase()}
-                        </span>
-                      </p>
-                    </div>
-                    {/* Allow starting scheduled classes even if they're past their scheduled time */}
-                    {canManageClasses && (cls.status === "SCHEDULED" || cls.status === "RESCHEDULED") && (
-                      <button
-                        type="button"
-                        className="btn-primary text-xs"
-                        onClick={() => handleStartStop(cls)}
-                      >
-                        Start class
-                      </button>
-                    )}
-                    {/* Show attendance exports only for completed classes */}
-                    {cls.status === "COMPLETED" && (
-                      <>
-                        <a href={`/api/tutor/attendance/export?classId=${cls.id}&format=csv`} className="btn-outline text-xs no-underline" download>
-                          Attendance CSV
-                        </a>
-                        <a href={`/api/tutor/attendance/export?classId=${cls.id}&format=pdf`} className="btn-outline text-xs no-underline" download>
-                          Attendance PDF
-                        </a>
-                      </>
-                    )}
-                    {canManageClasses && (
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(cls)}
-                        className="p-1.5 rounded-lg text-gray-400 hover:text-danger hover:bg-danger/10 transition-colors"
-                        aria-label={`Delete ${cls.title}`}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">This week</h2>
+              <div className="space-y-3">
+                {thisWeek.map((cls) => (
+                  <ClassCard
+                    key={cls.id}
+                    cls={cls}
+                    canManage={canManageClasses}
+                    onStart={() => handleStartStop(cls)}
+                    onDelete={() => setDeleteTarget(cls)}
+                  />
                 ))}
               </div>
             </section>
           )}
-        </>
+
+          {/* Later */}
+          {later.length > 0 && (
+            <section>
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Later</h2>
+              <div className="space-y-3">
+                {later.map((cls) => (
+                  <ClassCard
+                    key={cls.id}
+                    cls={cls}
+                    canManage={canManageClasses}
+                    onStart={() => handleStartStop(cls)}
+                    onDelete={() => setDeleteTarget(cls)}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Empty state */}
+          {scheduled.length === 0 && (
+            <EmptyState
+              icon={<Calendar className="w-16 h-16" />}
+              title="No upcoming classes"
+              description={canManageClasses ? "Schedule your first class to get started." : "No classes scheduled yet."}
+              action={
+                canManageClasses ? (
+                  <Button variant="primary" size="medium" onClick={() => setShowForm(true)}>
+                    Schedule a class
+                  </Button>
+                ) : undefined
+              }
+            />
+          )}
+
+          {/* Past classes */}
+          {past.length > 0 && (
+            <section className="pt-4 border-t border-gray-200 dark:border-gray-800">
+              <button
+                onClick={() => setShowPastClasses(!showPastClasses)}
+                className="flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4 hover:text-primary transition-colors"
+              >
+                <span>Past classes ({past.length})</span>
+                {showPastClasses ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+              </button>
+              
+              {showPastClasses && (
+                <div className="space-y-2">
+                  {past.map((cls) => (
+                    <div key={cls.id} className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-4 flex items-center gap-4">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-gray-900 dark:text-gray-100">{cls.title}</h3>
+                        <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400 mt-1">
+                          <span>{cls.course.title}</span>
+                          <span>•</span>
+                          <span>{formatDate(cls.scheduledAt)}</span>
+                          <Badge variant={cls.status === "COMPLETED" ? "success" : "danger"}>
+                            {cls.status === "COMPLETED" ? "Completed" : "Cancelled"}
+                          </Badge>
+                        </div>
+                      </div>
+                      {cls.status === "COMPLETED" && (
+                        <div className="flex items-center gap-2">
+                          <a href={`/tutor/attendance?classId=${cls.id}`} className="no-underline">
+                            <Button variant="secondary" size="small">Attendance</Button>
+                          </a>
+                          {cls.recordingUrl && (
+                            <a href={cls.recordingUrl} target="_blank" rel="noopener noreferrer" className="no-underline">
+                              <Button variant="secondary" size="small">Recording</Button>
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+        </div>
       )}
 
+      {/* New class drawer */}
+      <Drawer
+        open={showForm}
+        onClose={() => setShowForm(false)}
+        title="Schedule a new class"
+        size="md"
+      >
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {error && (
+            <div role="alert" className="bg-danger/10 border border-danger/20 text-danger text-sm rounded-xl px-4 py-3">
+              {error}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="courseId">
+              Course *
+            </label>
+            <select
+              id="courseId"
+              value={form.courseId}
+              onChange={(e) => setForm((f) => ({ ...f, courseId: e.target.value, blockName: "" }))}
+              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
+              required
+            >
+              <option value="">Select course</option>
+              {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="blockName">
+              Block/Topic (optional)
+            </label>
+            <input
+              id="blockName"
+              type="text"
+              value={form.blockName}
+              onChange={(e) => setForm((f) => ({ ...f, blockName: e.target.value }))}
+              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="e.g., Block 1, Module 2"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="title">
+              Title *
+            </label>
+            <input
+              id="title"
+              type="text"
+              required
+              value={form.title}
+              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="Week 1 Introduction"
+            />
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="scheduledAt">
+                Date and time *
+              </label>
+              <input
+                id="scheduledAt"
+                type="datetime-local"
+                required
+                value={form.scheduledAt}
+                onChange={(e) => setForm((f) => ({ ...f, scheduledAt: e.target.value }))}
+                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="durationMin">
+                Duration (minutes) *
+              </label>
+              <input
+                id="durationMin"
+                type="number"
+                min="15"
+                max="240"
+                value={form.durationMin}
+                onChange={(e) => setForm((f) => ({ ...f, durationMin: e.target.value }))}
+                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="platform">
+              Platform *
+            </label>
+            <select
+              id="platform"
+              value={form.platform}
+              onChange={(e) => setForm((f) => ({ ...f, platform: e.target.value }))}
+              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
+            >
+              <option value="google_meet">Google Meet</option>
+              <option value="zoom">Zoom</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="joinUrl">
+              Join URL *
+            </label>
+            <input
+              id="joinUrl"
+              type="url"
+              required
+              value={form.joinUrl}
+              onChange={(e) => setForm((f) => ({ ...f, joinUrl: e.target.value }))}
+              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
+              placeholder="https://meet.google.com/..."
+            />
+            <p className="mt-1.5 text-xs text-gray-500">Provide the meeting link for students to join</p>
+          </div>
+
+          <label className="flex items-center gap-2.5 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.selfCheckIn}
+              onChange={(e) => setForm((f) => ({ ...f, selfCheckIn: e.target.checked }))}
+              className="w-4 h-4 rounded text-primary focus:ring-2 focus:ring-primary"
+            />
+            <span>Allow self check-in from 15 minutes before class until 30 minutes after start</span>
+          </label>
+
+          <div className="flex gap-3 pt-4">
+            <Button
+              type="button"
+              variant="secondary"
+              size="medium"
+              onClick={() => setShowForm(false)}
+              className="flex-1"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="medium"
+              loading={submitting}
+              className="flex-1"
+            >
+              {submitting ? "Scheduling..." : "Schedule class"}
+            </Button>
+          </div>
+        </form>
+      </Drawer>
+
+      {/* Delete confirmation dialog */}
       {deleteTarget && (
-        <DeleteConfirmModal
-          cls={deleteTarget}
-          onConfirm={confirmDelete}
-          onCancel={() => setDeleteTarget(null)}
-          deleting={deleting}
-        />
+        <Dialog
+          open={!!deleteTarget}
+          onClose={() => setDeleteTarget(null)}
+          title="Delete class?"
+          size="sm"
+          variant="danger"
+          footer={
+            <>
+              <Button
+                variant="secondary"
+                size="medium"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                size="medium"
+                onClick={confirmDelete}
+                loading={deleting}
+              >
+                {deleting ? "Deleting..." : "Delete"}
+              </Button>
+            </>
+          }
+        >
+          <div className="flex items-start gap-3">
+            <div className="flex-shrink-0 w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+              <AlertTriangle className="w-5 h-5 text-red-600" />
+            </div>
+            <div>
+              <p className="font-semibold text-gray-900 dark:text-gray-100 mb-1">{deleteTarget.title}</p>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                This class will be permanently removed. This cannot be undone.
+              </p>
+            </div>
+          </div>
+        </Dialog>
       )}
-    </div>
+    </Container>
   );
 }

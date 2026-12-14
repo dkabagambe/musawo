@@ -124,15 +124,16 @@ export default function AnnouncementComposer({ courses, classes, initial }: Prop
   }
 
   return (
-    <main className="max-w-4xl mx-auto space-y-6">
+    <main className="max-w-4xl mx-auto px-4 py-6 space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-primary">Announcements</h1>
-        <p className="mt-1 text-sm text-gray-500">Announcements go to enrolled learners as in-app notifications.</p>
+        <h1 className="text-[28px] font-bold text-gray-900 dark:text-gray-100 leading-tight">Announcements</h1>
+        <p className="mt-1 text-sm text-gray-500">Announcements reach enrolled students as in-app notifications.</p>
       </header>
 
-      <form onSubmit={submit} className="card space-y-4">
+      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-border shadow-card p-6">
+        <form onSubmit={submit} className="space-y-4">
         {courses.length === 0 ? (
-          <p className="text-sm text-gray-500">You have no assigned courses.</p>
+          <p className="text-sm text-gray-500">You have no assigned courses yet.</p>
         ) : (
           <>
             <div className="flex items-center justify-between">
