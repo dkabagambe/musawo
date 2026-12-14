@@ -3,8 +3,7 @@ import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
 import { teachingCourseWhere } from "@/lib/teaching/scope";
-import { renderToBuffer } from "@react-pdf/renderer";
-import AttendancePdf from "./AttendancePdf";
+import { buildAttendancePdf } from "./AttendancePdf";
 
 export const runtime = "nodejs";
 
@@ -108,14 +107,12 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  const pdf = await renderToBuffer(
-    <AttendancePdf
-      title={liveClass.title}
-      course={liveClass.course.title}
-      courseUnit={courseUnit}
-      rows={output}
-    />
-  );
+  const pdf = await buildAttendancePdf({
+    title: liveClass.title,
+    course: liveClass.course.title,
+    courseUnit,
+    rows: output,
+  });
 
   return new NextResponse(new Uint8Array(pdf), {
     headers: {
