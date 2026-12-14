@@ -628,25 +628,6 @@ export const ROLE_PERMISSION_DENIES: Partial<Record<UserRole, Permission[]>> = {
     "claims.submit",
     "learning.self.view",
   ],
-  STUDENT: [
-    // Students cannot manage anything
-    "students.create",
-    "students.edit",
-    "students.suspend",
-    "courses.create",
-    "courses.edit",
-    "content.upload",
-    "exams.create",
-    "exams.mark",
-    "exams.release",
-    "grades.edit",
-    "attendance.take",
-    "classes.manage",
-    "certificates.issue",
-    "staff.view",
-    "audit.view",
-    "reports.view",
-  ],
   SYSTEM_IT: [
     "classes.join",
     // SYSTEM_IT cannot see student or financial data
