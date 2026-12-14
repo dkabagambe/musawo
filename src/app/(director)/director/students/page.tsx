@@ -4,9 +4,8 @@ import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import Link from "next/link";
 import PageHeader from "@/components/ui/PageHeader";
-import DataTable, { Column } from "@/components/ui/DataTable";
-import { StatusBadge } from "@/components/ui/Badge";
-import { getButtonClasses } from "@/components/ui/Button";
+import Breadcrumb from "@/components/ui/Breadcrumb";
+import Button, { getButtonClasses } from "@/components/ui/Button";
 import { formatDate, formatStudentNumber } from "@/lib/format";
 import { ChevronRight } from "lucide-react";
 
@@ -147,43 +146,56 @@ export default async function DirectorStudentsPage({ searchParams }: Props) {
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold text-primary">Students</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
-            {total.toLocaleString()} registered &middot; {activeCount.toLocaleString()} active enrolments &middot; {completedCount.toLocaleString()} completed
-          </p>
-        </div>
-        <a
-          href={`/api/director/export/students?${new URLSearchParams({ q, course, intake, status, phase }).toString()}`}
-          className="btn-secondary text-xs no-underline"
-        >
-          Export CSV
-        </a>
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
+      <Breadcrumb
+        items={[
+          { label: "Overview", href: "/director" },
+          { label: "Students" },
+        ]}
+        className="mb-4"
+      />
+
+      <PageHeader
+        title="Students"
+        subtitle="Manage student records and enrolments"
+        count={total}
+        countLabel={`${total} ${total === 1 ? "student" : "students"}`}
+        action={
+          <a
+            href={`/api/director/export/students?${new URLSearchParams({ q, course, intake, status, phase }).toString()}`}
+            className={getButtonClasses({ variant: "secondary", size: "medium", className: "no-underline" })}
+          >
+            Export CSV
+          </a>
+        }
+      />
+
+      <div className="mb-6 text-sm text-gray-500">
+        {activeCount.toLocaleString()} active enrolments &middot; {completedCount.toLocaleString()} completed
       </div>
 
       {/* Filters */}
-      <form method="GET" className="flex flex-wrap gap-3 items-end">
+      <form method="GET" className="flex flex-wrap gap-3 items-end mb-6">
         <input
           name="q"
+          type="search"
           defaultValue={q}
-          placeholder="Name, email or student no."
-          className="input text-sm max-w-xs"
+          placeholder="Search name, email or student no..."
+          className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary flex-1 max-w-md"
         />
-        <select name="course" defaultValue={course} className="input text-sm max-w-xs">
+        <select name="course" defaultValue={course} className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
           <option value="">All courses</option>
           {allCourses.map((c) => (
             <option key={c.id} value={c.id}>{c.title}</option>
           ))}
         </select>
-        <select name="intake" defaultValue={intake} className="input text-sm max-w-xs">
+        <select name="intake" defaultValue={intake} className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
           <option value="">All intakes</option>
           {allIntakes.map((i) => (
             <option key={i.id} value={i.id}>{i.label}</option>
           ))}
         </select>
-        <select name="status" defaultValue={status} className="input text-sm">
+        <select name="status" defaultValue={status} className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
           <option value="">All account statuses</option>
           <option value="ACTIVE">Active</option>
           <option value="SUSPENDED">Suspended</option>
@@ -191,7 +203,7 @@ export default async function DirectorStudentsPage({ searchParams }: Props) {
           <option value="PENDING_ACCEPTANCE">Pending acceptance</option>
           <option value="DETAILS_DISPUTED">Details disputed</option>
         </select>
-        <select name="phase" defaultValue={phase} className="input text-sm">
+        <select name="phase" defaultValue={phase} className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
           <option value="">All payment phases</option>
           <option value="pending">Pending payment</option>
           <option value="partial">Partial payment</option>
@@ -199,104 +211,105 @@ export default async function DirectorStudentsPage({ searchParams }: Props) {
           <option value="overdue">Overdue</option>
           <option value="done">Completed</option>
         </select>
-        <button type="submit" className="btn-secondary text-sm">Filter</button>
+        <Button type="submit" variant="secondary" size="medium">Filter</Button>
         {(q || course || intake || status || phase) && (
-          <Link href="/director/students" className="btn-ghost text-sm no-underline">
+          <Link href="/director/students" className={getButtonClasses({ variant: "ghost", size: "medium", className: "no-underline" })}>
             Clear filters
           </Link>
         )}
       </form>
 
       {/* Table */}
-      <div className="card overflow-x-auto">
-        <p className="text-xs text-gray-400 mb-3">
-          {total.toLocaleString()} student{total !== 1 ? "s" : ""}
-          {q ? ` matching "${q}"` : ""}
-        </p>
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-xs text-gray-400 border-b border-border">
-              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Name</th>
-              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Student No.</th>
-              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Programme</th>
-              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Intake</th>
-              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Payment</th>
-              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Account</th>
-              <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Registered</th>
-              <th className="pb-3 pt-2 font-semibold text-right whitespace-nowrap">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {students.map((s) => {
-              const enr = s.enrolments[0];
-              return (
-                <tr key={s.id} className="hover:bg-surface/40 transition-colors">
-                  <td className="py-3.5 pr-4 align-middle">
-                    <span className="font-semibold text-gray-900">{s.name}</span>
-                  </td>
-                  <td className="py-3.5 pr-4 font-mono text-xs text-gray-600 align-middle">
-                    {s.studentNumber ?? "-"}
-                  </td>
-                  <td className="py-3.5 pr-4 text-xs text-gray-600 align-middle">
-                    {enr?.course.title ?? "-"}
-                  </td>
-                  <td className="py-3.5 pr-4 text-xs text-gray-600 align-middle">
-                    {enr?.intake?.label ?? "-"}
-                  </td>
-                  <td className="py-3.5 pr-4 align-middle">
-                    {enr ? (
-                      <span className={`badge text-xs ${ENROL_STYLE[enr.status] ?? "badge-info"}`}>
-                        {ENROL_LABEL[enr.status] ?? enr.status}
-                        {enr.paidPercent > 0 && enr.status !== "COMPLETED" && enr.status !== "ACTIVE"
-                          ? ` (${enr.paidPercent}%)`
-                          : ""}
+      <div className="bg-white dark:bg-gray-800 rounded-lg border border-border overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50 dark:bg-gray-900/50">
+              <tr className="text-left text-xs text-gray-500 dark:text-gray-400 border-b border-border">
+                <th className="py-3 px-4 font-semibold whitespace-nowrap">Name</th>
+                <th className="py-3 px-4 font-semibold whitespace-nowrap">Student No.</th>
+                <th className="py-3 px-4 font-semibold whitespace-nowrap">Programme</th>
+                <th className="py-3 px-4 font-semibold whitespace-nowrap">Intake</th>
+                <th className="py-3 px-4 font-semibold whitespace-nowrap">Payment</th>
+                <th className="py-3 px-4 font-semibold whitespace-nowrap">Account</th>
+                <th className="py-3 px-4 font-semibold whitespace-nowrap">Registered</th>
+                <th className="py-3 px-4 font-semibold text-right whitespace-nowrap">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {students.map((s) => {
+                const enr = s.enrolments[0];
+                return (
+                  <tr key={s.id} className="hover:bg-gray-50 dark:hover:bg-gray-900/30 transition-colors">
+                    <td className="py-3.5 px-4 align-middle">
+                      <span className="font-semibold text-gray-900 dark:text-gray-100">{s.name}</span>
+                    </td>
+                    <td className="py-3.5 px-4 font-mono text-xs text-gray-600 dark:text-gray-400 align-middle">
+                      {s.studentNumber ?? "-"}
+                    </td>
+                    <td className="py-3.5 px-4 text-xs text-gray-600 dark:text-gray-400 align-middle">
+                      {enr?.course.title ?? "-"}
+                    </td>
+                    <td className="py-3.5 px-4 text-xs text-gray-600 dark:text-gray-400 align-middle">
+                      {enr?.intake?.label ?? "-"}
+                    </td>
+                    <td className="py-3.5 px-4 align-middle">
+                      {enr ? (
+                        <span className={`badge text-xs ${ENROL_STYLE[enr.status] ?? "badge-info"}`}>
+                          {ENROL_LABEL[enr.status] ?? enr.status}
+                          {enr.paidPercent > 0 && enr.status !== "COMPLETED" && enr.status !== "ACTIVE"
+                            ? ` (${enr.paidPercent}%)`
+                            : ""}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-gray-400">Not enrolled</span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4 align-middle">
+                      <span className={`badge text-xs ${STATUS_STYLE[s.status] ?? "badge-info"}`}>
+                        {s.status.replace(/_/g, " ")}
                       </span>
-                    ) : (
-                      <span className="text-xs text-gray-400">Not enrolled</span>
-                    )}
-                  </td>
-                  <td className="py-3.5 pr-4 align-middle">
-                    <span className={`badge text-xs ${STATUS_STYLE[s.status] ?? "badge-info"}`}>
-                      {s.status.replace(/_/g, " ")}
-                    </span>
-                  </td>
-                  <td className="py-3.5 pr-4 text-xs text-gray-500 align-middle whitespace-nowrap">
-                    {new Date(s.createdAt).toLocaleDateString("en-UG")}
-                  </td>
-                  <td className="py-3.5 text-right align-middle">
-                    <Link
-                      href={`/director/students/${s.id}`}
-                      className="btn-action-primary"
-                    >
-                      <span>View</span>
-                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                      </svg>
-                    </Link>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    </td>
+                    <td className="py-3.5 px-4 text-xs text-gray-500 dark:text-gray-400 align-middle whitespace-nowrap">
+                      {new Date(s.createdAt).toLocaleDateString("en-UG")}
+                    </td>
+                    <td className="py-3.5 px-4 text-right align-middle">
+                      <Link
+                        href={`/director/students/${s.id}`}
+                        className={getButtonClasses({ variant: "secondary", size: "small", className: "no-underline" })}
+                      >
+                        View
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
 
-        {students.length === 0 && (
-          <p className="text-center text-gray-400 py-10 text-sm">No students found.</p>
-        )}
+          {students.length === 0 && (
+            <p className="text-center text-gray-400 py-10 text-sm">No students found.</p>
+          )}
+        </div>
 
         {totalPages > 1 && (
-          <div className="flex justify-between mt-4 pt-4 border-t border-border">
-            <p className="text-xs text-gray-400">
+          <div className="flex justify-between items-center px-4 py-4 border-t border-border bg-gray-50 dark:bg-gray-900/50">
+            <p className="text-xs text-gray-500 dark:text-gray-400">
               Page {page} of {totalPages}
             </p>
             <div className="flex gap-2">
               {page > 1 && (
-                <Link href={qs({ page: page - 1 })} className="btn-outline text-xs px-3 py-1.5 no-underline">
+                <Link 
+                  href={qs({ page: page - 1 })} 
+                  className={getButtonClasses({ variant: "secondary", size: "small", className: "no-underline" })}
+                >
                   Previous
                 </Link>
               )}
               {page < totalPages && (
-                <Link href={qs({ page: page + 1 })} className="btn-primary text-xs px-3 py-1.5 no-underline">
+                <Link 
+                  href={qs({ page: page + 1 })} 
+                  className={getButtonClasses({ variant: "primary", size: "small", className: "no-underline" })}
+                >
                   Next
                 </Link>
               )}
