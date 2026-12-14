@@ -99,6 +99,13 @@ export default function LiveClassPanel({ classId, joinUrl, onStop }: LiveClassPa
             {admittedCount} admitted
           </span>
           <a
+            href={`/tutor/attendance?classId=${classId}`}
+            className="bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs px-3 py-1.5 rounded-lg transition-colors no-underline flex items-center gap-1"
+            title="Take roll call and mark attendance"
+          >
+            📋 Roll call
+          </a>
+          <a
             href={joinUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -139,6 +146,12 @@ export default function LiveClassPanel({ classId, joinUrl, onStop }: LiveClassPa
               Updated {lastRefreshed.toLocaleTimeString("en-UG", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })}
             </span>
           </div>
+        </div>
+
+        {/* Quick tip banner */}
+        <div className="rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 px-3 py-2 text-xs text-purple-800 dark:text-purple-200">
+          <span className="font-semibold">💡 Tip:</span> Students can click "Mark attendance" on their timetable to self-check-in automatically. 
+          Check the <a href={`/tutor/attendance?classId=${classId}`} className="underline font-semibold hover:text-purple-900">Roll call page</a> to see who's checked in.
         </div>
 
         {waiting.length === 0 ? (
