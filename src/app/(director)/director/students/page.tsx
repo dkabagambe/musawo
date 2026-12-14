@@ -185,7 +185,7 @@ export default async function DirectorStudentsPage({ searchParams }: Props) {
         </Select>
         <Button type="submit" variant="secondary" size="medium">Filter</Button>
         {(q || course || intake || status || phase) && (
-          <Link href="/director/students" className={getButtonClasses({ variant: "ghost", size="medium", className: "no-underline" })}>
+          <Link href="/director/students" className={getButtonClasses({ variant: "ghost", size: "medium", className: "no-underline" })}>
             Clear filters
           </Link>
         )}
