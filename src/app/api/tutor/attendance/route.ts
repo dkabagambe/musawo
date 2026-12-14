@@ -39,11 +39,11 @@ export async function GET(req: NextRequest) {
     WHERE a."liveClassId" = ${classId} AND a."handRaisedAt" IS NOT NULL AND a."admittedAt" IS NOT NULL
     ORDER BY a."handRaisedAt" ASC
   `;
-  const marks = await db.$queryRaw<Array<{ userId: string; startMark: string | null; endMark: string | null; startComment: string | null; endComment: string | null; joinedAt: Date | null; leftAt: Date | null; canSpeak: boolean; isMuted: boolean; isPresenter: boolean; speakStatus: string | null }>>`SELECT "userId", "startMark"::text, "endMark"::text, "startComment", "endComment", "joinedAt", "leftAt", "canSpeak", "isMuted", "isPresenter", "speakStatus"::text AS "speakStatus" FROM attendance WHERE "liveClassId" = ${classId}`;
+  const marks = await db.$queryRaw<Array<{ userId: string; startMark: string | null; endMark: string | null; startComment: string | null; endComment: string | null; joinedAt: Date | null; leftAt: Date | null; selfCheckedInAt: Date | null; canSpeak: boolean; isMuted: boolean; isPresenter: boolean; speakStatus: string | null }>>`SELECT "userId", "startMark"::text, "endMark"::text, "startComment", "endComment", "joinedAt", "leftAt", "selfCheckedInAt", "canSpeak", "isMuted", "isPresenter", "speakStatus"::text AS "speakStatus" FROM attendance WHERE "liveClassId" = ${classId}`;
   return NextResponse.json({
     liveClass: { id: liveClass.id, title: liveClass.title, course: liveClass.course.title },
     students: students.map(({ user }) => ({ ...user, present: attendance.find((a) => a.userId === user.id)?.markedPresent ?? false })),
-    marks: marks.map((mark) => ({ ...mark, joinedAt: mark.joinedAt?.toISOString() ?? null, leftAt: mark.leftAt?.toISOString() ?? null })),
+    marks: marks.map((mark) => ({ ...mark, joinedAt: mark.joinedAt?.toISOString() ?? null, leftAt: mark.leftAt?.toISOString() ?? null, selfCheckedInAt: mark.selfCheckedInAt?.toISOString() ?? null })),
     waiting: waiting.map((request) => ({ ...request, admissionRequestedAt: request.admissionRequestedAt.toISOString(), handRaisedAt: request.handRaisedAt?.toISOString() ?? null })),
     raisedHands: raisedHands.map((request) => ({ ...request, handRaisedAt: request.handRaisedAt.toISOString() })),
   });

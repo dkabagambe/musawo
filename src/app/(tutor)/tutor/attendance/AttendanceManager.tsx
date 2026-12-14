@@ -9,6 +9,7 @@ type Student = {
   studentNumber: string | null;
   present: boolean;
   joinedAt?: string | null;   // ← from attendance.joinedAt — was student seen in the room?
+  selfCheckedInAt?: string | null;  // ← from attendance.selfCheckedInAt — did student click "Mark attendance"?
   startMark?: string | null;
   endMark?: string | null;
   startComment?: string | null;
@@ -47,6 +48,8 @@ export default function AttendanceManager({
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [autoFilled, setAutoFilled] = useState(false); // true when marks were pre-filled from join data
+  const [notifications, setNotifications] = useState<Array<{ id: string; message: string; type: "checkin" | "join" }>>([]);
+  const [previousSelfCheckIns, setPreviousSelfCheckIns] = useState<Set<string>>(new Set());
   const [presence, setPresence] = useState<{
     online: number;
     inClass: number;
@@ -71,6 +74,7 @@ export default function AttendanceManager({
               (row: { userId: string }) => row.userId === student.id,
             );
             const joinedAt: string | null = mark?.joinedAt ?? null;
+            const selfCheckedInAt: string | null = mark?.selfCheckedInAt ?? null;
 
             // If a mark was already saved by the tutor, keep it.
             // Otherwise pre-fill from join data: joined → PRESENT, no join → ABSENT.
@@ -82,6 +86,7 @@ export default function AttendanceManager({
             return {
               ...student,
               joinedAt,
+              selfCheckedInAt,
               startMark:    hadSavedStartMark ? mark!.startMark  : defaultMark(joinedAt),
               endMark:      hadSavedEndMark   ? mark!.endMark    : null,
               startComment: mark?.startComment ?? null,
@@ -96,6 +101,33 @@ export default function AttendanceManager({
           setStudents(mapped);
           setWaiting(data.waiting ?? []);
           setRaisedHands(data.raisedHands ?? []);
+          
+          // Detect new self check-ins for notifications
+          const currentSelfCheckIns = new Set(
+            mapped.filter(s => s.selfCheckedInAt).map(s => s.id)
+          );
+          
+          // Find new check-ins (not in previous set)
+          if (previousSelfCheckIns.size > 0) {
+            mapped.forEach(student => {
+              if (student.selfCheckedInAt && !previousSelfCheckIns.has(student.id)) {
+                // New check-in detected!
+                const notificationId = `checkin-${student.id}-${Date.now()}`;
+                setNotifications(prev => [...prev, {
+                  id: notificationId,
+                  message: `${student.name} self-checked in`,
+                  type: "checkin"
+                }]);
+                // Auto-remove notification after 10 seconds
+                setTimeout(() => {
+                  setNotifications(prev => prev.filter(n => n.id !== notificationId));
+                }, 10000);
+              }
+            });
+          }
+          
+          setPreviousSelfCheckIns(currentSelfCheckIns);
+          
           // Only show the banner on the first load when there is real join data
           if (anyAutoFilled && mapped.some((s) => s.joinedAt)) {
             setAutoFilled(true);
@@ -308,6 +340,30 @@ export default function AttendanceManager({
 
   return (
     <main className="max-w-4xl mx-auto space-y-5">
+      {/* Floating Notifications */}
+      {notifications.length > 0 && (
+        <div className="fixed top-4 right-4 z-50 space-y-2 max-w-sm">
+          {notifications.map((notification) => (
+            <div
+              key={notification.id}
+              className="bg-purple-600 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 animate-slide-in"
+            >
+              <span className="text-2xl">✓</span>
+              <div className="flex-1">
+                <p className="font-semibold text-sm">{notification.message}</p>
+                <p className="text-xs text-purple-100">Student marked their own attendance</p>
+              </div>
+              <button
+                onClick={() => setNotifications(prev => prev.filter(n => n.id !== notification.id))}
+                className="text-purple-200 hover:text-white transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
       <header>
         <h1 className="text-2xl font-bold text-primary">Class attendance</h1>
         <p className="text-sm text-gray-500 mt-1">
@@ -411,6 +467,17 @@ export default function AttendanceManager({
               </div>
             )}
 
+            {/* Self-check-in info banner */}
+            {students.filter(s => s.selfCheckedInAt).length > 0 && canMark && (
+              <div className="mb-4 rounded-xl bg-purple-50 border border-purple-200 px-4 py-3 text-sm text-purple-800 flex items-start gap-2">
+                <span className="text-base leading-none mt-0.5">✓</span>
+                <span>
+                  <strong>{students.filter(s => s.selfCheckedInAt).length} student{students.filter(s => s.selfCheckedInAt).length !== 1 ? "s" : ""}</strong> self-checked in by clicking "Mark attendance" button — 
+                  their attendance is <strong>already saved</strong> as Present. No action needed from you.
+                </span>
+              </div>
+            )}
+
             {/* Auto-fill info banner — shown only when marks were pre-filled and not yet saved */}
             {autoFilled && joinedCount > 0 && canMark && (
               <div className="mb-4 rounded-xl bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-blue-800 flex items-start gap-2">
@@ -438,6 +505,11 @@ export default function AttendanceManager({
                     {joinedCount} joined the room
                   </span>
                 )}
+                {students.filter(s => s.selfCheckedInAt).length > 0 && (
+                  <span className="bg-purple-100 text-purple-800 font-semibold px-2.5 py-1 rounded-full">
+                    {students.filter(s => s.selfCheckedInAt).length} self-checked in
+                  </span>
+                )}
               </div>
             )}
 
@@ -461,9 +533,17 @@ export default function AttendanceManager({
                       key={student.id}
                       className="flex flex-wrap items-center gap-3 py-3"
                     >
-                      {/* Name + joined badge */}
+                      {/* Name + attendance badges */}
                       <span className="flex-1 min-w-0 text-sm flex items-center gap-2 flex-wrap">
                         {student.name}
+                        {student.selfCheckedInAt ? (
+                          <span
+                            className="inline-flex items-center gap-1 text-xs font-medium bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full"
+                            title={`Self-checked in at ${new Date(student.selfCheckedInAt).toLocaleTimeString("en-UG")}`}
+                          >
+                            ✓ checked in
+                          </span>
+                        ) : null}
                         {student.joinedAt ? (
                           <span
                             className="inline-flex items-center gap-1 text-xs font-medium bg-green-100 text-green-700 px-2 py-0.5 rounded-full"
@@ -471,11 +551,11 @@ export default function AttendanceManager({
                           >
                             ● joined
                           </span>
-                        ) : (
+                        ) : !student.selfCheckedInAt ? (
                           <span className="inline-flex items-center gap-1 text-xs font-medium bg-gray-100 text-gray-400 px-2 py-0.5 rounded-full">
                             ○ not seen
                           </span>
-                        )}
+                        ) : null}
                       </span>
 
                       <span className="font-mono text-xs text-gray-400">

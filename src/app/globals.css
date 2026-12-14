@@ -2400,3 +2400,19 @@
 /* ── Prevent images stretching beyond natural sizes on 4K ────────────
    Images use Next.js <Image> with fill or fixed sizes  - fine.
    For <img> tags (e.g. HeroZoom), clamp via max-width already set.  */
+
+/* Roll call notification animations */
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-in {
+  animation: slide-in 0.3s ease-out;
+}
