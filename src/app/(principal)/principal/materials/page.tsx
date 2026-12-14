@@ -103,13 +103,3 @@ export default async function PrincipalMaterialsPage({ searchParams }: Props) {
     />
   );
 }
-
-      statusFilter={status || "active"}
-      typeFilter={type || ""}
-      archivedCount={archivedCount}
-      canUpload={can(session.user.role, "materials.upload")}
-      canArchive={can(session.user.role, "materials.manage")}
-      userId={session.user.id}
-    />
-  );
-}
