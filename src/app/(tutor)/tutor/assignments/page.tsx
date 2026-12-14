@@ -8,6 +8,7 @@ import CreateAssignmentForm from "./CreateAssignmentForm";
 import FreeSubmissionsPanel from "./FreeSubmissionsPanel";
 import AssignmentsList from "./AssignmentsList";
 import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
 import EmptyState from "@/components/ui/EmptyState";
 export const revalidate = 0;
 
@@ -49,58 +50,62 @@ export default async function TutorAssignmentsPage() {
   const pendingGrading = assignments.reduce((s, a) => s + a.submissions.length, 0);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
+    <Container>
       <PageHeader
         title="Assignments"
         subtitle={
           pendingGrading > 0
             ? `${pendingGrading} submission${pendingGrading !== 1 ? "s" : ""} awaiting grading`
-            : "All submissions graded"
+            : "Create and grade assignments for your courses"
         }
+        count={assignments.length}
+        countLabel={`${assignments.length} total`}
       />
 
-      <CreateAssignmentForm courses={courses} />
+      <div className="space-y-6">
+        <CreateAssignmentForm courses={courses} />
 
-      {assignments.length === 0 ? (
-        <EmptyState
-          icon={<ClipboardList className="w-10 h-10" />}
-          title="No assignments yet"
-          description="Create your first assignment above to get started."
-        />
-      ) : (
-        <AssignmentsList
-          courses={courses}
-          assignments={assignments.map((a) => ({
-            id: a.id,
-            title: a.title,
-            instructions: a.instructions,
-            status: a.status,
-            maxPoints: a.maxPoints,
-            dueDate: a.dueDate ? a.dueDate.toISOString() : null,
-            courseId: a.courseId,
-            courseTitle: a.course.title,
-            totalSubmissions: a._count.submissions,
-            pendingGrading: a.submissions.length,
+        {assignments.length === 0 ? (
+          <EmptyState
+            icon={<ClipboardList className="w-16 h-16" />}
+            title="No assignments yet"
+            description="Create your first assignment to get started"
+          />
+        ) : (
+          <AssignmentsList
+            courses={courses}
+            assignments={assignments.map((a) => ({
+              id: a.id,
+              title: a.title,
+              instructions: a.instructions,
+              status: a.status,
+              maxPoints: a.maxPoints,
+              dueDate: a.dueDate ? a.dueDate.toISOString() : null,
+              courseId: a.courseId,
+              courseTitle: a.course.title,
+              totalSubmissions: a._count.submissions,
+              pendingGrading: a.submissions.length,
+            }))}
+          />
+        )}
+
+        <FreeSubmissionsPanel
+          submissions={freeSubmissions.map((s) => ({
+            id: s.id,
+            studentName: s.user.name,
+            studentNumber: s.user.studentNumber ?? null,
+            courseTitle: s.course.title,
+            title: s.title,
+            description: s.description,
+            textBody: s.textBody,
+            fileS3Key: s.fileS3Key ?? null,
+            submittedAt: s.submittedAt.toISOString(),
+            grade: s.grade,
+            feedback: s.feedback,
+            status: s.status,
           }))}
         />
-      )}
-
-      <FreeSubmissionsPanel
-        submissions={freeSubmissions.map((s) => ({
-          id: s.id,
-          studentName: s.user.name,
-          studentNumber: s.user.studentNumber ?? null,
-          courseTitle: s.course.title,
-          title: s.title,
-          description: s.description,
-          textBody: s.textBody,
-          fileS3Key: s.fileS3Key ?? null,
-          submittedAt: s.submittedAt.toISOString(),
-          grade: s.grade,
-          feedback: s.feedback,
-          status: s.status,
-        }))}
-      />
-    </div>
+      </div>
+    </Container>
   );
 }
