@@ -6,8 +6,9 @@ import Link from "next/link";
 import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import Button, { getButtonClasses } from "@/components/ui/Button";
+import Badge, { formatStatusText } from "@/components/ui/Badge";
+import Select from "@/components/ui/Select";
 import { formatDate, formatStudentNumber } from "@/lib/format";
-import { ChevronRight } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Students - Director" };
@@ -101,35 +102,6 @@ export default async function DirectorStudentsPage({ searchParams }: Props) {
 
   const totalPages = Math.ceil(total / take);
 
-  const STATUS_STYLE: Record<string, string> = {
-    ACTIVE:               "badge-success",
-    INACTIVE:             "badge-danger",
-    SUSPENDED:            "badge-danger",
-    PENDING_VERIFICATION: "badge-warning",
-    PENDING_ACCEPTANCE:   "badge-warning",
-    DETAILS_DISPUTED:     "badge-warning",
-  };
-  const ENROL_STYLE: Record<string, string> = {
-    ACTIVE:          "badge-success",
-    COMPLETED:       "badge-success",
-    PARTIALLY_PAID:  "badge-warning",
-    OVERDUE:         "badge-danger",
-    PENDING_PAYMENT: "badge-info",
-    SUSPENDED:       "badge-danger",
-    CANCELLED:       "badge-danger",
-    REFUNDED:        "badge-info",
-  };
-  const ENROL_LABEL: Record<string, string> = {
-    ACTIVE:          "Active",
-    COMPLETED:       "Completed",
-    PARTIALLY_PAID:  "Partial payment",
-    OVERDUE:         "Overdue",
-    PENDING_PAYMENT: "Pending payment",
-    SUSPENDED:       "Suspended",
-    CANCELLED:       "Cancelled",
-    REFUNDED:        "Refunded",
-  };
-
   // Build query string helper (preserves existing filters)
   function qs(overrides: Record<string, string | number>) {
     const params = new URLSearchParams();
@@ -183,37 +155,37 @@ export default async function DirectorStudentsPage({ searchParams }: Props) {
           placeholder="Search name, email or student no..."
           className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary flex-1 max-w-md"
         />
-        <select name="course" defaultValue={course} className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
+        <Select name="course" defaultValue={course}>
           <option value="">All courses</option>
           {allCourses.map((c) => (
             <option key={c.id} value={c.id}>{c.title}</option>
           ))}
-        </select>
-        <select name="intake" defaultValue={intake} className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
+        </Select>
+        <Select name="intake" defaultValue={intake}>
           <option value="">All intakes</option>
           {allIntakes.map((i) => (
             <option key={i.id} value={i.id}>{i.label}</option>
           ))}
-        </select>
-        <select name="status" defaultValue={status} className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
+        </Select>
+        <Select name="status" defaultValue={status}>
           <option value="">All account statuses</option>
           <option value="ACTIVE">Active</option>
           <option value="SUSPENDED">Suspended</option>
           <option value="PENDING_VERIFICATION">Pending verification</option>
           <option value="PENDING_ACCEPTANCE">Pending acceptance</option>
           <option value="DETAILS_DISPUTED">Details disputed</option>
-        </select>
-        <select name="phase" defaultValue={phase} className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
+        </Select>
+        <Select name="phase" defaultValue={phase}>
           <option value="">All payment phases</option>
           <option value="pending">Pending payment</option>
           <option value="partial">Partial payment</option>
           <option value="active">Fully active</option>
           <option value="overdue">Overdue</option>
           <option value="done">Completed</option>
-        </select>
+        </Select>
         <Button type="submit" variant="secondary" size="medium">Filter</Button>
         {(q || course || intake || status || phase) && (
-          <Link href="/director/students" className={getButtonClasses({ variant: "ghost", size: "medium", className: "no-underline" })}>
+          <Link href="/director/students" className={getButtonClasses({ variant: "ghost", size="medium", className: "no-underline" })}>
             Clear filters
           </Link>
         )}
@@ -254,23 +226,30 @@ export default async function DirectorStudentsPage({ searchParams }: Props) {
                     </td>
                     <td className="py-3.5 px-4 align-middle">
                       {enr ? (
-                        <span className={`badge text-xs ${ENROL_STYLE[enr.status] ?? "badge-info"}`}>
-                          {ENROL_LABEL[enr.status] ?? enr.status}
+                        <Badge variant={
+                          enr.status === "ACTIVE" || enr.status === "COMPLETED" ? "success" :
+                          enr.status === "OVERDUE" || enr.status === "SUSPENDED" || enr.status === "CANCELLED" ? "danger" :
+                          enr.status === "PARTIALLY_PAID" ? "warning" : "info"
+                        }>
+                          {formatStatusText(enr.status)}
                           {enr.paidPercent > 0 && enr.status !== "COMPLETED" && enr.status !== "ACTIVE"
                             ? ` (${enr.paidPercent}%)`
                             : ""}
-                        </span>
+                        </Badge>
                       ) : (
                         <span className="text-xs text-gray-400">Not enrolled</span>
                       )}
                     </td>
                     <td className="py-3.5 px-4 align-middle">
-                      <span className={`badge text-xs ${STATUS_STYLE[s.status] ?? "badge-info"}`}>
-                        {s.status.replace(/_/g, " ")}
-                      </span>
+                      <Badge variant={
+                        s.status === "ACTIVE" ? "success" :
+                        s.status === "SUSPENDED" || s.status === "INACTIVE" ? "danger" : "warning"
+                      }>
+                        {formatStatusText(s.status)}
+                      </Badge>
                     </td>
                     <td className="py-3.5 px-4 text-xs text-gray-500 dark:text-gray-400 align-middle whitespace-nowrap">
-                      {new Date(s.createdAt).toLocaleDateString("en-UG")}
+                      {formatDate(s.createdAt)}
                     </td>
                     <td className="py-3.5 px-4 text-right align-middle">
                       <Link
