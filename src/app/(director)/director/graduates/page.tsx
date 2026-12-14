@@ -3,6 +3,11 @@ import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import Link from "next/link";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
+import Button, { getButtonClasses } from "@/components/ui/Button";
+import Select from "@/components/ui/Select";
+import { formatDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Graduates - Director" };
@@ -84,62 +89,71 @@ export default async function DirectorGraduatesPage({ searchParams }: Props) {
   }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold text-primary">Graduates</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
-            {total.toLocaleString()} {revoked ? "revoked" : "issued"} certificate{total !== 1 ? "s" : ""}
-          </p>
-        </div>
-        <a
-          href={`/api/director/export/graduates?${new URLSearchParams({ q, course, year, revoked: revoked ? "1" : "" }).toString()}`}
-          className="btn-secondary text-xs no-underline"
-        >
-          Export CSV
-        </a>
-      </div>
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
+      <Breadcrumb
+        items={[
+          { label: "Overview", href: "/director" },
+          { label: "Graduates" },
+        ]}
+        className="mb-4"
+      />
+
+      <PageHeader
+        title="Graduates"
+        subtitle="Certificate records and graduate data"
+        count={total}
+        countLabel={`${total} ${revoked ? "revoked" : "issued"} ${total === 1 ? "certificate" : "certificates"}`}
+        action={
+          <a
+            href={`/api/director/export/graduates?${new URLSearchParams({ q, course, year, revoked: revoked ? "1" : "" }).toString()}`}
+            className={getButtonClasses({ variant: "secondary", size: "medium", className: "no-underline" })}
+          >
+            Export CSV
+          </a>
+        }
+      />
 
       {/* Year breakdown */}
       {yearStats.length > 0 && !revoked && (
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 mb-6">
           {yearStats.map((r) => (
             <Link
               key={r.yr}
               href={qs({ year: r.yr, page: 1 })}
-              className={`text-xs px-3 py-1.5 rounded-full no-underline ${
+              className={`text-sm px-4 py-2 rounded-full no-underline whitespace-nowrap flex-shrink-0 ${
                 year === String(r.yr)
-                  ? "bg-primary text-white"
-                  : "bg-surface text-gray-500 hover:bg-primary/10"
+                  ? "bg-primary text-white font-semibold"
+                  : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-primary/10"
               }`}
             >
-              {r.yr}: {Number(r.cnt)} graduate{Number(r.cnt) !== 1 ? "s" : ""}
+              {r.yr}: {Number(r.cnt)} {Number(r.cnt) === 1 ? "graduate" : "graduates"}
             </Link>
           ))}
         </div>
       )}
 
       {/* Filters */}
-      <form method="GET" className="flex flex-wrap gap-3">
+      <form method="GET" className="flex flex-wrap gap-3 items-end mb-6">
         <input
           name="q"
+          type="search"
           defaultValue={q}
           placeholder="Search graduate name..."
-          className="input text-sm max-w-xs"
+          className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary flex-1 max-w-md"
         />
-        <select name="course" defaultValue={course} className="input text-sm max-w-xs">
+        <Select name="course" defaultValue={course}>
           <option value="">All programmes</option>
           {allCourses.map((c) => (
             <option key={c.id} value={c.id}>{c.title}</option>
           ))}
-        </select>
-        <select name="year" defaultValue={year} className="input text-sm">
+        </Select>
+        <Select name="year" defaultValue={year}>
           <option value="">All years</option>
           {availableYears.map((y) => (
             <option key={y} value={y}>{y}</option>
           ))}
-        </select>
-        <label className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer">
+        </Select>
+        <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 cursor-pointer h-11 px-3">
           <input
             type="checkbox"
             name="revoked"
@@ -147,81 +161,97 @@ export default async function DirectorGraduatesPage({ searchParams }: Props) {
             defaultChecked={revoked}
             className="rounded"
           />
-          Show revoked only
+          <span className="whitespace-nowrap">Show revoked only</span>
         </label>
-        <button type="submit" className="btn-secondary text-sm">Filter</button>
+        <Button type="submit" variant="secondary" size="medium">Filter</Button>
         {(q || course || year || revoked) && (
-          <Link href="/director/graduates" className="btn-ghost text-sm no-underline">Clear</Link>
+          <Link href="/director/graduates" className={getButtonClasses({ variant: "ghost", size: "medium", className: "no-underline" })}>
+            Clear
+          </Link>
         )}
       </form>
 
       {/* Table */}
-      <div className="card overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-xs text-gray-400 border-b border-border">
-              <th className="pb-2 font-semibold pr-4">Graduate</th>
-              <th className="pb-2 font-semibold pr-4">Student No.</th>
-              <th className="pb-2 font-semibold pr-4">Programme</th>
-              <th className="pb-2 font-semibold pr-4">Certificate No.</th>
-              <th className="pb-2 font-semibold pr-4">{revoked ? "Revoked" : "Issued"}</th>
-              {revoked && <th className="pb-2 font-semibold">Reason</th>}
-              {!revoked && <th className="pb-2 font-semibold">Verify</th>}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {certs.map((c) => (
-              <tr key={c.id} className="hover:bg-surface/40">
-                <td className="py-2.5 pr-4">
-                  <Link
-                    href={`/director/students/${c.user.id}`}
-                    className="font-medium text-primary hover:underline no-underline"
-                  >
-                    {c.user.name}
-                  </Link>
-                </td>
-                <td className="py-2.5 pr-4 font-mono text-xs text-gray-500">
-                  {c.user.studentNumber ?? "-"}
-                </td>
-                <td className="py-2.5 pr-4 text-xs text-gray-500">{c.course.title}</td>
-                <td className="py-2.5 pr-4 font-mono text-xs">{c.uniqueId}</td>
-                <td className="py-2.5 pr-4 text-xs text-gray-400">
-                  {revoked && c.revokedAt
-                    ? new Date(c.revokedAt).toLocaleDateString("en-UG")
-                    : new Date(c.issuedAt).toLocaleDateString("en-UG")}
-                </td>
-                {revoked && (
-                  <td className="py-2.5 text-xs text-danger">{c.revokedReason ?? "-"}</td>
-                )}
-                {!revoked && (
-                  <td className="py-2.5">
+      <div className="bg-white dark:bg-gray-800 rounded-lg border border-border overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50 dark:bg-gray-900/50">
+              <tr className="text-left text-xs text-gray-500 dark:text-gray-400 border-b border-border">
+                <th className="py-3 px-4 font-semibold whitespace-nowrap">Graduate</th>
+                <th className="py-3 px-4 font-semibold whitespace-nowrap">Student No.</th>
+                <th className="py-3 px-4 font-semibold whitespace-nowrap">Programme</th>
+                <th className="py-3 px-4 font-semibold whitespace-nowrap">Certificate No.</th>
+                <th className="py-3 px-4 font-semibold whitespace-nowrap">{revoked ? "Revoked" : "Issued"}</th>
+                {revoked && <th className="py-3 px-4 font-semibold whitespace-nowrap">Reason</th>}
+                {!revoked && <th className="py-3 px-4 font-semibold whitespace-nowrap">Verify</th>}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {certs.map((c) => (
+                <tr key={c.id} className="hover:bg-gray-50 dark:hover:bg-gray-900/30 transition-colors">
+                  <td className="py-3.5 px-4 align-middle">
                     <Link
-                      href={`/verify/${c.uniqueId}`}
-                      className="text-xs text-accent hover:underline no-underline"
-                      prefetch={false}
+                      href={`/director/students/${c.user.id}`}
+                      className="font-semibold text-primary hover:underline no-underline"
                     >
-                      Verify
+                      {c.user.name}
                     </Link>
                   </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                  <td className="py-3.5 px-4 font-mono text-xs text-gray-600 dark:text-gray-400 align-middle whitespace-nowrap">
+                    {c.user.studentNumber ?? "-"}
+                  </td>
+                  <td className="py-3.5 px-4 text-sm text-gray-600 dark:text-gray-400 align-middle">{c.course.title}</td>
+                  <td className="py-3.5 px-4 font-mono text-xs text-gray-900 dark:text-gray-100 align-middle whitespace-nowrap">{c.uniqueId}</td>
+                  <td className="py-3.5 px-4 text-sm text-gray-600 dark:text-gray-400 align-middle whitespace-nowrap">
+                    {revoked && c.revokedAt
+                      ? formatDate(c.revokedAt)
+                      : formatDate(c.issuedAt)}
+                  </td>
+                  {revoked && (
+                    <td className="py-3.5 px-4 text-sm text-red-600 dark:text-red-400 align-middle">{c.revokedReason ?? "-"}</td>
+                  )}
+                  {!revoked && (
+                    <td className="py-3.5 px-4 align-middle">
+                      <Link
+                        href={`/verify/${c.uniqueId}`}
+                        className="text-sm text-accent hover:underline no-underline whitespace-nowrap"
+                        prefetch={false}
+                      >
+                        Verify
+                      </Link>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
 
-        {certs.length === 0 && (
-          <p className="text-center text-gray-400 py-10 text-sm">No graduates found.</p>
-        )}
+          {certs.length === 0 && (
+            <p className="text-center text-gray-400 py-10 text-sm">No graduates found.</p>
+          )}
+        </div>
 
         {totalPages > 1 && (
-          <div className="flex justify-between mt-4 pt-4 border-t border-border">
-            <p className="text-xs text-gray-400">Page {page} of {totalPages}</p>
+          <div className="flex justify-between items-center px-4 py-4 border-t border-border bg-gray-50 dark:bg-gray-900/50">
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Page {page} of {totalPages}
+            </p>
             <div className="flex gap-2">
               {page > 1 && (
-                <Link href={qs({ page: page - 1 })} className="btn-outline text-xs px-3 py-1.5 no-underline">Previous</Link>
+                <Link 
+                  href={qs({ page: page - 1 })} 
+                  className={getButtonClasses({ variant: "secondary", size: "medium", className: "no-underline" })}
+                >
+                  Previous
+                </Link>
               )}
               {page < totalPages && (
-                <Link href={qs({ page: page + 1 })} className="btn-primary text-xs px-3 py-1.5 no-underline">Next</Link>
+                <Link 
+                  href={qs({ page: page + 1 })} 
+                  className={getButtonClasses({ variant: "primary", size: "medium", className: "no-underline" })}
+                >
+                  Next
+                </Link>
               )}
             </div>
           </div>

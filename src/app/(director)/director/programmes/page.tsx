@@ -3,6 +3,11 @@ import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import Link from "next/link";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
+import Button, { getButtonClasses } from "@/components/ui/Button";
+import Select from "@/components/ui/Select";
+import ProgrammesTable from "./ProgrammesTable";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Academic Programmes - Director" };
@@ -77,12 +82,6 @@ export default async function DirectorProgrammesPage({ searchParams }: Props) {
     pendingByCourse[pc.courseId].push(pc);
   }
 
-  const STATUS_STYLE: Record<string, string> = {
-    PUBLISHED: "badge-success",
-    DRAFT:     "badge-warning",
-    ARCHIVED:  "badge-danger",
-  };
-
   function qs(overrides: Record<string, string | number>) {
     const params = new URLSearchParams();
     if (q)      params.set("q",      q);
@@ -94,129 +93,79 @@ export default async function DirectorProgrammesPage({ searchParams }: Props) {
   }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-primary">Academic Programmes</h1>
-        <p className="text-sm text-gray-500 mt-0.5">
-          {total} programme{total !== 1 ? "s" : ""}
-          {pendingChanges.length > 0 && (
-            <span className="ml-2 text-amber-600">
-              &middot; {pendingChanges.length} pending change{pendingChanges.length !== 1 ? "s" : ""} awaiting approval
-            </span>
-          )}
-        </p>
-      </div>
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
+      <Breadcrumb
+        items={[
+          { label: "Overview", href: "/director" },
+          { label: "Academic Programmes" },
+        ]}
+        className="mb-4"
+      />
 
-      <form method="GET" className="flex flex-wrap gap-3">
+      <PageHeader
+        title="Academic Programmes"
+        subtitle="View and manage academic programmes"
+        count={total}
+        countLabel={`${total} ${total === 1 ? "programme" : "programmes"}`}
+      />
+
+      {pendingChanges.length > 0 && (
+        <div className="mb-6 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
+          <p className="text-sm text-amber-800 dark:text-amber-200">
+            {pendingChanges.length} pending change{pendingChanges.length !== 1 ? "s" : ""} awaiting approval
+          </p>
+        </div>
+      )}
+
+      <form method="GET" className="flex gap-3 items-end mb-6">
         <input
           name="q"
+          type="search"
           defaultValue={q}
           placeholder="Search title or code..."
-          className="input text-sm max-w-xs"
+          className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary flex-1 max-w-md"
         />
-        <select name="status" defaultValue={status} className="input text-sm">
+        <Select name="status" defaultValue={status}>
           <option value="">All statuses</option>
           <option value="DRAFT">Draft</option>
           <option value="PUBLISHED">Published</option>
           <option value="ARCHIVED">Archived</option>
-        </select>
-        <button type="submit" className="btn-secondary text-sm">Filter</button>
+        </Select>
+        <Button type="submit" variant="secondary" size="medium">Filter</Button>
         {(q || status) && (
-          <Link href="/director/programmes" className="btn-ghost text-sm no-underline">
+          <Link href="/director/programmes" className={getButtonClasses({ variant: "ghost", size: "medium", className: "no-underline" })}>
             Clear
           </Link>
         )}
       </form>
 
-      <div className="card overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-xs text-gray-400 border-b border-border">
-              <th className="pb-2 font-semibold pr-4">Code</th>
-              <th className="pb-2 font-semibold pr-4">Title</th>
-              <th className="pb-2 font-semibold pr-4">Lead instructor</th>
-              <th className="pb-2 font-semibold pr-4">Enrolments</th>
-              <th className="pb-2 font-semibold pr-4">Intake</th>
-              <th className="pb-2 font-semibold pr-4">Status</th>
-              <th className="pb-2 font-semibold">Changes</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {courses.map((c) => {
-              const pending = pendingByCourse[c.id] ?? [];
-              return (
-                <tr key={c.id} className="hover:bg-surface/40">
-                  <td className="py-2.5 pr-4 font-mono text-xs text-gray-500">
-                    {c.courseCode ?? "-"}
-                  </td>
-                  <td className="py-2.5 pr-4">
-                    <Link
-                      href={`/director/programmes/${c.id}`}
-                      className="font-medium text-primary hover:underline no-underline"
-                    >
-                      {c.title}
-                    </Link>
-                  </td>
-                  <td className="py-2.5 pr-4 text-xs text-gray-500">
-                    {c.tutor?.name ?? "-"}
-                  </td>
-                  <td className="py-2.5 pr-4 text-center">{c._count.enrolments}</td>
-                  <td className="py-2.5 pr-4 text-xs text-gray-400">
-                    {c.intakes[0]?.label ?? c.intakeLabel ?? "-"}
-                    {c.intakes[0]?.isOpen && (
-                      <span className="ml-1 text-green-600">Open</span>
-                    )}
-                  </td>
-                  <td className="py-2.5 pr-4">
-                    <span className={`badge text-xs ${STATUS_STYLE[c.status] ?? "badge-info"}`}>
-                      {c.status}
-                    </span>
-                  </td>
-                  <td className="py-2.5">
-                    {pending.length > 0 ? (
-                      <div className="flex flex-col gap-1">
-                        {pending.map((p) => (
-                          <Link
-                            key={p.id}
-                            href={`/director/approvals/${p.id}`}
-                            className="text-xs text-amber-600 hover:underline no-underline"
-                          >
-                            {p.status === "IN_REVIEW" ? "In review" : "Pending"} &rarr;
-                          </Link>
-                        ))}
-                      </div>
-                    ) : (
-                      <span className="text-xs text-gray-300">None</span>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      <ProgrammesTable programmes={courses} pendingByCourse={pendingByCourse} />
 
-        {courses.length === 0 && (
-          <p className="text-center text-gray-400 py-10 text-sm">No programmes found.</p>
-        )}
-
-        {totalPages > 1 && (
-          <div className="flex justify-between mt-4 pt-4 border-t border-border">
-            <p className="text-xs text-gray-400">Page {page} of {totalPages}</p>
-            <div className="flex gap-2">
-              {page > 1 && (
-                <Link href={qs({ page: page - 1 })} className="btn-outline text-xs px-3 py-1.5 no-underline">
-                  Previous
-                </Link>
-              )}
-              {page < totalPages && (
-                <Link href={qs({ page: page + 1 })} className="btn-primary text-xs px-3 py-1.5 no-underline">
-                  Next
-                </Link>
-              )}
-            </div>
+      {totalPages > 1 && (
+        <div className="flex gap-2 justify-between mt-6">
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            Page {page} of {totalPages}
+          </p>
+          <div className="flex gap-2">
+            {page > 1 && (
+              <Link
+                href={qs({ page: page - 1 })}
+                className={getButtonClasses({ variant: "secondary", size: "medium", className: "no-underline" })}
+              >
+                Previous
+              </Link>
+            )}
+            {page < totalPages && (
+              <Link
+                href={qs({ page: page + 1 })}
+                className={getButtonClasses({ variant: "primary", size: "medium", className: "no-underline" })}
+              >
+                Next
+              </Link>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
