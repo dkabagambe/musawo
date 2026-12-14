@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
 import { teachingCourseWhere } from "@/lib/teaching/scope";
 import AnnouncementComposer from "./AnnouncementComposer";
+import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Announcements" };
@@ -37,18 +39,26 @@ export default async function TutorAnnouncementsPage() {
   ]);
 
   return (
-    <AnnouncementComposer
-      courses={courses}
-      classes={classes}
-      initial={announcements.map((item) => ({
-        id: item.id,
-        title: item.title,
-        body: item.body,
-        pinned: item.pinned,
-        course: item.course?.title ?? "Site-wide",
-        courseId: item.courseId ?? "",
-        createdAt: item.createdAt.toISOString(),
-      }))}
-    />
+    <Container>
+      <PageHeader
+        title="Announcements"
+        subtitle="Announcements reach enrolled students as in-app notifications"
+        count={announcements.length}
+        countLabel={`${announcements.length} total`}
+      />
+      <AnnouncementComposer
+        courses={courses}
+        classes={classes}
+        initial={announcements.map((item) => ({
+          id: item.id,
+          title: item.title,
+          body: item.body,
+          pinned: item.pinned,
+          course: item.course?.title ?? "Site-wide",
+          courseId: item.courseId ?? "",
+          createdAt: item.createdAt.toISOString(),
+        }))}
+      />
+    </Container>
   );
 }

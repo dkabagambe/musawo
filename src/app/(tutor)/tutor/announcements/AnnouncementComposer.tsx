@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Trash2, X, Check } from "lucide-react";
+import { Pencil, Trash2, X } from "lucide-react";
+import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
+import EmptyState from "@/components/ui/EmptyState";
 
 type Course = { id: string; title: string };
 type LiveClassOption = { id: string; title: string; courseId: string };
@@ -124,20 +127,16 @@ export default function AnnouncementComposer({ courses, classes, initial }: Prop
   }
 
   return (
-    <main className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-      <header>
-        <h1 className="text-[28px] font-bold text-gray-900 dark:text-gray-100 leading-tight">Announcements</h1>
-        <p className="mt-1 text-sm text-gray-500">Announcements reach enrolled students as in-app notifications.</p>
-      </header>
-
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-border shadow-card p-6">
-        <form onSubmit={submit} className="space-y-4">
+    <div className="space-y-6">
+      {/* Form section */}
+      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
+        <form onSubmit={submit} className="space-y-5">
         {courses.length === 0 ? (
           <p className="text-sm text-gray-500">You have no assigned courses yet.</p>
         ) : (
           <>
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold text-sm text-gray-700">
+              <h2 className="font-semibold text-gray-900 dark:text-gray-100">
                 {editingId ? "Edit announcement" : "New announcement"}
               </h2>
               {editingId && (
@@ -151,15 +150,17 @@ export default function AnnouncementComposer({ courses, classes, initial }: Prop
               )}
             </div>
 
-            {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+            {error && <p role="alert" className="text-sm text-danger bg-danger/10 border border-danger/20 rounded-lg px-4 py-3">{error}</p>}
 
             {!editingId && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="label" htmlFor="ann-course">Course *</label>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="ann-course">
+                    Course *
+                  </label>
                   <select
                     id="ann-course"
-                    className="input"
+                    className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
                     required
                     value={courseId}
                     onChange={(e) => { setCourseId(e.target.value); setClassId(""); }}
@@ -168,10 +169,12 @@ export default function AnnouncementComposer({ courses, classes, initial }: Prop
                   </select>
                 </div>
                 <div>
-                  <label className="label" htmlFor="ann-class">Target class (optional)</label>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="ann-class">
+                    Target class (optional)
+                  </label>
                   <select
                     id="ann-class"
-                    className="input"
+                    className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
                     value={classId}
                     onChange={(e) => setClassId(e.target.value)}
                   >
@@ -180,7 +183,7 @@ export default function AnnouncementComposer({ courses, classes, initial }: Prop
                       <option key={c.id} value={c.id}>{c.title}</option>
                     ))}
                   </select>
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-gray-500 mt-1.5">
                     {classId
                       ? "Only students in this class will receive the notification."
                       : "All enrolled students will receive the notification."}
@@ -190,10 +193,12 @@ export default function AnnouncementComposer({ courses, classes, initial }: Prop
             )}
 
             <div>
-              <label className="label" htmlFor="ann-title">Title *</label>
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="ann-title">
+                Title *
+              </label>
               <input
                 id="ann-title"
-                className="input"
+                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
                 required
                 minLength={3}
                 maxLength={160}
@@ -203,10 +208,12 @@ export default function AnnouncementComposer({ courses, classes, initial }: Prop
             </div>
 
             <div>
-              <label className="label" htmlFor="ann-body">Message *</label>
+              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="ann-body">
+                Message *
+              </label>
               <textarea
                 id="ann-body"
-                className="input min-h-32"
+                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent min-h-[120px]"
                 required
                 minLength={3}
                 maxLength={10000}
@@ -215,71 +222,87 @@ export default function AnnouncementComposer({ courses, classes, initial }: Prop
               />
             </div>
 
-            <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
-              <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} className="rounded" />
+            <label className="flex items-center gap-2.5 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+              <input 
+                type="checkbox" 
+                checked={pinned} 
+                onChange={(e) => setPinned(e.target.checked)} 
+                className="w-4 h-4 rounded text-primary focus:ring-2 focus:ring-primary" 
+              />
               Pin this announcement (shows at the top)
             </label>
 
-            <button
-              className="btn-primary"
-              disabled={saving || courses.length === 0}
+            <Button
+              type="submit"
+              variant="primary"
+              size="medium"
+              loading={saving}
+              disabled={courses.length === 0}
             >
               {saving
                 ? editingId ? "Saving..." : "Sending..."
                 : editingId ? "Save changes" : "Send announcement"}
-            </button>
+            </Button>
           </>
         )}
       </form>
+      </div>
 
+      {/* Recent announcements */}
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">Recent announcements</h2>
-        {items.length === 0 && (
-          <p className="text-sm text-gray-400 card py-6 text-center">No announcements yet.</p>
-        )}
-        {items.map((item) => (
-          <article
-            key={item.id}
-            className={`card transition-colors ${editingId === item.id ? "ring-2 ring-primary/40" : ""}`}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-semibold">{item.pinned ? "📌 " : ""}{item.title}</h3>
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Recent announcements</h2>
+        {items.length === 0 ? (
+          <EmptyState
+            icon={<Pencil className="w-16 h-16" />}
+            title="No announcements yet"
+            description="Create your first announcement to notify students"
+          />
+        ) : (
+          items.map((item) => (
+            <article
+              key={item.id}
+              className={`bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 transition-colors ${editingId === item.id ? "ring-2 ring-primary/40" : ""}`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap mb-1">
+                    <h3 className="font-bold text-gray-900 dark:text-gray-100">
+                      {item.pinned && "📌 "}{item.title}
+                    </h3>
+                    {editingId === item.id && (
+                      <Badge variant="info">Editing</Badge>
+                    )}
+                  </div>
+                  <p className="text-xs text-primary font-medium mb-1">{item.course}</p>
+                  <p className="text-xs text-gray-500">
+                    {new Date(item.createdAt).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" })}
+                  </p>
                 </div>
-                <p className="text-xs text-primary mt-0.5">{item.course}</p>
-                <p className="text-xs text-gray-400 mt-0.5">{new Date(item.createdAt).toLocaleDateString("en-UG")}</p>
-              </div>
-              <div className="flex items-center gap-1 flex-shrink-0">
-                {editingId === item.id ? (
-                  <span className="text-xs text-primary flex items-center gap-1 px-2 py-1 rounded bg-primary/10">
-                    <Check className="w-3.5 h-3.5" /> Editing
-                  </span>
-                ) : (
+                <div className="flex items-center gap-1 flex-shrink-0">
                   <button
                     type="button"
                     onClick={() => startEdit(item)}
-                    className="p-1.5 rounded-lg text-gray-400 hover:text-primary hover:bg-primary/10 transition-colors"
+                    className="p-2 rounded-lg text-gray-400 hover:text-primary hover:bg-primary/10 transition-colors"
                     aria-label={`Edit announcement: ${item.title}`}
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => deleteAnnouncement(item.id)}
-                  disabled={deleting === item.id}
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-danger hover:bg-danger/10 transition-colors"
-                  aria-label={`Delete announcement: ${item.title}`}
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteAnnouncement(item.id)}
+                    disabled={deleting === item.id}
+                    className="p-2 rounded-lg text-gray-400 hover:text-danger hover:bg-danger/10 transition-colors disabled:opacity-50"
+                    aria-label={`Delete announcement: ${item.title}`}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-            </div>
-            <p className="whitespace-pre-wrap text-sm text-gray-600 dark:text-gray-300 mt-3">{item.body}</p>
-          </article>
-        ))}
+              <p className="whitespace-pre-wrap text-sm text-gray-700 dark:text-gray-300 mt-3 leading-relaxed">{item.body}</p>
+            </article>
+          ))
+        )}
       </section>
-    </main>
+    </div>
   );
 }
