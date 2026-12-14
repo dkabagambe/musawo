@@ -42,6 +42,9 @@ COPY --from=builder /app/node_modules/@prisma ./node_modules/@prisma
 # sharp uses native binaries via @img packages; copy them so /_next/image works
 COPY --from=builder /app/node_modules/sharp ./node_modules/sharp
 COPY --from=builder /app/node_modules/@img ./node_modules/@img
+# pdfkit loads font files via dynamic require() at runtime; copy the full package
+# so standard-fonts/*.cjs files are present in the standalone output
+COPY --from=builder /app/node_modules/pdfkit ./node_modules/pdfkit
 
 # Run migrations on startup
 COPY scripts/start.sh ./start.sh
