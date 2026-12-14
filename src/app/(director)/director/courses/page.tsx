@@ -5,12 +5,9 @@ import { db } from "@/lib/db";
 import Link from "next/link";
 import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumb from "@/components/ui/Breadcrumb";
-import Badge, { formatStatusText } from "@/components/ui/Badge";
 import Button, { getButtonClasses } from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
-import DataTable, { Column } from "@/components/ui/DataTable";
-import EmptyState from "@/components/ui/EmptyState";
-import { formatDate } from "@/lib/format";
+import CoursesTable from "./CoursesTable";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Courses - Director" };
@@ -88,95 +85,15 @@ export default async function DirectorCoursesPage({ searchParams }: Props) {
     return `/director/courses?${params.toString()}`;
   }
 
-  const columns: Column<typeof courses[0]>[] = [
-    {
-      key: "courseCode",
-      label: "Code",
-      type: "text",
-      width: "90px",
-      render: (value) => (
-        <span className="font-mono text-xs text-gray-600 dark:text-gray-400 whitespace-nowrap">
-          {value || "-"}
-        </span>
-      ),
-    },
-    {
-      key: "title",
-      label: "Title",
-      type: "name",
-      render: (value, row) => (
-        <Link
-          href={`/director/courses/${row.id}`}
-          className="font-semibold text-primary hover:underline no-underline"
-        >
-          {value}
-        </Link>
-      ),
-    },
-    {
-      key: "tutor",
-      label: "Lead Instructor",
-      type: "text",
-      render: (value) => (
-        <span className="text-sm text-gray-600 dark:text-gray-400">
-          {value?.name || "-"}
-        </span>
-      ),
-    },
-    {
-      key: "_count",
-      label: "Enrolments",
-      type: "text",
-      width: "110px",
-      align: "right",
-      render: (value) => (
-        <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 whitespace-nowrap tabular-nums">
-          {value?.enrolments || 0}
-        </span>
-      ),
-    },
-    {
-      key: "_count",
-      label: "Certificates",
-      type: "text",
-      width: "110px",
-      align: "right",
-      render: (value) => (
-        <span className="text-sm font-semibold text-gray-900 dark:text-gray-100 whitespace-nowrap tabular-nums">
-          {value?.certificates || 0}
-        </span>
-      ),
-    },
-    {
-      key: "status",
-      label: "Status",
-      type: "status",
-      width: "120px",
-      render: (value) => {
-        const variant = value === "PUBLISHED" ? "success" : value === "DRAFT" ? "warning" : "danger";
-        return <Badge variant={variant}>{formatStatusText(value)}</Badge>;
-      },
-    },
-    {
-      key: "id",
-      label: "Pending Change",
-      type: "text",
-      width: "140px",
-      render: (value, row) => {
-        const pending = pendingByCourse[value] ?? [];
-        return pending.length > 0 ? (
-          <Link
-            href={`/director/approvals/${pending[0]}`}
-            className="text-xs text-amber-600 hover:underline no-underline whitespace-nowrap"
-          >
-            Review
-          </Link>
-        ) : (
-          <span className="text-xs text-gray-400">None</span>
-        );
-      },
-    },
-  ];
+  function qs(overrides: Record<string, string | number>) {
+    const params = new URLSearchParams();
+    if (q)      params.set("q",      q);
+    if (status) params.set("status", status);
+    for (const [k, v] of Object.entries(overrides)) {
+      if (String(v)) params.set(k, String(v));
+    }
+    return `/director/courses?${params.toString()}`;
+  }
 
   return (
     <div className="max-w-[1200px] mx-auto px-8 py-6">
@@ -225,12 +142,7 @@ export default async function DirectorCoursesPage({ searchParams }: Props) {
         )}
       </form>
 
-      <DataTable
-        columns={columns}
-        data={courses}
-        keyField="id"
-        emptyMessage="No courses found."
-      />
+      <CoursesTable courses={courses} pendingByCourse={pendingByCourse} />
 
       {totalPages > 1 && (
         <div className="flex gap-2 justify-between mt-6">
