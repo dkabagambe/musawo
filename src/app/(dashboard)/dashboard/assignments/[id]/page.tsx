@@ -83,7 +83,7 @@ export default async function AssignmentSubmitPage({ params }: Props) {
     where: {
       assignmentId_userId: { assignmentId: assignment.id, userId: session.user.id },
     },
-    select: { textBody: true, status: true, grade: true, feedback: true },
+    select: { textBody: true, fileS3Key: true, status: true, grade: true, feedback: true },
   });
 
   const isPastDeadline = assignment.dueDate && assignment.dueDate < new Date();
