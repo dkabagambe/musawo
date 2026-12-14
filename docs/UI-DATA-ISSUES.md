@@ -1,42 +1,51 @@
-# UI Data Issues Found
+# UI & Data Issues
 
-## Timetable Issues
+This document tracks presentation and data inconsistencies found during the styling pass that require attention but should not be automatically fixed by styling updates.
 
-### 1. Instructor Role Validation
-**Issue**: Some classes may have non-INSTRUCTOR role users assigned as tutors (e.g., Principal)
-**Fix Applied**: Query now filters for `role: "INSTRUCTOR"` only
-**Action Needed**: Review existing liveClass records where tutor role is not INSTRUCTOR
+## Data Quality Issues
 
-```sql
-SELECT lc.id, lc.title, u.name, u.role
-FROM LiveClass lc
-JOIN User u ON lc.tutorId = u.id
-WHERE u.role != 'INSTRUCTOR';
-```
+### Instructor Naming Conflicts
 
-### 2. Time Display Bug (FIXED)
-**Issue**: End time was displaying same as start time (8:00 AM -> 8:00 AM 120min)
-**Fix Applied**: Calculate endTime = startTime + durationMin
-**Display Now**: "08:00 to 10:00" with separate duration badge
+**Issue**: Some instructors have names that conflict with administrative roles.
 
-### 3. Week Start Date
-**Issue**: First day shown was Monday 7 December, but today is 14 December
-**Fix Applied**: Calculate current week from today using startOfWeek with weekStartsOn: 1
-**Display Now**: Shows week containing today by default
+**Examples**:
+- `mathias.tutor@` - Instructor account named similar to Director
+- `shanitah.tutor@` - Instructor account named similar to Principal
+- "Tutor Three" - Generic placeholder name
 
-## Learning Materials Issues (STEP 2)
+**Impact**: May cause confusion when viewing instructor lists or course assignments.
 
-### Test Data to Archive
-**Items with testing names**:
-- "testing just"
-- "testing"
+**Recommendation**: Rename these accounts to use real or more realistic names (e.g., "John Doe", "Jane Smith").
 
-**Action Needed**: Archive these test materials through the UI (do not hard delete)
+---
+
+### Class Statistics Contradiction
+
+**Issue**: Some instructors show contradictory class statistics.
+
+**Example**: "17 classes total, no classes held yet"
+
+**Root Cause**: Likely a discrepancy between:
+- `liveClass` table showing scheduled classes (count = 17)
+- `lastActiveDates` query showing no classes with status "LIVE" or "COMPLETED"
+
+**Impact**: Confusing display that undermines trust in the data.
+
+**Recommendation**: 
+1. Verify the query logic in `/director/instructors/page.tsx`
+2. Ensure "classes total" only counts classes that have been held or are in progress
+3. Consider showing "17 classes scheduled" vs "0 classes held" if the distinction matters
+
+---
 
 ## To Be Investigated
 
-### Classes Without Instructors
-Check for classes with null tutorId or tutorId pointing to deleted users
+- Verify that all date fields are properly displaying in "8 Dec 2026" format (not numeric day/month)
+- Check for any text under 13px in final rendered pages
+- Confirm no horizontal scroll on any Director pages at 1440px and 390px viewports
+- Ensure all interactive elements have accessible names
 
-### Date Consistency
-Audit all date displays across Principal pages for consistency with "d MMM yyyy" format
+---
+
+**Last Updated**: [Current date will be filled by agent]
+**Updated By**: Styling pass for Director pages

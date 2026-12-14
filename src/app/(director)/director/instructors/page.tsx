@@ -3,6 +3,13 @@ import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import Link from "next/link";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
+import Badge, { formatStatusText } from "@/components/ui/Badge";
+import Button, { getButtonClasses } from "@/components/ui/Button";
+import EmptyState from "@/components/ui/EmptyState";
+import { formatDate, getInitials } from "@/lib/format";
+import { Users } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Instructors - Director" };
@@ -124,11 +131,6 @@ export default async function DirectorInstructorsPage({ searchParams }: Props) {
     lastActiveMap[row.tutorId] = row.scheduledAt;
   }
 
-  const STATUS_STYLE: Record<string, string> = {
-    ACTIVE:    "badge-success",
-    SUSPENDED: "badge-danger",
-  };
-
   function qs(overrides: Record<string, string | number>) {
     const params = new URLSearchParams();
     if (q) params.set("q", q);
@@ -139,101 +141,104 @@ export default async function DirectorInstructorsPage({ searchParams }: Props) {
   }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-primary">Instructors</h1>
-        <p className="text-sm text-gray-500 mt-0.5">
-          {total} instructor{total !== 1 ? "s" : ""}
-        </p>
-      </div>
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
+      <Breadcrumb
+        items={[
+          { label: "Overview", href: "/director" },
+          { label: "Instructors" },
+        ]}
+        className="mb-4"
+      />
 
-      <form method="GET" className="flex gap-3 flex-wrap">
+      <PageHeader
+        title="Instructors"
+        subtitle="Teaching staff and course assignments"
+        count={total}
+        countLabel={`${total} ${total === 1 ? "instructor" : "instructors"}`}
+      />
+
+      <form method="GET" className="flex gap-3 mb-6">
         <input
           name="q"
+          type="search"
           defaultValue={q}
           placeholder="Search name or email..."
-          className="input text-sm max-w-sm"
+          className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary flex-1 max-w-md"
         />
-        <button type="submit" className="btn-secondary text-sm">Search</button>
+        <Button type="submit" variant="secondary" size="medium">Search</Button>
         {q && (
-          <Link href="/director/instructors" className="btn-ghost text-sm no-underline">
+          <Link href="/director/instructors" className={getButtonClasses({ variant: "ghost", size: "medium", className: "no-underline" })}>
             Clear
           </Link>
         )}
       </form>
 
       {instructors.length === 0 ? (
-        <div className="card py-16 text-center text-gray-400 text-sm">
-          No instructors found.
-        </div>
+        <EmptyState
+          icon={<Users size={48} />}
+          title="No instructors found"
+          description="Try adjusting your search criteria."
+        />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {instructors.map((inst) => {
             const courses   = courseMap[inst.id]    ?? [];
             const classCnt  = classCountMap[inst.id] ?? 0;
             const gradeCnt  = gradingCountMap[inst.id] ?? 0;
             const lastActive = lastActiveMap[inst.id];
             return (
-              <div key={inst.id} className="card">
-                <div className="flex items-start gap-4 flex-wrap">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-sm font-bold text-primary flex-shrink-0">
-                    {inst.avatarUrl
-                      ? <img src={inst.avatarUrl} alt="" className="w-10 h-10 rounded-full object-cover" />
-                      : inst.name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase()}
+              <div key={inst.id} className="bg-white dark:bg-gray-800 rounded-lg border border-border p-6">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-sm font-bold text-primary flex-shrink-0">
+                    {inst.avatarUrl ? (
+                      <img src={inst.avatarUrl} alt="" className="w-12 h-12 rounded-full object-cover" />
+                    ) : (
+                      getInitials(inst.name)
+                    )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex items-center gap-3 flex-wrap mb-1">
                       <Link
                         href={`/director/instructors/${inst.id}`}
-                        className="font-semibold text-primary hover:underline no-underline"
+                        className="font-bold text-lg text-gray-900 dark:text-gray-100 hover:text-primary no-underline"
                       >
                         {inst.name}
                       </Link>
-                      <span className={`badge text-xs ${STATUS_STYLE[inst.status] ?? "badge-info"}`}>
-                        {inst.status}
-                      </span>
+                      <Badge variant={inst.status === "ACTIVE" ? "success" : "danger"}>
+                        {formatStatusText(inst.status)}
+                      </Badge>
                     </div>
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
                       {inst.email ?? inst.phone ?? "-"}
                     </p>
-                    {/* Activity metrics */}
-                    <div className="mt-2 flex flex-wrap gap-4 text-xs text-gray-500">
-                      <span>{classCnt} class{classCnt !== 1 ? "es" : ""} total</span>
-                      <span>{gradeCnt} submission{gradeCnt !== 1 ? "s" : ""} graded</span>
-                      {lastActive && (
-                        <span>
-                          Last active: {new Date(lastActive).toLocaleDateString("en-UG")}
-                        </span>
-                      )}
-                      {!lastActive && (
-                        <span className="text-gray-300">No classes held yet</span>
-                      )}
+                    <div className="flex flex-wrap gap-4 text-sm text-gray-600 dark:text-gray-400 mb-3">
+                      <span>{classCnt} {classCnt === 1 ? "class" : "classes"} total</span>
+                      <span>{gradeCnt} {gradeCnt === 1 ? "submission" : "submissions"} graded</span>
                     </div>
+                    {courses.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {courses.map((c) => (
+                          <span
+                            key={c.title}
+                            className={`text-xs px-3 py-1.5 rounded-full whitespace-nowrap flex-shrink-0 ${
+                              c.status === "PUBLISHED"
+                                ? "bg-primary/10 text-primary font-semibold"
+                                : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
+                            }`}
+                          >
+                            {c.title}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                    {classCnt === 0 && (
+                      <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">No classes held yet</p>
+                    )}
                   </div>
-                  <p className="text-xs text-gray-400 flex-shrink-0">
-                    Joined {new Date(inst.createdAt).toLocaleDateString("en-UG")}
+                  <p className="text-sm text-gray-500 dark:text-gray-400 flex-shrink-0 whitespace-nowrap">
+                    Joined {formatDate(inst.createdAt)}
                   </p>
                 </div>
-
-                {/* Courses */}
-                {courses.length > 0 ? (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {courses.map((c) => (
-                      <span
-                        key={c.title}
-                        className={`text-xs px-2.5 py-1 rounded-full ${
-                          c.status === "PUBLISHED"
-                            ? "bg-primary/10 text-primary"
-                            : "bg-surface text-gray-500"
-                        }`}
-                      >
-                        {c.title}
-                      </span>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-gray-400 mt-2">Not assigned to any courses.</p>
-                )}
               </div>
             );
           })}
@@ -241,16 +246,24 @@ export default async function DirectorInstructorsPage({ searchParams }: Props) {
       )}
 
       {totalPages > 1 && (
-        <div className="flex justify-between pt-2">
-          <p className="text-xs text-gray-400">Page {page} of {totalPages}</p>
+        <div className="flex justify-between pt-6">
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            Page {page} of {totalPages}
+          </p>
           <div className="flex gap-2">
             {page > 1 && (
-              <Link href={qs({ page: page - 1 })} className="btn-outline text-xs px-3 py-1.5 no-underline">
+              <Link
+                href={qs({ page: page - 1 })}
+                className={getButtonClasses({ variant: "secondary", size: "medium", className: "no-underline" })}
+              >
                 Previous
               </Link>
             )}
             {page < totalPages && (
-              <Link href={qs({ page: page + 1 })} className="btn-primary text-xs px-3 py-1.5 no-underline">
+              <Link
+                href={qs({ page: page + 1 })}
+                className={getButtonClasses({ variant: "primary", size: "medium", className: "no-underline" })}
+              >
                 Next
               </Link>
             )}

@@ -28,7 +28,7 @@ export default function Badge({ variant = "neutral", children, className = "" }:
         h-6 px-2.5
         text-xs font-semibold leading-none
         rounded-full border
-        whitespace-nowrap
+        whitespace-nowrap flex-shrink-0
         ${variantStyles[variant]}
         ${className}
       `}
@@ -54,5 +54,21 @@ export function StatusBadge({ status }: { status: string }) {
     variant = "completed";
   }
   
-  return <Badge variant={variant}>{status.replace(/_/g, " ")}</Badge>;
+  return <Badge variant={variant}>{formatStatusText(status)}</Badge>;
+}
+
+/**
+ * Format status text to normal case (e.g., "PENDING_PAYMENT" to "Pending payment")
+ */
+export function formatStatusText(status: string): string {
+  if (!status) return "";
+  
+  // Split by underscore, lowercase all, capitalize first letter of each word's first word
+  const words = status.toLowerCase().split("_");
+  if (words.length === 0) return "";
+  
+  // Capitalize first letter of first word only
+  words[0] = words[0].charAt(0).toUpperCase() + words[0].slice(1);
+  
+  return words.join(" ");
 }

@@ -1,7 +1,7 @@
 import { ButtonHTMLAttributes, forwardRef, ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 
-type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "danger-ghost";
 type ButtonSize = "small" | "medium" | "large";
 
 interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> {
@@ -19,6 +19,7 @@ const variantStyles: Record<ButtonVariant, string> = {
   secondary: "border-2 border-primary text-primary hover:bg-primary hover:text-white active:scale-[0.98]",
   ghost: "text-primary hover:bg-primary/10 active:bg-primary/15",
   danger: "bg-danger text-white hover:bg-red-600 shadow-sm hover:shadow-md active:scale-[0.98]",
+  "danger-ghost": "text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 active:bg-red-100 dark:active:bg-red-900/30",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
@@ -47,7 +48,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     
     const buttonClasses = `
       inline-flex items-center justify-center gap-2
-      rounded-[8px] font-semibold whitespace-nowrap
+      rounded-[8px] font-semibold whitespace-nowrap flex-shrink-0
       transition-all duration-150
       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2
       disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none
@@ -93,7 +94,7 @@ export function getButtonClasses({
 } = {}): string {
   return `
     inline-flex items-center justify-center gap-2
-    rounded-[8px] font-semibold whitespace-nowrap
+    rounded-[8px] font-semibold whitespace-nowrap flex-shrink-0
     transition-all duration-150
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2
     ${variantStyles[variant]}
