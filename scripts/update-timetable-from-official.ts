@@ -61,29 +61,26 @@ async function main() {
   let created = 0;
 
   // BASIC HOME CARE TIMETABLE (Monday to Friday)
+  // Week 1: Monday-Friday (this week)
   // Monday: 08:00-10:00, 11:00-13:00, 14:00-16:00
   // Tuesday: 08:00-10:00, 11:00-13:00, 14:00-16:00
-  // Wednesday: 08:00-10:00, 11:00-13:00, 14:00-16:00
-  // Thursday: 11:00-13:00, 14:00-16:00
-  // Friday: 11:00-13:00, 14:00-16:00
+  // Wednesday: 08:00-10:00, 14:00-16:00
+  // Thursday-Friday: Assignments only
 
   const bhcSchedule = [
     // Monday
-    { day: 1, time: "08:00", duration: 120, title: "Basics of Home-Based Care (HBC 103)", tutor: msAngella, venue: "Physical" },
-    { day: 1, time: "11:00", duration: 120, title: "First Aid and Emergency Care (HBC 104)", tutor: msAngella, venue: "Physical" },
-    { day: 1, time: "14:00", duration: 120, title: "Personal, Family and Community Health (HBC 107)", tutor: msShanitah, venue: "Online" },
+    { day: 1, time: "08:00", duration: 120, title: "Basics of Home-Based Care (Personal and Basic Nursing Care) (BHC 103)", tutor: msAngella, venue: "Physical" },
+    { day: 1, time: "11:00", duration: 120, title: "First Aid and Emergency Care (BHC 104)", tutor: msAngella, venue: "Physical" },
+    { day: 1, time: "14:00", duration: 120, title: "Basic Human Body Structure and Function (BHC 102)", tutor: drJoel, venue: "Online" },
     
     // Tuesday
-    { day: 2, time: "08:00", duration: 120, title: "Nutrition, Feeding and Hydration Support (HBC 105)", tutor: msAngella, venue: "Physical" },
-    { day: 2, time: "11:00", duration: 120, title: "Basic Human Body Structure and Function (HBC 102)", tutor: drJoel, venue: "Online" },
-    { day: 2, time: "14:00", duration: 120, title: "Introduction to Home-Based Care (HBC 101)", tutor: msShanitah, venue: "Online" },
+    { day: 2, time: "08:00", duration: 120, title: "Nutrition, Feeding and Hydration Support (BHC 105)", tutor: msAngella, venue: "Physical" },
+    { day: 2, time: "11:00", duration: 120, title: "Practical Home-Based Care Skills (Integration and Assessment) (BHC 108)", tutor: msAngella, venue: "Physical" },
+    { day: 2, time: "14:00", duration: 120, title: "Personal, Family and Community Health (BHC 107)", tutor: msShanitah, venue: "Online" },
     
     // Wednesday
-    { day: 3, time: "08:00", duration: 120, title: "Care of Older Persons, Chronic Illness (HBC 106)", tutor: msAngella, venue: "Physical" },
-    { day: 3, time: "11:00", duration: 120, title: "Practical Home-Based Care Skills (HBC 108)", tutor: msAngella, venue: "Physical" },
-    
-    // Thursday
-    { day: 4, time: "11:00", duration: 120, title: "Practical Home-Based Care Skills (HBC 108)", tutor: msAngella, venue: "Physical" },
+    { day: 3, time: "08:00", duration: 120, title: "Care of Older Persons, Chronic Illness, Disability and End of Life (BHC 106)", tutor: msAngella, venue: "Physical" },
+    { day: 3, time: "14:00", duration: 120, title: "Introduction to Home-Based Care, Ethics, Communication and Safeguarding (BHC 101)", tutor: msShanitah, venue: "Online" },
   ];
 
   // Generate BHC classes for all weekdays in Theory Block 1
@@ -117,19 +114,22 @@ async function main() {
     }
   }
 
-  // MEDICAL HOME CARE TIMETABLE (Saturday & Sunday)
+  // MEDICAL HOME CARE TIMETABLE (Saturday & Sunday - Next Week)
+  // Friday 16:00-18:00, Saturday 08:00-16:00, Sunday 08:00-18:00
   const mhcSchedule = [
+    // Friday (late afternoon)
+    { day: 5, time: "14:00", duration: 120, title: "Medication Safety, Basic Life Support and Home Emergencies (BHC 207)", tutor: msShanitah, venue: "Online" },
+    { day: 5, time: "16:00", duration: 120, title: "Family Teaching, Supervision and Home-Care Service Management (BHC 208)", tutor: msShanitah, venue: "Online" },
+    
     // Saturday
-    { day: 6, time: "08:00", duration: 120, title: "Home-Based Care Practice, Assessment (HBC 201)", tutor: msShanitah, venue: "Physical" },
-    { day: 6, time: "11:00", duration: 120, title: "Stroke, Immobility and Rehabilitation (HBC 203)", tutor: drMathias, venue: "Physical" },
-    { day: 6, time: "14:00", duration: 120, title: "Care of Older Persons, Dementia (HBC 202)", tutor: drJoel, venue: "Physical" },
-    { day: 6, time: "16:00", duration: 120, title: "Palliative and End-of-Life Care (HBC 206)", tutor: drMathias, venue: "Physical" },
+    { day: 6, time: "08:00", duration: 120, title: "Home-Based Care Practice, Assessment and Care Planning (BHC 201)", tutor: msShanitah, venue: "Physical" },
+    { day: 6, time: "11:00", duration: 120, title: "Introduction to Home-Based Care, Ethics, Communication and Safeguarding (BHC 101)", tutor: msShanitah, venue: "Physical" },
+    { day: 6, time: "14:00", duration: 120, title: "Care of Older Persons, Dementia and Mental Health at Home (BHC 202)", tutor: drJoel, venue: "Physical" },
     
     // Sunday
-    { day: 0, time: "08:00", duration: 120, title: "Introduction to Home-Based Care (HBC 101)", tutor: msShanitah, venue: "Physical" },
-    { day: 0, time: "11:00", duration: 120, title: "Medication Safety, Basic Life Support (HBC 207)", tutor: msShanitah, venue: "Online" },
-    { day: 0, time: "14:00", duration: 120, title: "Chronic Disease Management at Home (HBC 204)", tutor: msShanitah, venue: "Online" },
-    { day: 0, time: "16:00", duration: 120, title: "Family Teaching and Service Management (HBC 208)", tutor: msShanitah, venue: "Physical" },
+    { day: 0, time: "08:00", duration: 120, title: "Stroke, Immobility and Rehabilitation at Home (BHC 203)", tutor: drMathias, venue: "Physical" },
+    { day: 0, time: "11:00", duration: 120, title: "Chronic Disease Management at Home (BHC 204)", tutor: drMathias, venue: "Physical" },
+    { day: 0, time: "14:00", duration: 120, title: "Palliative and End-of-Life Care at Home (BHC 206)", tutor: msShanitah, venue: "Physical" },
   ];
 
   // Generate MHC classes for all weekends in Theory Block 1
