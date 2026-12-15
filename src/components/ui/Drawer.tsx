@@ -10,6 +10,7 @@ interface DrawerProps {
   children: ReactNode;
   footer?: ReactNode;
   size?: "sm" | "md" | "lg";
+  position?: "right" | "center";
 }
 
 export default function Drawer({
@@ -19,6 +20,7 @@ export default function Drawer({
   children,
   footer,
   size = "md",
+  position = "right",
 }: DrawerProps) {
   const sizeClasses = {
     sm: "max-w-md",
@@ -38,6 +40,48 @@ export default function Drawer({
   }, [open]);
 
   if (!open) return null;
+
+  if (position === "center") {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-6 overflow-y-auto">
+        {/* Backdrop */}
+        <div
+          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+          onClick={onClose}
+        />
+
+        {/* Centered panel */}
+        <div
+          className={`relative w-full ${sizeClasses[size]} my-auto flex flex-col bg-white dark:bg-gray-800 rounded-2xl shadow-2xl`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-6 py-4">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
+              {title}
+            </h2>
+            <button
+              onClick={onClose}
+              className="rounded-lg p-2 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+              aria-label="Close drawer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Content */}
+          <div className="overflow-y-auto max-h-[70vh] px-6 py-6">{children}</div>
+
+          {/* Footer */}
+          {footer && (
+            <div className="border-t border-gray-200 dark:border-gray-700 px-6 py-4">
+              {footer}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">

@@ -459,6 +459,7 @@ export default function TutorClassesPage() {
         onClose={() => setShowForm(false)}
         title="Schedule a new class"
         size="md"
+        position="center"
       >
         <form onSubmit={handleSubmit} className="space-y-5">
           {error && (
