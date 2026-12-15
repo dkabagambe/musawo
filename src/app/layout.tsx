@@ -104,7 +104,7 @@ export default function RootLayout({
       <head>
         <link rel="canonical" href={process.env.AUTH_URL ?? "https://www.musawo.ug"} />
       </head>
-      <body className="bg-white text-body-text antialiased font-sans">
+      <body className="text-body-text antialiased font-sans">
         {children}
       </body>
     </html>

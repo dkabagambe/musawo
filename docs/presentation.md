@@ -104,10 +104,8 @@ SETUP
   | itadmin@mtc.ac.ug | Makeit@2026 |
   | tutor@mtc.ac.ug | Joelm@2026 |
   | tutor1@mtc.ac.ug | Tutor@2026 |
-  | student1@mtc.ac.ug | Default@2026 |
-  | student2@mtc.ac.ug | Default@2027 |
-  | student3@mtc.ac.ug | Default@2028 |
-  | student4@mtc.ac.ug | Default@2029 |
+  | danielkabagambe@gmail.com | Dylan@2026 |
+
 - Use Playwright with several browser contexts at once (tutor plus student1, student2 and student3 online together), headed or with video: set video: 'on' and trace: 'on'. One worker. Save files to e2e/real/ and artifacts to test-results/real/. Prefix everything you create with "RT-" so it can be removed afterwards.
 - If a login is locked by the rate limiter, wait and note it as a finding.
 

@@ -131,10 +131,16 @@
 
   html {
     scroll-behavior: smooth;
+    /* Match portal page background so a gap can never expose a white edge */
+    background: var(--portal-page, #f1f5f9);
   }
 
   body {
     @apply text-body-text antialiased;
+    margin: 0;
+    width: 100%;
+    /* Keep body background neutral — same as the portal shell */
+    background: var(--portal-page, #f1f5f9);
     font-family: var(--font-body);
     font-size: 15px;
     line-height: 1.6;
@@ -259,10 +265,10 @@
 
 /* ── Shell layout ─────────────────────────────────────────────────────── */
 .portal-shell {
-  height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
   padding-top: var(--banner-h, 0px);
   display: flex;
-  overflow: hidden;
   color: var(--portal-text);
   background: var(--portal-page);
   font-family: var(--portal-font-ui);
@@ -281,16 +287,19 @@
 .portal-desktop-sidebar {
   width: 240px;
   flex: 0 0 240px;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
   transition: width 180ms ease, flex-basis 180ms ease;
   overflow-y: auto;
   overflow-x: hidden;
 }
 .portal-main-column {
   min-width: 0;
-  flex: 1;
+  flex: 1 1 0%;
+  width: 100%;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
 }
 
 /* ── Sidebar ──────────────────────────────────────────────────────────── */
@@ -586,6 +595,8 @@
 
 /* ── Topbar ───────────────────────────────────────────────────────────── */
 .portal-topbar {
+  position: sticky;
+  top: 0;
   height: 60px;
   flex: 0 0 60px;
   z-index: 20;
@@ -596,6 +607,7 @@
   padding: 0 24px;
   border-bottom: 1px solid var(--portal-card-border);
   background: white;
+  width: 100%;
 }
 .portal-topbar-title { min-width: 0; display: flex; align-items: center; gap: 12px; }
 .portal-topbar h1 {
@@ -628,23 +640,23 @@
 .portal-mobile-menu { display: none; color: var(--portal-text); }
 
 /* ── Main content area ────────────────────────────────────────────────── */
-.portal-main { min-width: 0; flex: 1; overflow-y: auto; overflow-x: hidden; background: var(--portal-page); }
+/* overflow-x: clip prevents horizontal overflow without forcing overflow-y: auto
+   (unlike hidden, clip does not coerce the other axis to auto per CSS spec) */
+.portal-main { min-width: 0; flex: 1 1 0%; overflow-x: clip; overflow-y: visible; background: var(--portal-page); }
 
 /* ── Messages page full-height shell ─────────────────────────────────── */
-/* On desktop: fill portal-main which is already flex:1. Strip the
-   portal-content padding so the conversation panel reaches the edges. */
+/* Fill the visible viewport minus the sticky topbar (60px). The window
+   scrolls, so we cannot use height:100% — instead pin to 100dvh - topbar. */
 .messages-page-shell {
-  height: 100%;
+  height: calc(100dvh - 60px);
   min-height: 500px;
   display: flex;
   flex-direction: column;
 }
 .portal-content:has(> .messages-page-shell) {
   padding: 0;
-  /* portal-main is overflow:auto — make it flex so height:100% works */
   display: flex;
   flex-direction: column;
-  height: 100%;
 }
 
 .portal-content {
@@ -1303,7 +1315,7 @@
 }
 /* Nav is invisible (not just hidden) above phone breakpoint */
 @media (min-width: 768px) {
-  .portal-bottom-nav { visibility: hidden; height: 0; overflow: hidden; pointer-events: none; }
+  .portal-bottom-nav { display: none; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════

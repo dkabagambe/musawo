@@ -13,21 +13,23 @@
 
 ### Administrative Accounts
 
-| Name                  | Email                   | Password        | Role          | Phone         |
-|-----------------------|-------------------------|-----------------|---------------|---------------|
-| Mathias Senyondo      | director@mtc.ac.ug      | Director@2026   | DIRECTOR      | 0785423523    |
-| Nankya Shanita        | principal@mtc.ac.ug     | Principal@2026  | PRINCIPAL     | 0705713768    |
-| Rahiima Nakiyimba     | admin@mtc.ac.ug         | Admin@2026      | ADMIN         | 0742417770    |
-| Daniel Kabagambe      | itadmin@mtc.ac.ug       | Makeit@2026     | SYSTEM_IT     | 0705686573    |
+| Name              | Email               | Password       | Role      | Phone      |
+| ----------------- | ------------------- | -------------- | --------- | ---------- |
+| Mathias Senyondo  | director@mtc.ac.ug  | Director@2026  | DIRECTOR  | 0785423523 |
+| Nankya Shanita    | principal@mtc.ac.ug | Principal@2026 | PRINCIPAL | 0705713768 |
+| Rahiima Nakiyimba | admin@mtc.ac.ug     | Admin@2026     | ADMIN     | 0742417770 |
+| Daniel Kabagambe  | itadmin@mtc.ac.ug   | Makeit@2026    | SYSTEM_IT | 0705686573 |
 
 ### Tutor Accounts (For Teaching)
 
-| Name                  | Email                      | Password        | Role          | Phone         | Notes                              |
-|-----------------------|----------------------------|-----------------|---------------|--------------|------------------------------------|
-| Nankya Shanita        | shanitah.tutor@mtc.ac.ug   | Shanitah@2026   | INSTRUCTOR    | 0705713768   | Principal's tutor account          |
-| Mathias Senyondo      | mathias.tutor@mtc.ac.ug    | Mathias@2026    | INSTRUCTOR    | 0785423523   | Director's tutor account           |
-| Mirembe Joel          | tutor@mtc.ac.ug            | Joelm@2026      | INSTRUCTOR    | 0777114327   | Full-time instructor               |
-| Angella Namwanje      | tutor1@mtc.ac.ug           | Tutor@2026      | INSTRUCTOR    | 0701488029   | Full-time instructor               |
+| Name             | Email                    | Password      | Role       | Phone      | Notes                     |
+| ---------------- | ------------------------ | ------------- | ---------- | ---------- | ------------------------- |
+| Nankya Shanita   | shanitah.tutor@mtc.ac.ug | Shanitah@2026 | INSTRUCTOR | 0705713768 | Principal's tutor account |
+| Mathias Senyondo | mathias.tutor@mtc.ac.ug  | Mathias@2026  | INSTRUCTOR | 0785423523 | Director's tutor account  |
+| Mirembe Joel     | tutor@mtc.ac.ug          | Joelm@2026    | INSTRUCTOR | 0777114327 | Full-time instructor      |
+| Angella Namwanje | tutor1@mtc.ac.ug         | Tutor@2026    | INSTRUCTOR | 0701488029 | Full-time instructor      |
+
+student : danielkabagambe@gmail.com , password: Dylan@2026
 
 **Note:** The Principal and Director have separate tutor accounts for teaching their courses. Use the admin accounts (principal@mtc.ac.ug, director@mtc.ac.ug) for administrative tasks and the tutor accounts (shanitah.tutor@mtc.ac.ug, mathias.tutor@mtc.ac.ug) for teaching. The tutor accounts reference the same contact phone numbers as their administrative accounts.
 
@@ -37,12 +39,12 @@
 
 These are test accounts for demos and training:
 
-| Email                  | Password        |
-|------------------------|-----------------|
-| student1@mtc.ac.ug     | Default@2026    |
-| student2@mtc.ac.ug     | Default@2027    |
-| student3@mtc.ac.ug     | Default@2028    |
-| student4@mtc.ac.ug     | Default@2029    |
+| Email              | Password     |
+| ------------------ | ------------ |
+| student1@mtc.ac.ug | Default@2026 |
+| student2@mtc.ac.ug | Default@2027 |
+| student3@mtc.ac.ug | Default@2028 |
+| student4@mtc.ac.ug | Default@2029 |
 
 ---
 
@@ -50,20 +52,21 @@ These are test accounts for demos and training:
 
 These students will set their own passwords via invitation links:
 
-| Name                      | Email                                | Student Number  | Status        |
-|---------------------------|--------------------------------------|-----------------|---------------|
-| Nakiwuge Flavia           | matovurichard201@gmail.com           | 2026/BHC/003    | Active        |
-| Lucky Prossy              | luckyprossy123@gmail.com             | 2026/BHC/004    | Active        |
-| Arinda Joan               | nagathjudith@gmail.com               | 2026/BHC/005    | Active        |
-| Twinomugisha Macklean     | twinomugishamacklean02@gmail.com     | 2026/BHC/016    | Active        |
-| Nakitende Jovia           | ssemwangarogers88@gmail.com          | 2026/BHC/017    | Active        |
-| Taaka Bridget             | *EMAIL NEEDED*                       | -               | Needs Info    |
+| Name                  | Email                            | Student Number | Status     |
+| --------------------- | -------------------------------- | -------------- | ---------- |
+| Nakiwuge Flavia       | matovurichard201@gmail.com       | 2026/BHC/003   | Active     |
+| Lucky Prossy          | luckyprossy123@gmail.com         | 2026/BHC/004   | Active     |
+| Arinda Joan           | nagathjudith@gmail.com           | 2026/BHC/005   | Active     |
+| Twinomugisha Macklean | twinomugishamacklean02@gmail.com | 2026/BHC/016   | Active     |
+| Nakitende Jovia       | ssemwangarogers88@gmail.com      | 2026/BHC/017   | Active     |
+| Taaka Bridget         | _EMAIL NEEDED_                   | -              | Needs Info |
 
 ---
 
 ## 📋 NOTES FOR TAAKA BRIDGET
 
 Please provide the following information for Taaka Bridget:
+
 - Email address
 - Phone number
 - Date of birth
@@ -85,6 +88,7 @@ Please provide the following information for Taaka Bridget:
 ## 🚀 NEXT STEPS
 
 1. **Run the cleanup script:**
+
    ```bash
    npx tsx scripts/cleanup-for-production.ts
    ```
@@ -107,6 +111,7 @@ Please provide the following information for Taaka Bridget:
 ## 📞 SUPPORT
 
 If you encounter any issues:
+
 - Contact: Daniel Kabagambe (IT Admin)
 - Email: itadmin@mtc.ac.ug
 - Phone: 0705686573

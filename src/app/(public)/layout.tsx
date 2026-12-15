@@ -20,7 +20,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   return (
     <LazyMotion features={domAnimation} strict>
       <PublicThemeForcer />
-      <div className="public-site min-h-screen flex flex-col">
+      <div className="public-site bg-white min-h-screen flex flex-col">
         <PublicHeader />
         <main id="main" style={{ paddingTop: "calc(var(--banner-h, 0px) + 72px)" }} className="flex-1">
           {children}
