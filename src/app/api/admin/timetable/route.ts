@@ -69,30 +69,29 @@ export async function POST(req: NextRequest) {
     const scheduledDate = new Date(scheduledAt);
     const endDate = new Date(scheduledDate.getTime() + durationMinutes * 60 * 1000);
 
-    const conflicts = await db.liveClass.findMany({
+    // First, get all classes for this instructor
+    const existingClasses = await db.liveClass.findMany({
       where: {
         tutorId: instructorId,
         status: { in: ["SCHEDULED", "LIVE"] },
-        AND: [
-          { scheduledAt: { lte: endDate } },
-          {
-            OR: [
-              { scheduledAt: { gte: scheduledDate } },
-              // If existing class ends after our start time
-              {
-                scheduledAt: {
-                  lte: scheduledDate,
-                },
-              },
-            ],
-          },
-        ],
       },
       select: {
         id: true,
         title: true,
         scheduledAt: true,
+        durationMin: true,
       },
+    });
+
+    // Check for overlaps manually (two time ranges overlap if one starts before the other ends)
+    const conflicts = existingClasses.filter((existing) => {
+      const existingEnd = new Date(
+        existing.scheduledAt.getTime() + existing.durationMin * 60 * 1000
+      );
+      
+      // Two time ranges [A, B] and [C, D] overlap if A < D and C < B
+      // In our case: scheduledDate < existingEnd AND existing.scheduledAt < endDate
+      return scheduledDate < existingEnd && existing.scheduledAt < endDate;
     });
 
     if (conflicts.length > 0) {
