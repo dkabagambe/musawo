@@ -666,8 +666,13 @@
   letter-spacing: -0.02em;
 }
 /* Remove legacy max-width constraints from old portals */
+.portal-content > [class~="max-w-3xl"],
+.portal-content > [class~="max-w-4xl"],
 .portal-content > [class~="max-w-5xl"],
-.portal-content > [class~="max-w-6xl"] { max-width: none; }
+.portal-content > [class~="max-w-6xl"],
+.portal-content > [class~="max-w-7xl"],
+.portal-content > [class~="max-w-\[1200px\]"],
+.portal-content > [class~="max-w-\[1400px\]"] { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; }
 /* Normalize legacy card styles */
 .portal-content .border-border { border-color: var(--portal-card-border); }
 .portal-content .bg-white.rounded-2xl {

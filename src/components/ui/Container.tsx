@@ -7,17 +7,17 @@ interface ContainerProps {
 }
 
 const maxWidthClasses = {
-  default: "max-w-[1200px]",
+  default: "max-w-full",
   narrow: "max-w-[800px]",
-  wide: "max-w-[1400px]",
+  wide: "max-w-full",
   full: "max-w-full",
 };
 
 /**
- * Shared container component with consistent max-width and padding
- * - Default: 1200px max-width
- * - Equal side padding
- * - Centered with mx-auto
+ * Shared container component with consistent padding.
+ * Inside the portal dashboard shell (.portal-content already provides padding
+ * and enforces full-width layout), so no max-width is applied by default.
+ * Pass maxWidth="narrow" only for intentionally narrow single-column forms.
  */
 export default function Container({
   children,
@@ -25,7 +25,7 @@ export default function Container({
   className = "",
 }: ContainerProps) {
   return (
-    <div className={`${maxWidthClasses[maxWidth]} mx-auto px-6 ${className}`}>
+    <div className={`${maxWidthClasses[maxWidth]} w-full ${className}`}>
       {children}
     </div>
   );
