@@ -314,13 +314,6 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
           </div>
         )}
       </div>
-                  Next
-                </a>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
     </div>
   );
 }
