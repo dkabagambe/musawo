@@ -384,7 +384,7 @@ function WeekView({
   const today = new Date();
 
   return (
-    <div className="overflow-x-auto -mx-2 px-2">
+    <div className="overflow-x-auto w-full">
       <div className="min-w-[700px]">
         {/* Day headers */}
         <div className="grid grid-cols-7 gap-1 mb-1">
@@ -487,7 +487,7 @@ function MonthView({
   }
 
   return (
-    <div className="overflow-x-auto -mx-2 px-2">
+    <div className="overflow-x-auto w-full">
       <div className="min-w-[700px]">
         {/* Day of week headers */}
         <div className="grid grid-cols-7 gap-1 mb-1">
@@ -1055,13 +1055,9 @@ export default function TimetableView({ initialClasses, courses, userId }: Props
     COURSE_COLOURS[(courseColourMap.get(cls.course.id) ?? 0) % COURSE_COLOURS.length]!;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
+    <div className="space-y-6">
       {/* ── Header ──────────────────────────────────────────────── */}
       <div className="flex items-start justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-primary">Timetable</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Your class schedule across all courses</p>
-        </div>
         <div className="flex items-center gap-2 flex-wrap">
           <a
             href="/api/tutor/classes?format=ics"
