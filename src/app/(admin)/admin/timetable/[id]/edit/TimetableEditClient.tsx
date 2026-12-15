@@ -57,6 +57,7 @@ export default function TimetableEditClient({
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [error, setError] = useState("");
 
   const scheduledDate = new Date(liveClass.scheduledAt);
@@ -120,14 +121,6 @@ export default function TimetableEditClient({
   }
 
   async function handleDelete() {
-    if (
-      !confirm(
-        "Are you sure you want to delete this session? This action cannot be undone."
-      )
-    ) {
-      return;
-    }
-
     setDeleting(true);
     setError("");
 
@@ -146,6 +139,7 @@ export default function TimetableEditClient({
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete session");
       setDeleting(false);
+      setShowDeleteConfirm(false);
     }
   }
 
@@ -369,21 +363,51 @@ export default function TimetableEditClient({
 
         {/* Actions */}
         <div className="flex justify-between items-center pt-4 border-t">
-          <button
-            type="button"
-            onClick={handleDelete}
-            disabled={deleting || submitting}
-            className="btn-danger inline-flex items-center gap-2"
-          >
-            <Trash2 className="w-4 h-4" />
-            {deleting ? "Deleting..." : "Delete Session"}
-          </button>
+          {!showDeleteConfirm ? (
+            <button
+              type="button"
+              onClick={() => setShowDeleteConfirm(true)}
+              disabled={deleting || submitting}
+              className="inline-flex items-center gap-2 px-4 py-2 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Trash2 className="w-4 h-4" />
+              Delete Session
+            </button>
+          ) : (
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 px-3 py-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                <svg className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <span className="text-sm font-medium text-red-900 dark:text-red-200">
+                  Confirm deletion?
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={deleting}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+              >
+                <Trash2 className="w-4 h-4" />
+                {deleting ? "Deleting..." : "Yes, Delete"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowDeleteConfirm(false)}
+                disabled={deleting}
+                className="inline-flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
 
           <div className="flex gap-3">
-            <Link href="/admin/timetable" className="btn-secondary">
+            <Link href="/admin/timetable" className="inline-flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors font-medium text-sm">
               Cancel
             </Link>
-            <button type="submit" disabled={submitting} className="btn-primary">
+            <button type="submit" disabled={submitting || showDeleteConfirm} className="inline-flex items-center px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium text-sm shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
               {submitting ? "Saving..." : "Save Changes"}
             </button>
           </div>
