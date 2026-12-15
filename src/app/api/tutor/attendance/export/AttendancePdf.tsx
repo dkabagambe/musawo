@@ -41,12 +41,13 @@ export async function buildAttendancePdf({
   const page = doc.addPage([pageW, pageH]);
   const { width, height } = page.getSize();
 
-  const regular = await doc.embedFont(StandardFonts.Helvetica);
-  const bold    = await doc.embedFont(StandardFonts.HelveticaBold);
+  // Use Times Roman (closest to Garamond in pdf-lib standard fonts)
+  const regular = await doc.embedFont(StandardFonts.TimesRoman);
+  const bold    = await doc.embedFont(StandardFonts.TimesRomanBold);
 
-  const margin = 28;
+  const margin = 32;
   const green  = rgb(0.1, 0.28, 0.17);
-  const grey   = rgb(0.33, 0.33, 0.33);
+  const grey   = rgb(0.2, 0.2, 0.2);
   const black  = rgb(0, 0, 0);
   const headerBg = rgb(0.91, 0.95, 0.93);
   const rowAlt   = rgb(0.97, 0.97, 0.97);
@@ -54,16 +55,17 @@ export async function buildAttendancePdf({
 
   let y = height - margin;
 
-  // Title
-  page.drawText("Class Attendance", { x: margin, y, font: bold, size: 16, color: green });
-  y -= 20;
-  page.drawText(`${course} · ${title}`, { x: margin, y, font: regular, size: 9, color: grey });
-  y -= 14;
+  // Title - 18pt bold
+  page.drawText("Class Attendance", { x: margin, y, font: bold, size: 18, color: green });
+  y -= 26;
+  // Subtitle - 16pt regular
+  page.drawText(`${course} · ${title}`, { x: margin, y, font: regular, size: 16, color: grey });
+  y -= 22;
   if (courseUnit) {
-    page.drawText(`Course unit: ${courseUnit}`, { x: margin, y, font: regular, size: 9, color: grey });
-    y -= 14;
+    page.drawText(`Course unit: ${courseUnit}`, { x: margin, y, font: regular, size: 16, color: grey });
+    y -= 22;
   }
-  y -= 6;
+  y -= 8;
 
   // Column definitions: [label, x, width]
   const usable = width - margin * 2;
@@ -78,8 +80,8 @@ export async function buildAttendancePdf({
     ["%",              margin + usable * 0.935, usable * 0.065],
   ];
 
-  const rowH = 16;
-  const headerH = 18;
+  const rowH = 20;
+  const headerH = 24;
 
   // Draw header background
   page.drawRectangle({
@@ -88,9 +90,9 @@ export async function buildAttendancePdf({
     color: headerBg,
   });
 
-  // Header text
+  // Header text - 16pt bold
   for (const [label, x] of cols) {
-    page.drawText(label, { x: x + 3, y: y - 13, font: bold, size: 8, color: black });
+    page.drawText(label, { x: x + 4, y: y - 17, font: bold, size: 16, color: black });
   }
   y -= headerH;
 
@@ -120,8 +122,8 @@ export async function buildAttendancePdf({
 
     for (let c = 0; c < cols.length; c++) {
       const [, x, w] = cols[c];
-      const text = truncate(cells[c], regular, 8, w - 4);
-      page.drawText(text, { x: x + 3, y: rowY + 4, font: regular, size: 8, color: black });
+      const text = truncate(cells[c], regular, 16, w - 8);
+      page.drawText(text, { x: x + 4, y: rowY + 5, font: regular, size: 16, color: black });
     }
 
     // Bottom border
@@ -132,15 +134,13 @@ export async function buildAttendancePdf({
     if (y < margin + rowH + 10 && i < rows.length - 1) {
       const newPage = doc.addPage([pageW, pageH]);
       y = newPage.getSize().height - margin;
-      // Re-draw header on new page
+      // Re-draw header on new page - 16pt bold
       newPage.drawRectangle({ x: margin, y: y - headerH, width: usable, height: headerH, color: headerBg });
       for (const [label, x] of cols) {
-        newPage.drawText(label, { x: x + 3, y: y - 13, font: bold, size: 8, color: black });
+        newPage.drawText(label, { x: x + 4, y: y - 17, font: bold, size: 16, color: black });
       }
       y -= headerH;
       newPage.drawLine({ start: { x: margin, y }, end: { x: margin + usable, y }, thickness: 0.5, color: border });
-      // All subsequent draws need to target the new page — reassign page ref
-      // by continuing on a fresh page variable tracked via the doc pages array
     }
   }
 
