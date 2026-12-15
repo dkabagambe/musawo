@@ -2,6 +2,8 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 import ClassesClient from "./ClassesClient";
 export const dynamic = "force-dynamic";
 
@@ -69,11 +71,23 @@ export default async function PrincipalClassesPage() {
   });
 
   return (
-    <ClassesClient
-      courses={courses}
-      students={students}
-      instructors={instructors}
-      canEdit={can(session.user.role, "courses.edit")}
-    />
+    <>
+      <Breadcrumb
+        items={[
+          { label: "Academics", href: "/principal" },
+          { label: "Classes & Groups" },
+        ]}
+      />
+      <PageHeader
+        title="Classes & Groups"
+        subtitle="Manage courses, intakes, and student enrolments"
+      />
+      <ClassesClient
+        courses={courses}
+        students={students}
+        instructors={instructors}
+        canEdit={can(session.user.role, "courses.edit")}
+      />
+    </>
   );
 }

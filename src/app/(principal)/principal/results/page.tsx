@@ -2,6 +2,8 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 import ResultsView from "./ResultsView";
 export const dynamic = "force-dynamic";
 
@@ -118,18 +120,30 @@ export default async function PrincipalResultsPage({ searchParams }: Props) {
   });
 
   return (
-    <ResultsView
-      tab={tab}
-      gradingSettings={gradingSettings}
-      courses={courses}
-      submittedResults={submittedResults}
-      scoredResults={scoredResults}
-      publicationApprovals={publicationApprovals}
-      publishedResults={publishedResults}
-      selectedCourseId={courseId || null}
-      canEdit={can(session.user.role, "grades.edit")}
-      canPublish={can(session.user.role, "grades.publish")}
-      userId={session.user.id}
-    />
+    <>
+      <Breadcrumb
+        items={[
+          { label: "Assessment", href: "/principal" },
+          { label: "Results & Grading" },
+        ]}
+      />
+      <PageHeader
+        title="Results & Grading"
+        subtitle="Review exam results and manage grade publication"
+      />
+      <ResultsView
+        tab={tab}
+        gradingSettings={gradingSettings}
+        courses={courses}
+        submittedResults={submittedResults}
+        scoredResults={scoredResults}
+        publicationApprovals={publicationApprovals}
+        publishedResults={publishedResults}
+        selectedCourseId={courseId || null}
+        canEdit={can(session.user.role, "grades.edit")}
+        canPublish={can(session.user.role, "grades.publish")}
+        userId={session.user.id}
+      />
+    </>
   );
 }

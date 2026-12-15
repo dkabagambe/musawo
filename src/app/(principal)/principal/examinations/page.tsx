@@ -2,6 +2,8 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 import ExaminationsView from "./ExaminationsView";
 export const dynamic = "force-dynamic";
 
@@ -62,16 +64,28 @@ export default async function PrincipalExaminationsPage({ searchParams }: Props)
   const activeExams = exams.filter((e) => e.status === "PUBLISHED" && liveAttempts.some((a) => a.exam.id === e.id));
 
   return (
-    <ExaminationsView
-      exams={exams}
-      courses={courses}
-      liveAttempts={liveAttempts}
-      upcomingExams={upcomingExams}
-      activeExams={activeExams}
-      tab={tab}
-      selectedCourseId={courseId || null}
-      canCreate={can(session.user.role, "exams.mark")}
-      canManage={can(session.user.role, "exams.mark")}
-    />
+    <>
+      <Breadcrumb
+        items={[
+          { label: "Assessment", href: "/principal" },
+          { label: "Examinations" },
+        ]}
+      />
+      <PageHeader
+        title="Examinations"
+        subtitle="Manage and monitor course examinations"
+      />
+      <ExaminationsView
+        exams={exams}
+        courses={courses}
+        liveAttempts={liveAttempts}
+        upcomingExams={upcomingExams}
+        activeExams={activeExams}
+        tab={tab}
+        selectedCourseId={courseId || null}
+        canCreate={can(session.user.role, "exams.mark")}
+        canManage={can(session.user.role, "exams.mark")}
+      />
+    </>
   );
 }
