@@ -54,7 +54,7 @@ export default async function AdminTimetablePage() {
   });
 
   // Also get recent/past classes for reference
-  const pastClasses = await prisma.liveClass.findMany({
+  const pastClasses = await db.liveClass.findMany({
     where: {
       scheduledAt: {
         lt: now,
