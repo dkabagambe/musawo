@@ -94,40 +94,47 @@ export default function CalendarClient({ classes }: Props) {
   };
 
   return (
-    <div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      {/* Back Button */}
+      <div className="mb-6">
+        <Link
+          href="/admin/timetable"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors font-medium text-sm shadow-sm"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to Timetable
+        </Link>
+      </div>
+
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <Link
-            href="/admin/timetable"
-            className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-primary mb-2"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Timetable
-          </Link>
-          <h1 className="text-2xl font-bold">Timetable Calendar</h1>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Timetable Calendar</h1>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+            View and manage class schedules in calendar format
+          </p>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={goToToday}
-            className="btn-secondary text-sm"
+            className="inline-flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors font-medium text-sm"
           >
             Today
           </button>
           <div className="flex items-center gap-2">
             <button
               onClick={goToPreviousMonth}
-              className="btn-secondary p-2"
+              className="inline-flex items-center justify-center p-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
               aria-label="Previous month"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
-            <span className="font-semibold text-lg min-w-[180px] text-center">
+            <span className="font-semibold text-lg min-w-[180px] text-center text-gray-900 dark:text-white">
               {monthNames[month]} {year}
             </span>
             <button
               onClick={goToNextMonth}
-              className="btn-secondary p-2"
+              className="inline-flex items-center justify-center p-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
               aria-label="Next month"
             >
               <ChevronRight className="w-5 h-5" />
@@ -137,9 +144,9 @@ export default function CalendarClient({ classes }: Props) {
       </div>
 
       {/* Calendar */}
-      <div className="card overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
         {/* Day headers */}
-        <div className="grid grid-cols-7 gap-px bg-border">
+        <div className="grid grid-cols-7 gap-px bg-gray-200 dark:bg-gray-700">
           {dayNames.map((day) => (
             <div
               key={day}
@@ -151,7 +158,7 @@ export default function CalendarClient({ classes }: Props) {
         </div>
 
         {/* Calendar grid */}
-        <div className="grid grid-cols-7 gap-px bg-border">
+        <div className="grid grid-cols-7 gap-px bg-gray-200 dark:bg-gray-700">
           {calendarDays.map((day, index) => {
             if (!day.date) {
               return (
@@ -232,9 +239,9 @@ export default function CalendarClient({ classes }: Props) {
       </div>
 
       {/* Legend */}
-      <div className="mt-6 card">
-        <h3 className="font-semibold mb-3">Legend</h3>
-        <div className="flex flex-wrap gap-4 text-sm">
+      <div className="mt-6 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+        <h3 className="font-semibold text-gray-900 dark:text-white mb-3">Legend</h3>
+        <div className="flex flex-wrap gap-4 text-sm text-gray-700 dark:text-gray-300">
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 rounded bg-blue-100 dark:bg-blue-900/30 border border-blue-300" />
             <span>Scheduled</span>
