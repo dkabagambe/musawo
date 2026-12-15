@@ -2,8 +2,13 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import Link from "next/link";
-import { Clock, Lock, CheckCircle2, XCircle, RotateCw } from "lucide-react";
+import { Clock, Lock, CheckCircle2, XCircle, RotateCw, FileText } from "lucide-react";
 import { getAccessLevel, canAccess } from "@/lib/enrolment/access";
+import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
+import Badge from "@/components/ui/Badge";
+import EmptyState from "@/components/ui/EmptyState";
+import { getButtonClasses } from "@/components/ui/Button";
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "My Exams" };
@@ -138,18 +143,20 @@ export default async function MyExamsPage() {
   exams.sort((a, b) => a.blockOrder - b.blockOrder || a.title.localeCompare(b.title));
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">My Exams</h1>
-        <p className="text-gray-600 dark:text-gray-400 mt-2">
-          {exams.length} exam{exams.length !== 1 ? "s" : ""} available
-        </p>
-      </div>
+    <Container>
+      <PageHeader
+        title="My Exams"
+        subtitle="Take and review your course examinations"
+        count={exams.length}
+        countLabel={`${exams.length} exams`}
+      />
 
       {exams.length === 0 ? (
-        <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-8 text-center">
-          <p className="text-gray-600 dark:text-gray-400">No exams available yet. Check back soon!</p>
-        </div>
+        <EmptyState
+          icon={<FileText className="w-16 h-16" />}
+          title="No exams available"
+          description="Check back soon for your course examinations"
+        />
       ) : (
         <div className="space-y-4">
           {exams.map((exam) => (

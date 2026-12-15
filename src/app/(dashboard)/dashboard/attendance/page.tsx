@@ -1,8 +1,11 @@
 import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { CheckCircle2, XCircle, Clock, Calendar, AlertTriangle, MessageSquare } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, Calendar, AlertTriangle } from "lucide-react";
 import AttendanceDispute from "./AttendanceDispute";
+import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
+import EmptyState from "@/components/ui/EmptyState";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Attendance - Student" };
@@ -80,26 +83,26 @@ export default async function StudentAttendancePage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-primary">Attendance</h1>
-        <p className="text-sm text-gray-500 mt-0.5">
-          Your attendance record across all classes
-        </p>
-      </div>
+    <Container>
+      <PageHeader
+        title="Attendance"
+        subtitle="Your attendance record across all classes"
+        count={markedRecords.length}
+        countLabel={`${markedRecords.length} classes`}
+      />
 
       {/* Overall summary */}
       {markedRecords.length > 0 && (
         <div className="grid grid-cols-3 gap-4">
-          <div className="card text-center">
+          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 text-center">
             <p className="text-2xl font-bold text-primary">{markedRecords.length}</p>
             <p className="text-xs text-gray-500 mt-1">Classes recorded</p>
           </div>
-          <div className="card text-center">
+          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 text-center">
             <p className="text-2xl font-bold text-success">{present}</p>
             <p className="text-xs text-gray-500 mt-1">Present</p>
           </div>
-          <div className="card text-center">
+          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 text-center">
             <p className="text-2xl font-bold text-primary">
               {attendanceRate !== null ? `${attendanceRate}%` : "N/A"}
             </p>
@@ -162,14 +165,11 @@ export default async function StudentAttendancePage() {
 
       {/* Attendance records table */}
       {records.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-border p-12 text-center">
-          <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-3">
-            <Calendar className="w-6 h-6 text-primary/40" />
-          </div>
-          <p className="text-gray-500 text-sm">
-            No attendance records yet. They will appear here after your first live class.
-          </p>
-        </div>
+        <EmptyState
+          icon={<Calendar className="w-16 h-16" />}
+          title="No attendance records yet"
+          description="Your attendance records will appear here after your first live class"
+        />
       ) : (
         <div className="card overflow-x-auto">
           <table className="w-full text-sm">
@@ -236,6 +236,6 @@ export default async function StudentAttendancePage() {
           </table>
         </div>
       )}
-    </div>
+    </Container>
   );
 }

@@ -4,6 +4,11 @@ import { db } from "@/lib/db";
 import Link from "next/link";
 import { FileText, Clock, CheckCircle2, AlertCircle, BookOpen } from "lucide-react";
 import AssignmentsClient from "./AssignmentsClient";
+import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
+import Badge from "@/components/ui/Badge";
+import EmptyState from "@/components/ui/EmptyState";
+import { getButtonClasses } from "@/components/ui/Button";
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Assignments - Musawo Training Center" };
@@ -50,20 +55,17 @@ export default async function AssignmentsPage() {
   const formalList = (
     <>
       {assignments.length === 0 && freeSubmissions.length === 0 && (
-        <div className="card text-center py-14">
-          <FileText className="w-10 h-10 text-gray-300 mx-auto mb-3" aria-hidden="true" />
-          <p className="font-semibold text-gray-600 mb-1">No assignments yet</p>
-          <p className="text-sm text-gray-400">
-            Your tutor hasn&apos;t posted any assignments yet. Use the <strong>Submit work</strong> button above
-            to submit work your tutor gave you on Google Meet or in class.
-          </p>
-        </div>
+        <EmptyState
+          icon={<FileText className="w-16 h-16" />}
+          title="No assignments yet"
+          description="Your tutor hasn't posted any assignments yet"
+        />
       )}
 
       {overdue.length > 0 && (
         <section>
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-danger uppercase tracking-wider mb-3">
-            <AlertCircle className="w-4 h-4" aria-hidden="true" />
+          <h2 className="flex items-center gap-2 text-sm font-bold text-red-600 dark:text-red-400 mb-4">
+            <AlertCircle className="w-4 h-4" />
             Overdue ({overdue.length})
           </h2>
           <div className="space-y-3">
@@ -74,8 +76,8 @@ export default async function AssignmentsPage() {
 
       {pending.length > 0 && (
         <section>
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-primary uppercase tracking-wider mb-3">
-            <Clock className="w-4 h-4" aria-hidden="true" />
+          <h2 className="flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-gray-100 mb-4">
+            <Clock className="w-4 h-4" />
             To do ({pending.length})
           </h2>
           <div className="space-y-3">
@@ -86,8 +88,8 @@ export default async function AssignmentsPage() {
 
       {submitted.length > 0 && (
         <section>
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-success uppercase tracking-wider mb-3">
-            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+          <h2 className="flex items-center gap-2 text-sm font-bold text-green-600 dark:text-green-400 mb-4">
+            <CheckCircle2 className="w-4 h-4" />
             Submitted ({submitted.length})
           </h2>
           <div className="space-y-3">
@@ -129,49 +131,58 @@ type AsgWithRelations = Awaited<
 function AssignmentCard({ a, overdue }: { a: AsgWithRelations; overdue: boolean }) {
   const sub = a.submissions[0] ?? null;
   const dueDateStr = a.dueDate
-    ? new Date(a.dueDate).toLocaleDateString("en-UG", { day: "numeric", month: "short", year: "numeric" })
+    ? new Date(a.dueDate).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" })
     : "No deadline";
 
   return (
-    <div className={`card p-5 ${overdue ? "border-danger/30" : ""}`}>
+    <div className={`bg-white dark:bg-gray-900 rounded-xl border p-5 ${
+      overdue ? "border-red-500/40" : "border-gray-200 dark:border-gray-800"
+    }`}>
       <div className="flex items-start justify-between gap-3 mb-2">
-        <div>
-          <p className="text-xs text-gray-400 flex items-center gap-1 mb-1">
-            <BookOpen className="w-3 h-3" aria-hidden="true" />
-            {a.course.title} &middot; <span className="font-medium">{a.tutor.name}</span>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs text-gray-500 flex items-center gap-1 mb-1">
+            <BookOpen className="w-3 h-3" />
+            {a.course.title} · {a.tutor.name}
           </p>
-          <h3 className="font-semibold text-primary leading-snug">{a.title}</h3>
+          <h3 className="font-bold text-gray-900 dark:text-gray-100 leading-snug">{a.title}</h3>
         </div>
         {sub ? (
-          sub.grade != null
-            ? <span className="badge badge-success flex-shrink-0">Graded {sub.grade}/{a.maxPoints}</span>
-            : <span className="badge badge-info flex-shrink-0">Submitted</span>
+          sub.grade != null ? (
+            <Badge variant="success">Graded {sub.grade}/{a.maxPoints}</Badge>
+          ) : (
+            <Badge variant="info">Submitted</Badge>
+          )
         ) : overdue ? (
-          <span className="badge badge-danger flex-shrink-0">Overdue</span>
+          <Badge variant="danger">Overdue</Badge>
         ) : (
-          <span className="badge badge-warning flex-shrink-0">Pending</span>
+          <Badge variant="warning">Pending</Badge>
         )}
       </div>
 
-      <p className="text-sm text-gray-600 mb-3 line-clamp-2">{a.instructions}</p>
+      <p className="text-sm text-gray-600 dark:text-gray-400 mb-3 line-clamp-2">{a.instructions}</p>
 
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <span className={`text-xs font-medium flex items-center gap-1 ${overdue ? "text-danger" : "text-gray-400"}`}>
-          <Clock className="w-3 h-3" aria-hidden="true" />
+      <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+        <span className={`text-xs font-medium flex items-center gap-1 ${
+          overdue ? "text-red-600" : "text-gray-500"
+        }`}>
+          <Clock className="w-3 h-3" />
           Due {dueDateStr}
         </span>
-        <span className="text-xs text-gray-400">{a.maxPoints} pts</span>
+        <span className="text-xs text-gray-500">{a.maxPoints} pts</span>
       </div>
 
       {sub?.feedback && (
-        <div className="mt-3 pt-3 border-t border-border">
-          <p className="text-xs text-gray-500 italic">&ldquo;{sub.feedback}&rdquo;</p>
+        <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-800">
+          <p className="text-xs text-gray-600 dark:text-gray-400 italic">"{sub.feedback}"</p>
         </div>
       )}
 
       {!sub && (
         <div className="mt-4">
-          <Link href={`/dashboard/assignments/${a.id}`} className="btn-secondary text-sm no-underline">
+          <Link 
+            href={`/dashboard/assignments/${a.id}`} 
+            className={getButtonClasses({ variant: "primary", size: "small" }) + " no-underline"}
+          >
             Submit assignment
           </Link>
         </div>
