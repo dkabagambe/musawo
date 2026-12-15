@@ -48,23 +48,23 @@
 According to the timetable, create these courses:
 
 **Certificate in Basic Home Care (BHC)**
-- [ ] HBC 101 - Introduction to Home-Based Care, Ethics, Communication and Safeguarding
-- [ ] HBC 102 - Basic Human Body Structure and Function
-- [ ] HBC 103 - Basics of Home-Based Care (Personal and Basic Nursing Care)
-- [ ] HBC 104 - First Aid and Emergency Care
-- [ ] HBC 105 - Nutrition, Feeding and Hydration Support
-- [ ] HBC 106 - Care of Older Persons, Chronic Illness, Disability and End of Life
-- [ ] HBC 107 - Personal, Family and Community Health
-- [ ] HBC 108 - Practical Home-Based Care Skills (Integration and Assessment)
+- [ ] BHC 101 - Introduction to Home-Based Care, Ethics, Communication and Safeguarding
+- [ ] BHC 102 - Basic Human Body Structure and Function
+- [ ] BHC 103 - Basics of Home-Based Care (Personal and Basic Nursing Care)
+- [ ] BHC 104 - First Aid and Emergency Care
+- [ ] BHC 105 - Nutrition, Feeding and Hydration Support
+- [ ] BHC 106 - Care of Older Persons, Chronic Illness, Disability and End of Life
+- [ ] BHC 107 - Personal, Family and Community Health
+- [ ] BHC 108 - Practical Home-Based Care Skills (Integration and Assessment)
 
 **Certificate in Medical Home Care (MHC)**
-- [ ] HBC 201 - Home-Based Care Practice, Assessment and Care Planning
-- [ ] HBC 202 - Care of Older Persons, Dementia and Mental Health at Home
-- [ ] HBC 203 - Stroke, Immobility and Rehabilitation at Home
-- [ ] HBC 204 - Chronic Disease Management at Home
-- [ ] HBC 206 - Palliative and End-of-Life Care at Home
-- [ ] HBC 207 - Medication Safety, Basic Life Support and Home Emergencies
-- [ ] HBC 208 - Family Teaching, Supervision and Home-Care Service Management
+- [ ] MHC 201 - Home-Based Care Practice, Assessment and Care Planning
+- [ ] MHC 202 - Care of Older Persons, Dementia and Mental Health at Home
+- [ ] MHC 203 - Stroke, Immobility and Rehabilitation at Home
+- [ ] MHC 204 - Chronic Disease Management at Home
+- [ ] MHC 206 - Palliative and End-of-Life Care at Home
+- [ ] MHC 207 - Medication Safety, Basic Life Support and Home Emergencies
+- [ ] MHC 208 - Family Teaching, Supervision and Home-Care Service Management
 
 #### 3. Assign Tutors to Courses
 
@@ -80,20 +80,20 @@ According to the timetable, create these courses:
 - [ ] HBC 202 - Care of Older Persons, Dementia and Mental Health
 
 **Dr. Mathias Senyondo (mathias.tutor@mtc.ac.ug)**:
-- [ ] HBC 102 - Basic Human Body Structure and Function (co-tutor)
-- [ ] HBC 203 - Stroke, Immobility and Rehabilitation
-- [ ] HBC 206 - Palliative and End-of-Life Care
+- [ ] BHC 102 - Basic Human Body Structure and Function (co-tutor)
+- [ ] MHC 203 - Stroke, Immobility and Rehabilitation
+- [ ] MHC 206 - Palliative and End-of-Life Care
 
 **Ms. Nankya Shanita (shanitah.tutor@mtc.ac.ug)**:
-- [ ] HBC 101 - Introduction to Home-Based Care (Online)
-- [ ] HBC 107 - Personal, Family and Community Health
-- [ ] HBC 201 - Home-Based Care Practice, Assessment and Care Planning
-- [ ] HBC 204 - Chronic Disease Management at Home
-- [ ] HBC 206 - Palliative and End-of-Life Care (co-tutor)
-- [ ] HBC 208 - Family Teaching, Supervision and Home-Care Service Management
+- [ ] BHC 101 - Introduction to Home-Based Care (Online)
+- [ ] BHC 107 - Personal, Family and Community Health
+- [ ] MHC 201 - Home-Based Care Practice, Assessment and Care Planning
+- [ ] MHC 204 - Chronic Disease Management at Home
+- [ ] MHC 206 - Palliative and End-of-Life Care (co-tutor)
+- [ ] MHC 208 - Family Teaching, Supervision and Home-Care Service Management
 
 **New Tutor (tutor1@mtc.ac.ug)**:
-- [ ] HBC 207 - Medication Safety, Basic Life Support and Home Emergencies
+- [ ] MHC 207 - Medication Safety, Basic Life Support and Home Emergencies
 
 #### 4. Enroll Students in Courses
 
@@ -124,24 +124,24 @@ According to the timetable, create these courses:
 #### 6. Set Up Class Schedule
 
 **Basic Home Care Timetable**
-- [ ] Monday 08:00-10:00: HBC 103 (Angella - Physical)
-- [ ] Monday 11:00-13:00: HBC 104 (Angella - Physical)
-- [ ] Monday 14:00-16:00: HBC 108 (Angella - Physical)
-- [ ] Tuesday 08:00-10:00: HBC 105 (Angella - Physical)
-- [ ] Tuesday 11:00-13:00: HBC 102 (Dr. Joel & Dr. Mathias - Online)
-- [ ] Wednesday 08:00-10:00: HBC 106 (Angella - Physical)
-- [ ] Thursday 14:00-16:00: HBC 107 (Shanitah - Online)
-- [ ] Friday 14:00-16:00: HBC 101 (Shanitah - Online)
+- [ ] Monday 08:00-10:00: BHC 103 (Angella - Physical)
+- [ ] Monday 11:00-13:00: BHC 104 (Angella - Physical)
+- [ ] Monday 14:00-16:00: BHC 108 (Angella - Physical)
+- [ ] Tuesday 08:00-10:00: BHC 105 (Angella - Physical)
+- [ ] Tuesday 11:00-13:00: BHC 102 (Dr. Joel & Dr. Mathias - Online)
+- [ ] Wednesday 08:00-10:00: BHC 106 (Angella - Physical)
+- [ ] Thursday 14:00-16:00: BHC 107 (Shanitah - Online)
+- [ ] Friday 14:00-16:00: BHC 101 (Shanitah - Online)
 
 **Medical Home Care Timetable**
-- [ ] Saturday 08:00-10:00: HBC 201 (Shanitah - Physical)
-- [ ] Saturday 11:00-13:00: HBC 202 (Dr. Joel - Physical)
-- [ ] Saturday 14:00-16:00: HBC 203 (Dr. Mathias - Physical)
-- [ ] Saturday 16:00-18:00: HBC 204 (Shanitah - Online)
-- [ ] Sunday 08:00-10:00: HBC 101 (Shanitah - Physical)
-- [ ] Sunday 11:00-13:00: HBC 206 (Dr. Mathias - Physical)
-- [ ] Sunday 14:00-16:00: HBC 208 (Shanitah - Physical)
-- [ ] Sunday 16:00-18:00: HBC 207 (New Tutor - Online)
+- [ ] Saturday 08:00-10:00: MHC 201 (Shanitah - Physical)
+- [ ] Saturday 11:00-13:00: MHC 202 (Dr. Joel - Physical)
+- [ ] Saturday 14:00-16:00: MHC 203 (Dr. Mathias - Physical)
+- [ ] Saturday 16:00-18:00: MHC 204 (Shanitah - Online)
+- [ ] Sunday 08:00-10:00: BHC 101 (Shanitah - Physical)
+- [ ] Sunday 11:00-13:00: MHC 206 (Dr. Mathias - Physical)
+- [ ] Sunday 14:00-16:00: MHC 208 (Shanitah - Physical)
+- [ ] Sunday 16:00-18:00: MHC 207 (New Tutor - Online)
 
 ---
 

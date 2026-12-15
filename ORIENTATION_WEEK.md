@@ -42,7 +42,7 @@
 
 **Programme Breakdown:**
 
-1. **Why Basic Home Care & Future Opportunities**
+1. **Why BHC (Basic Home Care) & Future Opportunities**
    - Presenter: Dr Joel Mirembe
    - Overview of career paths and opportunities
 
