@@ -2416,3 +2416,47 @@
 .animate-slide-in {
   animation: slide-in 0.3s ease-out;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BACK BUTTON UTILITY
+   Universal styling for all "Back to..." navigation links across the system
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+  /* Back button - targets common back link pattern with ArrowLeft icon */
+  a.inline-flex.items-center.gap-2.text-sm.text-gray-600.hover\:text-primary:has(svg),
+  a.inline-flex.items-center.gap-2.text-sm.text-gray-600:has(svg) {
+    padding: 0.5rem 1rem;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    color: #4b5563;
+    font-weight: 500;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    text-decoration: none;
+    transition: all 120ms ease;
+  }
+
+  a.inline-flex.items-center.gap-2.text-sm.text-gray-600.hover\:text-primary:has(svg):hover,
+  a.inline-flex.items-center.gap-2.text-sm.text-gray-600:has(svg):hover {
+    background: #e8f4f1;
+    border-color: #0b6b5d;
+    color: #0b6b5d;
+  }
+
+  /* Dark mode support */
+  .dark a.inline-flex.items-center.gap-2.text-sm.text-gray-600.hover\:text-primary:has(svg),
+  .dark a.inline-flex.items-center.gap-2.text-sm.text-gray-600:has(svg) {
+    background: #1e293b;
+    border-color: #334155;
+    color: #94a3b8;
+  }
+
+  .dark a.inline-flex.items-center.gap-2.text-sm.text-gray-600.hover\:text-primary:has(svg):hover,
+  .dark a.inline-flex.items-center.gap-2.text-sm.text-gray-600:has(svg):hover {
+    background: #134e4a;
+    border-color: #14b8a6;
+    color: #14b8a6;
+  }
+}
+
