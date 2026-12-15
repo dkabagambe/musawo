@@ -263,4 +263,4 @@ export default async function PrincipalAttendancePage({ searchParams }: Props) {
     </>
   );
 }
-}
+

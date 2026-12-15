@@ -276,6 +276,6 @@ export default async function MyExamsPage() {
           ))}
         </div>
       )}
-    </div>
+    </Container>
   );
 }
