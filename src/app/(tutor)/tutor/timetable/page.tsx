@@ -4,7 +4,6 @@ import { db } from "@/lib/db";
 import { teachingCourseWhere } from "@/lib/teaching/scope";
 import TimetableView from "./TimetableView";
 import PageHeader from "@/components/ui/PageHeader";
-import Container from "@/components/ui/Container";
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Timetable - Teaching Portal" };
@@ -48,7 +47,7 @@ export default async function TutorTimetablePage() {
   }));
 
   return (
-    <Container maxWidth="full">
+    <div className="w-full">
       <PageHeader
         title="Timetable"
         subtitle="View and manage your class schedule"
@@ -60,6 +59,6 @@ export default async function TutorTimetablePage() {
         courses={courses}
         userId={session.user.id}
       />
-    </Container>
+    </div>
   );
 }
