@@ -135,29 +135,32 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
   });
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Students"
-        count={total}
-        action={
-          <div className="flex gap-2 flex-wrap">
-            <Link
-              href="/admin/students/import"
-              className={getButtonClasses({ variant: "secondary", size: "medium" })}
-            >
-              <Upload className="w-4 h-4" />
-              Import CSV
-            </Link>
-            <Link
-              href="/admin/students/create"
-              className={getButtonClasses({ variant: "primary", size: "medium" })}
-            >
-              <Plus className="w-4 h-4" />
-              Register Student
-            </Link>
-          </div>
-        }
-      />
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Students</h1>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+            Manage student records, enrollments, and academic progress • {total} total
+          </p>
+        </div>
+        <div className="flex gap-2 flex-wrap">
+          <Link
+            href="/admin/students/import"
+            className="inline-flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors font-medium text-sm shadow-sm"
+          >
+            <Upload className="w-4 h-4 mr-2" />
+            Import CSV
+          </Link>
+          <Link
+            href="/admin/students/create"
+            className="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium text-sm shadow-sm"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Register Student
+          </Link>
+        </div>
+      </div>
 
       {/* Filters */}
       <StudentFilters
@@ -171,64 +174,86 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
 
       {/* Students list */}
       {students.length === 0 ? (
-        <div className="card text-center py-16">
-          <p className="text-3xl mb-3" aria-hidden="true">📚</p>
-          <p className="text-gray-500 text-sm">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-16 text-center">
+          <div className="text-6xl mb-4">📚</div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+            {search || courseFilter || intakeFilter || statusFilter ? "No Students Found" : "No Students Yet"}
+          </h3>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
             {search || courseFilter || intakeFilter || statusFilter
-              ? "No students match your filters."
-              : "No students found."}
+              ? "No students match your current filters. Try adjusting your search criteria."
+              : "Get started by registering your first student."}
           </p>
-          {(search || courseFilter || intakeFilter || statusFilter) && (
+          {(search || courseFilter || intakeFilter || statusFilter) ? (
             <Link
               href="/admin/students"
-              className="btn-outline text-sm mt-4 inline-block"
+              className="inline-flex items-center px-6 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors font-medium"
             >
-              Clear filters
+              Clear All Filters
+            </Link>
+          ) : (
+            <Link
+              href="/admin/students/create"
+              className="inline-flex items-center px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium shadow-sm"
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              Register First Student
             </Link>
           )}
         </div>
       ) : (
-        <DataTable
-          columns={columns}
-          data={data}
-        />
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <DataTable
+            columns={columns}
+            data={data}
+          />
+        </div>
       )}
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex justify-between items-center">
-          <p className="text-xs text-gray-400">
-            Page {page} of {totalPages} ({total} total)
-          </p>
-          <div className="flex gap-2">
-            {page > 1 && (
-              <Link
-                href={`/admin/students?${new URLSearchParams({
-                  ...(search ? { search } : {}),
-                  ...(courseFilter ? { course: courseFilter } : {}),
-                  ...(intakeFilter ? { intake: intakeFilter } : {}),
-                  ...(statusFilter ? { status: statusFilter } : {}),
-                  page: (page - 1).toString(),
-                }).toString()}`}
-                className="btn-outline text-xs px-3 py-1.5 no-underline"
-              >
-                Previous
-              </Link>
-            )}
-            {page < totalPages && (
-              <Link
-                href={`/admin/students?${new URLSearchParams({
-                  ...(search ? { search } : {}),
-                  ...(courseFilter ? { course: courseFilter } : {}),
-                  ...(intakeFilter ? { intake: intakeFilter } : {}),
-                  ...(statusFilter ? { status: statusFilter } : {}),
-                  page: (page + 1).toString(),
-                }).toString()}`}
-                className="btn-primary text-xs px-3 py-1.5 no-underline"
-              >
-                Next
-              </Link>
-            )}
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 px-6 py-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Showing page <span className="font-semibold text-gray-900 dark:text-white">{page}</span> of{" "}
+              <span className="font-semibold text-gray-900 dark:text-white">{totalPages}</span> • {total} total students
+            </p>
+            <div className="flex gap-2">
+              {page > 1 && (
+                <Link
+                  href={`/admin/students?${new URLSearchParams({
+                    ...(search ? { search } : {}),
+                    ...(courseFilter ? { course: courseFilter } : {}),
+                    ...(intakeFilter ? { intake: intakeFilter } : {}),
+                    ...(statusFilter ? { status: statusFilter } : {}),
+                    page: (page - 1).toString(),
+                  }).toString()}`}
+                  className="inline-flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors font-medium text-sm"
+                >
+                  <svg className="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                  </svg>
+                  Previous
+                </Link>
+              )}
+              {page < totalPages && (
+                <Link
+                  href={`/admin/students?${new URLSearchParams({
+                    ...(search ? { search } : {}),
+                    ...(courseFilter ? { course: courseFilter } : {}),
+                    ...(intakeFilter ? { intake: intakeFilter } : {}),
+                    ...(statusFilter ? { status: statusFilter } : {}),
+                    page: (page + 1).toString(),
+                  }).toString()}`}
+                  className="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium text-sm shadow-sm"
+                >
+                  Next
+                  <svg className="h-4 w-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       )}
