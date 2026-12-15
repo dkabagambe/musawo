@@ -22,6 +22,7 @@ import CreateClassModal from "./CreateClassModal";
 import RescheduleModal from "./RescheduleModal";
 import CancelModal from "./CancelModal";
 import LiveClassPanel from "@/components/live/LiveClassPanel";
+import { formatTime, formatDate, eatDateKey } from "@/lib/format";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -70,13 +71,10 @@ const COURSE_COLOURS = [
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function fmtTime(d: Date) {
-  return d.toLocaleTimeString("en-UG", { hour: "2-digit", minute: "2-digit", hour12: false });
-}
-
-function fmtDate(d: Date) {
-  return d.toLocaleDateString("en-UG", { day: "numeric", month: "short", year: "numeric" });
-}
+// fmtTime and fmtDate are imported from @/lib/format (Africa/Kampala, consistent on server + browser)
+// Local aliases for brevity:
+const fmtTime = formatTime;
+const fmtDate = formatDate;
 
 function startOfWeek(d: Date) {
   const copy = new Date(d);
@@ -103,11 +101,7 @@ function addMonths(d: Date, n: number) {
 }
 
 function isSameDay(a: Date, b: Date) {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
+  return eatDateKey(a) === eatDateKey(b);
 }
 
 function isSameMonth(a: Date, b: Date) {
@@ -575,12 +569,17 @@ function ListView({
 }) {
   const today = new Date();
 
-  // Group by date
+  // Group by EAT calendar date (never use toDateString — it uses runtime local timezone)
   const groups = new Map<string, TimetableClass[]>();
   for (const cls of classes) {
-    const key = new Date(cls.scheduledAt).toDateString();
+    const key = eatDateKey(cls.scheduledAt);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(cls);
+  }
+  // Sort groups by date ascending, and classes within each group by start time
+  const sortedGroups = Array.from(groups.entries()).sort(([a], [b]) => a.localeCompare(b));
+  for (const [, dayClasses] of sortedGroups) {
+    dayClasses.sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime());
   }
 
   if (classes.length === 0) {
@@ -596,7 +595,7 @@ function ListView({
 
   return (
     <div className="space-y-6" data-testid="list-view">
-      {Array.from(groups.entries()).map(([dateKey, dayClasses]) => {
+      {sortedGroups.map(([dateKey, dayClasses]) => {
         const date = new Date(dayClasses[0]!.scheduledAt);
         const isToday = isSameDay(date, today);
         const isPast = date < today && !isToday;

@@ -23,8 +23,42 @@ export function formatDate(date: Date | string | null | undefined): string {
 }
 
 /**
- * Format date and time as "8 Dec 2026, 14:30"
+ * Format time as "14:30" in Africa/Kampala (EAT), consistent on server and browser.
  */
+export function formatTime(date: Date | string | null | undefined): string {
+  if (!date) return "-";
+  const d = typeof date === "string" ? new Date(date) : date;
+  if (isNaN(d.getTime())) return "-";
+  return new Intl.DateTimeFormat(LOCALE, {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: TIMEZONE,
+  }).format(d);
+}
+
+/**
+ * Returns a stable string key for the calendar date in Africa/Kampala.
+ * Use this for grouping classes by day — never use Date.toDateString()
+ * which uses the runtime's local timezone and differs between server (UTC)
+ * and browser (EAT / user local).
+ * Example output: "2026-12-17"
+ */
+export function eatDateKey(date: Date | string): string {
+  const d = typeof date === "string" ? new Date(date) : date;
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: TIMEZONE,
+  }).formatToParts(d);
+  const y = parts.find(p => p.type === "year")!.value;
+  const m = parts.find(p => p.type === "month")!.value;
+  const dd = parts.find(p => p.type === "day")!.value;
+  return `${y}-${m}-${dd}`;
+}
+
+
 export function formatDateTime(date: Date | string | null | undefined): string {
   if (!date) return "-";
   const d = typeof date === "string" ? new Date(date) : date;

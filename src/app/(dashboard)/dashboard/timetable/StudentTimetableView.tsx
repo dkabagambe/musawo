@@ -16,6 +16,7 @@ import {
   XCircle,
 } from "lucide-react";
 import StudentJoinClass from "./StudentJoinClass";
+import { formatTime, formatDate, eatDateKey } from "@/lib/format";
 import PresentationViewer from "@/components/live/PresentationViewer";
 import AvatarOrInitials from "@/components/ui/AvatarOrInitials";
 
@@ -80,13 +81,9 @@ const MARK_ICON: Record<string, React.ReactNode> = {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function fmtTime(d: Date) {
-  return d.toLocaleTimeString("en-UG", { hour: "2-digit", minute: "2-digit", hour12: false });
-}
-
-function fmtDate(d: Date) {
-  return d.toLocaleDateString("en-UG", { day: "numeric", month: "short", year: "numeric" });
-}
+// fmtTime and fmtDate imported from @/lib/format — always Africa/Kampala
+const fmtTime = formatTime;
+const fmtDate = formatDate;
 
 function startOfWeek(d: Date) {
   const c = new Date(d);
@@ -110,7 +107,7 @@ function addMonths(d: Date, n: number) {
 }
 
 function isSameDay(a: Date, b: Date) {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  return eatDateKey(a) === eatDateKey(b);
 }
 
 function isSameMonth(a: Date, b: Date) {
@@ -422,9 +419,13 @@ function ListView({
   const today = new Date();
   const groups = new Map<string, StudentTimetableClass[]>();
   for (const cls of classes) {
-    const key = new Date(cls.scheduledAt).toDateString();
+    const key = eatDateKey(cls.scheduledAt);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(cls);
+  }
+  const sortedGroups = Array.from(groups.entries()).sort(([a], [b]) => a.localeCompare(b));
+  for (const [, dayClasses] of sortedGroups) {
+    dayClasses.sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime());
   }
 
   if (classes.length === 0) {
@@ -440,7 +441,7 @@ function ListView({
 
   return (
     <div className="space-y-6" data-testid="list-view">
-      {Array.from(groups.entries()).map(([dateKey, dayClasses]) => {
+      {sortedGroups.map(([dateKey, dayClasses]) => {
         const date = new Date(dayClasses[0]!.scheduledAt);
         const isToday = isSameDay(date, today);
         const isPast = date < today && !isToday;
