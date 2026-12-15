@@ -13,6 +13,13 @@ const maxWidthClasses = {
   full: "max-w-full",
 };
 
+const paddingClasses = {
+  default: "px-6",
+  narrow: "px-6",
+  wide: "px-6",
+  full: "", // No padding for full width
+};
+
 /**
  * Shared container component with consistent max-width and padding
  * - Default: 1200px max-width
@@ -25,7 +32,7 @@ export default function Container({
   className = "",
 }: ContainerProps) {
   return (
-    <div className={`${maxWidthClasses[maxWidth]} mx-auto px-6 ${className}`}>
+    <div className={`${maxWidthClasses[maxWidth]} mx-auto ${paddingClasses[maxWidth]} ${className}`}>
       {children}
     </div>
   );
