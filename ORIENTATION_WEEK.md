@@ -42,7 +42,7 @@
 
 **Programme Breakdown:**
 
-1. **Why Home-Based Care & Future Opportunities**
+1. **Why Basic Home Care & Future Opportunities**
    - Presenter: Dr Joel Mirembe
    - Overview of career paths and opportunities
 
@@ -59,7 +59,7 @@
 
 4. **Ethics and Professionalism**
    - Presenters: Dr Joel Mirembe & Ms Shanitah
-   - Professional standards in home-based care
+   - Professional standards in basic home care
    - Ethical guidelines
    - Patient confidentiality
 

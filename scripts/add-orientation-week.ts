@@ -79,7 +79,7 @@ async function main() {
     {
       title: "Orientation Week: Overview of Courses",
       description: `Comprehensive course overview session:
-- Why Home-Based Care & Future Opportunities (Dr Joel Mirembe)
+- Why Basic Home Care & Future Opportunities (Dr Joel Mirembe)
 - Program Delivery and Teaching Modalities - Online and Physical (Ms Shanitah)
 - School Rules and Welfare (Administrator)
 - Ethics and Professionalism (Dr Joel Mirembe & Ms Shanitah)
