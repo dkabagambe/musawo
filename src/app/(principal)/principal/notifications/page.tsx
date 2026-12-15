@@ -2,6 +2,8 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 import NotificationsClient from "./NotificationsClient";
 
 export const dynamic = "force-dynamic";
@@ -24,9 +26,23 @@ export default async function PrincipalNotificationsPage() {
   ]);
 
   return (
-    <NotificationsClient
-      initialNotifications={notifications}
-      initialUnreadCount={unreadCount}
-    />
+    <>
+      <Breadcrumb
+        items={[
+          { label: "Communication", href: "/principal" },
+          { label: "Notifications" },
+        ]}
+      />
+      <PageHeader
+        title="Notifications"
+        subtitle="View and manage your notifications"
+        count={unreadCount}
+        countLabel={`${unreadCount} unread`}
+      />
+      <NotificationsClient
+        initialNotifications={notifications}
+        initialUnreadCount={unreadCount}
+      />
+    </>
   );
 }

@@ -2,12 +2,11 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getInitials } from "@/lib/utils/initials";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 import ProfileEditForm from "./ProfileEditForm";
 import AvatarUpload from "@/components/ui/AvatarUpload";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 export const dynamic = "force-dynamic";
-
 
 export const metadata = { title: "Profile & Settings - Principal" };
 
@@ -39,52 +38,53 @@ export default async function PrincipalProfilePage() {
     : user.name;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div>
-        <Link
-          href="/principal"
-          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary mb-3 no-underline transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          Back to dashboard
-        </Link>
-        <h1 className="text-2xl font-bold text-primary">Profile & Settings</h1>
-        <p className="text-sm text-gray-500 mt-0.5">Manage your account details</p>
-      </div>
+    <>
+      <Breadcrumb
+        items={[
+          { label: "Principal Dashboard", href: "/principal" },
+          { label: "Profile & Settings" },
+        ]}
+      />
+      <PageHeader
+        title="Profile & Settings"
+        subtitle="Manage your account details and preferences"
+      />
+      
+      <div className="max-w-2xl mx-auto px-8 space-y-6">
+        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
+          <div className="flex items-start gap-4 mb-6 pb-6 border-b border-gray-200 dark:border-gray-800">
+            <div className="flex-shrink-0">
+              <AvatarUpload userId={user.id} avatarUrl={user.avatarUrl} name={displayName} size="md" />
+            </div>
+            <div className="pt-1">
+              <p className="font-semibold text-lg text-gray-900 dark:text-gray-100">{displayName}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide mt-1">Principal</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Initials: {getInitials(user.name)}</p>
+            </div>
+          </div>
 
-      <div className="card">
-        <div className="flex items-start gap-4 mb-6 pb-6 border-b border-border">
-          <div className="flex-shrink-0">
-            <AvatarUpload userId={user.id} avatarUrl={user.avatarUrl} name={displayName} size="md" />
-          </div>
-          <div className="pt-1">
-            <p className="font-semibold text-lg text-primary">{displayName}</p>
-            <p className="text-xs text-gray-400 uppercase tracking-wide">Principal</p>
-            <p className="text-xs text-gray-500 mt-1">Initials: {getInitials(user.name)}</p>
-          </div>
+          <ProfileEditForm
+            userId={user.id}
+            currentName={user.name}
+            initialProfessionalTitle={user.professionalTitle ?? ""}
+            initialPhone={user.phone ?? ""}
+            email={user.email ?? ""}
+            initialTheme={user.themePreference ?? "system"}
+          />
         </div>
 
-        <ProfileEditForm
-          userId={user.id}
-          currentName={user.name}
-          initialProfessionalTitle={user.professionalTitle ?? ""}
-          initialPhone={user.phone ?? ""}
-          email={user.email ?? ""}
-          initialTheme={user.themePreference ?? "system"}
-        />
+        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 text-sm text-gray-600 dark:text-gray-400 space-y-2">
+          <p>
+            <span className="font-medium">Account created:</span> {new Date(user.createdAt).toLocaleDateString("en-UG", { day: "numeric", month: "short", year: "numeric" })}
+          </p>
+          <p>
+            <span className="font-medium">Status:</span>{" "}
+            <span className={`font-semibold ${user.status === "ACTIVE" ? "text-green-600 dark:text-green-500" : "text-red-600 dark:text-red-500"}`}>
+              {user.status}
+            </span>
+          </p>
+        </div>
       </div>
-
-      <div className="card text-sm text-gray-500 space-y-1">
-        <p>
-          Account created: {new Date(user.createdAt).toLocaleDateString("en-UG")}
-        </p>
-        <p>
-          Status:{" "}
-          <span className={`font-semibold ${user.status === "ACTIVE" ? "text-success" : "text-danger"}`}>
-            {user.status}
-          </span>
-        </p>
-      </div>
-    </div>
+    </>
   );
 }
