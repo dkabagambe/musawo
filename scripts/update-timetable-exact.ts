@@ -131,7 +131,7 @@ async function main() {
     // NEXT WEEK: Friday Dec 20, 2026
     {
       date: new Date(2026, 11, 20, 14, 0),
-      title: "Medication Safety, Basic Life Support and Home Emergencies (BHC 207)",
+      title: "Medication Safety, Basic Life Support and Home Emergencies (MHC 207)",
       tutor: msShanitah,
       course: mhcCourse,
       venue: "Online",
@@ -139,7 +139,7 @@ async function main() {
     },
     {
       date: new Date(2026, 11, 20, 16, 0),
-      title: "Family Teaching, Supervision and Home-Care Service Management (BHC 208)",
+      title: "Family Teaching, Supervision and Home-Care Service Management (MHC 208)",
       tutor: msShanitah,
       course: mhcCourse,
       venue: "Online",
@@ -149,7 +149,7 @@ async function main() {
     // SATURDAY, December 21, 2026
     {
       date: new Date(2026, 11, 21, 8, 0),
-      title: "Home-Based Care Practice, Assessment and Care Planning (BHC 201)",
+      title: "Home-Based Care Practice, Assessment and Care Planning (MHC 201)",
       tutor: msShanitah,
       course: mhcCourse,
       venue: "Physical",
@@ -157,15 +157,7 @@ async function main() {
     },
     {
       date: new Date(2026, 11, 21, 11, 0),
-      title: "Introduction to Home-Based Care, Ethics, Communication and Safeguarding (BHC 101)",
-      tutor: msShanitah,
-      course: mhcCourse,
-      venue: "Physical",
-      duration: 120,
-    },
-    {
-      date: new Date(2026, 11, 21, 14, 0),
-      title: "Care of Older Persons, Dementia and Mental Health at Home (BHC 202)",
+      title: "Care of Older Persons, Dementia and Mental Health at Home (MHC 202)",
       tutor: drJoel,
       course: mhcCourse,
       venue: "Physical",
@@ -175,7 +167,7 @@ async function main() {
     // SUNDAY, December 22, 2026
     {
       date: new Date(2026, 11, 22, 8, 0),
-      title: "Stroke, Immobility and Rehabilitation at Home (BHC 203)",
+      title: "Stroke, Immobility and Rehabilitation at Home (MHC 203)",
       tutor: drMathias,
       course: mhcCourse,
       venue: "Physical",
@@ -183,7 +175,7 @@ async function main() {
     },
     {
       date: new Date(2026, 11, 22, 11, 0),
-      title: "Chronic Disease Management at Home (BHC 204)",
+      title: "Chronic Disease Management at Home (MHC 204)",
       tutor: drMathias,
       course: mhcCourse,
       venue: "Physical",
@@ -191,7 +183,7 @@ async function main() {
     },
     {
       date: new Date(2026, 11, 22, 14, 0),
-      title: "Palliative and End-of-Life Care at Home (BHC 206)",
+      title: "Palliative and End-of-Life Care at Home (MHC 206)",
       tutor: msShanitah,
       course: mhcCourse,
       venue: "Physical",
