@@ -2,7 +2,6 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import PageHeader from "@/components/ui/PageHeader";
-import Breadcrumb from "@/components/ui/Breadcrumb";
 import { DashboardTabBody } from "@/components/dashboard/DashboardTabBody";
 import type { DashboardTab } from "@/lib/dashboard/widgets";
 
@@ -34,11 +33,6 @@ export default async function PrincipalPage({
 
   return (
     <>
-      <Breadcrumb
-        items={[
-          { label: "Principal Dashboard" },
-        ]}
-      />
       <PageHeader
         title="Principal Dashboard"
         subtitle={TAB_LABELS[tab] || "Overview of school operations"}
