@@ -1,5 +1,4 @@
 "use client";
-"use client";
 
 import React, { useState, useCallback } from "react";
 import {
@@ -637,6 +636,8 @@ function ListView({
                     key={cls.id}
                     onClick={() => onSelectClass(cls)}
                     data-testid="timetable-entry"
+                    data-class-id={cls.id}
+                    data-scheduled-at={cls.scheduledAt}
                     className={`w-full text-left bg-white dark:bg-gray-800 rounded-xl border ${
                       isOverlap ? "border-yellow-300 ring-2 ring-yellow-200" : "border-border"
                     } p-4 flex items-start gap-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer group`}
