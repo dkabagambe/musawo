@@ -48,7 +48,7 @@ export default async function TutorTimetablePage() {
   }));
 
   return (
-    <Container maxWidth="wide">
+    <Container maxWidth="full">
       <PageHeader
         title="Timetable"
         subtitle="View and manage your class schedule"
