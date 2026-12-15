@@ -91,8 +91,15 @@ function groupClassesByTime(classes: LiveClass[]): {
   return { today, thisWeek, later };
 }
 
+function detectPlatformLabel(platform: string, joinUrl: string): string {
+  if (platform === "zoom" || joinUrl?.includes("zoom.us")) return "Zoom";
+  if (platform === "bbb") return "BigBlueButton";
+  if (platform === "jitsi") return "Jitsi";
+  return "Google Meet";
+}
+
 function isPlaceholderUrl(url: string) {
-  return !url || url.includes("placeholder-") || url === "https://meet.google.com/";
+  return !url || url.includes("placeholder-") || url.includes("zoom.us/j/mtc-class") || url === "https://meet.google.com/";
 }
 
 function ClassCard({
@@ -186,7 +193,7 @@ function ClassCard({
               </span>
               <Badge variant="info">
                 <Video className="w-3 h-3 mr-1 inline-block" />
-                {cls.platform === "zoom" ? "Zoom" : "Google Meet"}
+                {detectPlatformLabel(cls.platform, cls.joinUrl)}
               </Badge>
               {cls.status === "RESCHEDULED" && <Badge variant="warning">Rescheduled</Badge>}
               {cls.status === "LIVE" && <Badge variant="success">Live now</Badge>}
