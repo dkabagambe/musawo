@@ -54,7 +54,7 @@ export default async function AdminTimetablePage() {
   });
 
   // Also get recent/past classes for reference
-  const pastClasses = await db.liveClass.findMany({
+  const pastClasses = await prisma.liveClass.findMany({
     where: {
       scheduledAt: {
         lt: now,
@@ -70,6 +70,24 @@ export default async function AdminTimetablePage() {
         },
       },
       tutor: {
+        select: {
+          name: true,
+        },
+      },
+    },
+  });
+
+  // Get past calendar events (like orientation week)
+  const pastEvents = await db.calendarEvent.findMany({
+    where: {
+      eventDate: {
+        lt: now,
+      },
+    },
+    orderBy: { eventDate: "desc" },
+    take: 10,
+    include: {
+      createdBy: {
         select: {
           name: true,
         },
@@ -241,14 +259,16 @@ export default async function AdminTimetablePage() {
                 <div className="space-y-2">
                   {weekClasses.map((cls) => {
                     const date = new Date(cls.scheduledAt);
-                    const dayName = date.toLocaleDateString("en-UG", { weekday: "long" });
+                    const dayName = date.toLocaleDateString("en-UG", { weekday: "long", timeZone: "Africa/Nairobi" });
                     const time = date.toLocaleTimeString("en-UG", {
                       hour: "2-digit",
                       minute: "2-digit",
+                      timeZone: "Africa/Nairobi",
                     });
                     const dateStr = date.toLocaleDateString("en-UG", { 
                       month: "short",
-                      day: "numeric"
+                      day: "numeric",
+                      timeZone: "Africa/Nairobi"
                     });
 
                     const hasConflict = conflicts.some(
@@ -318,14 +338,59 @@ export default async function AdminTimetablePage() {
                 <div>
                   <span className="font-medium">{cls.title}</span>
                   <span className="text-gray-500 text-xs ml-2">
-                    {new Date(cls.scheduledAt).toLocaleDateString("en-UG")} at{" "}
+                    {new Date(cls.scheduledAt).toLocaleDateString("en-UG", { timeZone: "Africa/Nairobi" })} at{" "}
                     {new Date(cls.scheduledAt).toLocaleTimeString("en-UG", {
                       hour: "2-digit",
                       minute: "2-digit",
+                      timeZone: "Africa/Nairobi",
                     })}
                   </span>
                 </div>
                 <span className="text-xs text-gray-500">{cls.tutor.name}</span>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+
+      {/* Past Events (Orientation Week, etc.) */}
+      {pastEvents.length > 0 && (
+        <details className="card mt-6" open>
+          <summary className="cursor-pointer font-semibold text-sm text-gray-600 hover:text-gray-900 py-2">
+            Past Events ({pastEvents.length})
+          </summary>
+          <div className="space-y-2 mt-4">
+            {pastEvents.map((event) => (
+              <div
+                key={event.id}
+                className="flex items-center justify-between p-3 rounded bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800"
+              >
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-1">
+                    <span className="text-xs font-semibold text-blue-600 dark:text-blue-400">
+                      {event.eventType}
+                    </span>
+                    <span className="text-xs text-gray-500">
+                      {new Date(event.eventDate).toLocaleDateString("en-UG", { 
+                        weekday: "short",
+                        month: "short", 
+                        day: "numeric",
+                        timeZone: "Africa/Nairobi"
+                      })}
+                      {event.endDate && ` - ${new Date(event.endDate).toLocaleDateString("en-UG", { 
+                        month: "short", 
+                        day: "numeric",
+                        timeZone: "Africa/Nairobi"
+                      })}`}
+                    </span>
+                  </div>
+                  <p className="font-medium text-sm">{event.title}</p>
+                  {event.description && (
+                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1 line-clamp-2">
+                      {event.description}
+                    </p>
+                  )}
+                </div>
               </div>
             ))}
           </div>
