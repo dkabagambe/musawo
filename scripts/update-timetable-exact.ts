@@ -61,7 +61,7 @@ async function main() {
     // MONDAY, December 16, 2026
     {
       date: new Date(2026, 11, 16, 8, 0),
-      title: "Basics of Home-Based Care (Personal and Basic Nursing Care) (BHC 103)",
+      title: "Basics of Basic Home Care (Personal and Basic Nursing Care) (BHC 103)",
       tutor: msAngella,
       course: bhcCourse,
       venue: "Physical",
@@ -95,7 +95,7 @@ async function main() {
     },
     {
       date: new Date(2026, 11, 17, 11, 0),
-      title: "Practical Home-Based Care Skills (Integration and Assessment) (BHC 108)",
+      title: "Practical Basic Home Care Skills (Integration and Assessment) (BHC 108)",
       tutor: msAngella,
       course: bhcCourse,
       venue: "Physical",
@@ -121,7 +121,7 @@ async function main() {
     },
     {
       date: new Date(2026, 11, 18, 14, 0),
-      title: "Introduction to Home-Based Care, Ethics, Communication and Safeguarding (BHC 101)",
+      title: "Introduction to Basic Home Care, Ethics, Communication and Safeguarding (BHC 101)",
       tutor: msShanitah,
       course: bhcCourse,
       venue: "Online",
@@ -149,7 +149,7 @@ async function main() {
     // SATURDAY, December 21, 2026
     {
       date: new Date(2026, 11, 21, 8, 0),
-      title: "Home-Based Care Practice, Assessment and Care Planning (MHC 201)",
+      title: "Basic Home Care Practice, Assessment and Care Planning (MHC 201)",
       tutor: msShanitah,
       course: mhcCourse,
       venue: "Physical",
