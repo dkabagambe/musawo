@@ -2,6 +2,8 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 import AttendanceView from "./AttendanceView";
 export const dynamic = "force-dynamic";
 
@@ -245,5 +247,20 @@ export default async function PrincipalAttendancePage({ searchParams }: Props) {
     };
   }
 
-  return <AttendanceView view={view} data={data} canEdit={canEdit} />;
+  return (
+    <>
+      <Breadcrumb
+        items={[
+          { label: "Assessment", href: "/principal" },
+          { label: "Attendance" },
+        ]}
+      />
+      <PageHeader
+        title="Attendance"
+        subtitle="View and manage attendance records across classes"
+      />
+      <AttendanceView view={view} data={data} canEdit={canEdit} />
+    </>
+  );
+}
 }

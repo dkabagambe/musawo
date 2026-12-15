@@ -2,6 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Download, AlertTriangle } from "lucide-react";
+import Button from "@/components/ui/Button";
+import Badge from "@/components/ui/Badge";
+import EmptyState from "@/components/ui/EmptyState";
+import Dialog from "@/components/ui/Dialog";
 
 type Props = {
   view: string;
@@ -59,17 +64,12 @@ export default function AttendanceView({ view, data, canEdit }: Props) {
   };
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="max-w-7xl mx-auto px-8 py-6">
       <div className="mb-6 flex items-start justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Attendance</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            View and manage attendance records across classes
-          </p>
-        </div>
-        <button onClick={handleExport} className="btn-secondary text-sm">
-          📥 Export CSV
-        </button>
+        <Button variant="secondary" onClick={handleExport}>
+          <Download className="w-4 h-4" />
+          Export CSV
+        </Button>
       </div>
 
       {/* View selector */}
@@ -79,17 +79,18 @@ export default function AttendanceView({ view, data, canEdit }: Props) {
           { value: "by-course", label: "By Course" },
           { value: "by-instructor", label: "By Instructor" },
           { value: "by-student", label: "By Student" },
-          { value: "low-attendance", label: "⚠️ Low Attendance" },
+          { value: "low-attendance", label: "Low Attendance", icon: AlertTriangle },
         ].map((tab) => (
           <button
             key={tab.value}
             onClick={() => handleChangeView(tab.value)}
-            className={`px-4 py-2 text-sm rounded-lg transition-colors ${
+            className={`px-4 py-2.5 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap flex items-center gap-2 ${
               view === tab.value
-                ? "bg-primary text-white"
-                : "bg-surface border border-border hover:bg-gray-100 dark:hover:bg-gray-800"
+                ? "bg-amber-500 text-white"
+                : "bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
             }`}
           >
+            {tab.icon && <tab.icon className="w-4 h-4" />}
             {tab.label}
           </button>
         ))}
@@ -97,78 +98,81 @@ export default function AttendanceView({ view, data, canEdit }: Props) {
 
       {/* Edit modal */}
       {editingRecord && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="card max-w-md w-full">
-            <h2 className="text-lg font-semibold mb-4">Edit Attendance Record</h2>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleEditAttendance(new FormData(e.currentTarget));
-              }}
-            >
-              <input type="hidden" name="attendanceId" value={editingRecord.id} />
+        <Dialog
+          isOpen={true}
+          onClose={() => setEditingRecord(null)}
+          title="Edit Attendance Record"
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleEditAttendance(new FormData(e.currentTarget));
+            }}
+          >
+            <input type="hidden" name="attendanceId" value={editingRecord.id} />
 
-              <div className="space-y-4">
-                <div>
-                  <p className="text-sm text-gray-500 mb-2">Student: {editingRecord.user.name}</p>
-                  <p className="text-xs text-gray-400 mb-4">
-                    Current status:{" "}
-                    {editingRecord.markedPresent ? (
-                      <span className="text-green-600 font-medium">Present</span>
-                    ) : (
-                      <span className="text-red-600 font-medium">Absent</span>
-                    )}
-                  </p>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-2">
-                    New Status <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    name="markedPresent"
-                    required
-                    defaultValue={editingRecord.markedPresent ? "true" : "false"}
-                    className="input w-full"
-                  >
-                    <option value="true">Present</option>
-                    <option value="false">Absent</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium mb-2">
-                    Reason for Change <span className="text-red-500">*</span>
-                  </label>
-                  <textarea
-                    name="editReason"
-                    required
-                    rows={3}
-                    className="input w-full"
-                    placeholder="Explain why this attendance record is being modified..."
-                  />
-                  <p className="text-xs text-gray-400 mt-1">
-                    All attendance edits are audited and logged
-                  </p>
-                </div>
+            <div className="space-y-4">
+              <div>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                  <span className="font-medium">Student:</span> {editingRecord.user.name}
+                </p>
+                <p className="text-xs text-gray-500 dark:text-gray-500 mb-4">
+                  Current status:{" "}
+                  {editingRecord.markedPresent ? (
+                    <Badge variant="success">Present</Badge>
+                  ) : (
+                    <Badge variant="danger">Absent</Badge>
+                  )}
+                </p>
               </div>
 
-              <div className="flex gap-2 mt-6">
-                <button type="submit" disabled={loading} className="btn-primary">
-                  {loading ? "Saving..." : "Save Changes"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditingRecord(null)}
-                  disabled={loading}
-                  className="btn-secondary"
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                  New Status <span className="text-red-500">*</span>
+                </label>
+                <select
+                  name="markedPresent"
+                  required
+                  defaultValue={editingRecord.markedPresent ? "true" : "false"}
+                  className="w-full h-11 px-3 py-2.5 bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-lg text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500"
                 >
-                  Cancel
-                </button>
+                  <option value="true">Present</option>
+                  <option value="false">Absent</option>
+                </select>
               </div>
-            </form>
-          </div>
-        </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                  Reason for Change <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  name="editReason"
+                  required
+                  rows={3}
+                  className="w-full px-3 py-2.5 bg-white dark:bg-gray-950 border border-gray-300 dark:border-gray-700 rounded-lg text-sm text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500"
+                  placeholder="Explain why this attendance record is being modified..."
+                />
+                <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                  All attendance edits are audited and logged
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-3 mt-6">
+              <Button type="submit" disabled={loading}>
+                {loading ? "Saving..." : "Save Changes"}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setEditingRecord(null)}
+                disabled={loading}
+              >
+                Cancel
+              </Button>
+            </div>
+          </form>
+        </Dialog>
       )}
 
       {/* Content based on view */}
@@ -190,38 +194,45 @@ function ByClassView({ data, canEdit, onEdit }: any) {
     <div className="grid lg:grid-cols-3 gap-6">
       {/* Class list */}
       <div className="lg:col-span-1">
-        <h2 className="font-semibold text-sm mb-3 text-gray-500 uppercase tracking-wide">
+        <h2 className="font-semibold text-sm mb-3 text-gray-500 dark:text-gray-400 uppercase tracking-wide">
           Recent Classes ({classes?.length || 0})
         </h2>
         {!classes || classes.length === 0 ? (
-          <p className="text-gray-400 text-sm">No classes with attendance yet.</p>
+          <EmptyState
+            title="No classes yet"
+            description="No classes with attendance records."
+          />
         ) : (
           <div className="space-y-2 max-h-[600px] overflow-y-auto">
             {classes.map((c: any) => (
               <a
                 key={c.id}
                 href={`/principal/attendance?view=by-class&classId=${c.id}`}
-                className={`block rounded-xl px-3 py-2.5 text-sm no-underline transition-colors ${
+                className={`block rounded-xl px-4 py-3 text-sm no-underline transition-all ${
                   selectedClassId === c.id
-                    ? "bg-primary text-white"
-                    : "hover:bg-surface border border-border"
+                    ? "bg-amber-500 text-white shadow-sm"
+                    : "bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-800"
                 }`}
               >
-                <p className="font-medium truncate">{c.title}</p>
+                <p className="font-semibold truncate">{c.title}</p>
                 <p
-                  className={`text-xs mt-0.5 ${
-                    selectedClassId === c.id ? "text-white/70" : "text-gray-400"
+                  className={`text-xs mt-1 ${
+                    selectedClassId === c.id ? "text-white/80" : "text-gray-500 dark:text-gray-400"
                   }`}
                 >
                   {c.course.title}
                 </p>
                 <p
-                  className={`text-xs ${
-                    selectedClassId === c.id ? "text-white/70" : "text-gray-400"
+                  className={`text-xs mt-0.5 ${
+                    selectedClassId === c.id ? "text-white/70" : "text-gray-400 dark:text-gray-500"
                   }`}
                 >
-                  {new Date(c.scheduledAt).toLocaleDateString("en-UG")} &middot; {c._count.attendance}{" "}
-                  students
+                  {new Date(c.scheduledAt).toLocaleDateString("en-UG", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}{" "}
+                  · {c._count.attendance} students
                 </p>
               </a>
             ))}
@@ -232,65 +243,80 @@ function ByClassView({ data, canEdit, onEdit }: any) {
       {/* Attendance detail */}
       <div className="lg:col-span-2">
         {!selectedClass ? (
-          <div className="card text-center py-16">
-            <p className="text-gray-400 text-sm">Select a class to view attendance</p>
-          </div>
+          <EmptyState
+            title="Select a class"
+            description="Choose a class from the list to view attendance records."
+          />
         ) : (
-          <div className="card">
-            <div className="mb-4">
-              <h2 className="font-semibold text-base">{selectedClass.title}</h2>
-              <p className="text-xs text-gray-400">
-                {selectedClass.course.title} &middot; {selectedClass.tutor.name} &middot;{" "}
-                {new Date(selectedClass.scheduledAt).toLocaleString("en-UG")}
+          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
+            <div className="mb-5">
+              <h2 className="font-semibold text-base text-gray-900 dark:text-gray-100">{selectedClass.title}</h2>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                {selectedClass.course.title} · {selectedClass.tutor.name} ·{" "}
+                {new Date(selectedClass.scheduledAt).toLocaleString("en-UG", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
               </p>
             </div>
             {!attendanceRecords || attendanceRecords.length === 0 ? (
-              <p className="text-gray-400 text-sm py-6 text-center">
-                No attendance records for this class.
-              </p>
+              <EmptyState
+                title="No attendance records"
+                description="No attendance has been taken for this class yet."
+              />
             ) : (
               <>
-                <div className="flex items-center gap-4 mb-4 text-sm flex-wrap">
-                  <span className="text-green-700 font-medium">{presentCount} present</span>
-                  <span className="text-danger font-medium">
-                    {attendanceRecords.length - presentCount} absent
-                  </span>
-                  <span className="text-gray-400 text-xs">
-                    {Math.round((presentCount / attendanceRecords.length) * 100)}% attendance
-                  </span>
+                <div className="flex items-center gap-6 mb-5 pb-5 border-b border-gray-200 dark:border-gray-800">
+                  <div>
+                    <span className="text-2xl font-bold text-green-600 dark:text-green-500">{presentCount}</span>
+                    <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">present</span>
+                  </div>
+                  <div>
+                    <span className="text-2xl font-bold text-red-600 dark:text-red-500">
+                      {attendanceRecords.length - presentCount}
+                    </span>
+                    <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">absent</span>
+                  </div>
+                  <div>
+                    <span className="text-sm text-gray-400 dark:text-gray-500">
+                      {Math.round((presentCount / attendanceRecords.length) * 100)}% attendance rate
+                    </span>
+                  </div>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="text-left text-xs text-gray-400 border-b border-border">
-                        <th className="pb-2 font-semibold pr-4">Student</th>
-                        <th className="pb-2 font-semibold pr-4">Student No.</th>
-                        <th className="pb-2 font-semibold pr-4">Status</th>
-                        {canEdit && <th className="pb-2 font-semibold">Actions</th>}
+                      <tr className="text-left text-xs text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-800">
+                        <th className="pb-3 font-semibold pr-4">Student</th>
+                        <th className="pb-3 font-semibold pr-4">Student No.</th>
+                        <th className="pb-3 font-semibold pr-4">Status</th>
+                        {canEdit && <th className="pb-3 font-semibold">Actions</th>}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border">
+                    <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                       {attendanceRecords.map((a: any) => (
-                        <tr key={a.id}>
-                          <td className="py-2 pr-4 font-medium">{a.user.name}</td>
-                          <td className="py-2 pr-4 font-mono text-xs text-gray-400">
+                        <tr key={a.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                          <td className="py-3 pr-4 font-medium text-gray-900 dark:text-gray-100">{a.user.name}</td>
+                          <td className="py-3 pr-4 font-mono text-xs text-gray-500 dark:text-gray-400">
                             {a.user.studentNumber ?? "-"}
                           </td>
-                          <td className="py-2 pr-4">
-                            {a.markedPresent ? (
-                              <span className="badge badge-success text-xs">Present</span>
-                            ) : (
-                              <span className="badge badge-danger text-xs">Absent</span>
-                            )}
+                          <td className="py-3 pr-4">
+                            <Badge variant={a.markedPresent ? "success" : "danger"}>
+                              {a.markedPresent ? "Present" : "Absent"}
+                            </Badge>
                           </td>
                           {canEdit && (
-                            <td className="py-2">
-                              <button
+                            <td className="py-3">
+                              <Button
+                                variant="secondary"
+                                size="small"
                                 onClick={() => onEdit(a)}
-                                className="btn-secondary text-xs px-2 py-1"
                               >
                                 Edit
-                              </button>
+                              </Button>
                             </td>
                           )}
                         </tr>
@@ -335,27 +361,27 @@ function ByCourseView({ data }: any) {
   return (
     <div className="grid lg:grid-cols-4 gap-6">
       <div className="lg:col-span-1">
-        <h2 className="font-semibold text-sm mb-3 text-gray-500 uppercase tracking-wide">
+        <h2 className="font-semibold text-sm mb-3 text-gray-500 dark:text-gray-400 uppercase tracking-wide">
           Courses
         </h2>
         {!courses || courses.length === 0 ? (
-          <p className="text-gray-400 text-sm">No courses with attendance.</p>
+          <EmptyState title="No courses" description="No courses with attendance records." />
         ) : (
           <div className="space-y-2">
             {courses.map((c: any) => (
               <a
                 key={c.id}
                 href={`/principal/attendance?view=by-course&courseId=${c.id}`}
-                className={`block rounded-xl px-3 py-2.5 text-sm no-underline transition-colors ${
+                className={`block rounded-xl px-4 py-3 text-sm no-underline transition-all ${
                   selectedCourseId === c.id
-                    ? "bg-primary text-white"
-                    : "hover:bg-surface border border-border"
+                    ? "bg-amber-500 text-white shadow-sm"
+                    : "bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-800"
                 }`}
               >
-                <p className="font-medium">{c.title}</p>
+                <p className="font-semibold">{c.title}</p>
                 <p
-                  className={`text-xs ${
-                    selectedCourseId === c.id ? "text-white/70" : "text-gray-400"
+                  className={`text-xs mt-1 ${
+                    selectedCourseId === c.id ? "text-white/70" : "text-gray-400 dark:text-gray-500"
                   }`}
                 >
                   {c.courseCode}
@@ -368,44 +394,40 @@ function ByCourseView({ data }: any) {
 
       <div className="lg:col-span-3">
         {!selectedCourseId ? (
-          <div className="card text-center py-16">
-            <p className="text-gray-400 text-sm">Select a course to view attendance</p>
-          </div>
+          <EmptyState title="Select a course" description="Choose a course to view attendance summary." />
         ) : studentList.length === 0 ? (
-          <div className="card text-center py-16">
-            <p className="text-gray-400 text-sm">No attendance records for this course</p>
-          </div>
+          <EmptyState title="No attendance records" description="No attendance records for this course yet." />
         ) : (
-          <div className="card">
-            <h2 className="font-semibold mb-4">Student Attendance Summary</h2>
+          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
+            <h2 className="font-semibold mb-5 text-gray-900 dark:text-gray-100">Student Attendance Summary</h2>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-xs text-gray-400 border-b border-border">
-                    <th className="pb-2 font-semibold pr-4">Student</th>
-                    <th className="pb-2 font-semibold pr-4">Student No.</th>
-                    <th className="pb-2 font-semibold pr-4 text-right">Classes</th>
-                    <th className="pb-2 font-semibold pr-4 text-right">Present</th>
-                    <th className="pb-2 font-semibold text-right">Rate</th>
+                  <tr className="text-left text-xs text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-800">
+                    <th className="pb-3 font-semibold pr-4 whitespace-nowrap">Student</th>
+                    <th className="pb-3 font-semibold pr-4 whitespace-nowrap">Student No.</th>
+                    <th className="pb-3 font-semibold pr-4 text-right whitespace-nowrap">Classes</th>
+                    <th className="pb-3 font-semibold pr-4 text-right whitespace-nowrap">Present</th>
+                    <th className="pb-3 font-semibold text-right whitespace-nowrap">Rate</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                   {studentList.map((s: any) => (
-                    <tr key={s.id}>
-                      <td className="py-2 pr-4 font-medium">{s.name}</td>
-                      <td className="py-2 pr-4 font-mono text-xs text-gray-400">
+                    <tr key={s.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                      <td className="py-3 pr-4 font-medium text-gray-900 dark:text-gray-100">{s.name}</td>
+                      <td className="py-3 pr-4 font-mono text-xs text-gray-500 dark:text-gray-400">
                         {s.studentNumber ?? "-"}
                       </td>
-                      <td className="py-2 pr-4 text-right">{s.totalClasses}</td>
-                      <td className="py-2 pr-4 text-right">{s.presentCount}</td>
-                      <td className="py-2 text-right">
+                      <td className="py-3 pr-4 text-right">{s.totalClasses}</td>
+                      <td className="py-3 pr-4 text-right">{s.presentCount}</td>
+                      <td className="py-3 text-right">
                         <span
-                          className={`font-medium ${
+                          className={`font-semibold ${
                             s.attendanceRate >= 75
-                              ? "text-green-600"
+                              ? "text-green-600 dark:text-green-500"
                               : s.attendanceRate >= 50
-                              ? "text-yellow-600"
-                              : "text-red-600"
+                              ? "text-yellow-600 dark:text-yellow-500"
+                              : "text-red-600 dark:text-red-500"
                           }`}
                         >
                           {s.attendanceRate.toFixed(1)}%
@@ -451,24 +473,24 @@ function ByInstructorView({ data }: any) {
   return (
     <div className="grid lg:grid-cols-4 gap-6">
       <div className="lg:col-span-1">
-        <h2 className="font-semibold text-sm mb-3 text-gray-500 uppercase tracking-wide">
+        <h2 className="font-semibold text-sm mb-3 text-gray-500 dark:text-gray-400 uppercase tracking-wide">
           Instructors
         </h2>
         {!instructors || instructors.length === 0 ? (
-          <p className="text-gray-400 text-sm">No instructors with classes.</p>
+          <EmptyState title="No instructors" description="No instructors with classes yet." />
         ) : (
           <div className="space-y-2">
             {instructors.map((i: any) => (
               <a
                 key={i.id}
                 href={`/principal/attendance?view=by-instructor&instructorId=${i.id}`}
-                className={`block rounded-xl px-3 py-2.5 text-sm no-underline transition-colors ${
+                className={`block rounded-xl px-4 py-3 text-sm no-underline transition-all ${
                   selectedInstructorId === i.id
-                    ? "bg-primary text-white"
-                    : "hover:bg-surface border border-border"
+                    ? "bg-amber-500 text-white shadow-sm"
+                    : "bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-800"
                 }`}
               >
-                <p className="font-medium">{i.name}</p>
+                <p className="font-semibold">{i.name}</p>
               </a>
             ))}
           </div>
@@ -477,44 +499,40 @@ function ByInstructorView({ data }: any) {
 
       <div className="lg:col-span-3">
         {!selectedInstructorId ? (
-          <div className="card text-center py-16">
-            <p className="text-gray-400 text-sm">Select an instructor to view attendance</p>
-          </div>
+          <EmptyState title="Select an instructor" description="Choose an instructor to view attendance summary." />
         ) : studentList.length === 0 ? (
-          <div className="card text-center py-16">
-            <p className="text-gray-400 text-sm">No attendance records for this instructor</p>
-          </div>
+          <EmptyState title="No attendance records" description="No attendance records for this instructor yet." />
         ) : (
-          <div className="card">
-            <h2 className="font-semibold mb-4">Student Attendance Summary</h2>
+          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
+            <h2 className="font-semibold mb-5 text-gray-900 dark:text-gray-100">Student Attendance Summary</h2>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-xs text-gray-400 border-b border-border">
-                    <th className="pb-2 font-semibold pr-4">Student</th>
-                    <th className="pb-2 font-semibold pr-4">Student No.</th>
-                    <th className="pb-2 font-semibold pr-4 text-right">Classes</th>
-                    <th className="pb-2 font-semibold pr-4 text-right">Present</th>
-                    <th className="pb-2 font-semibold text-right">Rate</th>
+                  <tr className="text-left text-xs text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-800">
+                    <th className="pb-3 font-semibold pr-4 whitespace-nowrap">Student</th>
+                    <th className="pb-3 font-semibold pr-4 whitespace-nowrap">Student No.</th>
+                    <th className="pb-3 font-semibold pr-4 text-right whitespace-nowrap">Classes</th>
+                    <th className="pb-3 font-semibold pr-4 text-right whitespace-nowrap">Present</th>
+                    <th className="pb-3 font-semibold text-right whitespace-nowrap">Rate</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                   {studentList.map((s: any) => (
-                    <tr key={s.id}>
-                      <td className="py-2 pr-4 font-medium">{s.name}</td>
-                      <td className="py-2 pr-4 font-mono text-xs text-gray-400">
+                    <tr key={s.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                      <td className="py-3 pr-4 font-medium text-gray-900 dark:text-gray-100">{s.name}</td>
+                      <td className="py-3 pr-4 font-mono text-xs text-gray-500 dark:text-gray-400">
                         {s.studentNumber ?? "-"}
                       </td>
-                      <td className="py-2 pr-4 text-right">{s.totalClasses}</td>
-                      <td className="py-2 pr-4 text-right">{s.presentCount}</td>
-                      <td className="py-2 text-right">
+                      <td className="py-3 pr-4 text-right">{s.totalClasses}</td>
+                      <td className="py-3 pr-4 text-right">{s.presentCount}</td>
+                      <td className="py-3 text-right">
                         <span
-                          className={`font-medium ${
+                          className={`font-semibold ${
                             s.attendanceRate >= 75
-                              ? "text-green-600"
+                              ? "text-green-600 dark:text-green-500"
                               : s.attendanceRate >= 50
-                              ? "text-yellow-600"
-                              : "text-red-600"
+                              ? "text-yellow-600 dark:text-yellow-500"
+                              : "text-red-600 dark:text-red-500"
                           }`}
                         >
                           {s.attendanceRate.toFixed(1)}%
@@ -538,27 +556,27 @@ function ByStudentView({ data, canEdit, onEdit }: any) {
   return (
     <div className="grid lg:grid-cols-4 gap-6">
       <div className="lg:col-span-1">
-        <h2 className="font-semibold text-sm mb-3 text-gray-500 uppercase tracking-wide">
+        <h2 className="font-semibold text-sm mb-3 text-gray-500 dark:text-gray-400 uppercase tracking-wide">
           Students ({students?.length || 0})
         </h2>
         {!students || students.length === 0 ? (
-          <p className="text-gray-400 text-sm">No students with attendance.</p>
+          <EmptyState title="No students" description="No students with attendance records." />
         ) : (
           <div className="space-y-2 max-h-[600px] overflow-y-auto">
             {students.map((s: any) => (
               <a
                 key={s.id}
                 href={`/principal/attendance?view=by-student&studentId=${s.id}`}
-                className={`block rounded-xl px-3 py-2.5 text-sm no-underline transition-colors ${
+                className={`block rounded-xl px-4 py-3 text-sm no-underline transition-all ${
                   selectedStudentId === s.id
-                    ? "bg-primary text-white"
-                    : "hover:bg-surface border border-border"
+                    ? "bg-amber-500 text-white shadow-sm"
+                    : "bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 border border-gray-200 dark:border-gray-800"
                 }`}
               >
-                <p className="font-medium">{s.name}</p>
+                <p className="font-semibold">{s.name}</p>
                 <p
-                  className={`text-xs ${
-                    selectedStudentId === s.id ? "text-white/70" : "text-gray-400"
+                  className={`text-xs mt-1 ${
+                    selectedStudentId === s.id ? "text-white/70" : "text-gray-400 dark:text-gray-500"
                   }`}
                 >
                   {s.studentNumber ?? "No number"}
@@ -571,58 +589,57 @@ function ByStudentView({ data, canEdit, onEdit }: any) {
 
       <div className="lg:col-span-3">
         {!selectedStudentId ? (
-          <div className="card text-center py-16">
-            <p className="text-gray-400 text-sm">Select a student to view attendance</p>
-          </div>
+          <EmptyState title="Select a student" description="Choose a student to view their attendance history." />
         ) : !attendanceRecords || attendanceRecords.length === 0 ? (
-          <div className="card text-center py-16">
-            <p className="text-gray-400 text-sm">No attendance records for this student</p>
-          </div>
+          <EmptyState title="No attendance records" description="This student has no attendance records yet." />
         ) : (
-          <div className="card">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-semibold">Attendance History</h2>
-              <div className="text-right">
-                <p className="text-2xl font-bold">{attendanceRate.toFixed(1)}%</p>
-                <p className="text-xs text-gray-400">Overall attendance</p>
+          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
+            <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-gray-200 dark:border-gray-800">
+              <h2 className="font-semibold text-gray-900 dark:text-gray-100">Attendance History</h2>
+              <div className="text-left sm:text-right">
+                <p className="text-3xl font-bold text-gray-900 dark:text-gray-100">{attendanceRate.toFixed(1)}%</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Overall attendance</p>
               </div>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-xs text-gray-400 border-b border-border">
-                    <th className="pb-2 font-semibold pr-4">Class</th>
-                    <th className="pb-2 font-semibold pr-4">Course</th>
-                    <th className="pb-2 font-semibold pr-4">Date</th>
-                    <th className="pb-2 font-semibold pr-4">Status</th>
-                    {canEdit && <th className="pb-2 font-semibold">Actions</th>}
+                  <tr className="text-left text-xs text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-800">
+                    <th className="pb-3 font-semibold pr-4 whitespace-nowrap">Class</th>
+                    <th className="pb-3 font-semibold pr-4 whitespace-nowrap">Course</th>
+                    <th className="pb-3 font-semibold pr-4 whitespace-nowrap">Date</th>
+                    <th className="pb-3 font-semibold pr-4 whitespace-nowrap">Status</th>
+                    {canEdit && <th className="pb-3 font-semibold whitespace-nowrap">Actions</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                   {attendanceRecords.map((a: any) => (
-                    <tr key={a.id}>
-                      <td className="py-2 pr-4 font-medium">{a.liveClass.title}</td>
-                      <td className="py-2 pr-4 text-xs text-gray-400">
+                    <tr key={a.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                      <td className="py-3 pr-4 font-medium text-gray-900 dark:text-gray-100">{a.liveClass.title}</td>
+                      <td className="py-3 pr-4 text-xs text-gray-500 dark:text-gray-400">
                         {a.liveClass.course.title}
                       </td>
-                      <td className="py-2 pr-4 text-xs">
-                        {new Date(a.liveClass.scheduledAt).toLocaleDateString("en-UG")}
+                      <td className="py-3 pr-4 text-xs whitespace-nowrap">
+                        {new Date(a.liveClass.scheduledAt).toLocaleDateString("en-UG", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
                       </td>
-                      <td className="py-2 pr-4">
-                        {a.markedPresent ? (
-                          <span className="badge badge-success text-xs">Present</span>
-                        ) : (
-                          <span className="badge badge-danger text-xs">Absent</span>
-                        )}
+                      <td className="py-3 pr-4">
+                        <Badge variant={a.markedPresent ? "success" : "danger"}>
+                          {a.markedPresent ? "Present" : "Absent"}
+                        </Badge>
                       </td>
                       {canEdit && (
-                        <td className="py-2">
-                          <button
+                        <td className="py-3">
+                          <Button
+                            variant="secondary"
+                            size="small"
                             onClick={() => onEdit({ ...a, user: students.find((s: any) => s.id === selectedStudentId) })}
-                            className="btn-secondary text-xs px-2 py-1"
                           >
                             Edit
-                          </button>
+                          </Button>
                         </td>
                       )}
                     </tr>
@@ -641,53 +658,52 @@ function LowAttendanceView({ data }: any) {
   const { lowAttendanceStudents, minimumAttendance, minimumClasses } = data;
 
   return (
-    <div className="card">
-      <div className="mb-4">
-        <h2 className="font-semibold text-lg flex items-center gap-2">
-          <span>⚠️</span> Students Below Minimum Attendance
+    <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
+      <div className="mb-5 pb-5 border-b border-gray-200 dark:border-gray-800">
+        <h2 className="font-semibold text-lg flex items-center gap-2 text-gray-900 dark:text-gray-100">
+          <AlertTriangle className="w-5 h-5 text-orange-500" />
+          Students Below Minimum Attendance
         </h2>
-        <p className="text-sm text-gray-500 mt-1">
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
           Students with less than {minimumAttendance}% attendance (minimum {minimumClasses} classes
           attended)
         </p>
       </div>
 
       {!lowAttendanceStudents || lowAttendanceStudents.length === 0 ? (
-        <div className="text-center py-12">
-          <p className="text-green-600 font-medium text-lg">✓ No students below threshold</p>
-          <p className="text-sm text-gray-400 mt-2">
-            All students are meeting the minimum attendance requirement
-          </p>
-        </div>
+        <EmptyState
+          title="No students below threshold"
+          description="All students are meeting the minimum attendance requirement."
+        />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-gray-400 border-b border-border">
-                <th className="pb-2 font-semibold pr-4">Student</th>
-                <th className="pb-2 font-semibold pr-4">Student No.</th>
-                <th className="pb-2 font-semibold pr-4 text-right">Total Classes</th>
-                <th className="pb-2 font-semibold pr-4 text-right">Present</th>
-                <th className="pb-2 font-semibold pr-4 text-right">Absent</th>
-                <th className="pb-2 font-semibold text-right">Attendance Rate</th>
+              <tr className="text-left text-xs text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-800">
+                <th className="pb-3 font-semibold pr-4 whitespace-nowrap">Student</th>
+                <th className="pb-3 font-semibold pr-4 whitespace-nowrap">Student No.</th>
+                <th className="pb-3 font-semibold pr-4 text-right whitespace-nowrap">Total Classes</th>
+                <th className="pb-3 font-semibold pr-4 text-right whitespace-nowrap">Present</th>
+                <th className="pb-3 font-semibold pr-4 text-right whitespace-nowrap">Absent</th>
+                <th className="pb-3 font-semibold text-right whitespace-nowrap">Attendance Rate</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
               {lowAttendanceStudents.map((s: any) => (
-                <tr key={s.id} className="hover:bg-surface">
-                  <td className="py-3 pr-4 font-medium">{s.name}</td>
-                  <td className="py-3 pr-4 font-mono text-xs text-gray-400">
+                <tr key={s.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                  <td className="py-3 pr-4 font-medium text-gray-900 dark:text-gray-100">{s.name}</td>
+                  <td className="py-3 pr-4 font-mono text-xs text-gray-500 dark:text-gray-400">
                     {s.studentNumber ?? "-"}
                   </td>
                   <td className="py-3 pr-4 text-right">{s.totalClasses}</td>
-                  <td className="py-3 pr-4 text-right text-green-600 font-medium">
+                  <td className="py-3 pr-4 text-right text-green-600 dark:text-green-500 font-semibold">
                     {s.presentCount}
                   </td>
-                  <td className="py-3 pr-4 text-right text-red-600 font-medium">
+                  <td className="py-3 pr-4 text-right text-red-600 dark:text-red-500 font-semibold">
                     {s.absentCount}
                   </td>
                   <td className="py-3 text-right">
-                    <span className="font-bold text-red-600">{s.attendanceRate.toFixed(1)}%</span>
+                    <span className="font-bold text-red-600 dark:text-red-500">{s.attendanceRate.toFixed(1)}%</span>
                   </td>
                 </tr>
               ))}

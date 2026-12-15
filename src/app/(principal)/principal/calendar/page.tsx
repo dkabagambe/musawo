@@ -2,6 +2,9 @@ import { auth } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
+import Button from "@/components/ui/Button";
 import CalendarView from "./CalendarView";
 export const dynamic = "force-dynamic";
 
@@ -100,9 +103,21 @@ export default async function PrincipalCalendarPage() {
   ].sort((a, b) => a.date.getTime() - b.date.getTime());
 
   return (
-    <CalendarView
-      events={events}
-      canEdit={canEdit}
-    />
+    <>
+      <Breadcrumb
+        items={[
+          { label: "Academics", href: "/principal" },
+          { label: "Academic Calendar" },
+        ]}
+      />
+      <PageHeader
+        title="Academic Calendar"
+        subtitle="Classes, exams, and important dates"
+      />
+      <CalendarView
+        events={events}
+        canEdit={canEdit}
+      />
+    </>
   );
 }
