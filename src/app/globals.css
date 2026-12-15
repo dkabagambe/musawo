@@ -2538,8 +2538,8 @@
     color: #0b6b5d;
   }
 
-  /* Pattern 6: btn-ghost with "Back to" text */
-  a.btn-ghost.text-sm:is([href*="back"], [href$="finance"]):has-text("Back to") {
+  /* Pattern 6: btn-ghost back-navigation links */
+  a.btn-ghost.text-sm {
     padding: 0.5rem 1rem;
     background: white;
     border: 1px solid #e5e7eb;
@@ -2560,7 +2560,8 @@
   .dark a.text-sm.text-gray-500.hover\:underline,
   .dark a.text-sm.text-primary.hover\:underline,
   .dark a.text-blue-600.hover\:underline.flex.items-center,
-  .dark a.text-blue-600.hover\:underline.inline-block {
+  .dark a.text-blue-600.hover\:underline.inline-block,
+  .dark a.btn-ghost.text-sm {
     background: #1e293b;
     border-color: #334155;
     color: #94a3b8;
@@ -2574,7 +2575,8 @@
   .dark a.text-sm.text-gray-500.hover\:underline:hover,
   .dark a.text-sm.text-primary.hover\:underline:hover,
   .dark a.text-blue-600.hover\:underline.flex.items-center:hover,
-  .dark a.text-blue-600.hover\:underline.inline-block:hover {
+  .dark a.text-blue-600.hover\:underline.inline-block:hover,
+  .dark a.btn-ghost.text-sm:hover {
     background: #134e4a;
     border-color: #14b8a6;
     color: #14b8a6;
