@@ -110,7 +110,7 @@ export default async function AdminInstructorDetailPage({
       <div className="mb-6">
         <Link
           href="/admin/tutors"
-          className="text-sm text-accent hover:underline mb-2 inline-block"
+          className="back-link mb-2"
         >
           ← Back to Instructors
         </Link>

@@ -56,9 +56,12 @@ export default async function ClassRosterPage({
       <div className="mb-6">
         <Link
           href="/admin/classes"
-          className="text-sm text-accent hover:underline mb-2 inline-block"
+          className="inline-flex items-center gap-2 px-4 py-2 mb-4 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors font-medium text-sm shadow-sm"
         >
-          ← Back to Classes
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+          Back to Classes
         </Link>
         <div className="flex items-start justify-between gap-4">
           <div>

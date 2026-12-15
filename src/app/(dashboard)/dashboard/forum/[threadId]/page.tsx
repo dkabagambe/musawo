@@ -36,7 +36,7 @@ export default async function ForumThreadPage({ params }: Props) {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <Link href="/dashboard/forum" className="text-sm text-gray-400 hover:text-primary no-underline mb-4 block">
+      <Link href="/dashboard/forum" className="back-link mb-4">
         ← Back to forum
       </Link>
 

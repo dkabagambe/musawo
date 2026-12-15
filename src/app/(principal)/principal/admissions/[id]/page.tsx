@@ -64,7 +64,7 @@ export default async function ApplicationDetailPage({ params }: Props) {
       {/* Back Button */}
       <Link
         href="/principal/admissions"
-        className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-6 no-underline"
+        className="back-link mb-6"
       >
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />

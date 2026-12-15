@@ -52,7 +52,7 @@ export default async function BankPaymentPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <div className="mb-6">
-        <Link href="/dashboard/payments" className="text-sm text-gray-400 hover:text-primary no-underline">
+        <Link href="/dashboard/payments" className="back-link">
           ← Back to payments
         </Link>
       </div>

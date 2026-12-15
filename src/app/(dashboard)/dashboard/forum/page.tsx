@@ -86,7 +86,7 @@ export default async function ForumPage({ searchParams }: { searchParams: { clas
   return (
     <div className="max-w-3xl mx-auto">
       {classId && (
-        <Link href={backHref} className="text-sm text-gray-400 hover:text-primary no-underline mb-4 block">
+        <Link href={backHref} className="back-link mb-4">
           &larr; Back to Live Classes
         </Link>
       )}

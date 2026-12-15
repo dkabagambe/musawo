@@ -97,7 +97,7 @@ export default function RosterClient({ intake, canEdit }: Props) {
     <div className="max-w-7xl mx-auto">
       {/* Header */}
       <div className="mb-6">
-        <Link href="/principal/classes" className="text-sm text-accent hover:underline mb-2 inline-block">
+        <Link href="/principal/classes" className="back-link mb-2">
           ← Back to Classes
         </Link>
         <div className="flex items-start justify-between gap-4 flex-wrap">

@@ -126,7 +126,7 @@ export default function ThreadModerationView({ thread, canModerate, userId }: Pr
       {/* Back link */}
       <Link
         href="/principal/forum"
-        className="text-sm text-primary hover:underline mb-4 inline-block"
+        className="back-link mb-4"
       >
         ← Back to Forum
       </Link>

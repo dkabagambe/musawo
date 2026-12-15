@@ -35,7 +35,7 @@ export default async function PaymentClaimPage() {
       <div>
         <Link
           href="/dashboard/payments"
-          className="text-sm text-gray-400 hover:text-primary no-underline"
+          className="back-link"
         >
           &larr; Back to payments
         </Link>

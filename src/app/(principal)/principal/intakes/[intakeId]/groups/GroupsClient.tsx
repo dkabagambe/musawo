@@ -168,7 +168,7 @@ export default function GroupsClient({ intake }: Props) {
       <div className="mb-6">
         <Link
           href={`/principal/intakes/${intake.id}/roster`}
-          className="text-sm text-accent hover:underline mb-2 inline-block"
+          className="back-link mb-2"
         >
           ← Back to Roster
         </Link>

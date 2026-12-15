@@ -101,7 +101,7 @@ export default async function ITSupportTicketPage({
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div>
-        <Link href="/system/support" className="text-sm text-accent hover:underline mb-3 inline-block">
+        <Link href="/system/support" className="back-link mb-3">
           &larr; Back to support tickets
         </Link>
         <div className="flex items-start justify-between gap-4 flex-wrap">

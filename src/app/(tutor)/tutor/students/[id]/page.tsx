@@ -83,7 +83,7 @@ export default async function TutorStudentDetailPage({ params }: { params: { id:
   return (
     <div className="max-w-4xl mx-auto space-y-8">
       {/* Back */}
-      <Link href="/tutor/students" className="text-sm text-gray-400 hover:text-primary no-underline inline-flex items-center gap-1">
+      <Link href="/tutor/students" className="back-link">
         <ChevronRight className="w-3.5 h-3.5 rotate-180" /> My Students
       </Link>
 

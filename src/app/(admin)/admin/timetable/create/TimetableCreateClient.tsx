@@ -114,7 +114,7 @@ export default function TimetableCreateClient({ courses, instructors }: Props) {
     <div>
       <Link
         href="/admin/timetable"
-        className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-primary mb-6"
+        className="back-link mb-6"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Timetable

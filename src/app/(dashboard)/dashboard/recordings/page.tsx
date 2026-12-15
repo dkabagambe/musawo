@@ -117,7 +117,7 @@ export default async function RecordingsPage({
   return (
     <main className="mx-auto max-w-4xl space-y-6">
       <header>
-        <Link href="/dashboard/timetable" className="text-sm text-accent no-underline hover:underline">
+        <Link href="/dashboard/timetable" className="back-link">
           Back to timetable
         </Link>
         <h1 className="mt-2 text-2xl font-bold text-primary">Class Replays</h1>

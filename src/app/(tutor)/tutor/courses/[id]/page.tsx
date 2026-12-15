@@ -98,7 +98,7 @@ export default async function TutorCourseDetailPage({
       {/* Back */}
       <Link
         href="/tutor/courses"
-        className="text-sm text-gray-400 hover:text-primary no-underline inline-flex items-center gap-1"
+        className="back-link"
       >
         <ChevronRight className="w-3.5 h-3.5 rotate-180" /> My Courses
       </Link>

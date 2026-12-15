@@ -131,7 +131,7 @@ export default function CourseDetailClient({ course, canEdit }: Props) {
   return (
     <div className="max-w-5xl mx-auto">
       <div className="mb-4">
-        <Link href="/principal/courses" className="text-sm text-gray-500 hover:underline">
+        <Link href="/principal/courses" className="back-link">
           ← Back to Courses
         </Link>
       </div>

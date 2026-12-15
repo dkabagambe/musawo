@@ -88,7 +88,7 @@ export default function UploadMaterialForm({ courses, userId }: Props) {
       <div className="mb-6">
         <Link
           href="/principal/materials"
-          className="text-sm text-primary hover:underline mb-2 inline-block"
+          className="back-link mb-2"
         >
           ← Back to Materials
         </Link>

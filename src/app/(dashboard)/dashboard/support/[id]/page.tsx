@@ -58,7 +58,7 @@ export default async function SupportTicketDetailPage({
     <div className="max-w-2xl mx-auto space-y-6">
       {/* Header */}
       <div>
-        <Link href={backHref} className="text-sm text-accent no-underline hover:underline mb-3 inline-block">
+        <Link href={backHref} className="back-link mb-3">
           &larr; Back to support
         </Link>
         <div className="flex items-start justify-between gap-4 flex-wrap">

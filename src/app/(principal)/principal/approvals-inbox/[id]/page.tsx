@@ -188,7 +188,7 @@ export default async function ApprovalDetailPage({ params }: Props) {
               href={request.evidence}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-accent hover:underline"
+              className="back-link"
             >
               View document →
             </a>

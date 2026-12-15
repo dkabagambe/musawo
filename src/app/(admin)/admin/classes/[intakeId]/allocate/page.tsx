@@ -79,9 +79,12 @@ export default async function AllocateStudentsPage({
       <div className="mb-6">
         <Link
           href={`/admin/classes/${intake.id}`}
-          className="text-sm text-accent hover:underline mb-2 inline-block"
+          className="inline-flex items-center gap-2 px-4 py-2 mb-4 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors font-medium text-sm shadow-sm"
         >
-          ← Back to Roster
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+          Back to Roster
         </Link>
         <h1 className="text-2xl font-bold">Allocate Students</h1>
         <p className="text-sm text-gray-500 mt-1">

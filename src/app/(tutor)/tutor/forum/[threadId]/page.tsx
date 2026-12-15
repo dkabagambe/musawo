@@ -52,7 +52,7 @@ export default async function TutorForumThreadPage({ params }: Props) {
     <div className="max-w-3xl mx-auto">
       <Link
         href={thread.liveClassId ? `/tutor/forum?classId=${thread.liveClassId}` : "/tutor/forum"}
-        className="text-sm text-gray-400 hover:text-primary no-underline mb-4 block"
+        className="back-link mb-4"
       >
         Back to forum
       </Link>
