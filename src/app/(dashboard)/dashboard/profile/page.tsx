@@ -3,10 +3,10 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import ProfileForm from "./ProfileForm";
 import AvatarUpload from "@/components/ui/AvatarUpload";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
+import Badge from "@/components/ui/Badge";
 export const dynamic = "force-dynamic";
-
 
 export const metadata = { title: "My Profile" };
 
@@ -38,7 +38,6 @@ export default async function ProfilePage() {
         themePreference: true,
       },
     }),
-    // Fetch the student's enrolled programme (first active enrolment's course title)
     db.enrolment.findFirst({
       where: {
         userId: session.user.id,
@@ -54,15 +53,14 @@ export default async function ProfilePage() {
   const programme = enrolment?.course?.title ?? null;
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary mb-4 no-underline transition-colors">
-        <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-        Back to dashboard
-      </Link>
-      <h1 className="text-2xl mb-6">My Profile</h1>
+    <Container maxWidth="narrow">
+      <PageHeader 
+        title="My Profile" 
+        subtitle="Manage your personal information and preferences"
+      />
 
       {/* User info card */}
-      <div className="card mb-6 flex items-start gap-4">
+      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 mb-6 flex items-start gap-5">
         <div className="flex-shrink-0">
           <AvatarUpload
             userId={user.id}
@@ -71,20 +69,23 @@ export default async function ProfilePage() {
             size="md"
           />
         </div>
-        <div className="pt-1">
-          <h2 className="font-semibold">{user.name}</h2>
+        <div className="flex-1 min-w-0">
+          <h2 className="font-bold text-gray-900 dark:text-gray-100 text-lg">{user.name}</h2>
           {user.studentNumber && (
-            <p className="text-xs text-gray-400 font-mono">{user.studentNumber}</p>
+            <p className="text-xs text-gray-500 font-mono mt-1">{user.studentNumber}</p>
           )}
-          <p className="text-xs text-gray-400 mt-0.5">
-            Member since{" "}
-            {new Date(user.createdAt).toLocaleDateString("en-UG", {
-              month: "long",
-              year: "numeric",
-            })}
-          </p>
+          <div className="flex items-center gap-2 mt-2">
+            <Badge variant="active">Student</Badge>
+            <p className="text-xs text-gray-500">
+              Member since{" "}
+              {new Date(user.createdAt).toLocaleDateString("en-US", {
+                month: "long",
+                year: "numeric",
+              })}
+            </p>
+          </div>
           {user.status === "DETAILS_DISPUTED" && (
-            <p className="text-xs text-danger mt-1 font-medium">
+            <p className="text-xs text-red-600 mt-2 font-medium">
               Your details are being reviewed. Contact the Admin if you have not yet done so.
             </p>
           )}
@@ -112,6 +113,6 @@ export default async function ProfilePage() {
           themePreference: user.themePreference ?? "system",
         }}
       />
-    </div>
+    </Container>
   );
 }
