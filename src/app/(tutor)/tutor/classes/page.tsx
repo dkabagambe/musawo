@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Calendar, Clock, Video, Users, MoreVertical, AlertTriangle, X, Plus, ChevronDown, ChevronUp } from "lucide-react";
+import { Calendar, Clock, Video, Users, MoreVertical, AlertTriangle, X, Plus, ChevronDown, ChevronUp, Link2 } from "lucide-react";
 import LiveClassPanel from "@/components/live/LiveClassPanel";
 import PresentationPanel from "@/components/live/PresentationPanel";
 import GroupPanel from "@/components/live/GroupPanel";
@@ -91,20 +91,72 @@ function groupClassesByTime(classes: LiveClass[]): {
   return { today, thisWeek, later };
 }
 
+function isPlaceholderUrl(url: string) {
+  return !url || url.includes("placeholder-") || url === "https://meet.google.com/";
+}
+
 function ClassCard({
   cls,
   canManage,
   onStart,
   onDelete,
+  onLinkSaved,
 }: {
   cls: LiveClass;
   canManage: boolean;
   onStart: () => void;
   onDelete: () => void;
+  onLinkSaved: (classId: string, newUrl: string) => void;
 }) {
   const scheduledDate = new Date(cls.scheduledAt);
   const day = scheduledDate.getDate();
   const month = scheduledDate.toLocaleDateString("en-US", { month: "short" });
+
+  const needsLink = isPlaceholderUrl(cls.joinUrl);
+  const [showLinkInput, setShowLinkInput] = useState(false);
+  const [linkValue, setLinkValue] = useState(needsLink ? "" : cls.joinUrl);
+  const [savingLink, setSavingLink] = useState(false);
+  const [linkError, setLinkError] = useState("");
+
+  async function handleStartClick() {
+    if (needsLink || !cls.joinUrl) {
+      setShowLinkInput(true);
+    } else {
+      onStart();
+    }
+  }
+
+  async function handleSaveAndStart() {
+    setLinkError("");
+    if (!linkValue.trim()) {
+      setLinkError("Paste the meeting link first.");
+      return;
+    }
+    if (!linkValue.startsWith("https://")) {
+      setLinkError("Link must start with https://");
+      return;
+    }
+    setSavingLink(true);
+    try {
+      const res = await fetch("/api/tutor/classes", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "edit", classId: cls.id, joinUrl: linkValue.trim() }),
+      });
+      if (!res.ok) {
+        const d = await res.json();
+        setLinkError(d.error ?? "Could not save link.");
+        return;
+      }
+      onLinkSaved(cls.id, linkValue.trim());
+      setShowLinkInput(false);
+      onStart();
+    } catch {
+      setLinkError("Network error. Please try again.");
+    } finally {
+      setSavingLink(false);
+    }
+  }
 
   return (
     <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 hover:border-primary/40 transition-colors">
@@ -120,7 +172,7 @@ function ClassCard({
           <div className="flex items-start justify-between gap-3 mb-2">
             <h3 className="font-bold text-gray-900 dark:text-gray-100 text-lg leading-tight">{cls.title}</h3>
           </div>
-          
+
           <div className="space-y-1 text-sm text-gray-600 dark:text-gray-400">
             <p className="font-medium text-primary">{cls.course.title}</p>
             <div className="flex items-center gap-4 flex-wrap">
@@ -132,13 +184,46 @@ function ClassCard({
                 <Calendar className="w-4 h-4" />
                 {formatDuration(cls.durationMin)}
               </span>
-              <Badge variant={cls.platform === "google_meet" ? "info" : "neutral"}>
+              <Badge variant="info">
                 <Video className="w-3 h-3 mr-1 inline-block" />
-                {cls.platform === "google_meet" ? "Google Meet" : "Zoom"}
+                {cls.platform === "zoom" ? "Zoom" : "Google Meet"}
               </Badge>
               {cls.status === "RESCHEDULED" && <Badge variant="warning">Rescheduled</Badge>}
+              {cls.status === "LIVE" && <Badge variant="success">Live now</Badge>}
             </div>
           </div>
+
+          {/* Inline link input — shown when tutor clicks Start and no link is set */}
+          {showLinkInput && (
+            <div className="mt-3 p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
+              <p className="text-sm font-semibold text-blue-800 dark:text-blue-200 mb-2 flex items-center gap-1.5">
+                <Link2 className="w-4 h-4" />
+                Paste your Google Meet or Zoom link to start
+              </p>
+              <div className="flex gap-2">
+                <input
+                  autoFocus
+                  type="url"
+                  value={linkValue}
+                  onChange={(e) => { setLinkValue(e.target.value); setLinkError(""); }}
+                  onKeyDown={(e) => { if (e.key === "Enter") handleSaveAndStart(); if (e.key === "Escape") setShowLinkInput(false); }}
+                  placeholder="https://meet.google.com/xxx-xxxx-xxx"
+                  className="flex-1 px-3 py-2 text-sm rounded-lg border border-blue-300 dark:border-blue-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
+                />
+                <Button variant="primary" size="small" onClick={handleSaveAndStart} disabled={savingLink}>
+                  {savingLink ? "Starting…" : "Start class"}
+                </Button>
+                <button
+                  onClick={() => { setShowLinkInput(false); setLinkError(""); }}
+                  className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+                  aria-label="Cancel"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {linkError && <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{linkError}</p>}
+            </div>
+          )}
         </div>
 
         {/* Actions */}
@@ -148,9 +233,14 @@ function ClassCard({
               Roll call
             </Button>
           </a>
-          {canManage && (
-            <Button variant="primary" size="small" onClick={onStart}>
+          {canManage && cls.status !== "LIVE" && (
+            <Button variant="primary" size="small" onClick={handleStartClick}>
               Start class
+            </Button>
+          )}
+          {canManage && cls.status === "LIVE" && (
+            <Button variant="danger" size="small" onClick={onStart}>
+              End class
             </Button>
           )}
           {canManage && (
@@ -246,22 +336,46 @@ export default function TutorClassesPage() {
 
   async function handleStartStop(cls: LiveClass) {
     const action = cls.status === "LIVE" ? "stop" : "start";
+    setClassMessage("");
     const response = await fetch("/api/tutor/classes", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ classId: cls.id, action }),
     });
+    const result = await response.json();
     if (response.ok) {
-      const result = await response.json();
+      const newStatus = result.status ?? (action === "start" ? "LIVE" : "COMPLETED");
       setClasses((rows) =>
         rows.map((row) =>
           row.id === cls.id
-            ? { ...row, status: result.class?.status ?? (action === "start" ? "LIVE" : "COMPLETED"), joinUrl: result.joinUrl ?? row.joinUrl }
+            ? { ...row, status: newStatus, joinUrl: result.joinUrl ?? row.joinUrl }
             : row
         )
       );
-      if (result.externalRoomMustBeEnded)
-        setClassMessage("Platform room still open. End the meeting in Google Meet or Zoom to disconnect existing guests.");
+    } else {
+      setClassMessage(result.error ?? "Could not update class status. Please try again.");
+    }
+  }
+
+  async function handleRestart(cls: LiveClass) {
+    setClassMessage("");
+    const response = await fetch("/api/tutor/classes", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ classId: cls.id, action: "start" }),
+    });
+    const result = await response.json();
+    if (response.ok) {
+      const newStatus = result.status ?? "LIVE";
+      setClasses((rows) =>
+        rows.map((row) =>
+          row.id === cls.id
+            ? { ...row, status: newStatus, joinUrl: result.joinUrl ?? row.joinUrl }
+            : row
+        )
+      );
+    } else {
+      setClassMessage(result.error ?? "Could not restart class. Please try again.");
     }
   }
 
@@ -309,8 +423,9 @@ export default function TutorClassesPage() {
       />
 
       {classMessage && (
-        <div role="status" className="mb-6 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
-          {classMessage}
+        <div role="alert" className="mb-6 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-800 dark:text-red-200 flex items-start justify-between gap-3">
+          <span>{classMessage}</span>
+          <button onClick={() => setClassMessage("")} className="flex-shrink-0 text-red-500 hover:text-red-700 font-bold leading-none" aria-label="Dismiss">✕</button>
         </div>
       )}
 
@@ -345,6 +460,7 @@ export default function TutorClassesPage() {
                         cls={cls}
                         canManage={canManageClasses}
                         onStart={() => handleStartStop(cls)}
+                        onLinkSaved={(id, url) => setClasses(rows => rows.map(r => r.id === id ? { ...r, joinUrl: url } : r))}
                         onDelete={() => setDeleteTarget(cls)}
                       />
                     )}
@@ -365,6 +481,7 @@ export default function TutorClassesPage() {
                     cls={cls}
                     canManage={canManageClasses}
                     onStart={() => handleStartStop(cls)}
+                    onLinkSaved={(id, url) => setClasses(rows => rows.map(r => r.id === id ? { ...r, joinUrl: url } : r))}
                     onDelete={() => setDeleteTarget(cls)}
                   />
                 ))}
@@ -383,6 +500,7 @@ export default function TutorClassesPage() {
                     cls={cls}
                     canManage={canManageClasses}
                     onStart={() => handleStartStop(cls)}
+                    onLinkSaved={(id, url) => setClasses(rows => rows.map(r => r.id === id ? { ...r, joinUrl: url } : r))}
                     onDelete={() => setDeleteTarget(cls)}
                   />
                 ))}
@@ -441,6 +559,11 @@ export default function TutorClassesPage() {
                             <a href={cls.recordingUrl} target="_blank" rel="noopener noreferrer" className="no-underline">
                               <Button variant="secondary" size="small">Recording</Button>
                             </a>
+                          )}
+                          {canManageClasses && (
+                            <Button variant="primary" size="small" onClick={() => handleRestart(cls)}>
+                              Restart
+                            </Button>
                           )}
                         </div>
                       )}
@@ -561,18 +684,17 @@ export default function TutorClassesPage() {
 
           <div>
             <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="joinUrl">
-              Join URL *
+              Meeting link <span className="font-normal text-gray-400">(optional — you can add it when starting)</span>
             </label>
             <input
               id="joinUrl"
               type="url"
-              required
               value={form.joinUrl}
               onChange={(e) => setForm((f) => ({ ...f, joinUrl: e.target.value }))}
               className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
-              placeholder="https://meet.google.com/..."
+              placeholder="https://meet.google.com/xxx-xxxx-xxx"
             />
-            <p className="mt-1.5 text-xs text-gray-500">Provide the meeting link for students to join</p>
+            <p className="mt-1.5 text-xs text-gray-500">Leave blank and paste the link when you&apos;re ready to start the class</p>
           </div>
 
           <label className="flex items-center gap-2.5 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">

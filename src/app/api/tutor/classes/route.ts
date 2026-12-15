@@ -207,8 +207,7 @@ export async function POST(req: NextRequest) {
       : parsed.data.platform;
   const joinUrl = parsed.data.joinUrl;
 
-  if (platform === "link" && !joinUrl)
-    return NextResponse.json({ error: "A meeting link is required for this provider." }, { status: 400 });
+  // joinUrl can be omitted at scheduling time — tutor pastes it when starting the class
   if (platform === "bbb" && (!process.env.BBB_URL || !process.env.BBB_SECRET))
     return NextResponse.json(
       { error: "BigBlueButton is not configured. Use a meeting link or ask IT to configure it." },
@@ -485,8 +484,8 @@ export async function PATCH(req: NextRequest) {
   }
 
   // ── start / stop ──────────────────────────────────────────────────────────
-  if (parsed.data.action === "start" && liveClass.status !== "SCHEDULED" && liveClass.status !== "RESCHEDULED")
-    return NextResponse.json({ error: "Only scheduled classes can be started." }, { status: 409 });
+  if (parsed.data.action === "start" && liveClass.status === "CANCELLED")
+    return NextResponse.json({ error: "A cancelled class cannot be started." }, { status: 409 });
   if (parsed.data.action === "stop" && liveClass.status !== "LIVE")
     return NextResponse.json({ error: "Only live classes can be stopped." }, { status: 409 });
 
@@ -523,8 +522,7 @@ export async function PATCH(req: NextRequest) {
     status: updated.status,
     provider: liveClass.platform,
     joinUrl: updated.joinUrl,
-    recordingPending: false, // Recording disabled
-    externalRoomMustBeEnded: status === "COMPLETED" && liveClass.platform === "link",
+    recordingPending: false,
   });
 }
 
