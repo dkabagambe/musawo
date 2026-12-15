@@ -45,14 +45,29 @@ function formatDate(dateStr: string): string {
 
 function formatTime(dateStr: string): string {
   const date = new Date(dateStr);
-  return date.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return date.toLocaleTimeString("en-GB", { 
+    hour: "2-digit", 
+    minute: "2-digit", 
+    hour12: false,
+    timeZone: "Africa/Kampala"
+  });
 }
 
 function formatTimeRange(start: string, durationMin: number): string {
   const startDate = new Date(start);
   const endDate = new Date(startDate.getTime() + durationMin * 60000);
-  const startTime = startDate.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
-  const endTime = endDate.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
+  const startTime = startDate.toLocaleTimeString("en-GB", { 
+    hour: "2-digit", 
+    minute: "2-digit", 
+    hour12: false,
+    timeZone: "Africa/Kampala"
+  });
+  const endTime = endDate.toLocaleTimeString("en-GB", { 
+    hour: "2-digit", 
+    minute: "2-digit", 
+    hour12: false,
+    timeZone: "Africa/Kampala"
+  });
   return `${startTime} to ${endTime}`;
 }
 

@@ -331,16 +331,16 @@ export default async function AdminTimetablePage() {
                 <div className="divide-y divide-gray-200 dark:divide-gray-700">
                   {weekClasses.map((cls) => {
                     const date = new Date(cls.scheduledAt);
-                    const dayName = date.toLocaleDateString("en-UG", { weekday: "long", timeZone: "Africa/Nairobi" });
-                    const time = date.toLocaleTimeString("en-UG", {
+                    const dayName = date.toLocaleDateString("en-GB", { weekday: "long", timeZone: "Africa/Kampala" });
+                    const time = date.toLocaleTimeString("en-GB", {
                       hour: "2-digit",
                       minute: "2-digit",
-                      timeZone: "Africa/Nairobi",
+                      timeZone: "Africa/Kampala",
                     });
-                    const dateStr = date.toLocaleDateString("en-UG", { 
+                    const dateStr = date.toLocaleDateString("en-GB", { 
                       month: "short",
                       day: "numeric",
-                      timeZone: "Africa/Nairobi"
+                      timeZone: "Africa/Kampala"
                     });
 
                     const hasConflict = conflicts.some(
@@ -453,7 +453,7 @@ export default async function AdminTimetablePage() {
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-sm text-gray-900 dark:text-white truncate">{cls.title}</p>
                     <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                      {new Date(cls.scheduledAt).toLocaleDateString("en-UG", { weekday: "short", month: "short", day: "numeric", timeZone: "Africa/Nairobi" })} at {new Date(cls.scheduledAt).toLocaleTimeString("en-UG", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" })} • {cls.tutor.name}
+                      {new Date(cls.scheduledAt).toLocaleDateString("en-GB", { weekday: "short", month: "short", day: "numeric", timeZone: "Africa/Kampala" })} at {new Date(cls.scheduledAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Kampala" })} • {cls.tutor.name}
                     </p>
                   </div>
                 </div>

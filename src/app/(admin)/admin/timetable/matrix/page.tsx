@@ -131,9 +131,10 @@ export default async function TimetableMatrixPage() {
                                 className="p-1 bg-accent/10 rounded text-xs"
                               >
                                 <div className="font-medium">
-                                  {new Date(cls.scheduledAt).toLocaleTimeString("en-UG", {
+                                  {new Date(cls.scheduledAt).toLocaleTimeString("en-GB", {
                                     hour: "2-digit",
                                     minute: "2-digit",
+                                    timeZone: "Africa/Kampala",
                                   })}
                                 </div>
                                 <div className="text-gray-600 dark:text-gray-400">

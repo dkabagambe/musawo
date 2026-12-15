@@ -314,7 +314,7 @@ function WeekView({
             const isToday = isSameDay(day, today);
             return (
               <div key={day.toISOString()} className="text-center py-2">
-                <p className="text-xs text-gray-400 uppercase tracking-wider">{day.toLocaleDateString("en-UG", { weekday: "short" })}</p>
+                <p className="text-xs text-gray-400 uppercase tracking-wider">{day.toLocaleDateString("en-GB", { weekday: "short", timeZone: "Africa/Kampala" })}</p>
                 <p className={`text-sm font-bold mt-0.5 w-8 h-8 rounded-full flex items-center justify-center mx-auto ${isToday ? "bg-primary text-white" : "text-primary dark:text-gray-200"}`}>{day.getDate()}</p>
               </div>
             );
@@ -449,12 +449,12 @@ function ListView({
           <div key={dateKey}>
             <div className={`flex items-center gap-3 mb-3 ${isPast ? "opacity-70" : ""}`}>
               <div className={`w-12 h-12 flex-shrink-0 rounded-xl flex flex-col items-center justify-center text-center ${isToday ? "bg-primary text-white" : "bg-surface border border-border"}`}>
-                <span className={`text-[10px] font-bold uppercase leading-none ${isToday ? "text-white/80" : "text-gray-400"}`}>{date.toLocaleDateString("en-UG", { month: "short" })}</span>
+                <span className={`text-[10px] font-bold uppercase leading-none ${isToday ? "text-white/80" : "text-gray-400"}`}>{date.toLocaleDateString("en-GB", { month: "short", timeZone: "Africa/Kampala" })}</span>
                 <span className={`text-xl font-extrabold leading-tight ${isToday ? "text-white" : "text-primary"}`}>{date.getDate()}</span>
-                <span className={`text-[9px] leading-none ${isToday ? "text-white/70" : "text-gray-400"}`}>{date.toLocaleDateString("en-UG", { weekday: "short" })}</span>
+                <span className={`text-[9px] leading-none ${isToday ? "text-white/70" : "text-gray-400"}`}>{date.toLocaleDateString("en-GB", { weekday: "short", timeZone: "Africa/Kampala" })}</span>
               </div>
               <div>
-                <p className={`text-sm font-bold ${isToday ? "text-primary" : "text-gray-700 dark:text-gray-200"}`}>{isToday ? "Today" : date.toLocaleDateString("en-UG", { weekday: "long", day: "numeric", month: "long" })}</p>
+                <p className={`text-sm font-bold ${isToday ? "text-primary" : "text-gray-700 dark:text-gray-200"}`}>{isToday ? "Today" : date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Kampala" })}</p>
                 <p className="text-xs text-gray-400">{dayClasses.length} class{dayClasses.length !== 1 ? "es" : ""}</p>
               </div>
             </div>
@@ -535,10 +535,10 @@ export default function StudentTimetableView({ initialClasses, courses }: Props)
     if (viewMode === "week") {
       const ws = startOfWeek(currentDate);
       const we = addDays(ws, 6);
-      const opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
-      return `${ws.toLocaleDateString("en-UG", opts)} - ${we.toLocaleDateString("en-UG", opts)}, ${we.getFullYear()}`;
+      const opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", timeZone: "Africa/Kampala" };
+      return `${ws.toLocaleDateString("en-GB", opts)} - ${we.toLocaleDateString("en-GB", opts)}, ${we.getFullYear()}`;
     }
-    if (viewMode === "month") return currentDate.toLocaleDateString("en-UG", { month: "long", year: "numeric" });
+    if (viewMode === "month") return currentDate.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "Africa/Kampala" });
     return "All classes";
   }, [viewMode, currentDate]);
 

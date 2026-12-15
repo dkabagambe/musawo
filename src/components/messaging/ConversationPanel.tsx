@@ -49,14 +49,29 @@ function formatTime(iso: string) {
   const d = new Date(iso);
   const now = new Date();
   const diffDays = Math.floor((now.getTime() - d.getTime()) / 86400000);
-  if (diffDays === 0) return d.toLocaleTimeString("en-UG", { hour: "2-digit", minute: "2-digit" });
+  if (diffDays === 0) return d.toLocaleTimeString("en-GB", { 
+    hour: "2-digit", 
+    minute: "2-digit",
+    timeZone: "Africa/Kampala"
+  });
   if (diffDays === 1) return "Yesterday";
-  if (diffDays < 7) return d.toLocaleDateString("en-UG", { weekday: "short" });
-  return d.toLocaleDateString("en-UG", { day: "numeric", month: "short" });
+  if (diffDays < 7) return d.toLocaleDateString("en-GB", { 
+    weekday: "short",
+    timeZone: "Africa/Kampala"
+  });
+  return d.toLocaleDateString("en-GB", { 
+    day: "numeric", 
+    month: "short",
+    timeZone: "Africa/Kampala"
+  });
 }
 
 function formatMessageTime(iso: string) {
-  return new Date(iso).toLocaleTimeString("en-UG", { hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString("en-GB", { 
+    hour: "2-digit", 
+    minute: "2-digit",
+    timeZone: "Africa/Kampala"
+  });
 }
 
 // Unescape HTML-encoded characters for display

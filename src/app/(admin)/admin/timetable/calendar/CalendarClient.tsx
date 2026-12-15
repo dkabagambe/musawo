@@ -198,8 +198,12 @@ export default function CalendarClient({ classes }: Props) {
                   <div className="space-y-1">
                     {dayClasses.slice(0, 3).map((cls) => {
                       const time = new Date(cls.scheduledAt).toLocaleTimeString(
-                        "en-UG",
-                        { hour: "2-digit", minute: "2-digit" }
+                        "en-GB",
+                        { 
+                          hour: "2-digit", 
+                          minute: "2-digit",
+                          timeZone: "Africa/Kampala"
+                        }
                       );
 
                       const statusColors: Record<string, string> = {
