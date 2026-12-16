@@ -119,7 +119,7 @@ export default async function StudentClassesPage() {
           </div>
 
           {/* Join button */}
-          <div className="flex-shrink-0 w-full sm:w-auto">
+          <div className="flex-shrink-0 w-full sm:w-auto sm:min-w-[200px]">
             <StudentJoinClass classId={cls.id} isLive={isLive} scheduledAt={cls.scheduledAt.toISOString()} />
           </div>
         </div>

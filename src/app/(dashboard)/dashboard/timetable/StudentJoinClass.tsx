@@ -93,18 +93,26 @@ export default function StudentJoinClass({
     const nearlyLive = msUntilStart < 30 * 60 * 1000 && msUntilStart > 0;
 
     if (nearlyLive) {
+      const minutesUntil = Math.ceil(msUntilStart / 60000);
       return (
-        <p className="text-xs text-amber-700 animate-pulse font-medium">
-          Starting soon — checking…
-        </p>
+        <div className="flex flex-col gap-2 w-full p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-300 dark:border-blue-700">
+          <div className="flex items-center gap-2">
+            <span className="inline-block w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+            <p className="text-sm font-bold text-blue-800 dark:text-blue-300">
+              Starting in {minutesUntil} minute{minutesUntil !== 1 ? 's' : ''}
+            </p>
+          </div>
+          <p className="text-xs text-gray-600 dark:text-gray-400">
+            Checking if your instructor has started the class...
+          </p>
+        </div>
       );
     }
     return (
-      <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium text-gray-500">Class not started yet</p>
-        <p className="text-xs text-gray-400">
-          Your instructor hasn&apos;t started this class yet. You&apos;ll be able to
-          join as soon as they start it.
+      <div className="flex flex-col gap-1 w-full">
+        <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Not started yet</p>
+        <p className="text-xs text-gray-400 dark:text-gray-500">
+          Your instructor hasn&apos;t started this class yet. The Join button will appear when the class starts.
         </p>
       </div>
     );
@@ -113,12 +121,18 @@ export default function StudentJoinClass({
   // ── Live — but waiting for admission ──────────────────────────────────────
   if (isLive && waitingForAdmission) {
     return (
-      <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium text-amber-700 animate-pulse">
-          Class is live — waiting for admission
+      <div className="flex flex-col gap-2 w-full p-4 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-700">
+        <div className="flex items-center gap-2">
+          <span className="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
+          <p className="text-sm font-bold text-amber-800 dark:text-amber-300">
+            Class is live
+          </p>
+        </div>
+        <p className="text-sm text-amber-700 dark:text-amber-400 font-medium">
+          ⏳ Waiting for your instructor to let you in...
         </p>
-        <p className="text-xs text-gray-500">
-          Your instructor will admit you shortly. Please wait...
+        <p className="text-xs text-gray-600 dark:text-gray-400">
+          Your request to join has been sent. The instructor will admit you in a moment.
         </p>
       </div>
     );
@@ -135,16 +149,19 @@ export default function StudentJoinClass({
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 w-full">
+      {/* Primary action: Join the class */}
       <a
         href={url}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => setTracking(true)}
-        className="btn-primary text-xs px-4 py-2 no-underline"
+        className="btn-primary text-sm px-5 py-2.5 no-underline text-center font-semibold"
       >
-        Join now
+        🎥 Join now
       </a>
+      
+      {/* Secondary action: Mark attendance (always visible for naive users) */}
       <button
         type="button"
         disabled={checkedIn}
@@ -156,10 +173,21 @@ export default function StudentJoinClass({
           });
           if (res.ok) setCheckedIn(true);
         }}
-        className="btn-outline text-xs px-3 py-1"
+        className={`text-sm px-4 py-2 rounded-lg font-medium transition-all ${
+          checkedIn 
+            ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border border-green-300 dark:border-green-700 cursor-default" 
+            : "bg-purple-50 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 border border-purple-300 dark:border-purple-700 hover:bg-purple-100 dark:hover:bg-purple-900/30"
+        }`}
       >
-        {checkedIn ? "Checked in ✓" : "Mark attendance"}
+        {checkedIn ? "✓ Attendance marked" : "✓ Mark my attendance"}
       </button>
+      
+      {/* Helpful tip for first-time users */}
+      {!checkedIn && (
+        <p className="text-xs text-gray-500 dark:text-gray-400 text-center mt-1">
+          Tap both buttons: Join the class AND mark your attendance
+        </p>
+      )}
     </div>
   );
 }

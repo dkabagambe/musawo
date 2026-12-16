@@ -149,9 +149,18 @@ export default function LiveClassPanel({ classId, joinUrl, onStop }: LiveClassPa
         </div>
 
         {/* Quick tip banner */}
-        <div className="rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 px-3 py-2 text-xs text-purple-800 dark:text-purple-200">
-          <span className="font-semibold">💡 Tip:</span> Students can click "Mark attendance" on their timetable to self-check-in automatically. 
-          Check the <a href={`/tutor/attendance?classId=${classId}`} className="underline font-semibold hover:text-purple-900">Roll call page</a> to see who's checked in.
+        <div className="rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 px-3 py-2.5 text-xs">
+          <p className="text-purple-800 dark:text-purple-200">
+            <span className="font-bold">💡 Quick tip:</span> Students will appear here automatically when they open the class. 
+            Click <span className="font-semibold">"Admit"</span> to let them in, or use <span className="font-semibold">"Admit all"</span> to admit everyone at once.
+          </p>
+          <p className="text-purple-700 dark:text-purple-300 mt-1.5">
+            After admitting, students can join the meeting and mark their attendance. Check the{" "}
+            <a href={`/tutor/attendance?classId=${classId}`} className="underline font-semibold hover:text-purple-900 dark:hover:text-purple-100">
+              Roll call page
+            </a>{" "}
+            to see who's present.
+          </p>
         </div>
 
         {waiting.length === 0 ? (
