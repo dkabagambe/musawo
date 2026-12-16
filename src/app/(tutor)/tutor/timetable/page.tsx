@@ -47,7 +47,7 @@ export default async function TutorTimetablePage() {
   }));
 
   return (
-    <div className="w-full" style={{ maxWidth: 'none' }}>
+    <>
       <PageHeader
         title="Timetable"
         subtitle="View and manage your class schedule"
@@ -59,6 +59,6 @@ export default async function TutorTimetablePage() {
         courses={courses}
         userId={session.user.id}
       />
-    </div>
+    </>
   );
 }
