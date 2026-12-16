@@ -14,23 +14,25 @@ export const dynamic = "force-dynamic";
 
 // Types the Principal handles
 const PRINCIPAL_TYPES: ApprovalRequestType[] = [
-  "ADMISSION",              // Principal is final approver
-  "MARKS_CHANGE",           // Principal decides alone
-  "PAYMENT_PROOF",          // Principal reviews, forwards to Director
-  "RESULTS_PUBLICATION",    // Principal reviews, forwards to Director
-  "EQUIPMENT_REQUEST",      // Principal can approve or forward
-  "STORAGE_CLEARING",       // Principal confirms
-  "CERTIFICATE_ISSUANCE",   // Principal reviews, forwards to Director
+  "ADMISSION",                // Principal is final approver
+  "MARKS_CHANGE",             // Principal decides alone
+  "PAYMENT_PROOF",            // Principal reviews, forwards to Director
+  "RESULTS_PUBLICATION",      // Principal reviews, forwards to Director
+  "EQUIPMENT_REQUEST",        // Principal can approve or forward
+  "STORAGE_CLEARING",         // Principal confirms
+  "CERTIFICATE_ISSUANCE",     // Principal reviews, forwards to Director
+  "INSTITUTION_ANNOUNCEMENT", // Admin submits; Principal reviews and forwards to Director
 ];
 
 const TYPE_LABELS: Record<string, string> = {
-  ADMISSION:             "Student admission",
-  MARKS_CHANGE:          "Marks change",
-  PAYMENT_PROOF:         "Payment proof",
-  RESULTS_PUBLICATION:   "Results publication",
-  EQUIPMENT_REQUEST:     "Equipment request",
-  STORAGE_CLEARING:      "Storage clearing",
-  CERTIFICATE_ISSUANCE:  "Certificate issuance",
+  ADMISSION:                "Student admission",
+  MARKS_CHANGE:             "Marks change",
+  PAYMENT_PROOF:            "Payment proof",
+  RESULTS_PUBLICATION:      "Results publication",
+  EQUIPMENT_REQUEST:        "Equipment request",
+  STORAGE_CLEARING:         "Storage clearing",
+  CERTIFICATE_ISSUANCE:     "Certificate issuance",
+  INSTITUTION_ANNOUNCEMENT: "Institution announcement",
 };
 
 const STATUS_BADGE: Record<string, string> = {

@@ -515,6 +515,46 @@ export async function PATCH(
       }
     }
 
+    // STORAGE_CLEARING: notify Directors that Principal has confirmed
+    if (request.type === "STORAGE_CLEARING") {
+      try {
+        const directors = await db.user.findMany({
+          where:  { role: "DIRECTOR", status: "ACTIVE" },
+          select: { id: true, email: true, name: true },
+        });
+        for (const director of directors) {
+          await db.notification.create({
+            data: {
+              userId:   director.id,
+              channel:  "IN_APP",
+              type:     "APPROVAL_REQUESTED",
+              subject:  "Storage clearing confirmed by Principal",
+              body:     `The Principal has confirmed a storage clearing request. Review in Audit Logs.`,
+              metadata: { approvalId: params.id },
+            },
+          });
+          if (director.email) {
+            void sendEmail({
+              to:       director.email,
+              subject:  "Storage clearing confirmed",
+              template: "approval-request",
+              variables: {
+                name:        director.name,
+                requester:   session.user.name ?? "Principal",
+                type:        "Storage Clearing",
+                reason:      request.reason,
+                amount:      "N/A",
+                approvalUrl: `${process.env.NEXTAUTH_URL}/director/audit`,
+                expiresIn:   "none",
+              },
+            });
+          }
+        }
+      } catch (e) {
+        console.error("[approvals] Failed to notify director of storage clearing:", e);
+      }
+    }
+
     // INSTITUTION_ANNOUNCEMENT: publish the announcement so it reaches all users
     if (request.type === "INSTITUTION_ANNOUNCEMENT" && request.evidence) {
       try {
