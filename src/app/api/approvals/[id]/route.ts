@@ -620,19 +620,14 @@ export async function PATCH(
               gender:             changes.gender || null,
               status:             changes.status,
               updatedAt:          new Date(),
+              // Reassign courses via relation — set replaces all existing assignments
+              taughtCourses: {
+                set: Array.isArray(changes.courseIds)
+                  ? changes.courseIds.map((id: string) => ({ id }))
+                  : [],
+              },
             },
           });
-          // Reassign courses: clear old, apply new
-          await db.course.updateMany({
-            where: { tutorId: request.staffUserId },
-            data:  { tutorId: null },
-          });
-          if (Array.isArray(changes.courseIds) && changes.courseIds.length > 0) {
-            await db.course.updateMany({
-              where: { id: { in: changes.courseIds } },
-              data:  { tutorId: request.staffUserId },
-            });
-          }
           await audit({
             actorId:    session.user.id,
             action:     "UPDATE",

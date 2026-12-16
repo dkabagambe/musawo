@@ -84,7 +84,7 @@ export async function POST(
       );
     }
 
-    // Apply the instructor profile updates
+    // Apply the instructor profile updates and course assignments together
     await db.user.update({
       where: { id: approval.staffUserId },
       data: {
@@ -97,23 +97,13 @@ export async function POST(
         gender: changes.gender || null,
         status: changes.status,
         updatedAt: new Date(),
+        taughtCourses: {
+          set: Array.isArray(changes.courseIds)
+            ? changes.courseIds.map((id: string) => ({ id }))
+            : [],
+        },
       },
     });
-
-    // Handle course assignments
-    // Remove all current course assignments
-    await db.course.updateMany({
-      where: { tutorId: approval.staffUserId },
-      data: { tutorId: null },
-    });
-
-    // Assign new courses
-    if (changes.courseIds && Array.isArray(changes.courseIds)) {
-      await db.course.updateMany({
-        where: { id: { in: changes.courseIds } },
-        data: { tutorId: approval.staffUserId },
-      });
-    }
 
     // Update approval status to APPLIED
     await db.approvalRequest.update({
