@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Plus, RefreshCcw, Send, X } from "lucide-react";
+import { Pencil, Plus, RefreshCcw, Send, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 type Course = {
@@ -49,6 +49,25 @@ export default function AnnouncementsClient({
   const [channel, setChannel] = useState("IN_APP");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  async function handleDelete(id: string) {
+    if (!confirm("Delete this announcement? This cannot be undone.")) return;
+    setDeletingId(id);
+    try {
+      const res = await fetch(`/api/announcements/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json();
+        alert(data.error ?? "Could not delete announcement");
+        return;
+      }
+      router.refresh();
+    } catch {
+      alert("Could not delete announcement");
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   function openCreate() {
     setEditingId(null);
@@ -356,6 +375,15 @@ export default function AnnouncementsClient({
                       aria-label={`Edit: ${announcement.title}`}
                     >
                       <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(announcement.id)}
+                      disabled={deletingId === announcement.id}
+                      className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
+                      aria-label={`Delete: ${announcement.title}`}
+                    >
+                      <Trash2 className="w-4 h-4" />
                     </button>
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[announcement.status as keyof typeof statusColors] ?? statusColors.DRAFT}`}>
                       {announcement.status.replace("_", " ")}
