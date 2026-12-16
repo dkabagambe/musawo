@@ -236,6 +236,14 @@ export async function PATCH(
         { status: 403 }
       );
     }
+  } else if (request.type === "STORAGE_CLEARING") {
+    // STORAGE_CLEARING: Principal confirms, Director is notified
+    if (!can(role, "storage.manage") && !can(role, "approvals.decide")) {
+      return NextResponse.json(
+        { error: "Only the Principal or Director may approve storage clearing." },
+        { status: 403 }
+      );
+    }
   } else {
     try { requirePermission(role, "approvals.decide"); }
     catch (e) {
