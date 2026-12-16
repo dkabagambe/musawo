@@ -43,25 +43,44 @@ export default async function TutorStudentsPage() {
   const userIds = Array.from(new Set(enrolments.map((e) => e.user.id)));
   const courseIds = Array.from(new Set(enrolments.map((e) => e.courseId)));
 
-  const attendanceRows = userIds.length > 0
-    ? await db.$queryRaw<Array<{ userId: string; total: bigint; present: bigint }>>`
-        SELECT a."userId",
-               COUNT(*) as total,
-               COUNT(*) FILTER (WHERE a."markedPresent" = true OR a."startMark" = 'PRESENT' OR a."startMark" = 'LATE') as present
-        FROM attendance a
-        JOIN live_classes lc ON lc.id = a."liveClassId"
-        WHERE a."userId" = ANY(${userIds}::text[])
-          AND lc."courseId" = ANY(${courseIds}::text[])
-        GROUP BY a."userId"
-      `
-    : [];
+  // Calculate attendance for each student
+  const attendanceMap = new Map<string, number>();
+  
+  if (userIds.length > 0 && courseIds.length > 0) {
+    // Get all attendance records for these students in these courses
+    const attendanceRecords = await db.attendance.findMany({
+      where: {
+        userId: { in: userIds },
+        liveClass: {
+          courseId: { in: courseIds },
+        },
+      },
+      select: {
+        userId: true,
+        markedPresent: true,
+      },
+    });
 
-  const attendanceMap = new Map(
-    attendanceRows.map((r) => [
-      r.userId,
-      Number(r.total) > 0 ? Math.round((Number(r.present) / Number(r.total)) * 100) : 0,
-    ])
-  );
+    // Group by userId and calculate percentage
+    const userAttendance = new Map<string, { total: number; present: number }>();
+    
+    for (const record of attendanceRecords) {
+      if (!userAttendance.has(record.userId)) {
+        userAttendance.set(record.userId, { total: 0, present: 0 });
+      }
+      const stats = userAttendance.get(record.userId)!;
+      stats.total += 1;
+      if (record.markedPresent) {
+        stats.present += 1;
+      }
+    }
+
+    // Calculate percentages
+    for (const [userId, stats] of userAttendance.entries()) {
+      const percentage = stats.total > 0 ? Math.round((stats.present / stats.total) * 100) : 0;
+      attendanceMap.set(userId, percentage);
+    }
+  }
 
   const progressRows = userIds.length > 0
     ? await db.lessonProgress.groupBy({
