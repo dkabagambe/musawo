@@ -129,9 +129,12 @@ export default function ApprovalDecisionForm({ requestId, requestType, actions }
       if (selectedAction === "FORWARD") {
         return { action: "FORWARD", reviewNote: note.trim() || undefined };
       }
-      if (selectedAction === "SEND_BACK" || selectedAction === "RETURN" || selectedAction === "REQUEST_INFO") {
+      // REJECT, SEND_BACK, RETURN, and REQUEST_INFO all use SEND_BACK action
+      // (Principal cannot make final decisions; only forward or send back)
+      if (selectedAction === "REJECT" || selectedAction === "SEND_BACK" || selectedAction === "RETURN" || selectedAction === "REQUEST_INFO") {
         return { action: "SEND_BACK", decisionNote: note.trim() };
       }
+      // APPROVE and CONFIRM are final decisions (only for specific types where Principal has authority)
       return {
         decision: selectedAction === "APPROVE" || selectedAction === "CONFIRM" ? "APPROVED" : "REJECTED",
         decisionNote:
