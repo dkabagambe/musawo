@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Instructor not found" }, { status: 404 });
     }
 
-    // Check for scheduling conflicts (same instructor, overlapping time)
+    // Check for scheduling conflicts (same instructor, overlapping time) - warn but don't block
     const scheduledDate = new Date(scheduledAt);
     const endDate = new Date(scheduledDate.getTime() + durationMinutes * 60 * 1000);
 
@@ -94,18 +94,11 @@ export async function POST(req: NextRequest) {
       return scheduledDate < existingEnd && existing.scheduledAt < endDate;
     });
 
+    let overlapWarning = null;
     if (conflicts.length > 0) {
-      return NextResponse.json(
-        {
-          error: "Scheduling conflict detected",
-          message: `Instructor ${instructor.name} already has a class scheduled at that time`,
-          conflicts: conflicts.map((c) => ({
-            title: c.title,
-            scheduledAt: c.scheduledAt,
-          })),
-        },
-        { status: 409 }
-      );
+      overlapWarning = `Overlaps with: ${conflicts.slice(0, 3).map(c => c.title).join(", ")}${conflicts.length > 3 ? ` and ${conflicts.length - 3} more` : ""}`;
+      
+      // Note: Admin created this, so they're already aware. Just include warning in response.
     }
 
     // Create the live class
@@ -146,6 +139,7 @@ export async function POST(req: NextRequest) {
       {
         id: liveClass.id,
         message: "Timetable session created successfully",
+        ...(overlapWarning && { warning: overlapWarning })
       },
       { status: 201 }
     );

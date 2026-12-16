@@ -9,6 +9,55 @@ import { randomUUID } from "crypto";
 
 export const dynamic = "force-dynamic";
 
+// ─── Helper: Notify Admin and Principal about overlaps ──────────────────────
+
+async function notifyOverlap(
+  courseId: string,
+  scheduledAt: Date,
+  conflicts: Array<{ id: string; title: string; scheduledAt: Date }>,
+  tutorId: string
+) {
+  // Find Admin and Principal users
+  const recipients = await db.user.findMany({
+    where: { role: { in: ["ADMIN", "PRINCIPAL"] }, isActive: true },
+    select: { id: true }
+  });
+
+  if (recipients.length === 0) return;
+
+  // Get tutor and course names for the notification
+  const [tutor, course] = await Promise.all([
+    db.user.findUnique({ where: { id: tutorId }, select: { name: true } }),
+    db.course.findUnique({ where: { id: courseId }, select: { title: true } })
+  ]);
+
+  const scheduledLocal = scheduledAt.toLocaleString("en-UG", {
+    timeZone: "Africa/Kampala",
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+
+  const conflictList = conflicts.slice(0, 3).map(c => `"${c.title}"`).join(", ");
+  const moreText = conflicts.length > 3 ? ` and ${conflicts.length - 3} more` : "";
+
+  // Create notifications
+  await db.notification.createMany({
+    data: recipients.map(r => ({
+      userId: r.id,
+      channel: "IN_APP" as const,
+      type: "SCHEDULING_OVERLAP" as const,
+      subject: "Class scheduling overlap detected",
+      body: `${tutor?.name || "An instructor"} scheduled a class for ${course?.title || "a course"} at ${scheduledLocal} that overlaps with ${conflictList}${moreText}. This is allowed but may require attention.`,
+      metadata: { 
+        courseId, 
+        tutorId,
+        scheduledAt: scheduledAt.toISOString(), 
+        conflicts: conflicts.map(c => ({ id: c.id, title: c.title }))
+      }
+    }))
+  });
+}
+
 // ─── Schemas ─────────────────────────────────────────────────────────────────
 
 const CreateClassSchema = z.object({
@@ -240,16 +289,16 @@ export async function POST(req: NextRequest) {
 
   const startAt = new Date(scheduledAt);
 
-  // Conflict detection
+  // Conflict detection - check for overlaps but don't block
   const conflicts = await detectConflicts(tutorId, startAt, durationMin, venue);
+  let overlapWarning = null;
+  
   if (conflicts.length > 0) {
-    return NextResponse.json(
-      {
-        error: `Scheduling conflict: "${conflicts[0].title}" is already scheduled at overlapping time${venue && conflicts[0].venue === venue ? " in the same venue" : ""}.`,
-        conflicts: conflicts.map((c) => ({ id: c.id, title: c.title, scheduledAt: c.scheduledAt })),
-      },
-      { status: 409 },
-    );
+    // Create a warning message
+    overlapWarning = `This class overlaps with: ${conflicts.slice(0, 3).map(c => c.title).join(", ")}${conflicts.length > 3 ? ` and ${conflicts.length - 3} more` : ""}`;
+    
+    // Notify Admin and Principal about the overlap
+    await notifyOverlap(courseId, startAt, conflicts, tutorId);
   }
 
   // Helper to create one class
@@ -344,7 +393,11 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  return NextResponse.json({ created, count: created.length }, { status: 201 });
+  return NextResponse.json({ 
+    created, 
+    count: created.length,
+    ...(overlapWarning && { warning: overlapWarning })
+  }, { status: 201 });
 }
 
 // ─── PATCH: class actions ─────────────────────────────────────────────────────
@@ -396,16 +449,15 @@ export async function PATCH(req: NextRequest) {
     if (newAt <= new Date())
       return NextResponse.json({ error: "New date must be in the future." }, { status: 400 });
 
-    // Conflict detection (exclude current class)
+    // Conflict detection (exclude current class) - warn but don't block
     const conflicts = await detectConflicts(session.user.id, newAt, liveClass.durationMin, liveClass.venue, liveClass.id);
+    let overlapWarning = null;
+    
     if (conflicts.length > 0) {
-      return NextResponse.json(
-        {
-          error: `Conflict: "${conflicts[0].title}" is already scheduled at overlapping time.`,
-          conflicts: conflicts.map((c) => ({ id: c.id, title: c.title, scheduledAt: c.scheduledAt })),
-        },
-        { status: 409 },
-      );
+      overlapWarning = `This class overlaps with: ${conflicts.slice(0, 3).map(c => c.title).join(", ")}${conflicts.length > 3 ? ` and ${conflicts.length - 3} more` : ""}`;
+      
+      // Notify Admin and Principal about the overlap
+      await notifyOverlap(liveClass.courseId, newAt, conflicts, session.user.id);
     }
 
     const originalScheduledAt = liveClass.originalScheduledAt ?? liveClass.scheduledAt;
@@ -427,7 +479,11 @@ export async function PATCH(req: NextRequest) {
       body: `Your class "${liveClass.title}" (${liveClass.course.title}) has been rescheduled to ${newAt.toLocaleString("en-UG", { timeZone: "Africa/Kampala" })} EAT. Reason: ${parsed.data.reason}`,
     });
 
-    return NextResponse.json({ ok: true, class: updated });
+    return NextResponse.json({ 
+      ok: true, 
+      class: updated,
+      ...(overlapWarning && { warning: overlapWarning })
+    });
   }
 
   // ── cancel ────────────────────────────────────────────────────────────────
@@ -515,6 +571,19 @@ export async function PATCH(req: NextRequest) {
 
   const status = parsed.data.action === "start" ? "LIVE" : "COMPLETED";
   const updated = await db.liveClass.update({ where: { id: liveClass.id }, data: { status } });
+  
+  // When starting a class, automatically enable self-check-in window if not already set
+  if (parsed.data.action === "start") {
+    const now = new Date();
+    const checkinOpensAt = new Date(now.getTime() - 15 * 60_000); // 15 min ago
+    const checkinClosesAt = new Date(liveClass.scheduledAt.getTime() + liveClass.durationMin * 60_000 + 30 * 60_000); // scheduled end + 30 min
+    
+    await db.$executeRaw`UPDATE live_classes SET
+      "selfCheckInOpensAt" = COALESCE("selfCheckInOpensAt", ${checkinOpensAt}),
+      "selfCheckInClosesAt" = COALESCE("selfCheckInClosesAt", ${checkinClosesAt})
+    WHERE id = ${liveClass.id}`;
+  }
+  
   // Recording disabled - no status updates or reminders needed
 
   return NextResponse.json({
