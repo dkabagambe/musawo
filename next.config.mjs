@@ -3,6 +3,11 @@ import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// Force East Africa Time (UTC+3) for all server-side date formatting.
+// This ensures toLocaleString(), toLocaleDateString(), etc. all render in EAT
+// whether the server is in UTC (Vercel/Neon) or any other timezone.
+process.env.TZ = "Africa/Nairobi";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
