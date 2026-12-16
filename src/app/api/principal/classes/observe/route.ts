@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
+import { audit } from "@/lib/audit";
 import { z } from "zod";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -40,22 +41,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Class not found" }, { status: 404 });
     }
 
-    // Create audit log for observer join
-    await db.auditLog.create({
-      data: {
-        userId: session.user.id,
-        action: "OBSERVE",
-        entity: "LiveClass",
-        entityId: liveClass.id,
-        details: `Principal ${session.user.name} joined as observer: ${liveClass.title} (${liveClass.course.title}) - Instructor: ${liveClass.tutor.name}`,
-        metadata: JSON.stringify({
-          classId: liveClass.id,
-          classTitle: liveClass.title,
-          courseTitle: liveClass.course.title,
-          instructorName: liveClass.tutor.name,
-          scheduledAt: liveClass.scheduledAt,
-          observedAt: new Date().toISOString(),
-        }),
+    // Create audit log for observer join using the audit helper
+    await audit({
+      actorId: session.user.id,
+      action: "OBSERVE",
+      entityType: "LiveClass",
+      entityId: liveClass.id,
+      metadata: {
+        classId: liveClass.id,
+        classTitle: liveClass.title,
+        courseTitle: liveClass.course.title,
+        instructorName: liveClass.tutor.name,
+        scheduledAt: liveClass.scheduledAt.toISOString(),
+        observedAt: new Date().toISOString(),
+        observerName: session.user.name,
+        observerRole: session.user.role,
       },
     });
 
@@ -68,3 +68,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
+
