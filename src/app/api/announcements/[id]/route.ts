@@ -62,5 +62,17 @@ export async function DELETE(
   }
 
   await db.announcement.delete({ where: { id: params.id } });
+  
+  // Also delete all notifications sent for this announcement
+  await db.notification.deleteMany({
+    where: {
+      type: "ANNOUNCEMENT",
+      metadata: {
+        path: ["announcementId"],
+        equals: params.id,
+      },
+    },
+  });
+  
   return NextResponse.json({ ok: true });
 }
