@@ -20,6 +20,7 @@ type Props = {
 export default function ClassMonitor({ liveClass, stats, userId, canObserve }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"overview" | "attendance" | "groups" | "recording">(
     "overview"
   );
@@ -30,11 +31,13 @@ export default function ClassMonitor({ liveClass, stats, userId, canObserve }: P
 
   const handleJoinAsObserver = async () => {
     if (!liveClass.joinUrl) {
-      alert("No meeting link available for this class");
+      setError("No meeting link available for this class");
       return;
     }
 
     setLoading(true);
+    setError(null);
+    
     try {
       // Log the observer join action
       const response = await fetch("/api/principal/classes/observe", {
@@ -45,13 +48,19 @@ export default function ClassMonitor({ liveClass, stats, userId, canObserve }: P
         }),
       });
 
-      if (!response.ok) throw new Error("Failed to log observer join");
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to log observer join");
+      }
 
       // Open meeting in new tab
       window.open(liveClass.joinUrl, "_blank");
-    } catch (error) {
-      console.error(error);
-      alert("Failed to join as observer");
+      
+      // Clear any previous errors
+      setError(null);
+    } catch (err) {
+      console.error("Observer join error:", err);
+      setError(err instanceof Error ? err.message : "Failed to join as observer. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -118,6 +127,28 @@ export default function ClassMonitor({ liveClass, stats, userId, canObserve }: P
           )}
         </div>
       </div>
+
+      {/* Error Message */}
+      {error && (
+        <div className="mb-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+          <div className="flex items-start gap-3">
+            <span className="text-red-500 text-xl">⚠️</span>
+            <div className="flex-1">
+              <h3 className="font-semibold text-red-700 dark:text-red-300 mb-1">
+                Unable to Join as Observer
+              </h3>
+              <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+            </div>
+            <button
+              onClick={() => setError(null)}
+              className="text-red-500 hover:text-red-700 dark:hover:text-red-300"
+              aria-label="Dismiss error"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
