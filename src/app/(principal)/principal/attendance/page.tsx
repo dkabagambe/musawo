@@ -6,6 +6,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import AttendanceView from "./AttendanceView";
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export const metadata = { title: "Attendance - Principal" };
 
@@ -75,6 +76,16 @@ export default async function PrincipalAttendancePage({ searchParams }: Props) {
             user: { select: { id: true, name: true, studentNumber: true } },
           },
         });
+
+        // Log attendance data for debugging
+        if (process.env.NODE_ENV === "development") {
+          console.log(`[Principal Attendance] Class: ${selectedId}`);
+          console.log(`[Principal Attendance] Total enrolled: ${enrolledStudents.length}`);
+          console.log(`[Principal Attendance] Existing records: ${existingAttendance.length}`);
+          existingAttendance.forEach((att) => {
+            console.log(`  - ${att.user.name}: ${att.markedPresent ? 'PRESENT' : 'ABSENT/NOT PRESENT'} (startMark: ${att.startMark}, endMark: ${att.endMark})`);
+          });
+        }
 
         // Create a map of existing attendance by userId
         const attendanceMap = new Map(

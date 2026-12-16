@@ -266,9 +266,23 @@ export default function TimetableClientNew({
 
                         {/* Content */}
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-bold text-gray-900 dark:text-gray-100 mb-1">
-                            {cls.title}
-                          </h3>
+                          <div className="flex items-center gap-2 mb-1">
+                            <h3 className="font-bold text-gray-900 dark:text-gray-100">
+                              {cls.title}
+                            </h3>
+                            {cls.status === "LIVE" && (
+                              <Badge variant="danger" className="animate-pulse">
+                                <span className="inline-block w-2 h-2 rounded-full bg-white mr-1" />
+                                LIVE NOW
+                              </Badge>
+                            )}
+                            {cls.status === "CANCELLED" && (
+                              <Badge variant="danger">Cancelled</Badge>
+                            )}
+                            {cls.status === "COMPLETED" && (
+                              <Badge variant="success">Completed</Badge>
+                            )}
+                          </div>
                           <p className="text-sm text-gray-600 dark:text-gray-400">
                             {cls.course.title}
                             {cls.block && ` • ${cls.block.title}`}
@@ -354,14 +368,32 @@ export default function TimetableClientNew({
                   <div className="space-y-2">
                     {dayClasses.map((cls) => {
                       const startTime = new Date(cls.scheduledAt);
+                      const isLive = cls.status === "LIVE";
+                      const isCancelled = cls.status === "CANCELLED";
+                      const isCompleted = cls.status === "COMPLETED";
+                      
                       return (
                         <div
                           key={cls.id}
-                          className="bg-primary/10 border-l-4 border-primary p-2 rounded text-xs cursor-pointer hover:bg-primary/20 transition-colors"
+                          className={`border-l-4 p-2 rounded text-xs cursor-pointer transition-colors ${
+                            isLive
+                              ? "bg-red-50 dark:bg-red-900/20 border-red-500 hover:bg-red-100 dark:hover:bg-red-900/30"
+                              : isCancelled
+                              ? "bg-gray-100 dark:bg-gray-800 border-gray-400 opacity-60"
+                              : "bg-primary/10 border-primary hover:bg-primary/20"
+                          }`}
                           onClick={() => setSelectedClass(cls)}
                         >
-                          <div className="font-semibold text-gray-900 dark:text-gray-100 mb-1">
-                            {format(startTime, "HH:mm")}
+                          <div className="flex items-center justify-between mb-1">
+                            <div className="font-semibold text-gray-900 dark:text-gray-100">
+                              {format(startTime, "HH:mm")}
+                            </div>
+                            {isLive && (
+                              <span className="inline-flex items-center gap-1 text-red-600 dark:text-red-400 font-bold">
+                                <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-600 dark:bg-red-400 animate-pulse" />
+                                LIVE
+                              </span>
+                            )}
                           </div>
                           <div className="text-gray-700 dark:text-gray-300 font-medium line-clamp-2">
                             {cls.title}
@@ -407,9 +439,26 @@ export default function TimetableClientNew({
         >
           <div className="space-y-6">
             <div>
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
-                {selectedClass.title}
-              </h3>
+              <div className="flex items-center gap-3 mb-2">
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                  {selectedClass.title}
+                </h3>
+                {selectedClass.status === "LIVE" && (
+                  <Badge variant="danger" className="animate-pulse">
+                    <span className="inline-block w-2 h-2 rounded-full bg-white mr-1" />
+                    LIVE NOW
+                  </Badge>
+                )}
+                {selectedClass.status === "CANCELLED" && (
+                  <Badge variant="danger">Cancelled</Badge>
+                )}
+                {selectedClass.status === "COMPLETED" && (
+                  <Badge variant="success">Completed</Badge>
+                )}
+                {selectedClass.status === "SCHEDULED" && (
+                  <Badge variant="neutral">Scheduled</Badge>
+                )}
+              </div>
               <p className="text-gray-600 dark:text-gray-400">
                 {selectedClass.course.title}
                 {selectedClass.block && ` • ${selectedClass.block.title}`}
@@ -487,6 +536,34 @@ export default function TimetableClientNew({
                 >
                   {selectedClass.joinUrl}
                 </a>
+              </div>
+            )}
+
+            {selectedClass.status === "LIVE" && (
+              <div className="bg-red-50 dark:bg-red-900/20 border-2 border-red-500 rounded-lg p-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-block w-3 h-3 rounded-full bg-red-500 animate-pulse" />
+                    <span className="font-semibold text-red-700 dark:text-red-300">
+                      This class is currently live
+                    </span>
+                  </div>
+                  <a
+                    href={`/principal/classes/${selectedClass.id}`}
+                    className="btn-primary whitespace-nowrap"
+                  >
+                    Monitor Class
+                  </a>
+                </div>
+              </div>
+            )}
+
+            {selectedClass.cancelReason && (
+              <div className="bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg p-4">
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                  Cancellation Reason
+                </label>
+                <p className="text-gray-900 dark:text-gray-100">{selectedClass.cancelReason}</p>
               </div>
             )}
           </div>

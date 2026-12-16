@@ -324,9 +324,18 @@ function ByClassView({ data, canEdit, onEdit }: any) {
                             {a.id === null ? (
                               <Badge variant="default">Not Marked</Badge>
                             ) : (
-                              <Badge variant={a.markedPresent ? "success" : "danger"}>
-                                {a.markedPresent ? "Present" : "Absent"}
-                              </Badge>
+                              <>
+                                <Badge variant={a.markedPresent ? "success" : "danger"}>
+                                  {a.markedPresent ? "Present" : "Absent"}
+                                </Badge>
+                                {process.env.NODE_ENV === "development" && (
+                                  <span className="text-xs text-gray-400 ml-2">
+                                    {a.startMark && `Start: ${a.startMark}`}
+                                    {a.startMark && a.endMark && " | "}
+                                    {a.endMark && `End: ${a.endMark}`}
+                                  </span>
+                                )}
+                              </>
                             )}
                           </td>
                           {canEdit && (

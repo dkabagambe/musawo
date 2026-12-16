@@ -2084,12 +2084,48 @@ async function AdminNeedsAttentionBody({ fullPageHref }: WidgetBodyProps) {
 }
 
 async function AdminTodayBody({ fullPageHref }: WidgetBodyProps) {
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+  const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+  
+  const classes = await db.liveClass.findMany({
+    where: {
+      scheduledAt: { gte: todayStart, lte: todayEnd },
+      status: { in: ["SCHEDULED", "LIVE"] },
+    },
+    include: {
+      tutor:  { select: { name: true } },
+      course: { select: { title: true } },
+    },
+    orderBy: { scheduledAt: "asc" },
+    take: 5,
+  });
+  
+  const href = fullPageHref ?? routes.admin.timetable();
+  if (!classes.length) {
+    return <p className="dashboard-widget-empty">No classes scheduled today</p>;
+  }
+  
   return (
     <>
-      <ListRow href={routes.admin.timetable()} icon={<Calendar size={16} />}>
-        Placeholder: Today&apos;s classes
-      </ListRow>
-      <ViewMoreLink href={fullPageHref ?? routes.admin.timetable()}>View timetable</ViewMoreLink>
+      {classes.map((cls) => {
+        const isLive = cls.status === "LIVE";
+        const displayText = isLive 
+          ? `🔴 ${cls.course?.title ?? "Untitled"} - ${cls.tutor?.name ?? "No instructor"}`
+          : `${cls.course?.title ?? "Untitled"} - ${cls.tutor?.name ?? "No instructor"}`;
+        
+        return (
+          <ListRow
+            key={cls.id}
+            href={href}
+            icon={<Calendar size={16} />}
+            date={fmtTime(cls.scheduledAt)}
+          >
+            {displayText}
+          </ListRow>
+        );
+      })}
+      <ViewMoreLink href={href}>View timetable</ViewMoreLink>
     </>
   );
 }
@@ -3502,16 +3538,23 @@ async function PrincipalLiveClassesBody({ fullPageHref }: WidgetBodyProps) {
   
   return (
     <>
-      {classes.map((cls) => (
-        <ListRow
-          key={cls.id}
-          href={`${href}`}
-          icon={<Calendar size={16} />}
-          date={fmtTime(cls.scheduledAt)}
-        >
-          {cls.course?.title ?? "Untitled"} - {cls.tutor?.name ?? "No instructor"}
-        </ListRow>
-      ))}
+      {classes.map((cls) => {
+        const isLive = cls.status === "LIVE";
+        const displayText = isLive 
+          ? `🔴 ${cls.course?.title ?? "Untitled"} - ${cls.tutor?.name ?? "No instructor"}`
+          : `${cls.course?.title ?? "Untitled"} - ${cls.tutor?.name ?? "No instructor"}`;
+        
+        return (
+          <ListRow
+            key={cls.id}
+            href={isLive ? `/principal/classes/${cls.id}` : href}
+            icon={<Calendar size={16} />}
+            date={fmtTime(cls.scheduledAt)}
+          >
+            {displayText}
+          </ListRow>
+        );
+      })}
       <ViewMoreLink href={href}>View timetable</ViewMoreLink>
     </>
   );
