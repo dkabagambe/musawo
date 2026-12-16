@@ -114,23 +114,47 @@ export async function PATCH(
       changes.push("course assignments");
     }
 
-    // Build reason text
-    let reason = `Principal ${session.user.name} requests to update instructor ${instructor.name}. `;
-    if (changes.length > 0) {
-      reason += `Changes: ${changes.join(", ")}. `;
+    // Build reason text — focus on what actually changed
+    const profileFields: Record<string, string> = {
+      name: "name",
+      email: "email",
+      phone: "phone number",
+      professionalTitle: "professional title",
+      registrationNumber: "registration number",
+      dateOfBirth: "date of birth",
+      gender: "gender",
+      status: "status",
+    };
+    const profileChanges = changes.filter((c) => c !== "course assignments");
+
+    const addedCourseNames = afterCourses
+      .filter((c) => coursesAdded.includes(c.id))
+      .map((c) => c.title);
+    const removedCourseNames = instructor.taughtCourses
+      .filter((c) => coursesRemoved.includes(c.id))
+      .map((c) => c.title);
+
+    const parts: string[] = [];
+
+    if (coursesAdded.length > 0 && coursesRemoved.length === 0 && profileChanges.length === 0) {
+      // Pure course assignment
+      parts.push(`Assign ${addedCourseNames.join(", ")} to ${instructor.name}`);
+    } else if (coursesRemoved.length > 0 && coursesAdded.length === 0 && profileChanges.length === 0) {
+      parts.push(`Remove ${removedCourseNames.join(", ")} from ${instructor.name}`);
+    } else {
+      parts.push(`Update instructor ${instructor.name}`);
+      if (profileChanges.length > 0) {
+        parts.push(`Profile changes: ${profileChanges.map((c) => profileFields[c] ?? c).join(", ")}`);
+      }
+      if (addedCourseNames.length > 0) {
+        parts.push(`Add course${addedCourseNames.length > 1 ? "s" : ""}: ${addedCourseNames.join(", ")}`);
+      }
+      if (removedCourseNames.length > 0) {
+        parts.push(`Remove course${removedCourseNames.length > 1 ? "s" : ""}: ${removedCourseNames.join(", ")}`);
+      }
     }
-    if (coursesAdded.length > 0) {
-      const addedCourses = afterCourses
-        .filter((c) => coursesAdded.includes(c.id))
-        .map((c) => c.title);
-      reason += `Adding ${coursesAdded.length} course(s): ${addedCourses.join(", ")}. `;
-    }
-    if (coursesRemoved.length > 0) {
-      const removedCourses = instructor.taughtCourses
-        .filter((c) => coursesRemoved.includes(c.id))
-        .map((c) => c.title);
-      reason += `Removing ${coursesRemoved.length} course(s): ${removedCourses.join(", ")}.`;
-    }
+
+    const reason = parts.join(". ") + ".";
 
     // Create approval request
     // Store proposed changes in evidence field as JSON since metadata/before/after don't exist in schema
