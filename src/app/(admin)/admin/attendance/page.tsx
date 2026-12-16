@@ -31,18 +31,74 @@ export default async function AdminAttendancePage({ searchParams }: Props) {
 
   const selectedId = searchParams.classId ?? recentClasses[0]?.id ?? null;
 
-  const attendanceRecords = selectedId
-    ? await db.attendance.findMany({
-        where: { liveClassId: selectedId },
-        orderBy: { user: { name: "asc" } },
-        include: {
-          user: { select: { name: true, studentNumber: true } },
+  let attendanceRecords: any[] = [];
+
+  if (selectedId) {
+    // Get the selected class with course info
+    const selectedClass = await db.liveClass.findUnique({
+      where: { id: selectedId },
+      include: { course: true },
+    });
+
+    if (selectedClass) {
+      // Get all students enrolled in this course
+      const enrolledStudents = await db.enrolment.findMany({
+        where: {
+          courseId: selectedClass.courseId,
+          status: "ACTIVE",
         },
-      })
-    : [];
+        include: {
+          user: { select: { id: true, name: true, studentNumber: true } },
+        },
+      });
+
+      // Get existing attendance records for this class
+      const existingAttendance = await db.attendance.findMany({
+        where: { liveClassId: selectedId },
+        include: {
+          user: { select: { id: true, name: true, studentNumber: true } },
+        },
+      });
+
+      // Create a map of existing attendance by userId
+      const attendanceMap = new Map(
+        existingAttendance.map((a) => [a.userId, a])
+      );
+
+      // Build complete list: enrolled students with their attendance status
+      attendanceRecords = enrolledStudents.map((enrolment) => {
+        const existing = attendanceMap.get(enrolment.userId);
+        if (existing) {
+          // Student has an attendance record
+          return existing;
+        } else {
+          // Student doesn't have an attendance record - create a placeholder
+          return {
+            id: null, // null ID indicates no record exists
+            userId: enrolment.userId,
+            liveClassId: selectedId,
+            markedPresent: false,
+            joinedAt: null,
+            markedAt: null,
+            user: enrolment.user,
+          };
+        }
+      });
+
+      // Sort by name
+      attendanceRecords.sort((a, b) =>
+        a.user.name.localeCompare(b.user.name)
+      );
+    }
+  }
 
   const selectedClass = recentClasses.find((c) => c.id === selectedId);
-  const presentCount = attendanceRecords.filter((a) => a.markedPresent).length;
+  
+  // Count only records that have been marked (id !== null)
+  const markedRecords = attendanceRecords.filter((a: any) => a.id !== null);
+  const presentCount = markedRecords.filter((a: any) => a.markedPresent).length;
+  const absentCount = markedRecords.filter((a: any) => !a.markedPresent).length;
+  const notMarkedCount = attendanceRecords.filter((a: any) => a.id === null).length;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -161,18 +217,27 @@ export default async function AdminAttendancePage({ searchParams }: Props) {
               ) : (
                 <div className="p-6">
                   {/* Stats */}
-                  <div className="grid grid-cols-3 gap-4 mb-6">
+                  <div className="grid grid-cols-4 gap-4 mb-6">
                     <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 border border-green-200 dark:border-green-800">
                       <div className="text-2xl font-bold text-green-700 dark:text-green-400">{presentCount}</div>
                       <div className="text-xs text-green-600 dark:text-green-500 mt-1">Present</div>
                     </div>
                     <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4 border border-red-200 dark:border-red-800">
-                      <div className="text-2xl font-bold text-red-700 dark:text-red-400">{attendanceRecords.length - presentCount}</div>
+                      <div className="text-2xl font-bold text-red-700 dark:text-red-400">{absentCount}</div>
                       <div className="text-xs text-red-600 dark:text-red-500 mt-1">Absent</div>
                     </div>
+                    {notMarkedCount > 0 && (
+                      <div className="bg-gray-50 dark:bg-gray-900/20 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+                        <div className="text-2xl font-bold text-gray-700 dark:text-gray-400">{notMarkedCount}</div>
+                        <div className="text-xs text-gray-600 dark:text-gray-500 mt-1">Not Marked</div>
+                      </div>
+                    )}
                     <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
                       <div className="text-2xl font-bold text-blue-700 dark:text-blue-400">
-                        {Math.round((presentCount / attendanceRecords.length) * 100)}%
+                        {markedRecords.length > 0
+                          ? `${Math.round((presentCount / markedRecords.length) * 100)}%`
+                          : "0%"
+                        }
                       </div>
                       <div className="text-xs text-blue-600 dark:text-blue-500 mt-1">Rate</div>
                     </div>
@@ -190,13 +255,17 @@ export default async function AdminAttendancePage({ searchParams }: Props) {
                       </thead>
                       <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
                         {attendanceRecords.map((a) => (
-                          <tr key={a.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+                          <tr key={a.id || `placeholder-${a.userId}`} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
                             <td className="py-3 pr-4 font-medium text-gray-900 dark:text-white">{a.user.name}</td>
                             <td className="py-3 pr-4 font-mono text-xs text-gray-500 dark:text-gray-400">
                               {a.user.studentNumber ?? "-"}
                             </td>
                             <td className="py-3">
-                              {a.markedPresent ? (
+                              {a.id === null ? (
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
+                                  ⚪ Not Marked
+                                </span>
+                              ) : a.markedPresent ? (
                                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-200">
                                   ✓ Present
                                 </span>
