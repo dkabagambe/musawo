@@ -21,7 +21,7 @@ export async function GET() {
     where: {
       userId: session.user.id,
       channel: "IN_APP",
-      readAt: null,
+      status: { in: ["UNREAD", "READ"] }, // Exclude RESOLVED
     },
   });
 

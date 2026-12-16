@@ -8,60 +8,21 @@ import Breadcrumb from "@/components/ui/Breadcrumb";
 import Badge, { formatStatusText } from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
 import { CheckCircle, FileText } from "lucide-react";
+import {
+  getApprovableTypes,
+  countPendingFor,
+  TYPE_LABELS,
+  ACTIONABLE_STATUSES,
+  DECIDED_STATUSES,
+  ageDays,
+  ageLabel,
+  ageClass,
+} from "@/lib/data/approvals";
 
 export const metadata = { title: "Approval Inbox - Director" };
 
-import type { ApprovalRequestStatus, ApprovalRequestType } from "@prisma/client";
+import type { ApprovalRequestStatus } from "@prisma/client";
 export const dynamic = "force-dynamic";
-
-// Types the Director is authorised to decide
-const DIRECTOR_TYPES: ApprovalRequestType[] = [
-  "ACADEMIC_PROGRAMME_CHANGE",
-  "COURSE_CHANGE",
-  "RESULTS_PUBLICATION",
-  "CERTIFICATE_ISSUANCE",
-  "PAYMENT_PROOF",
-  "EQUIPMENT_REQUEST",
-  "ROLE_ASSIGNMENT",
-  "FEE_CHANGE",
-  "WAIVER",
-  "REFUND",
-  "STAFF_ACCOUNT_ROLE_CHANGE",
-  "INSTITUTION_ANNOUNCEMENT",
-];
-
-const TYPE_LABELS: Record<string, string> = {
-  ACADEMIC_PROGRAMME_CHANGE: "Programme change",
-  COURSE_CHANGE:             "Course change",
-  RESULTS_PUBLICATION:       "Results publication",
-  CERTIFICATE_ISSUANCE:      "Certificate issuance",
-  PAYMENT_PROOF:             "Payment proof",
-  EQUIPMENT_REQUEST:         "Equipment request",
-  ROLE_ASSIGNMENT:           "Role assignment",
-  FEE_CHANGE:                "Fee change",
-  WAIVER:                    "Fee waiver",
-  REFUND:                    "Refund",
-  STAFF_ACCOUNT_ROLE_CHANGE: "Instructor update",
-  INSTITUTION_ANNOUNCEMENT:  "Institution announcement",
-};
-
-const ACTIONABLE: ApprovalRequestStatus[] = ["SUBMITTED", "IN_REVIEW"];
-
-function ageDays(date: Date): number {
-  return Math.floor((Date.now() - date.getTime()) / 86_400_000);
-}
-
-function ageLabel(days: number): string {
-  if (days === 0) return "today";
-  if (days === 1) return "1 day ago";
-  return `${days} days ago`;
-}
-
-function ageClass(days: number): string {
-  if (days >= 7)  return "text-red-600 dark:text-red-400 font-semibold";
-  if (days >= 3)  return "text-amber-600 dark:text-amber-400 font-medium";
-  return "text-gray-500 dark:text-gray-400";
-}
 
 interface Props {
   searchParams: { status?: string };
@@ -72,10 +33,11 @@ export default async function ApprovalsPage({ searchParams }: Props) {
   if (!session?.user || !can(session.user.role, "approvals.decide")) redirect("/login");
 
   const tab = searchParams.status ?? "PENDING";
+  const DIRECTOR_TYPES = getApprovableTypes(session.user.role);
 
   const statusFilter =
     tab === "ALL"     ? undefined :
-    tab === "PENDING" ? { status: { in: ACTIONABLE } } :
+    tab === "PENDING" ? { status: { in: ACTIONABLE_STATUSES } } :
     { status: tab as ApprovalRequestStatus };
 
   const requests = await db.approvalRequest.findMany({
@@ -93,12 +55,7 @@ export default async function ApprovalsPage({ searchParams }: Props) {
     },
   });
 
-  const pendingCount = await db.approvalRequest.count({
-    where: {
-      type:   { in: DIRECTOR_TYPES },
-      status: { in: ACTIONABLE },
-    },
-  });
+  const pendingCount = await countPendingFor(session.user.id, session.user.role);
 
   const TABS = [
     { label: `Pending (${pendingCount})`, value: "PENDING" },
@@ -150,7 +107,7 @@ export default async function ApprovalsPage({ searchParams }: Props) {
         <div className="space-y-4">
           {requests.map((r) => {
             const age  = ageDays(r.createdAt);
-            const isPending = ACTIONABLE.includes(r.status as ApprovalRequestStatus);
+            const isPending = ACTIONABLE_STATUSES.includes(r.status as ApprovalRequestStatus);
             const statusVariant = 
               r.status === "APPROVED" || r.status === "APPLIED" ? "success" :
               r.status === "REJECTED" || r.status === "EXPIRED" ? "danger" :

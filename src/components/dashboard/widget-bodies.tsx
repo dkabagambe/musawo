@@ -1450,62 +1450,23 @@ async function GraduandListBody({ fullPageHref }: WidgetBodyProps) {
    ═══════════════════════════════════════════════ */
 
 /* approval-list  (director/admin/finance approvals - Approvals) */
-async function ApprovalListBody({ fullPageHref, role }: WidgetBodyProps) {
-  // For the Director, only show types the Director is authorised to decide.
-  const isDirector = role === "DIRECTOR";
-  const DIRECTOR_TYPES: ApprovalRequestType[] = [
-    "ACADEMIC_PROGRAMME_CHANGE", "COURSE_CHANGE", "RESULTS_PUBLICATION",
-    "CERTIFICATE_ISSUANCE", "PAYMENT_PROOF", "EQUIPMENT_REQUEST",
-    "ROLE_ASSIGNMENT", "FEE_CHANGE", "WAIVER", "REFUND",
-  ];
-  const typeFilter = isDirector ? { type: { in: DIRECTOR_TYPES } } : {};
-
-  const approvals = await db.approvalRequest.findMany({
-    where: {
-      status: { in: ["SUBMITTED" as const, "IN_REVIEW" as const] },
-      ...typeFilter,
-    },
-    orderBy: { createdAt: "asc" }, // oldest first
-    take: 6,
-    include: {
-      initiator: { select: { name: true, role: true } },
-    },
-  });
+async function ApprovalListBody({ userId, role, fullPageHref }: WidgetBodyProps) {
+  // Use the single source of truth from approvals data layer
+  const { getPendingFor, TYPE_LABELS, ageLabel, ageDays } = await import("@/lib/data/approvals");
+  
+  const approvals = await getPendingFor(userId, role);
   if (!approvals.length) return <Empty>No pending approvals.</Empty>;
 
-  // Human-readable approval type labels
-  const TYPE_LABELS: Record<string, string> = {
-    ACADEMIC_PROGRAMME_CHANGE: "Programme change",
-    COURSE_CHANGE:             "Course change",
-    RESULTS_PUBLICATION:       "Results publication",
-    CERTIFICATE_ISSUANCE:      "Certificate issuance",
-    PAYMENT_PROOF:             "Payment proof",
-    EQUIPMENT_REQUEST:         "Equipment request",
-    ROLE_ASSIGNMENT:           "Role assignment",
-    FEE_CHANGE:                "Fee change",
-    WAIVER:                    "Fee waiver",
-    REFUND:                    "Refund",
-    ADMISSION:                 "Admission",
-    MARKS_CHANGE:              "Marks change",
-    STORAGE_CLEARING:          "Storage clearing",
-    STAFF_ACCOUNT_CREATE:      "Staff account",
-    STAFF_ACCOUNT_SUSPEND:     "Account suspension",
-    STAFF_ACCOUNT_ROLE_CHANGE: "Role change",
-    BULK_EXPORT:               "Bulk export",
-  };
-
-  function ageDays(date: Date) {
-    return Math.floor((Date.now() - date.getTime()) / 86_400_000);
-  }
-
+  const visible = approvals.slice(0, 5);
   const href = fullPageHref ?? routes.director.approvals();
+  
   return (
     <>
-      {approvals.map((apr) => {
+      {visible.map((apr) => {
         const age = ageDays(apr.createdAt);
-        const ageStr = age === 0 ? "today" : age === 1 ? "1 day ago" : `${age} days ago`;
+        const ageStr = ageLabel(age);
         const label = TYPE_LABELS[apr.type] ?? apr.type.replace(/_/g, " ").toLowerCase();
-        const requester = apr.initiator?.name ?? "unknown";
+        const requester = apr.initiator?.name ?? "Unknown";
         return (
           <ListRow
             key={apr.id}
@@ -1518,6 +1479,11 @@ async function ApprovalListBody({ fullPageHref, role }: WidgetBodyProps) {
           </ListRow>
         );
       })}
+      {approvals.length > visible.length && (
+        <ViewMoreLink href={href}>
+          View {approvals.length - visible.length} more
+        </ViewMoreLink>
+      )}
     </>
   );
 }
@@ -3024,51 +2990,37 @@ async function DirectorTodayBody({ fullPageHref }: WidgetBodyProps) {
 }
 
 /* director-recent-decisions  (Director general tab - last 5 approvals decided) */
-async function DirectorRecentDecisionsBody({ fullPageHref }: WidgetBodyProps) {
-  const DIRECTOR_TYPES: ApprovalRequestType[] = [
-    "ACADEMIC_PROGRAMME_CHANGE", "COURSE_CHANGE", "RESULTS_PUBLICATION",
-    "CERTIFICATE_ISSUANCE", "PAYMENT_PROOF", "EQUIPMENT_REQUEST",
-    "ROLE_ASSIGNMENT", "FEE_CHANGE", "WAIVER", "REFUND",
-  ];
-  const TYPE_LABELS: Record<string, string> = {
-    ACADEMIC_PROGRAMME_CHANGE: "Programme change",
-    COURSE_CHANGE:             "Course change",
-    RESULTS_PUBLICATION:       "Results publication",
-    CERTIFICATE_ISSUANCE:      "Certificate issuance",
-    PAYMENT_PROOF:             "Payment proof",
-    EQUIPMENT_REQUEST:         "Equipment request",
-    ROLE_ASSIGNMENT:           "Role assignment",
-    FEE_CHANGE:                "Fee change",
-    WAIVER:                    "Fee waiver",
-    REFUND:                    "Refund",
-  };
-  const decisions = await db.approvalRequest.findMany({
-    where: {
-      type: { in: DIRECTOR_TYPES },
-      status: { in: ["APPROVED", "REJECTED", "APPLIED"] },
-    },
-    orderBy: { updatedAt: "desc" },
-    take: 5,
-    include: { initiator: { select: { name: true } } },
-  });
-  if (!decisions.length) return <Empty>No decisions recorded yet.</Empty>;
+async function DirectorRecentDecisionsBody({ userId, role, fullPageHref }: WidgetBodyProps) {
+  const { getRecentDecisions, TYPE_LABELS, fmtDay } = await import("@/lib/data/approvals");
+  
+  const decisions = await getRecentDecisions(userId, role, 7); // Last 7 days
+  if (!decisions.length) return <Empty>No decisions in the last 7 days.</Empty>;
+  
+  const visible = decisions.slice(0, 5);
   const href = fullPageHref ?? routes.director.approvals();
+  
   return (
     <>
-      {decisions.map((d) => {
+      {visible.map((d) => {
         const label = TYPE_LABELS[d.type] ?? d.type.toLowerCase().replace(/_/g, " ");
         const outcome = d.status === "REJECTED" ? "Rejected" : "Approved";
+        const decidedBy = d.decidedBy?.name ?? "Unknown";
         return (
           <ListRow
             key={d.id}
             href={`${href}/${d.id}`}
             icon={<ShieldCheck size={16} />}
-            date={fmtDate(d.updatedAt)}
+            date={d.decidedAt ? fmtDay(d.decidedAt) : undefined}
           >
-            {outcome}: {label} from {d.initiator?.name ?? "unknown"}
+            {outcome}: {label} by {decidedBy}
           </ListRow>
         );
       })}
+      {decisions.length > visible.length && (
+        <ViewMoreLink href={href}>
+          View {decisions.length - visible.length} more
+        </ViewMoreLink>
+      )}
     </>
   );
 }

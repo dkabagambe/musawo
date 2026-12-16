@@ -47,6 +47,7 @@ model User {
   approvalRequestsDecided    ApprovalRequest[]           @relation("ApprovalDecider")
   approvalRequestsInitiated  ApprovalRequest[]           @relation("ApprovalInitiator")
   approvalRequestsReviewed   ApprovalRequest[]           @relation("ApprovalReviewer")
+  approvalViews              ApprovalView[]
   gradedSubmissions          AssignmentSubmission[]      @relation("GraderSubmissions")
   assignmentSubmissions      AssignmentSubmission[]
   createdAssignments         Assignment[]                @relation("TutorAssignments")
@@ -775,18 +776,31 @@ model CertVerification {
 }
 
 model Notification {
-  id        String              @id @default(cuid())
-  userId    String
-  channel   NotificationChannel @default(IN_APP)
-  type      String
-  subject   String?
-  body      String
-  metadata  Json?
-  readAt    DateTime?
-  sentAt    DateTime?
-  createdAt DateTime            @default(now())
-  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id         String              @id @default(cuid())
+  userId     String
+  channel    NotificationChannel @default(IN_APP)
+  type       String
+  subject    String?
+  body       String
+  metadata   Json?
+  
+  // Link to the entity this notification is about
+  entityType String?             // "APPROVAL_REQUEST", "ASSIGNMENT", "EXAM", etc.
+  entityId   String?             // The actual ID
+  href       String?             // Direct link to view the item
+  
+  // Status tracking
+  status     NotificationStatus  @default(UNREAD)
+  
+  readAt     DateTime?
+  resolvedAt DateTime?           // When the underlying issue was resolved (approval decided, assignment submitted, etc.)
+  sentAt     DateTime?
+  createdAt  DateTime            @default(now())
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, channel, status])
+  @@index([userId, entityType, entityId])
+  @@index([entityType, entityId])
   @@index([userId, readAt])
   @@index([userId, readAt], map: "notifications_user_id_read_at_idx")
   @@map("notifications")
@@ -1360,6 +1374,19 @@ model ApprovalRequest {
   @@map("approval_requests")
 }
 
+model ApprovalView {
+  id         String   @id @default(cuid())
+  approvalId String
+  userId     String
+  viewedAt   DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([approvalId, userId])
+  @@index([approvalId])
+  @@index([userId])
+  @@map("approval_views")
+}
+
 model BreakGlassGrant {
   id          String    @id @default(cuid())
   requesterId String
@@ -1751,6 +1778,12 @@ enum NotificationChannel {
   SMS
   WHATSAPP
   IN_APP
+}
+
+enum NotificationStatus {
+  UNREAD
+  READ
+  RESOLVED
 }
 
 enum AuditAction {

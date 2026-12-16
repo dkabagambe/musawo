@@ -54,38 +54,19 @@ function buildNav(pendingApprovals: number): NavItem[] {
 // Tabs: Director monitors and approves; most important first
 const TABS = ["general", "academics", "finance", "staff", "approvals", "reports"] as const;
 
-import type { ApprovalRequestType } from "@prisma/client";
-
-// Director-only approval types (from docs/director.md)
-const DIRECTOR_APPROVAL_TYPES: ApprovalRequestType[] = [
-  "ACADEMIC_PROGRAMME_CHANGE",
-  "COURSE_CHANGE",
-  "RESULTS_PUBLICATION",
-  "CERTIFICATE_ISSUANCE",
-  "PAYMENT_PROOF",
-  "EQUIPMENT_REQUEST",
-  "ROLE_ASSIGNMENT",
-  "FEE_CHANGE",
-  "WAIVER",
-  "REFUND",
-];
-
 export default async function DirectorLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
   if (!session?.user || !can(session.user.role, "approvals.decide")) redirect("/login");
 
   const { db } = await import("@/lib/db");
+  const { countPendingFor } = await import("@/lib/data/approvals");
+  
   const [dbUser, pendingApprovals] = await Promise.all([
     db.user.findUnique({
       where: { id: session.user.id },
       select: { name: true, professionalTitle: true, avatarUrl: true, themePreference: true },
     }),
-    db.approvalRequest.count({
-      where: {
-        status: { in: ["SUBMITTED", "IN_REVIEW"] },
-        type: { in: DIRECTOR_APPROVAL_TYPES },
-      },
-    }),
+    countPendingFor(session.user.id, session.user.role),
   ]);
 
   // name: first + last name only (no title), e.g. "Mathias Senyondo"

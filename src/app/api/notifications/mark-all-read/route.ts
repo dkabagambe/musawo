@@ -15,10 +15,14 @@ export async function POST(_req: NextRequest) {
 
   const result = await db.notification.updateMany({
     where: { userId: session.user.id, channel: "IN_APP", readAt: null },
-    data: { readAt: new Date() },
+    data: { readAt: new Date(), status: "READ" },
   });
   const unreadCount = await db.notification.count({
-    where: { userId: session.user.id, channel: "IN_APP", readAt: null },
+    where: { 
+      userId: session.user.id, 
+      channel: "IN_APP", 
+      status: { in: ["UNREAD", "READ"] }, // Exclude RESOLVED
+    },
   });
 
   return NextResponse.json({ updated: result.count, unreadCount });

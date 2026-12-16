@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
         type: { in: types },
         metadata: { path: ["announcementId"], string_contains: announcementId },
       },
-      select: { id: true, metadata: true },
+      select: { id: true, metadata: true, entityType: true, entityId: true },
     });
     const matchingIds = candidates
       .filter(({ metadata }) =>
@@ -66,20 +66,71 @@ export async function POST(req: NextRequest) {
             id: { in: matchingIds },
             type: { in: types },
           },
-          data: { readAt: new Date() },
+          data: { readAt: new Date(), status: "READ" },
         })
       : { count: 0 };
     updatedCount = result.count;
+    
+    // Create approval views for any approval-related notifications
+    const approvalNotifications = candidates.filter(n => 
+      n.entityType === "APPROVAL_REQUEST" && n.entityId
+    );
+    for (const notification of approvalNotifications) {
+      if (notification.entityId) {
+        await db.approvalView.upsert({
+          where: {
+            approvalId_userId: {
+              approvalId: notification.entityId,
+              userId: session.user.id,
+            },
+          },
+          create: {
+            approvalId: notification.entityId,
+            userId: session.user.id,
+          },
+          update: {
+            viewedAt: new Date(),
+          },
+        });
+      }
+    }
   } else {
+    // Single notification or type-based update
+    const toUpdate = id 
+      ? await db.notification.findFirst({
+          where: { ...baseWhere, id },
+          select: { id: true, entityType: true, entityId: true },
+        })
+      : null;
+    
     const result = await db.notification.updateMany({
       where: {
         ...baseWhere,
         ...(id ? { id } : {}),
         ...(type ? { type } : {}),
       },
-      data: { readAt: new Date() },
+      data: { readAt: new Date(), status: "READ" },
     });
     updatedCount = result.count;
+    
+    // Create approval view if this is an approval notification
+    if (toUpdate?.entityType === "APPROVAL_REQUEST" && toUpdate.entityId) {
+      await db.approvalView.upsert({
+        where: {
+          approvalId_userId: {
+            approvalId: toUpdate.entityId,
+            userId: session.user.id,
+          },
+        },
+        create: {
+          approvalId: toUpdate.entityId,
+          userId: session.user.id,
+        },
+        update: {
+          viewedAt: new Date(),
+        },
+      });
+    }
   }
 
   if (id && updatedCount === 0) {
@@ -91,7 +142,11 @@ export async function POST(req: NextRequest) {
   }
 
   const unreadCount = await db.notification.count({
-    where: { userId: session.user.id, channel: "IN_APP", readAt: null },
+    where: { 
+      userId: session.user.id, 
+      channel: "IN_APP", 
+      status: { in: ["UNREAD", "READ"] }, // Exclude RESOLVED
+    },
   });
   return NextResponse.json({ updated: updatedCount, unreadCount });
 }
