@@ -239,25 +239,97 @@ export default async function ApprovalDetailPage({ params }: Props) {
               {request.reason}
             </dd>
           </div>
-          {request.evidence && (
-            <div className="pt-2 border-t border-border">
-              <dt className="text-gray-500 mb-1">Supporting evidence</dt>
-              <dd>
-                <a
-                  href={
-                    request.evidence.startsWith("http")
-                      ? request.evidence
-                      : `/api/files/${encodeURIComponent(request.evidence)}`
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-accent text-sm underline"
-                >
-                  View document
-                </a>
-              </dd>
-            </div>
-          )}
+          {request.evidence && (() => {
+            // STAFF_ACCOUNT_ROLE_CHANGE: evidence is a JSON diff — render it as a before/after table
+            if (request.type === "STAFF_ACCOUNT_ROLE_CHANGE") {
+              try {
+                const diff = JSON.parse(request.evidence);
+                const before = diff.before ?? {};
+                const after  = diff.after  ?? {};
+                const fieldLabels: Record<string, string> = {
+                  name: "Name", email: "Email", phone: "Phone",
+                  professionalTitle: "Title", registrationNumber: "Reg. number",
+                  dateOfBirth: "Date of birth", gender: "Gender", status: "Status",
+                };
+                const profileRows = Object.keys(fieldLabels).filter(
+                  (k) => before[k] !== after[k]
+                );
+                return (
+                  <div className="pt-2 border-t border-border">
+                    <dt className="text-gray-500 mb-2">Changes summary</dt>
+                    <dd className="space-y-2">
+                      {profileRows.length > 0 && (
+                        <table className="w-full text-xs border border-border rounded">
+                          <thead>
+                            <tr className="bg-gray-50 text-gray-500">
+                              <th className="text-left px-2 py-1">Field</th>
+                              <th className="text-left px-2 py-1">Before</th>
+                              <th className="text-left px-2 py-1">After</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {profileRows.map((k) => (
+                              <tr key={k} className="border-t border-border">
+                                <td className="px-2 py-1 font-medium">{fieldLabels[k]}</td>
+                                <td className="px-2 py-1 text-gray-500">{String(before[k] ?? "—")}</td>
+                                <td className="px-2 py-1 text-green-700 font-medium">{String(after[k] ?? "—")}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
+                      {(diff.coursesAdded?.length > 0 || diff.coursesRemoved?.length > 0) && (
+                        <div className="text-xs space-y-1">
+                          {diff.coursesAdded?.length > 0 && (
+                            <p><span className="font-medium text-green-700">Adding:</span>{" "}
+                              {after.courses
+                                ?.filter((_: string, i: number) => diff.coursesAdded.includes(after.courseIds?.[i]))
+                                .join(", ") || after.courses?.slice(-diff.coursesAdded.length).join(", ")}
+                            </p>
+                          )}
+                          {diff.coursesRemoved?.length > 0 && (
+                            <p><span className="font-medium text-red-600">Removing:</span>{" "}
+                              {before.courses
+                                ?.filter((_: string, i: number) => diff.coursesRemoved.includes(before.courseIds?.[i]))
+                                .join(", ")}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </dd>
+                  </div>
+                );
+              } catch {
+                return null;
+              }
+            }
+
+            // INSTITUTION_ANNOUNCEMENT: evidence is an announcement ID — no link needed
+            if (request.type === "INSTITUTION_ANNOUNCEMENT") {
+              return null;
+            }
+
+            // All other types: evidence is a file URL
+            return (
+              <div className="pt-2 border-t border-border">
+                <dt className="text-gray-500 mb-1">Supporting evidence</dt>
+                <dd>
+                  <a
+                    href={
+                      request.evidence.startsWith("http")
+                        ? request.evidence
+                        : `/api/files/${encodeURIComponent(request.evidence)}`
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-accent text-sm underline"
+                  >
+                    View document
+                  </a>
+                </dd>
+              </div>
+            );
+          })()}
         </dl>
 
         {/* Decision form (only for actionable, Director-authority requests) */}

@@ -237,8 +237,10 @@ export default async function ApprovalDetailPage({ params }: Props) {
           </p>
         </section>
 
-        {/* Supporting document */}
-        {request.evidence && (
+        {/* Supporting document — only show for types where evidence is a real file URL */}
+        {request.evidence &&
+          request.type !== "STAFF_ACCOUNT_ROLE_CHANGE" &&
+          request.type !== "INSTITUTION_ANNOUNCEMENT" && (
           <section className="bg-white dark:bg-gray-900 rounded-2xl border border-border shadow-sm p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
               <FileText className="w-4 h-4 text-primary" />
