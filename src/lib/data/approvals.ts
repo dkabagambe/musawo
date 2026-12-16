@@ -30,7 +30,6 @@ const APPROVAL_POLICY: Record<UserRole, ApprovalRequestType[]> = {
   ],
   PRINCIPAL: [
     "INSTITUTION_ANNOUNCEMENT", // Principal approves institution-wide announcements
-    "COURSE_ANNOUNCEMENT",
     "STAFF_ACCOUNT_CREATE",
     "STAFF_ACCOUNT_SUSPEND",
     "MARKS_CHANGE",
@@ -71,7 +70,6 @@ export const TYPE_LABELS: Record<ApprovalRequestType, string> = {
   STAFF_ACCOUNT_ROLE_CHANGE: "Instructor update",
   BULK_EXPORT:               "Bulk export",
   INSTITUTION_ANNOUNCEMENT:  "Institution announcement",
-  COURSE_ANNOUNCEMENT:       "Course announcement",
 };
 
 /**

@@ -26,7 +26,6 @@ function getEligibleApproverRoles(type: ApprovalRequestType): UserRole[] {
 
     // Principal approves these
     INSTITUTION_ANNOUNCEMENT: ["PRINCIPAL"],
-    COURSE_ANNOUNCEMENT: ["PRINCIPAL"],
     STAFF_ACCOUNT_CREATE: ["PRINCIPAL"],
     STAFF_ACCOUNT_SUSPEND: ["PRINCIPAL"],
     STAFF_ACCOUNT_ROLE_CHANGE: ["PRINCIPAL"],
