@@ -515,6 +515,52 @@ export async function PATCH(
       }
     }
 
+    // INSTITUTION_ANNOUNCEMENT: publish the announcement so it reaches all users
+    if (request.type === "INSTITUTION_ANNOUNCEMENT" && request.evidence) {
+      try {
+        // evidence holds the announcement id
+        const announcementId = request.evidence;
+        const announcement = await db.announcement.findUnique({
+          where: { id: announcementId },
+          select: { id: true, title: true, body: true, audienceType: true, status: true },
+        });
+        if (announcement && announcement.status !== "PUBLISHED") {
+          await db.announcement.update({
+            where: { id: announcementId },
+            data:  { status: "PUBLISHED", publishedAt: new Date() },
+          });
+          // Notify all active users
+          const recipients = await db.user.findMany({
+            where:  { status: "ACTIVE" },
+            select: { id: true },
+          });
+          if (recipients.length > 0) {
+            await db.notification.createMany({
+              data: recipients.map((r) => ({
+                userId:   r.id,
+                channel:  "IN_APP" as const,
+                type:     "ANNOUNCEMENT",
+                subject:  announcement.title,
+                body:     announcement.body,
+                metadata: { announcementId },
+              })),
+              skipDuplicates: true,
+            });
+          }
+          await audit({
+            actorId:    session.user.id,
+            action:     "UPDATE",
+            entityType: "Announcement",
+            entityId:   announcementId,
+            metadata:   { action: "announcement_published", approvalId: request.id },
+            ip:         req.headers.get("x-forwarded-for") ?? undefined,
+          });
+        }
+      } catch (e) {
+        console.error("[approvals] Failed to publish announcement:", e);
+      }
+    }
+
     // STAFF_ACCOUNT_ROLE_CHANGE: apply instructor profile + course assignment changes
     if (request.type === "STAFF_ACCOUNT_ROLE_CHANGE" && request.staffUserId && request.evidence) {
       try {

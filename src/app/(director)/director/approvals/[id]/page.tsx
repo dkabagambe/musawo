@@ -25,6 +25,7 @@ const DIRECTOR_TYPES = new Set<ApprovalRequestType>([
   "WAIVER",
   "REFUND",
   "STAFF_ACCOUNT_ROLE_CHANGE",
+  "INSTITUTION_ANNOUNCEMENT",
 ]);
 
 const TYPE_LABELS: Record<string, string> = {
@@ -39,6 +40,7 @@ const TYPE_LABELS: Record<string, string> = {
   WAIVER:                    "Fee waiver",
   REFUND:                    "Refund",
   STAFF_ACCOUNT_ROLE_CHANGE: "Instructor update",
+  INSTITUTION_ANNOUNCEMENT:  "Institution announcement",
 };
 
 const TYPE_ICON: Record<string, string> = {
@@ -53,6 +55,7 @@ const TYPE_ICON: Record<string, string> = {
   WAIVER:                    "✂️",
   REFUND:                    "↩️",
   STAFF_ACCOUNT_ROLE_CHANGE: "👩‍🏫",
+  INSTITUTION_ANNOUNCEMENT:  "📢",
 };
 
 const STATUS_LABEL: Record<string, string> = {

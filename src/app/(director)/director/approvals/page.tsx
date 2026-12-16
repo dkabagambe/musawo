@@ -27,6 +27,7 @@ const DIRECTOR_TYPES: ApprovalRequestType[] = [
   "WAIVER",
   "REFUND",
   "STAFF_ACCOUNT_ROLE_CHANGE",
+  "INSTITUTION_ANNOUNCEMENT",
 ];
 
 const TYPE_LABELS: Record<string, string> = {
@@ -41,6 +42,7 @@ const TYPE_LABELS: Record<string, string> = {
   WAIVER:                    "Fee waiver",
   REFUND:                    "Refund",
   STAFF_ACCOUNT_ROLE_CHANGE: "Instructor update",
+  INSTITUTION_ANNOUNCEMENT:  "Institution announcement",
 };
 
 const ACTIONABLE: ApprovalRequestStatus[] = ["SUBMITTED", "IN_REVIEW"];
