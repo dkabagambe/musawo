@@ -47,15 +47,65 @@ export default async function PrincipalAttendancePage({ searchParams }: Props) {
 
     const selectedId = searchParams.classId ?? recentClasses[0]?.id ?? null;
 
-    const attendanceRecords = selectedId
-      ? await db.attendance.findMany({
-          where: { liveClassId: selectedId },
-          orderBy: { user: { name: "asc" } },
+    let attendanceRecords: any[] = [];
+
+    if (selectedId) {
+      // Get the selected class with course info
+      const selectedClass = await db.liveClass.findUnique({
+        where: { id: selectedId },
+        include: { course: true },
+      });
+
+      if (selectedClass) {
+        // Get all students enrolled in this course
+        const enrolledStudents = await db.enrolment.findMany({
+          where: {
+            courseId: selectedClass.courseId,
+            status: "ACTIVE",
+          },
           include: {
             user: { select: { id: true, name: true, studentNumber: true } },
           },
-        })
-      : [];
+        });
+
+        // Get existing attendance records for this class
+        const existingAttendance = await db.attendance.findMany({
+          where: { liveClassId: selectedId },
+          include: {
+            user: { select: { id: true, name: true, studentNumber: true } },
+          },
+        });
+
+        // Create a map of existing attendance by userId
+        const attendanceMap = new Map(
+          existingAttendance.map((a) => [a.userId, a])
+        );
+
+        // Build complete list: enrolled students with their attendance status
+        attendanceRecords = enrolledStudents.map((enrolment) => {
+          const existing = attendanceMap.get(enrolment.userId);
+          if (existing) {
+            // Student has an attendance record
+            return existing;
+          } else {
+            // Student doesn't have an attendance record - create a placeholder
+            return {
+              id: null, // null ID indicates no record exists
+              userId: enrolment.userId,
+              liveClassId: selectedId,
+              markedPresent: false,
+              markedAt: null,
+              user: enrolment.user,
+            };
+          }
+        });
+
+        // Sort by name
+        attendanceRecords.sort((a, b) =>
+          a.user.name.localeCompare(b.user.name)
+        );
+      }
+    }
 
     data = {
       classes: recentClasses,

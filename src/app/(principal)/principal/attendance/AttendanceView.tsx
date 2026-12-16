@@ -188,7 +188,13 @@ export default function AttendanceView({ view, data, canEdit }: Props) {
 function ByClassView({ data, canEdit, onEdit }: any) {
   const { classes, selectedClassId, attendanceRecords } = data;
   const selectedClass = classes?.find((c: any) => c.id === selectedClassId);
-  const presentCount = attendanceRecords?.filter((a: any) => a.markedPresent).length || 0;
+  
+  // Count only records that have been marked (id !== null)
+  const markedRecords = attendanceRecords?.filter((a: any) => a.id !== null) || [];
+  const presentCount = markedRecords.filter((a: any) => a.markedPresent).length;
+  const absentCount = markedRecords.filter((a: any) => !a.markedPresent).length;
+  const notMarkedCount = attendanceRecords?.filter((a: any) => a.id === null).length || 0;
+  const totalCount = attendanceRecords?.length || 0;
 
   return (
     <div className="grid lg:grid-cols-3 gap-6">
@@ -276,13 +282,24 @@ function ByClassView({ data, canEdit, onEdit }: any) {
                   </div>
                   <div>
                     <span className="text-2xl font-bold text-red-600 dark:text-red-500">
-                      {attendanceRecords.length - presentCount}
+                      {absentCount}
                     </span>
                     <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">absent</span>
                   </div>
+                  {notMarkedCount > 0 && (
+                    <div>
+                      <span className="text-2xl font-bold text-gray-400 dark:text-gray-500">
+                        {notMarkedCount}
+                      </span>
+                      <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">not marked</span>
+                    </div>
+                  )}
                   <div>
                     <span className="text-sm text-gray-400 dark:text-gray-500">
-                      {Math.round((presentCount / attendanceRecords.length) * 100)}% attendance rate
+                      {markedRecords.length > 0
+                        ? `${Math.round((presentCount / markedRecords.length) * 100)}% attendance rate`
+                        : "No attendance marked"
+                      }
                     </span>
                   </div>
                 </div>
@@ -298,25 +315,31 @@ function ByClassView({ data, canEdit, onEdit }: any) {
                     </thead>
                     <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                       {attendanceRecords.map((a: any) => (
-                        <tr key={a.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                        <tr key={a.id || `placeholder-${a.userId}`} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
                           <td className="py-3 pr-4 font-medium text-gray-900 dark:text-gray-100">{a.user.name}</td>
                           <td className="py-3 pr-4 font-mono text-xs text-gray-500 dark:text-gray-400">
                             {a.user.studentNumber ?? "-"}
                           </td>
                           <td className="py-3 pr-4">
-                            <Badge variant={a.markedPresent ? "success" : "danger"}>
-                              {a.markedPresent ? "Present" : "Absent"}
-                            </Badge>
+                            {a.id === null ? (
+                              <Badge variant="default">Not Marked</Badge>
+                            ) : (
+                              <Badge variant={a.markedPresent ? "success" : "danger"}>
+                                {a.markedPresent ? "Present" : "Absent"}
+                              </Badge>
+                            )}
                           </td>
                           {canEdit && (
                             <td className="py-3">
-                              <Button
-                                variant="secondary"
-                                size="small"
-                                onClick={() => onEdit(a)}
-                              >
-                                Edit
-                              </Button>
+                              {a.id !== null && (
+                                <Button
+                                  variant="secondary"
+                                  size="small"
+                                  onClick={() => onEdit(a)}
+                                >
+                                  Edit
+                                </Button>
+                              )}
                             </td>
                           )}
                         </tr>
