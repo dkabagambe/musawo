@@ -23,7 +23,7 @@ export default function NotificationModal({
   notification,
   author,
 }: NotificationModalProps) {
-  // Close on ESC key
+  // Close on ESC key (optional convenience for advanced users)
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -57,7 +57,7 @@ export default function NotificationModal({
 
   return (
     <div
-      className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
+      className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
@@ -65,9 +65,9 @@ export default function NotificationModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between p-6 border-b border-border">
+        <div className="flex items-start justify-between gap-4 p-6 border-b border-border">
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-2">
+            <div className="flex items-center gap-2 mb-2 flex-wrap">
               <span className="px-2.5 py-1 bg-primary/10 text-primary text-xs font-semibold rounded-full">
                 {typeLabel}
               </span>
@@ -82,12 +82,12 @@ export default function NotificationModal({
               </span>
             </div>
             {notification.subject && (
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white leading-tight">
                 {notification.subject}
               </h2>
             )}
             {author && (
-              <p className="text-sm text-gray-500 mt-1">
+              <p className="text-sm text-gray-500 mt-2">
                 From: <span className="font-medium text-gray-700 dark:text-gray-300">{author}</span>
               </p>
             )}
@@ -95,17 +95,17 @@ export default function NotificationModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors ml-4 flex-shrink-0"
+            className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex-shrink-0"
             aria-label="Close"
           >
-            <X className="w-5 h-5 text-gray-400" />
+            <X className="w-5 h-5 text-gray-500" />
           </button>
         </div>
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-6">
           <div className="prose prose-sm dark:prose-invert max-w-none">
-            <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">
+            <p className="text-base text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">
               {notification.body}
             </p>
           </div>
@@ -125,12 +125,12 @@ export default function NotificationModal({
           )}
         </div>
 
-        {/* Footer */}
-        <div className="p-4 border-t border-border bg-gray-50 dark:bg-gray-800/50">
+        {/* Footer with prominent Close button */}
+        <div className="p-6 border-t border-border bg-gray-50 dark:bg-gray-800/50 flex gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="w-full px-4 py-2.5 bg-primary text-white rounded-xl font-semibold hover:bg-primary/90 transition-colors"
+            className="flex-1 px-6 py-3.5 bg-primary text-white rounded-xl font-semibold hover:bg-primary/90 transition-colors shadow-sm text-base"
           >
             Close
           </button>
