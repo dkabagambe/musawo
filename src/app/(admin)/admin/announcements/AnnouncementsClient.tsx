@@ -50,9 +50,9 @@ export default function AnnouncementsClient({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   async function handleDelete(id: string) {
-    if (!confirm("Delete this announcement? This cannot be undone.")) return;
     setDeletingId(id);
     try {
       const res = await fetch(`/api/announcements/${id}`, { method: "DELETE" });
@@ -61,6 +61,7 @@ export default function AnnouncementsClient({
         alert(data.error ?? "Could not delete announcement");
         return;
       }
+      setConfirmDeleteId(null);
       router.refresh();
     } catch {
       alert("Could not delete announcement");
@@ -376,15 +377,41 @@ export default function AnnouncementsClient({
                     >
                       <Pencil className="w-4 h-4" />
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(announcement.id)}
-                      disabled={deletingId === announcement.id}
-                      className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
-                      aria-label={`Delete: ${announcement.title}`}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    
+                    {/* Delete button - shows confirmation when clicked */}
+                    {confirmDeleteId === announcement.id ? (
+                      <div className="flex items-center gap-2 bg-red-50 border border-red-200 rounded-lg px-3 py-1.5">
+                        <span className="text-xs font-medium text-red-800 whitespace-nowrap">
+                          Delete this announcement? This cannot be undone.
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(announcement.id)}
+                          disabled={deletingId === announcement.id}
+                          className="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {deletingId === announcement.id ? "Deleting..." : "Yes, delete"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          disabled={deletingId === announcement.id}
+                          className="px-2.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-semibold rounded transition-colors disabled:opacity-50"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(announcement.id)}
+                        className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                        aria-label={`Delete: ${announcement.title}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                    
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[announcement.status as keyof typeof statusColors] ?? statusColors.DRAFT}`}>
                       {announcement.status.replace("_", " ")}
                     </span>
