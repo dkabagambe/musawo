@@ -22,6 +22,7 @@ interface Course {
   title: string;
   courseCode: string;
   tutorId: string | null;
+  currentTutorName?: string | null;
 }
 
 interface Props {
@@ -302,32 +303,30 @@ export default function InstructorEditForm({
             <div className="space-y-2 max-h-96 overflow-y-auto">
               {allCourses.map((course) => {
                 const isSelected = selectedCourses.includes(course.id);
-                const isAssignedToOther =
-                  course.tutorId &&
-                  course.tutorId !== instructor.id &&
-                  !isSelected;
+                const currentTutorName = course.tutorId && course.tutorId !== instructor.id
+                  ? course.currentTutorName
+                  : null;
 
                 return (
                   <label
                     key={course.id}
                     className={`flex items-start gap-3 p-3 border rounded cursor-pointer hover:bg-gray-50 ${
                       isSelected ? "border-primary bg-primary/5" : "border-border"
-                    } ${isAssignedToOther ? "opacity-60" : ""}`}
+                    }`}
                   >
                     <input
                       type="checkbox"
                       checked={isSelected}
                       onChange={() => handleCourseToggle(course.id)}
-                      disabled={isAssignedToOther}
                       className="mt-1"
                     />
                     <div className="flex-1">
                       <p className="font-medium text-sm">
                         {course.title} ({course.courseCode})
                       </p>
-                      {isAssignedToOther && (
+                      {currentTutorName && (
                         <p className="text-xs text-gray-500 mt-1">
-                          Already assigned to another instructor
+                          Currently assigned to {currentTutorName}
                         </p>
                       )}
                     </div>

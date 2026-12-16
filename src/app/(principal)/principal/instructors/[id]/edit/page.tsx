@@ -42,6 +42,7 @@ export default async function InstructorEditPage({ params }: Props) {
         title: true,
         courseCode: true,
         tutorId: true,
+        tutor: { select: { name: true } },
       },
       orderBy: { title: "asc" },
     }),
@@ -60,7 +61,13 @@ export default async function InstructorEditPage({ params }: Props) {
           ...instructor,
           dateOfBirth: instructor.dateOfBirth?.toISOString().split("T")[0] ?? null,
         }}
-        allCourses={allCourses}
+        allCourses={allCourses.map((c) => ({
+          id: c.id,
+          title: c.title,
+          courseCode: c.courseCode ?? "",
+          tutorId: c.tutorId,
+          currentTutorName: c.tutorId !== instructor.id ? (c.tutor?.name ?? null) : null,
+        }))}
         currentCourseIds={assignedCourseIds}
       />
     </div>
