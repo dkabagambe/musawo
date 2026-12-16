@@ -515,6 +515,58 @@ export async function PATCH(
       }
     }
 
+    // STAFF_ACCOUNT_ROLE_CHANGE: apply instructor profile + course assignment changes
+    if (request.type === "STAFF_ACCOUNT_ROLE_CHANGE" && request.staffUserId && request.evidence) {
+      try {
+        const proposedChanges = JSON.parse(request.evidence);
+        const changes = proposedChanges.after;
+        if (changes) {
+          // Update instructor profile
+          await db.user.update({
+            where: { id: request.staffUserId },
+            data: {
+              name:               changes.name,
+              email:              changes.email || null,
+              phone:              changes.phone || null,
+              professionalTitle:  changes.professionalTitle || null,
+              registrationNumber: changes.registrationNumber || null,
+              dateOfBirth:        changes.dateOfBirth ? new Date(changes.dateOfBirth) : null,
+              gender:             changes.gender || null,
+              status:             changes.status,
+              updatedAt:          new Date(),
+            },
+          });
+          // Reassign courses: clear old, apply new
+          await db.course.updateMany({
+            where: { tutorId: request.staffUserId },
+            data:  { tutorId: null },
+          });
+          if (Array.isArray(changes.courseIds) && changes.courseIds.length > 0) {
+            await db.course.updateMany({
+              where: { id: { in: changes.courseIds } },
+              data:  { tutorId: request.staffUserId },
+            });
+          }
+          await audit({
+            actorId:    session.user.id,
+            action:     "UPDATE",
+            entityType: "User",
+            entityId:   request.staffUserId,
+            metadata:   {
+              action:              "instructor_changes_applied",
+              approvalRequestId:   request.id,
+              changesApplied:      proposedChanges.changes,
+              coursesAdded:        proposedChanges.coursesAdded?.length ?? 0,
+              coursesRemoved:      proposedChanges.coursesRemoved?.length ?? 0,
+            },
+            ip: req.headers.get("x-forwarded-for") ?? undefined,
+          });
+        }
+      } catch (e) {
+        console.error("[approvals] Failed to apply instructor changes:", e);
+      }
+    }
+
     // Mark request as APPLIED after side-effect
     await db.approvalRequest.update({
       where: { id: params.id },

@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
+import { sendEmail } from "@/lib/email";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -170,6 +171,42 @@ export async function PATCH(
         },
       },
     });
+
+    // Notify all active Directors
+    const directors = await db.user.findMany({
+      where: { role: "DIRECTOR", status: "ACTIVE" },
+      select: { id: true, email: true, name: true },
+    });
+    for (const director of directors) {
+      // In-app notification
+      await db.notification.create({
+        data: {
+          userId:  director.id,
+          channel: "IN_APP",
+          type:    "APPROVAL_REQUESTED",
+          subject: `Instructor update requires your approval`,
+          body:    `${session.user.name ?? "Principal"} has requested changes to instructor ${instructor.name}. Changes: ${changes.join(", ") || "course assignments"}.`,
+          metadata: { approvalId: approvalRequest.id },
+        },
+      });
+      // Email notification
+      if (director.email) {
+        void sendEmail({
+          to:       director.email,
+          subject:  `Approval required: Instructor update for ${instructor.name}`,
+          template: "approval-request",
+          variables: {
+            name:        director.name,
+            requester:   session.user.name ?? "Principal",
+            type:        "Instructor Update",
+            reason,
+            amount:      "N/A",
+            approvalUrl: `${process.env.NEXTAUTH_URL}/director/approvals/${approvalRequest.id}`,
+            expiresIn:   "none",
+          },
+        });
+      }
+    }
 
     return NextResponse.json({
       success: true,
