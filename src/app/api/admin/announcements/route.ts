@@ -146,6 +146,15 @@ async function sendAnnouncement(
 ) {
   console.log(`[sendAnnouncement] Starting for audienceType: ${audienceType}`);
   
+  // Get announcement with author info
+  const announcement = await db.announcement.findUnique({
+    where: { id: announcementId },
+    select: { 
+      id: true, 
+      author: { select: { id: true, name: true, role: true } } 
+    },
+  });
+  
   // Determine recipients
   let recipients: { id: string }[] = [];
 
@@ -195,7 +204,7 @@ async function sendAnnouncement(
   }
 
   // Create notifications
-  if (recipients.length > 0) {
+  if (recipients.length > 0 && announcement) {
     console.log(`[sendAnnouncement] Creating ${recipients.length} notifications...`);
     console.log(`[sendAnnouncement] Sample recipient:`, recipients[0]);
     console.log(`[sendAnnouncement] Notification data:`, {
@@ -203,7 +212,7 @@ async function sendAnnouncement(
       type: "ANNOUNCEMENT",
       subject: title,
       bodyLength: body.length,
-      metadataKeys: Object.keys({ announcementId })
+      author: announcement.author.name,
     });
     
     await db.notification.createMany({
@@ -213,7 +222,12 @@ async function sendAnnouncement(
         type: "ANNOUNCEMENT",
         subject: title,
         body,
-        metadata: { announcementId },
+        metadata: { 
+          announcementId,
+          authorId: announcement.author.id,
+          authorName: announcement.author.name,
+          authorRole: announcement.author.role,
+        },
       })),
     });
     console.log(`[sendAnnouncement] Successfully created notifications`);
