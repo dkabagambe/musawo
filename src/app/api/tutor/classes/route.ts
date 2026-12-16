@@ -17,9 +17,12 @@ async function notifyOverlap(
   conflicts: Array<{ id: string; title: string; scheduledAt: Date }>,
   tutorId: string
 ) {
-  // Find Admin and Principal users
+  // Find Admin and Principal users (using status field, not isActive)
   const recipients = await db.user.findMany({
-    where: { role: { in: ["ADMIN", "PRINCIPAL"] }, isActive: true },
+    where: { 
+      role: { in: ["ADMIN", "PRINCIPAL"] },
+      status: "ACTIVE"
+    },
     select: { id: true }
   });
 
