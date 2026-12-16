@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth/server";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import { z } from "zod";
+import { resolveApprovalNotifications } from "@/lib/notifications/approval-notifications";
 
 const DecisionSchema = z.object({
   action: z.enum(["APPROVE", "REJECT", "FORWARD", "REQUEST_INFO", "SEND_BACK", "RETURN", "CONFIRM"]),
@@ -102,6 +103,9 @@ async function handleApprove(request: any, principalId: string, note?: string) {
       },
     });
 
+    // Resolve notifications
+    await resolveApprovalNotifications(request.id, "APPROVED", principalId);
+
     // For admissions, activate the student account and send email
     if (request.type === "ADMISSION" && request.studentId) {
       await db.user.update({
@@ -130,6 +134,9 @@ async function handleReject(request: any, principalId: string, note: string) {
       decisionNote: note,
     },
   });
+
+  // Resolve notifications
+  await resolveApprovalNotifications(request.id, "REJECTED", principalId);
 
   // TODO: Notify initiator
   // TODO: Audit log entry
@@ -176,6 +183,9 @@ async function handleConfirm(request: any, principalId: string, note?: string) {
       decisionNote: note || "Confirmed by Principal",
     },
   });
+
+  // Resolve notifications
+  await resolveApprovalNotifications(request.id, "APPROVED", principalId);
 
   // TODO: Notify Director (for storage clearing)
   // TODO: Audit log entry

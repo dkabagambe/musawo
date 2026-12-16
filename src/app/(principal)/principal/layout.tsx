@@ -13,16 +13,7 @@ import {
   CalendarDays, UserCog, Search, User, Wrench, LifeBuoy, MessageSquare, Share2,
   HardDrive, Bell,
 } from "lucide-react";
-import type { ApprovalRequestType } from "@prisma/client";
-
 export const dynamic = "force-dynamic";
-
-// Principal approval types from /app/(principal)/principal/approvals-inbox/page.tsx
-const PRINCIPAL_TYPES: ApprovalRequestType[] = [
-  "ADMISSION", "MARKS_CHANGE", "PAYMENT_PROOF",
-  "RESULTS_PUBLICATION", "EQUIPMENT_REQUEST",
-  "CERTIFICATE_ISSUANCE",
-];
 
 function buildNav(pendingApprovals: number): NavItem[] {
   return [
@@ -77,19 +68,14 @@ export default async function PrincipalLayout({ children }: { children: React.Re
   const session = await auth();
   if (!session?.user || !can(session.user.role, "content.approve")) redirect("/dashboard");
   
+  const { countPendingFor } = await import("@/lib/data/approvals");
+  
   const [dbUser, pendingApprovals] = await Promise.all([
     db.user.findUnique({
       where: { id: session.user.id },
       select: { name: true, professionalTitle: true, avatarUrl: true, themePreference: true },
     }),
-    // Count items awaiting Principal's decision (not yet decided)
-    db.approvalRequest.count({
-      where: {
-        status: { in: ["SUBMITTED", "IN_REVIEW"] },
-        type: { in: PRINCIPAL_TYPES },
-        decidedById: null, // Excludes items already approved/rejected
-      },
-    }),
+    countPendingFor(session.user.id, session.user.role),
   ]);
   
   const name = dbUser?.name ?? session.user.name ?? "Principal";

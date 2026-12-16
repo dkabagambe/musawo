@@ -6,34 +6,20 @@ import Link from "next/link";
 import PageHeader from "@/components/ui/PageHeader";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import InboxFilters from "./InboxFilters";
+import {
+  getApprovableTypes,
+  countPendingFor,
+  TYPE_LABELS,
+  ACTIONABLE_STATUSES,
+  ageDays,
+  ageLabel,
+  ageClass,
+} from "@/lib/data/approvals";
 
 export const metadata = { title: "Approvals Inbox - Principal" };
 
-import type { ApprovalRequestStatus, ApprovalRequestType } from "@prisma/client";
+import type { ApprovalRequestStatus } from "@prisma/client";
 export const dynamic = "force-dynamic";
-
-// Types the Principal handles
-const PRINCIPAL_TYPES: ApprovalRequestType[] = [
-  "ADMISSION",                // Principal is final approver
-  "MARKS_CHANGE",             // Principal decides alone
-  "PAYMENT_PROOF",            // Principal reviews, forwards to Director
-  "RESULTS_PUBLICATION",      // Principal reviews, forwards to Director
-  "EQUIPMENT_REQUEST",        // Principal can approve or forward
-  "STORAGE_CLEARING",         // Principal confirms
-  "CERTIFICATE_ISSUANCE",     // Principal reviews, forwards to Director
-  "INSTITUTION_ANNOUNCEMENT", // Admin submits; Principal reviews and forwards to Director
-];
-
-const TYPE_LABELS: Record<string, string> = {
-  ADMISSION:                "Student admission",
-  MARKS_CHANGE:             "Marks change",
-  PAYMENT_PROOF:            "Payment proof",
-  RESULTS_PUBLICATION:      "Results publication",
-  EQUIPMENT_REQUEST:        "Equipment request",
-  STORAGE_CLEARING:         "Storage clearing",
-  CERTIFICATE_ISSUANCE:     "Certificate issuance",
-  INSTITUTION_ANNOUNCEMENT: "Institution announcement",
-};
 
 const STATUS_BADGE: Record<string, string> = {
   SUBMITTED:  "badge-warning",
@@ -55,24 +41,6 @@ const STATUS_LABEL: Record<string, string> = {
   DRAFT:      "Draft",
 };
 
-const ACTIONABLE: ApprovalRequestStatus[] = ["SUBMITTED", "IN_REVIEW"];
-
-function ageDays(date: Date): number {
-  return Math.floor((Date.now() - date.getTime()) / 86_400_000);
-}
-
-function ageLabel(days: number): string {
-  if (days === 0) return "today";
-  if (days === 1) return "1 day ago";
-  return `${days} days ago`;
-}
-
-function ageClass(days: number): string {
-  if (days >= 7)  return "text-danger font-semibold";
-  if (days >= 3)  return "text-amber-600 font-medium";
-  return "text-gray-400";
-}
-
 interface Props {
   searchParams: { type?: string; status?: string; age?: string };
 }
@@ -81,15 +49,17 @@ export default async function ApprovalsInboxPage({ searchParams }: Props) {
   const session = await auth();
   if (!session?.user || !can(session.user.role, "content.approve")) redirect("/login");
 
-  const typeFilter = searchParams.type && PRINCIPAL_TYPES.includes(searchParams.type as ApprovalRequestType)
-    ? searchParams.type as ApprovalRequestType
+  const PRINCIPAL_TYPES = getApprovableTypes(session.user.role);
+  
+  const typeFilter = searchParams.type && PRINCIPAL_TYPES.includes(searchParams.type as any)
+    ? searchParams.type as any
     : undefined;
 
   const statusTab = searchParams.status ?? "PENDING";
   
   const statusFilter =
     statusTab === "ALL"     ? undefined :
-    statusTab === "PENDING" ? { status: { in: ACTIONABLE } } :
+    statusTab === "PENDING" ? { status: { in: ACTIONABLE_STATUSES } } :
     { status: statusTab as ApprovalRequestStatus };
 
   const ageFilter = searchParams.age
@@ -101,10 +71,6 @@ export default async function ApprovalsInboxPage({ searchParams }: Props) {
       type: typeFilter ? typeFilter : { in: PRINCIPAL_TYPES },
       ...statusFilter,
       ...ageFilter,
-      // Only filter by decidedById for PENDING tab
-      // Approved/Rejected tabs should show decided items
-      ...(statusTab === "PENDING" || statusTab === "ALL" ? {} : {}),
-      ...(statusTab === "PENDING" ? { decidedById: null } : {}),
     },
     // Pending: oldest first (most urgent at top). Others: newest first.
     orderBy: { createdAt: statusTab === "PENDING" ? "asc" : "desc" },
@@ -115,13 +81,7 @@ export default async function ApprovalsInboxPage({ searchParams }: Props) {
     },
   });
 
-  const pendingCount = await db.approvalRequest.count({
-    where: {
-      type:        { in: PRINCIPAL_TYPES },
-      status:      { in: ACTIONABLE },
-      decidedById: null,
-    },
-  });
+  const pendingCount = await countPendingFor(session.user.id, session.user.role);
 
   const TABS = [
     { label: `Pending (${pendingCount})`, value: "PENDING" },
@@ -199,7 +159,7 @@ export default async function ApprovalsInboxPage({ searchParams }: Props) {
         <div className="space-y-3">
           {requests.map((r) => {
             const age  = ageDays(r.createdAt);
-            const isPending = ACTIONABLE.includes(r.status as ApprovalRequestStatus);
+            const isPending = ACTIONABLE_STATUSES.includes(r.status as ApprovalRequestStatus);
             
             // Build a descriptive title
             let title = TYPE_LABELS[r.type] ?? r.type.replace(/_/g, " ");

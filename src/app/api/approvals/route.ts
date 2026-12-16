@@ -6,6 +6,7 @@ import { audit } from "@/lib/audit";
 import { sendEmail } from "@/lib/email";
 import { randomBytes } from "crypto";
 import { z } from "zod";
+import { createApprovalNotifications } from "@/lib/notifications/approval-notifications";
 
 const CreateSchema = z.object({
   type: z.enum([
@@ -67,6 +68,38 @@ export async function POST(req: NextRequest) {
 
   const data = parsed.data;
 
+  // VALIDATION 1: Check for duplicate pending requests (same type + subject)
+  const duplicateWhere: any = {
+    type: data.type,
+    status: { in: ["SUBMITTED", "IN_REVIEW"] },
+  };
+  
+  // Add subject-specific identifiers
+  if (data.studentId) duplicateWhere.studentId = data.studentId;
+  if (data.courseId) duplicateWhere.courseId = data.courseId;
+  if (data.staffUserId) duplicateWhere.staffUserId = data.staffUserId;
+  if (data.applicationId) duplicateWhere.applicationId = data.applicationId;
+  if (data.enrolmentId) duplicateWhere.enrolmentId = data.enrolmentId;
+  if (data.paymentId) duplicateWhere.paymentId = data.paymentId;
+  if (data.gradeEntryId) duplicateWhere.gradeEntryId = data.gradeEntryId;
+  if (data.examId) duplicateWhere.examId = data.examId;
+
+  const existingPending = await db.approvalRequest.findFirst({
+    where: duplicateWhere,
+    select: { id: true, createdAt: true },
+  });
+
+  if (existingPending) {
+    const age = Math.floor((Date.now() - existingPending.createdAt.getTime()) / 86_400_000);
+    return NextResponse.json(
+      {
+        error: `A ${data.type.replace(/_/g, " ").toLowerCase()} request for this subject is already pending approval (submitted ${age} ${age === 1 ? "day" : "days"} ago). Please wait for it to be decided before submitting a new request.`,
+      },
+      { status: 409 }
+    );
+  }
+
+  // VALIDATION 2: Check permission to initiate
   // SUPERADMIN cannot initiate requests they'll also approve (no one else is SUPERADMIN)
   // Other roles: check they have initiation permission for this type
   const initiationPermMap: Record<string, string> = {
@@ -129,6 +162,20 @@ export async function POST(req: NextRequest) {
     metadata:   { type: data.type },
     ip:         req.headers.get("x-forwarded-for") ?? undefined,
   });
+
+  // Create in-app notifications for all eligible approvers
+  await createApprovalNotifications(
+    request.id,
+    data.type,
+    session.user.id,
+    (role) => {
+      // Role-specific URLs
+      if (role === "DIRECTOR") return `/director/approvals/${request.id}`;
+      if (role === "PRINCIPAL") return `/principal/approvals-inbox/${request.id}`;
+      if (role === "IT_ADMIN") return `/admin/approvals/${request.id}`;
+      return `/approvals/${request.id}`;
+    }
+  );
 
   const approvalUrl = `${process.env.NEXTAUTH_URL}/approval/${approvalToken}`;
   const typeLabel = data.type.replace(/_/g, " ");

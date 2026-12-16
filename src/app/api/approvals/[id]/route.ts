@@ -6,6 +6,7 @@ import { audit } from "@/lib/audit";
 import { sendEmail } from "@/lib/email";
 import { requireRecentTotp } from "@/lib/auth/require-recent-totp";
 import { z } from "zod";
+import { resolveApprovalNotifications } from "@/lib/notifications/approval-notifications";
 
 // Requests are "actionable" when in these states
 const ACTIONABLE = new Set(["SUBMITTED", "IN_REVIEW"]);
@@ -279,6 +280,13 @@ export async function PATCH(
       decisionNote: parsed.data.decisionNote,
     },
   });
+
+  // Resolve all related notifications and notify requester
+  await resolveApprovalNotifications(
+    params.id,
+    parsed.data.decision,
+    session.user.id
+  );
 
   // ── Side-effects on APPROVED ──────────────────────────────────────────────
   if (parsed.data.decision === "APPROVED") {
