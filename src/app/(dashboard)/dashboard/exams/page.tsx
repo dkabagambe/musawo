@@ -215,11 +215,11 @@ export default async function MyExamsPage() {
                   )}
                 </div>
 
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                   {exam.status === "AVAILABLE" && (
                     <Link
                       href={`/dashboard/exams/${exam.id}`}
-                      className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium transition-colors"
+                      className="btn-primary button-text no-underline text-center"
                     >
                       Start Exam
                     </Link>
@@ -227,7 +227,7 @@ export default async function MyExamsPage() {
                   {exam.status === "IN_PROGRESS" && (
                     <Link
                       href={`/dashboard/exams/${exam.id}`}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg button-text transition-colors text-center"
                     >
                       Resume Exam
                     </Link>
@@ -235,7 +235,7 @@ export default async function MyExamsPage() {
                   {exam.status === "FAILED" && exam.attemptNumber !== undefined && exam.attemptNumber < exam.attemptLimit && (
                     <Link
                       href={`/dashboard/exams/${exam.id}`}
-                      className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-1 justify-center"
+                      className="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg button-text transition-colors flex items-center gap-1 justify-center"
                     >
                       <RotateCw className="w-4 h-4" />
                       Retake
@@ -244,7 +244,7 @@ export default async function MyExamsPage() {
                   {exam.status === "PASSED" && (
                     <Link
                       href={`/dashboard/results/${exam.id}`}
-                      className="px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-gray-100 rounded-lg text-sm font-medium transition-colors"
+                      className="btn-secondary button-text no-underline text-center"
                     >
                       View Results
                     </Link>
@@ -252,7 +252,7 @@ export default async function MyExamsPage() {
                   {exam.status === "FAILED" && exam.attemptNumber !== undefined && exam.attemptNumber >= exam.attemptLimit && (
                     <button
                       disabled
-                      className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-500 rounded-lg text-sm font-medium cursor-not-allowed"
+                      className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-500 rounded-lg button-text cursor-not-allowed"
                     >
                       No Attempts Left
                     </button>
@@ -260,13 +260,13 @@ export default async function MyExamsPage() {
                   {exam.status === "LOCKED" && (
                     <Link
                       href="/dashboard/fees"
-                      className="px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-900 dark:text-gray-100 rounded-lg text-sm font-medium transition-colors"
+                      className="btn-secondary button-text no-underline text-center"
                     >
                       Pay to Unlock
                     </Link>
                   )}
                   {exam.status === "PENDING_REVIEW" && (
-                    <button disabled className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-500 rounded-lg text-sm font-medium cursor-not-allowed">
+                    <button disabled className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-500 rounded-lg button-text cursor-not-allowed">
                       Under Review
                     </button>
                   )}
