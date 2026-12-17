@@ -138,7 +138,7 @@ export default async function DirectorCertificatesPage({ searchParams }: Props) 
     };
 
     return (
-      <div className="max-w-5xl mx-auto space-y-6">
+      <div className="max-w-[1200px] mx-auto px-8 py-6 space-y-6">
         <CertHeader allCourses={allCourses} tab={tab} courseFilter={courseFilter} q={q} />
         <div className="card overflow-x-auto">
           <p className="text-xs text-gray-400 mb-3">{total} certificate{total !== 1 ? "s" : ""}</p>
@@ -436,24 +436,24 @@ function CertHeader({
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-primary">Certificates</h1>
-        <p className="text-sm text-gray-500 mt-0.5">
+        <h1 className="page-title">Certificates</h1>
+        <p className="subtitle">
           Eligibility checklist and issued certificate register.
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b border-border">
+      <div className="flex gap-2 border-b border-gray-200 dark:border-gray-800">
         {tabs.map((t) => (
           <Link
             key={t.key}
             href={`/director/certificates?tab=${t.key}${courseFilter ? `&course=${courseFilter}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
-            className={`px-4 py-2 text-sm no-underline rounded-t-lg ${
+            className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap no-underline ${
               tab === t.key
-                ? "text-primary font-semibold border-b-2 border-primary"
-                : "text-gray-500 hover:text-primary"
+                ? "border-primary text-primary"
+                : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:border-gray-300 dark:hover:border-gray-700"
             }`}
           >
             {t.label}
@@ -468,19 +468,19 @@ function CertHeader({
           name="q"
           defaultValue={q}
           placeholder="Search student name..."
-          className="input text-sm max-w-xs"
+          className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary max-w-xs"
         />
-        <select name="course" defaultValue={courseFilter} className="input text-sm max-w-xs">
+        <select name="course" defaultValue={courseFilter} className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary max-w-xs">
           <option value="">All programmes</option>
           {allCourses.map((c) => (
             <option key={c.id} value={c.id}>{c.title}</option>
           ))}
         </select>
-        <button type="submit" className="btn-secondary text-sm">Filter</button>
+        <button type="submit" className="btn-primary">Filter</button>
         {(q || courseFilter) && (
           <Link
             href={`/director/certificates?tab=${tab}`}
-            className="btn-ghost text-sm no-underline"
+            className="btn-ghost no-underline"
           >
             Clear
           </Link>

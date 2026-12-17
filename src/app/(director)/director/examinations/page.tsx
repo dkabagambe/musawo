@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import Link from "next/link";
+import { PageHeader } from "@/components/page-header";
+import { Breadcrumb } from "@/components/breadcrumb";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Examinations & Results - Director" };
@@ -130,23 +132,34 @@ export default async function DirectorExaminationsPage({ searchParams }: Props) 
   }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-primary">Examinations and Results</h1>
-        <p className="text-sm text-gray-500 mt-0.5">Read-only. The Director approves results publication.</p>
-      </div>
+    <>
+      <PageHeader
+        title="Examinations and Results"
+        description="Read-only. The Director approves results publication."
+      />
+      <Breadcrumb
+        items={[
+          { label: "Dashboard", href: "/director" },
+          { label: "Examinations" },
+        ]}
+      />
+      
+      <div className="max-w-[1200px] mx-auto px-8 py-6 space-y-6">
 
       {/* Summary row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: "Exams",            value: totalExams },
-          { label: "Submissions",      value: totalSubmitted },
-          { label: "Overall pass rate",value: passRate !== null ? `${passRate}%` : "N/A" },
-          { label: "Awaiting approval",value: pendingApprovals.length, warn: pendingApprovals.length > 0 },
+          { label: "Exams",            value: totalExams, icon: "📚" },
+          { label: "Submissions",      value: totalSubmitted, icon: "✍️" },
+          { label: "Overall pass rate",value: passRate !== null ? `${passRate}%` : "N/A", icon: "📊" },
+          { label: "Awaiting approval",value: pendingApprovals.length, warn: pendingApprovals.length > 0, icon: "⏳" },
         ].map((s) => (
-          <div key={s.label} className={`card text-center ${s.warn ? "border-warning/40 bg-warning/5" : ""}`}>
-            <p className="text-2xl font-bold text-primary">{s.value}</p>
-            <p className="text-xs text-gray-500 mt-1">{s.label}</p>
+          <div key={s.label} className={`card p-6 ${s.warn ? "border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/10" : ""}`}>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-3xl" aria-hidden="true">{s.icon}</span>
+              <span className="text-2xl font-bold text-primary">{s.value}</span>
+            </div>
+            <p className="text-sm font-medium text-gray-600 dark:text-gray-300">{s.label}</p>
           </div>
         ))}
       </div>
@@ -195,95 +208,104 @@ export default async function DirectorExaminationsPage({ searchParams }: Props) 
       )}
 
       {/* Filters */}
-      <form method="GET" className="flex flex-wrap gap-3">
-        <select name="course" defaultValue={courseFilter} className="input text-sm max-w-xs">
-          <option value="">All courses</option>
-          {allCourses.map((c) => (
-            <option key={c.id} value={c.id}>{c.title}</option>
-          ))}
-        </select>
-        <select name="status" defaultValue={statusFilter} className="input text-sm">
-          <option value="">All statuses</option>
-          <option value="DRAFT">Draft</option>
-          <option value="PUBLISHED">Published</option>
-          <option value="ARCHIVED">Archived</option>
-        </select>
-        <button type="submit" className="btn-secondary text-sm">Filter</button>
-        {(courseFilter || statusFilter) && (
-          <Link href="/director/examinations" className="btn-ghost text-sm no-underline">Clear</Link>
-        )}
+      <form method="GET" className="card">
+        <div className="flex flex-wrap gap-3">
+          <select name="course" defaultValue={courseFilter} className="h-11 min-h-[44px] px-4 rounded-control border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary max-w-xs flex-1 min-w-[200px]">
+            <option value="">All courses</option>
+            {allCourses.map((c) => (
+              <option key={c.id} value={c.id}>{c.title}</option>
+            ))}
+          </select>
+          <select name="status" defaultValue={statusFilter} className="h-11 min-h-[44px] px-4 rounded-control border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary min-w-[180px]">
+            <option value="">All statuses</option>
+            <option value="DRAFT">Draft</option>
+            <option value="PUBLISHED">Published</option>
+            <option value="ARCHIVED">Archived</option>
+          </select>
+          <button type="submit" className="btn-secondary text-sm h-11">Filter</button>
+          {(courseFilter || statusFilter) && (
+            <Link href="/director/examinations" className="btn-ghost text-sm h-11 no-underline">Clear</Link>
+          )}
+        </div>
       </form>
 
       {/* Exams table with per-exam stats */}
-      <div className="card overflow-x-auto">
-        <p className="text-xs text-gray-400 mb-3">{totalExams} exam{totalExams !== 1 ? "s" : ""}</p>
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-xs text-gray-400 border-b border-border">
-              <th className="pb-2 font-semibold pr-4">Exam</th>
-              <th className="pb-2 font-semibold pr-4">Course</th>
-              <th className="pb-2 font-semibold pr-4">Questions</th>
-              <th className="pb-2 font-semibold pr-4">Submissions</th>
-              <th className="pb-2 font-semibold pr-4">Pass rate</th>
-              <th className="pb-2 font-semibold pr-4">Avg score</th>
-              <th className="pb-2 font-semibold pr-4">Pass %</th>
-              <th className="pb-2 font-semibold">Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {exams.map((e) => {
-              const st = statsByExam[e.id];
-              const total = (st?.pass ?? 0) + (st?.fail ?? 0);
-              const rate  = total > 0 ? Math.round(((st?.pass ?? 0) / total) * 100) : null;
-              return (
-                <tr key={e.id} className="hover:bg-surface/40">
-                  <td className="py-2.5 pr-4 font-medium">{e.title}</td>
-                  <td className="py-2.5 pr-4 text-xs text-gray-500">{e.course.title}</td>
-                  <td className="py-2.5 pr-4 text-center text-xs">{e._count.questions}</td>
-                  <td className="py-2.5 pr-4 text-center">{e._count.attempts}</td>
-                  <td className="py-2.5 pr-4 text-center">
-                    {rate !== null ? (
-                      <span className={`font-semibold ${rate >= e.passPercent ? "text-success" : "text-danger"}`}>
-                        {rate}%
+      <div className="card overflow-hidden">
+        <div className="px-6 py-4 border-b border-border">
+          <p className="text-sm text-gray-500 dark:text-gray-400">{totalExams} exam{totalExams !== 1 ? "s" : ""} total</p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left border-b border-border bg-gray-50 dark:bg-gray-800/40">
+                <th className="px-6 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Exam</th>
+                <th className="px-6 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Course</th>
+                <th className="px-6 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide text-center">Questions</th>
+                <th className="px-6 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide text-center">Submissions</th>
+                <th className="px-6 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide text-center">Pass rate</th>
+                <th className="px-6 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide text-center">Avg score</th>
+                <th className="px-6 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide text-center">Pass %</th>
+                <th className="px-6 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border bg-white dark:bg-gray-900">
+              {exams.map((e) => {
+                const st = statsByExam[e.id];
+                const total = (st?.pass ?? 0) + (st?.fail ?? 0);
+                const rate  = total > 0 ? Math.round(((st?.pass ?? 0) / total) * 100) : null;
+                return (
+                  <tr key={e.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                    <td className="px-6 py-4 font-medium text-gray-900 dark:text-gray-100">{e.title}</td>
+                    <td className="px-6 py-4 text-gray-600 dark:text-gray-400">{e.course.title}</td>
+                    <td className="px-6 py-4 text-center text-gray-600 dark:text-gray-400">{e._count.questions}</td>
+                    <td className="px-6 py-4 text-center text-gray-900 dark:text-gray-100">{e._count.attempts}</td>
+                    <td className="px-6 py-4 text-center">
+                      {rate !== null ? (
+                        <span className={`font-semibold ${rate >= e.passPercent ? "text-success" : "text-danger"}`}>
+                          {rate}%
+                        </span>
+                      ) : <span className="text-gray-300 dark:text-gray-600">-</span>}
+                    </td>
+                    <td className="px-6 py-4 text-center text-gray-600 dark:text-gray-400">
+                      {st?.avg !== null && st?.avg !== undefined
+                        ? Math.round(st.avg)
+                        : <span className="text-gray-300 dark:text-gray-600">-</span>}
+                    </td>
+                    <td className="px-6 py-4 text-center text-gray-600 dark:text-gray-400">
+                      {e.passPercent}%
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`badge text-xs ${STATUS_STYLE[e.status] ?? "badge-info"}`}>
+                        {e.status}
                       </span>
-                    ) : <span className="text-gray-300">-</span>}
-                  </td>
-                  <td className="py-2.5 pr-4 text-center text-xs text-gray-500">
-                    {st?.avg !== null && st?.avg !== undefined
-                      ? Math.round(st.avg)
-                      : <span className="text-gray-300">-</span>}
-                  </td>
-                  <td className="py-2.5 pr-4 text-center text-xs text-gray-500">
-                    {e.passPercent}%
-                  </td>
-                  <td className="py-2.5">
-                    <span className={`badge text-xs ${STATUS_STYLE[e.status] ?? "badge-info"}`}>
-                      {e.status}
-                    </span>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
         {exams.length === 0 && (
-          <p className="text-center text-gray-400 py-10 text-sm">No exams found.</p>
+          <div className="text-center py-16">
+            <p className="text-5xl mb-3" aria-hidden="true">📝</p>
+            <p className="text-gray-500 dark:text-gray-400">No exams found</p>
+          </div>
         )}
 
         {totalPages > 1 && (
-          <div className="flex justify-between mt-4 pt-4 border-t border-border">
-            <p className="text-xs text-gray-400">Page {page} of {totalPages}</p>
+          <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-gray-50 dark:bg-gray-800/40">
+            <p className="text-sm text-gray-500 dark:text-gray-400">Page {page} of {totalPages}</p>
             <div className="flex gap-2">
               {page > 1 && (
-                <Link href={qs({ page: page - 1 })} className="btn-outline text-xs px-3 py-1.5 no-underline">Previous</Link>
+                <Link href={qs({ page: page - 1 })} className="btn-outline text-sm px-4 py-2 no-underline">Previous</Link>
               )}
               {page < totalPages && (
-                <Link href={qs({ page: page + 1 })} className="btn-primary text-xs px-3 py-1.5 no-underline">Next</Link>
+                <Link href={qs({ page: page + 1 })} className="btn-primary text-sm px-4 py-2 no-underline">Next</Link>
               )}
             </div>
           </div>
         )}
       </div>
-    </div>
+    </>
   );
 }

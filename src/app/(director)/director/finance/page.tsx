@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import Link from "next/link";
+import { PageHeader } from "@/components/page-header";
+import { Breadcrumb } from "@/components/breadcrumb";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Finance - Director" };
@@ -220,37 +222,45 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
   ];
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold text-primary">Finance</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
-            Read-only overview. Approve payment proofs and fee changes via Approvals.
-          </p>
-        </div>
-        <a
-          href={`/api/director/export/payments?period=${period}`}
-          className="btn-secondary text-xs no-underline"
-        >
-          Export CSV
-        </a>
-      </div>
+    <>
+      <PageHeader
+        title="Finance"
+        description="Read-only overview. Approve payment proofs and fee changes via Approvals."
+        action={
+          <a
+            href={`/api/director/export/payments?period=${period}`}
+            className="btn-secondary text-sm no-underline"
+          >
+            Export CSV
+          </a>
+        }
+      />
+      <Breadcrumb
+        items={[
+          { label: "Dashboard", href: "/director" },
+          { label: "Finance" },
+        ]}
+      />
+      
+      <div className="max-w-[1200px] mx-auto px-8 py-6 space-y-6">
 
       {/* Period selector */}
-      <div className="flex gap-2 flex-wrap">
-        {PERIODS.map((p) => (
-          <Link
-            key={p.key}
-            href={`/director/finance?period=${p.key}`}
-            className={`px-3 py-1.5 rounded-xl text-xs font-medium no-underline transition-colors ${
-              period === p.key
-                ? "bg-primary text-white"
-                : "bg-surface text-gray-600 hover:bg-primary/10"
-            }`}
-          >
-            {p.label}
-          </Link>
-        ))}
+      <div className="border-b border-gray-200 dark:border-gray-800 mb-6">
+        <div className="flex gap-1">
+          {PERIODS.map((p) => (
+            <Link
+              key={p.key}
+              href={`/director/finance?period=${p.key}`}
+              className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors no-underline ${
+                period === p.key
+                  ? "border-primary text-primary"
+                  : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:border-gray-300 dark:hover:border-gray-700"
+              }`}
+            >
+              {p.label}
+            </Link>
+          ))}
+        </div>
       </div>
 
       {/* Pending approval alerts */}
@@ -301,58 +311,67 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
       )}
 
       {/* Key figures */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           {
             label: "Revenue collected",
             value: `UGX ${(totalCollected / 1_000_000).toFixed(2)}M`,
             sub:   `${totalEnrolments} enrolments`,
             style: "text-success",
+            icon: "💰",
           },
           {
             label: "Outstanding",
             value: `UGX ${(outstanding / 1_000_000).toFixed(2)}M`,
             sub:   "unpaid balance",
             style: outstanding > 0 ? "text-warning" : "text-gray-400",
+            icon: "⏳",
           },
           {
             label: "Total fees billed",
             value: `UGX ${(totalFees / 1_000_000).toFixed(2)}M`,
             sub:   `${totalEnrolments} enrolment${totalEnrolments !== 1 ? "s" : ""}`,
             style: "text-primary",
+            icon: "📊",
           },
           {
             label: "Refunds / waivers",
             value: `UGX ${((refundStats._sum.amount ?? 0) / 1_000_000).toFixed(2)}M`,
             sub:   `${refundStats._count._all} approved`,
             style: "text-danger",
+            icon: "↩️",
           },
         ].map((s) => (
-          <div key={s.label} className="card text-center">
-            <p className={`text-xl font-bold ${s.style}`}>{s.value}</p>
-            <p className="text-xs text-gray-500 mt-0.5">{s.label}</p>
+          <div key={s.label} className="card p-6">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-3xl" aria-hidden="true">{s.icon}</span>
+              <span className={`text-2xl font-bold ${s.style}`}>{s.value}</span>
+            </div>
+            <p className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-1">{s.label}</p>
             <p className="text-xs text-gray-400">{s.sub}</p>
           </div>
         ))}
       </div>
 
       {/* Per-student fee breakdown */}
-      <div className="card space-y-3">
-        <h2 className="font-semibold text-sm">Student fee status</h2>
+      <div className="card overflow-hidden">
+        <div className="px-6 py-4 border-b border-border">
+          <h2 className="font-semibold text-base">Student fee status</h2>
+        </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="w-full text-sm">
             <thead>
-              <tr className="text-gray-400 text-left border-b border-border">
-                <th className="pb-1.5 pr-4 font-normal">Student</th>
-                <th className="pb-1.5 pr-4 font-normal">Programme</th>
-                <th className="pb-1.5 pr-4 font-normal">Total fee</th>
-                <th className="pb-1.5 pr-4 font-normal">Paid</th>
-                <th className="pb-1.5 pr-4 font-normal">Balance</th>
-                <th className="pb-1.5 pr-4 font-normal">Progress</th>
-                <th className="pb-1.5 font-normal">Status</th>
+              <tr className="text-left border-b border-border bg-gray-50 dark:bg-gray-800/40">
+                <th className="px-6 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Student</th>
+                <th className="px-6 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Programme</th>
+                <th className="px-6 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Total fee</th>
+                <th className="px-6 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Paid</th>
+                <th className="px-6 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Balance</th>
+                <th className="px-6 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Progress</th>
+                <th className="px-6 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-border bg-white dark:bg-gray-900">
               {studentFees.map((enr) => {
                 const balance  = enr.totalAmountUgx - enr.paidAmountUgx;
                 // Recompute pct live from actual amounts (more accurate than stored paidPercent if data drifted)
@@ -361,8 +380,8 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
                   : 0;
                 const barColor = pct >= 100 ? "bg-success" : pct >= 50 ? "bg-warning" : "bg-danger";
                 return (
-                  <tr key={enr.id} className="hover:bg-surface/40">
-                    <td className="py-2 pr-4">
+                  <tr key={enr.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                    <td className="px-6 py-4">
                       <Link
                         href={`/director/students/${enr.user.id}`}
                         className="font-medium text-primary hover:underline no-underline"
@@ -370,29 +389,29 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
                         {enr.user.name}
                       </Link>
                       {enr.user.studentNumber && (
-                        <p className="text-gray-400 font-mono">{enr.user.studentNumber}</p>
+                        <p className="text-xs text-gray-400 font-mono mt-0.5">{enr.user.studentNumber}</p>
                       )}
                     </td>
-                    <td className="py-2 pr-4 text-gray-500">{enr.course.title}</td>
-                    <td className="py-2 pr-4 font-medium">UGX {enr.totalAmountUgx.toLocaleString()}</td>
-                    <td className="py-2 pr-4 font-semibold text-success">
+                    <td className="px-6 py-4 text-gray-600 dark:text-gray-400">{enr.course.title}</td>
+                    <td className="px-6 py-4 font-medium">UGX {enr.totalAmountUgx.toLocaleString()}</td>
+                    <td className="px-6 py-4 font-semibold text-success">
                       UGX {enr.paidAmountUgx.toLocaleString()}
                     </td>
-                    <td className={`py-2 pr-4 font-medium ${balance > 0 ? "text-warning" : "text-gray-400"}`}>
+                    <td className={`px-6 py-4 font-medium ${balance > 0 ? "text-warning" : "text-gray-400"}`}>
                       {balance > 0 ? `UGX ${balance.toLocaleString()}` : "-"}
                     </td>
-                    <td className="py-2 pr-4">
-                      <div className="flex items-center gap-2 min-w-[80px]">
-                        <div className="flex-1 h-1.5 bg-surface rounded-full overflow-hidden">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2 min-w-[100px]">
+                        <div className="flex-1 h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full ${barColor}`}
                             style={{ width: `${Math.min(pct, 100)}%` }}
                           />
                         </div>
-                        <span className="font-semibold tabular-nums text-gray-600 w-8 text-right">{pct}%</span>
+                        <span className="font-semibold tabular-nums text-gray-700 dark:text-gray-300 w-10 text-right text-xs">{pct}%</span>
                       </div>
                     </td>
-                    <td className="py-2">
+                    <td className="px-6 py-4">
                       <span className={`badge text-xs ${ENROL_BADGE[enr.status] ?? "badge-info"}`}>
                         {ENROL_STATUS_LABEL[enr.status] ?? enr.status}
                       </span>
@@ -402,25 +421,28 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
               })}
             </tbody>
             {studentFees.length > 0 && (
-              <tfoot className="border-t-2 border-border">
+              <tfoot className="border-t-2 border-border bg-gray-50 dark:bg-gray-800/40">
                 <tr>
-                  <td colSpan={2} className="py-1.5 font-semibold">Total ({studentFees.length} students)</td>
-                  <td className="py-1.5 font-semibold">UGX {totalFees.toLocaleString()}</td>
-                  <td className="py-1.5 font-semibold text-success">UGX {totalCollected.toLocaleString()}</td>
-                  <td className={`py-1.5 font-semibold ${outstanding > 0 ? "text-warning" : "text-gray-400"}`}>
+                  <td colSpan={2} className="px-6 py-3 font-semibold">Total ({studentFees.length} students)</td>
+                  <td className="px-6 py-3 font-semibold">UGX {totalFees.toLocaleString()}</td>
+                  <td className="px-6 py-3 font-semibold text-success">UGX {totalCollected.toLocaleString()}</td>
+                  <td className={`px-6 py-3 font-semibold ${outstanding > 0 ? "text-warning" : "text-gray-400"}`}>
                     {outstanding > 0 ? `UGX ${outstanding.toLocaleString()}` : "-"}
                   </td>
-                  <td colSpan={2} className="py-1.5 text-gray-400 text-xs">
+                  <td colSpan={2} className="px-6 py-3 text-gray-500 text-xs">
                     {totalFees > 0 ? Math.round((totalCollected / totalFees) * 100) : 0}% collected overall
                   </td>
                 </tr>
               </tfoot>
             )}
           </table>
-          {studentFees.length === 0 && (
-            <p className="text-center text-gray-400 py-8">No enrolments found.</p>
-          )}
         </div>
+        {studentFees.length === 0 && (
+          <div className="text-center py-16">
+            <p className="text-5xl mb-3" aria-hidden="true">📋</p>
+            <p className="text-gray-500 dark:text-gray-400">No enrolments found</p>
+          </div>
+        )}
       </div>
 
       {/* Revenue by payment method */}
@@ -650,6 +672,6 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
         <Link href="/director/finance/approvals" className="btn-outline text-sm no-underline">Finance approvals</Link>
         <Link href="/director/finance/ledger"    className="btn-outline text-sm no-underline">Ledger</Link>
       </div>
-    </div>
+    </>
   );
 }

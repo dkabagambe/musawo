@@ -204,14 +204,14 @@ export default async function DirectorAuditPage({ searchParams }: Props) {
       />
 
       {/* Filters */}
-      <form method="GET" className="grid sm:grid-cols-3 gap-3">
+      <form method="GET" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <input
           name="q"
           defaultValue={q || userFilter}
           placeholder="Actor name..."
-          className="input text-sm"
+          className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
         />
-        <select name="action" defaultValue={actionFilter} className="input text-sm">
+        <select name="action" defaultValue={actionFilter} className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
           <option value="">All actions</option>
           {distinctActions.map((a) => (
             <option key={a.action} value={a.action}>
@@ -219,13 +219,13 @@ export default async function DirectorAuditPage({ searchParams }: Props) {
             </option>
           ))}
         </select>
-        <select name="role" defaultValue={roleFilter} className="input text-sm">
+        <select name="role" defaultValue={roleFilter} className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
           <option value="">All roles</option>
           {["DIRECTOR","PRINCIPAL","ADMIN","INSTRUCTOR","STUDENT","SYSTEM_IT"].map((r) => (
             <option key={r} value={r}>{r.replace(/_/g, " ")}</option>
           ))}
         </select>
-        <select name="entity" defaultValue={entityFilter} className="input text-sm">
+        <select name="entity" defaultValue={entityFilter} className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
           <option value="">All entity types</option>
           {distinctEntities
             .filter((e) => e.entityType)
@@ -239,20 +239,20 @@ export default async function DirectorAuditPage({ searchParams }: Props) {
           name="from"
           type="date"
           defaultValue={fromDate}
-          className="input text-sm"
+          className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
           placeholder="From date"
         />
         <input
           name="to"
           type="date"
           defaultValue={toDate}
-          className="input text-sm"
+          className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
           placeholder="To date"
         />
         <div className="flex gap-2">
-          <button type="submit" className="btn-secondary text-sm flex-1">Filter</button>
+          <button type="submit" className="btn-primary flex-1">Filter</button>
           {hasFilters && (
-            <Link href="/director/audit" className="btn-ghost text-sm no-underline px-3">Clear</Link>
+            <Link href="/director/audit" className="btn-ghost no-underline">Clear</Link>
           )}
         </div>
       </form>
@@ -261,11 +261,11 @@ export default async function DirectorAuditPage({ searchParams }: Props) {
       <div className="card overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-xs text-gray-400 border-b border-border">
-              <th className="pb-2 font-semibold pr-3 w-6/12">What happened</th>
-              <th className="pb-2 font-semibold pr-3">Entity</th>
-              <th className="pb-2 font-semibold pr-3">IP</th>
-              <th className="pb-2 font-semibold">When</th>
+            <tr className="text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide border-b border-border">
+              <th className="pb-3 font-semibold pr-3 w-6/12">What happened</th>
+              <th className="pb-3 font-semibold pr-3">Entity</th>
+              <th className="pb-3 font-semibold pr-3">IP</th>
+              <th className="pb-3 font-semibold">When</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -286,22 +286,22 @@ export default async function DirectorAuditPage({ searchParams }: Props) {
                   key={log.id}
                   className={
                     isSensitive
-                      ? "bg-warning/5 hover:bg-warning/10"
+                      ? "bg-amber-50 dark:bg-amber-900/10 hover:bg-amber-100 dark:hover:bg-amber-900/20"
                       : isSecurity
-                      ? "bg-blue-50/40 hover:bg-blue-50/60"
-                      : "hover:bg-surface/40"
+                      ? "bg-blue-50 dark:bg-blue-900/10 hover:bg-blue-100 dark:hover:bg-blue-900/20"
+                      : "hover:bg-gray-50 dark:hover:bg-gray-800/50"
                   }
                 >
-                  <td className="py-2.5 pr-3">
-                    <p className="text-xs text-foreground">{desc}</p>
+                  <td className="py-3 pr-3">
+                    <p className="text-sm text-gray-900 dark:text-gray-100">{desc}</p>
                     {isSensitive && (
-                      <span className="badge text-xs badge-warning mt-0.5">Sensitive</span>
+                      <span className="badge badge-warning mt-1">Sensitive</span>
                     )}
                     {isSecurity && !isSensitive && (
-                      <span className="badge text-xs badge-info mt-0.5">Security</span>
+                      <span className="badge badge-info mt-1">Security</span>
                     )}
                   </td>
-                  <td className="py-2.5 pr-3">
+                  <td className="py-3 pr-3">
                     {log.entityType && log.entityId ? (
                       link ? (
                         <Link
@@ -311,18 +311,18 @@ export default async function DirectorAuditPage({ searchParams }: Props) {
                           {log.entityType} {log.entityId.slice(0, 8)}
                         </Link>
                       ) : (
-                        <span className="text-xs font-mono text-gray-400">
+                        <span className="text-xs font-mono text-gray-500 dark:text-gray-400">
                           {log.entityType} {log.entityId.slice(0, 8)}
                         </span>
                       )
                     ) : (
-                      <span className="text-gray-300 text-xs">-</span>
+                      <span className="text-gray-400 dark:text-gray-500 text-xs">-</span>
                     )}
                   </td>
-                  <td className="py-2.5 pr-3 text-xs font-mono text-gray-400">
+                  <td className="py-3 pr-3 text-xs font-mono text-gray-500 dark:text-gray-400">
                     {log.ip ?? "-"}
                   </td>
-                  <td className="py-2.5 text-xs text-gray-400 whitespace-nowrap">
+                  <td className="py-3 text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
                     {new Date(log.createdAt).toLocaleString("en-UG", { timeZone: "Africa/Kampala" })}
                   </td>
                 </tr>
@@ -332,22 +332,22 @@ export default async function DirectorAuditPage({ searchParams }: Props) {
         </table>
 
         {logs.length === 0 && (
-          <p className="text-center text-gray-400 py-10 text-sm">No audit log entries match your filters.</p>
+          <p className="text-center text-gray-400 dark:text-gray-500 py-16">No audit log entries match your filters.</p>
         )}
 
         {totalPages > 1 && (
-          <div className="flex justify-between mt-4 pt-4 border-t border-border">
-            <p className="text-xs text-gray-400">
+          <div className="flex justify-between items-center mt-4 pt-4 border-t border-border px-6">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               Page {page} of {totalPages} ({total.toLocaleString()} entries)
             </p>
             <div className="flex gap-2">
               {page > 1 && (
-                <Link href={qs({ page: page - 1 })} className="btn-outline text-xs px-3 py-1.5 no-underline">
+                <Link href={qs({ page: page - 1 })} className="btn-secondary no-underline">
                   Previous
                 </Link>
               )}
               {page < totalPages && (
-                <Link href={qs({ page: page + 1 })} className="btn-primary text-xs px-3 py-1.5 no-underline">
+                <Link href={qs({ page: page + 1 })} className="btn-primary no-underline">
                   Next
                 </Link>
               )}

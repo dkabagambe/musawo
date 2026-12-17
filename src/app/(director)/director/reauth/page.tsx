@@ -13,6 +13,8 @@ import { useState, useId, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ShieldCheck, AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
+import { Breadcrumb } from "@/components/breadcrumb";
 
 const CODE_LENGTH = 6;
 
@@ -85,34 +87,40 @@ export default function DirectorReauthPage() {
   const codeComplete = useBackup ? backupCode.trim().length > 0 : digits.every(Boolean);
 
   return (
-    <div className="max-w-md mx-auto space-y-6 py-8">
-      <div>
-        <Link
-          href={nextPath}
-          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary mb-4 no-underline transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back
-        </Link>
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
-            <ShieldCheck className="w-5 h-5 text-primary" aria-hidden="true" />
+    <>
+      <PageHeader
+        title="Confirm your identity"
+        description="This action requires recent two-factor authentication."
+      />
+      <Breadcrumb
+        items={[
+          { label: "Dashboard", href: "/director" },
+          { label: "Re-authentication" },
+        ]}
+      />
+      
+      <div className="max-w-md mx-auto px-8 py-6 space-y-6">
+      <div className="card p-6">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+            <ShieldCheck className="w-6 h-6 text-primary" aria-hidden="true" />
           </div>
-          <h1 className="text-2xl font-bold text-primary">Confirm your identity</h1>
+          <div>
+            <h2 className="font-semibold text-lg text-gray-900 dark:text-gray-100">Security verification</h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              {useBackup ? "Enter one of your saved backup codes." : "Enter the 6-digit code from your authenticator app."}
+            </p>
+          </div>
         </div>
-        <p className="text-sm text-gray-500">
-          This action requires recent two-factor authentication.
-          {useBackup ? " Enter one of your saved backup codes." : " Enter the 6-digit code from your authenticator app."}
-        </p>
-      </div>
 
-      {error && (
-        <div role="alert" className="flex items-start gap-3 bg-danger/5 border border-danger/20 text-red-800 text-sm rounded-xl px-4 py-3">
-          <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-danger" aria-hidden="true" />
-          {error}
-        </div>
-      )}
+        {error && (
+          <div role="alert" className="flex items-start gap-3 bg-danger/5 border border-danger/20 text-red-800 dark:text-red-200 text-sm rounded-xl px-4 py-3">
+            <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-danger" aria-hidden="true" />
+            {error}
+          </div>
+        )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        <form onSubmit={handleSubmit} noValidate className="space-y-6">
         {useBackup ? (
           <div>
             <label htmlFor={backupId} className="label">Backup code</label>
@@ -130,7 +138,7 @@ export default function DirectorReauthPage() {
         ) : (
           <div>
             <label htmlFor={firstId} className="label">Authenticator code</label>
-            <div className="flex gap-2 justify-center mt-1" onPaste={handlePaste}>
+            <div className="flex gap-2 justify-center mt-2" onPaste={handlePaste}>
               {digits.map((digit, index) => (
                 <input
                   key={index}
@@ -143,7 +151,7 @@ export default function DirectorReauthPage() {
                   value={digit}
                   onChange={(e) => handleDigitChange(index, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(index, e)}
-                  className="w-11 h-14 text-center text-xl font-mono input rounded-xl"
+                  className="w-12 h-14 text-center text-xl font-mono rounded-control border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
                   aria-label={`Digit ${index + 1}`}
                   autoComplete="one-time-code"
                 />
@@ -155,7 +163,7 @@ export default function DirectorReauthPage() {
         <button
           type="submit"
           disabled={loading || !codeComplete}
-          className="btn-primary w-full"
+          className="btn-primary w-full h-11"
         >
           {loading ? (
             <span className="flex items-center justify-center gap-2">
@@ -167,11 +175,21 @@ export default function DirectorReauthPage() {
         <button
           type="button"
           onClick={() => { setUseBackup((v) => !v); setDigits(Array(CODE_LENGTH).fill("")); setBackupCode(""); setError(""); }}
-          className="w-full text-center text-sm text-gray-500 hover:text-primary"
+          className="w-full text-center text-sm text-gray-500 dark:text-gray-400 hover:text-primary transition-colors"
         >
           {useBackup ? "Use authenticator app instead" : "Use a backup code instead"}
         </button>
       </form>
-    </div>
+      </div>
+      
+      <div className="text-center">
+        <Link
+          href={nextPath}
+          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary no-underline transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to {nextPath === "/director" ? "dashboard" : "previous page"}
+        </Link>
+      </div>
+    </>
   );
 }
