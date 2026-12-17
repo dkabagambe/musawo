@@ -98,7 +98,6 @@ export default function SemestersClient({ intakes, courses, canEdit }: Props) {
   );
 
   return (
-  return (
     <div className="max-w-[1200px] mx-auto px-8 py-6">
       <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
         <div>
