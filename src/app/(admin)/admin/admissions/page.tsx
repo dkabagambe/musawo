@@ -122,59 +122,63 @@ export default async function AdminAdmissionsPage({ searchParams }: Props) {
         ) : (
           <div className="space-y-4">
             {applications.map((app) => (
-              <div key={app.id} className="bg-white rounded-xl border border-portal-card-border p-5 hover:shadow-md hover:border-portal-sidebar transition-all">
-                <div className="flex items-start gap-4">
+              <div key={app.id} className="bg-white rounded-xl border border-portal-card-border p-4 sm:p-5 hover:shadow-md hover:border-portal-sidebar transition-all">
+                <div className="flex flex-col sm:flex-row sm:items-start gap-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2.5 flex-wrap mb-2">
-                      <h2 className="font-semibold text-base text-portal-text">{app.fullName}</h2>
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${STATUS_BADGE[app.status] ?? "badge-info"}`}>
+                      <h2 className="card-title text-text-primary break-words">{app.fullName}</h2>
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full caption font-semibold ${STATUS_BADGE[app.status] ?? "badge-info"}`}>
                         {STATUS_LABEL[app.status] ?? app.status}
                       </span>
                     </div>
-                    <p className="text-sm text-portal-muted flex items-center gap-2 mb-1.5">
-                      <svg className="h-4 w-4 text-portal-sidebar flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                      </svg>
-                      <span>{app.email}</span>
-                      <span className="text-portal-card-border">•</span>
-                      <span>{app.phone}</span>
+                    <p className="small-text text-text-secondary flex flex-col xs:flex-row xs:items-center gap-1 xs:gap-2 mb-1.5">
+                      <span className="flex items-center gap-2">
+                        <svg className="h-4 w-4 text-primary flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        <span className="break-all">{app.email}</span>
+                      </span>
+                      <span className="hidden xs:inline text-gray-300">•</span>
+                      <span className="break-words">{app.phone}</span>
                     </p>
-                    <p className="text-xs text-portal-muted mb-1.5">
-                      <span className="font-medium text-portal-text">{app.course?.title ?? "No course"}</span>
+                    <p className="caption text-text-muted mb-1.5 break-words">
+                      <span className="font-medium text-text-primary">{app.course?.title ?? "No course"}</span>
                       {app.intake?.label && <span> ({app.intake.label})</span>}
-                      <span className="text-portal-card-border"> • </span>
+                      <span className="text-gray-300"> • </span>
                       <span>Applied {new Date(app.createdAt).toLocaleDateString("en-UG")}</span>
                     </p>
                     {app.howHeard && (
-                      <p className="text-xs text-portal-muted">Heard via: {app.howHeard}</p>
+                      <p className="caption text-text-muted break-words">Heard via: {app.howHeard}</p>
                     )}
                     {app.notes && (
-                      <p className="text-xs text-portal-muted mt-2 italic line-clamp-2 bg-portal-primary-light p-2 rounded-lg">{app.notes}</p>
+                      <p className="caption text-text-muted mt-2 italic line-clamp-2 bg-primary/5 p-2 rounded-lg break-words">{app.notes}</p>
                     )}
                     {app.rejectionReason && (
-                      <p className="text-xs text-danger mt-2 bg-red-50 p-2 rounded-lg">Reason: {app.rejectionReason}</p>
+                      <p className="caption text-danger mt-2 bg-red-50 p-2 rounded-lg break-words">Reason: {app.rejectionReason}</p>
                     )}
                   </div>
-                  {/* Action buttons - only for pending/reviewing */}
+                  {/* Action buttons - stack on mobile, column on desktop */}
                   {(app.status === "SUBMITTED" || app.status === "UNDER_REVIEW") && (
-                    <div className="flex flex-col gap-2 flex-shrink-0">
+                    <div className="flex flex-row sm:flex-col gap-2 w-full sm:w-auto sm:flex-shrink-0">
                       <Link
                         href={`/admin/students/create?applicationId=${app.id}`}
-                        className="inline-flex items-center justify-center px-3 py-2 bg-portal-sidebar text-white rounded-lg hover:bg-portal-primary-dark transition-all font-semibold text-xs shadow-sm whitespace-nowrap"
+                        className="inline-flex items-center justify-center px-3 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-all button-text shadow-sm whitespace-nowrap flex-1 sm:flex-initial"
                       >
                         Create Student
                       </Link>
-                      <AdminAdmissionActions
-                        applicationId={app.id}
-                        applicantName={app.fullName}
-                        courseName={app.course?.title}
-                        currentStatus={app.status}
-                        requireApproval={requireApproval}
-                      />
+                      <div className="flex-1 sm:flex-initial">
+                        <AdminAdmissionActions
+                          applicationId={app.id}
+                          applicantName={app.fullName}
+                          courseName={app.course?.title}
+                          currentStatus={app.status}
+                          requireApproval={requireApproval}
+                        />
+                      </div>
                     </div>
                   )}
                   {app.status === "ACCEPTED" && (
-                    <span className="text-xs text-green-600 font-semibold flex-shrink-0 bg-green-50 px-3 py-1.5 rounded-lg">
+                    <span className="caption text-success font-semibold flex-shrink-0 bg-success/10 px-3 py-1.5 rounded-lg w-full sm:w-auto text-center">
                       ✓ Account created
                     </span>
                   )}
