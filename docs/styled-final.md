@@ -10,6 +10,7 @@ the existing MTC Management System.
 ## 1. Non-negotiable working rules
 
 This is a **UI/UX styling project, not a codebase rewrite**.
+MIND FOR RESPONSIVENESS,MIND ABOUT TABLET,MOBILE AND DESKTOP FOR ALL ON WHAT YOU DO
 
 1.  Do not change application logic, business rules, database schemas,
     migrations, API contracts, authentication, authorisation,

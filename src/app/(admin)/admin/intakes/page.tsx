@@ -36,41 +36,43 @@ export default async function AdminIntakesPage() {
   ];
 
   return (
-    <Container>
+    <div className="p-8">
       <PageHeader
         title="Terms and Intakes"
         subtitle="View and maintain intake periods. Prepare storage clearing when an intake closes."
       />
 
       {courses.every((c) => c.intakes.length === 0) && (
-        <Card className="text-center py-10">
-          <p className="text-gray-500 text-sm">No intakes defined yet.</p>
-        </Card>
+        <div className="bg-white rounded-xl border border-portal-card-border shadow-sm p-12 text-center">
+          <p className="text-[14px] text-portal-muted">No intakes defined yet.</p>
+        </div>
       )}
 
-      <div className="space-y-6">
+      <div className="space-y-5">
         {courses.map((course) =>
           course.intakes.length > 0 ? (
-            <Card key={course.id}>
-              <h2 className="text-base font-bold mb-4">{course.title}</h2>
-              <DataTable
-                columns={columns}
-                data={course.intakes.map((intake) => ({
-                  label: <span className="font-medium">{intake.label}</span>,
-                  start: formatDate(intake.startDate),
-                  end: formatDate(intake.endDate),
-                  seats: intake.seats,
-                  status: (
-                    <Badge variant={intake.isOpen ? "success" : "danger"} className="text-xs">
-                      {intake.isOpen ? "Open" : "Closed"}
-                    </Badge>
-                  ),
-                }))}
-              />
-            </Card>
+            <div key={course.id} className="bg-white rounded-xl border border-portal-card-border shadow-sm p-6 hover:shadow-md transition-shadow">
+              <h2 className="text-[15px] font-semibold text-portal-text mb-5">{course.title}</h2>
+              <div className="overflow-hidden rounded-lg border border-portal-card-border">
+                <DataTable
+                  columns={columns}
+                  data={course.intakes.map((intake) => ({
+                    label: <span className="font-medium text-[14px] text-portal-text">{intake.label}</span>,
+                    start: <span className="text-[14px] text-portal-muted">{formatDate(intake.startDate)}</span>,
+                    end: <span className="text-[14px] text-portal-muted">{formatDate(intake.endDate)}</span>,
+                    seats: <span className="text-[14px] font-medium text-portal-text">{intake.seats}</span>,
+                    status: (
+                      <Badge variant={intake.isOpen ? "success" : "danger"} className="text-xs">
+                        {intake.isOpen ? "Open" : "Closed"}
+                      </Badge>
+                    ),
+                  }))}
+                />
+              </div>
+            </div>
           ) : null,
         )}
       </div>
-    </Container>
+    </div>
   );
 }

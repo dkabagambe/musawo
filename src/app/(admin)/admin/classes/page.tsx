@@ -43,38 +43,41 @@ export default async function AdminClassesPage() {
   );
 
   return (
-    <div className="max-w-6xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold">Classes and Groups</h1>
-        <p className="text-sm text-gray-500 mt-1">
+    <div className="p-8">
+      {/* Page Header */}
+      <div className="mb-8">
+        <h1 className="text-2xl font-semibold text-portal-text mb-2">Classes and Groups</h1>
+        <p className="text-[14px] text-portal-muted">
           Class cohorts per intake and programme. Allocate students, manage rosters, and organize breakaway groups.
         </p>
       </div>
 
       {/* Current Active Classes - November 2026 */}
       <div className="mb-8">
-        <h2 className="text-lg font-semibold mb-4 text-primary">
+        <h2 className="text-[15px] font-semibold mb-5 text-portal-sidebar">
           Current Classes (November 2026 Intake)
         </h2>
         
         {currentIntakes.length === 0 ? (
-          <div className="card text-center py-12">
+          <div className="bg-white rounded-xl border border-portal-card-border shadow-sm p-12 text-center">
             <p className="text-2xl mb-2">📚</p>
-            <p className="text-gray-500 text-sm">No current classes found.</p>
+            <p className="text-[14px] text-portal-muted">No current classes found.</p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-5">
             {currentIntakes.map((intake) => (
-              <div key={intake.id} className="card">
-                <div className="flex items-start justify-between gap-4 mb-4">
+              <div key={intake.id} className="bg-white rounded-xl border border-portal-card-border shadow-sm p-6 hover:shadow-md hover:border-portal-sidebar transition-all">
+                <div className="flex items-start justify-between gap-6 mb-5">
                   <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-1">
-                      <h3 className="font-semibold text-base">
+                    <div className="flex items-center gap-3 mb-2">
+                      <h3 className="text-[15px] font-semibold text-portal-text">
                         {intake.course.courseCode} - {intake.course.title}
                       </h3>
-                      <span className="badge badge-success text-xs">Active</span>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                        Active
+                      </span>
                     </div>
-                    <div className="flex gap-4 mt-2 text-xs text-gray-500">
+                    <div className="flex gap-6 text-[14px] text-portal-muted">
                       <span>
                         Start: {new Date(intake.startDate).toLocaleDateString("en-UG")}
                       </span>
@@ -85,34 +88,34 @@ export default async function AdminClassesPage() {
                     </div>
                   </div>
 
-                  <div className="text-right">
-                    <p className="text-2xl font-bold text-accent">{intake._count.enrolments}</p>
-                    <p className="text-xs text-gray-500">students</p>
+                  <div className="text-right bg-portal-primary-light rounded-xl p-4 min-w-[100px]">
+                    <p className="text-2xl font-bold text-portal-sidebar">{intake._count.enrolments}</p>
+                    <p className="text-[13px] text-portal-muted">students</p>
                   </div>
                 </div>
 
                 <div className="flex gap-3 flex-wrap">
                   <Link
                     href={`/admin/classes/${intake.id}`}
-                    className="btn btn-sm btn-primary"
+                    className="inline-flex items-center px-4 py-2 rounded-lg text-[14px] font-medium bg-portal-sidebar text-white hover:bg-opacity-90 transition-colors"
                   >
                     View Roster
                   </Link>
                   <Link
                     href={`/admin/classes/${intake.id}/allocate`}
-                    className="btn btn-sm btn-secondary"
+                    className="inline-flex items-center px-4 py-2 rounded-lg text-[14px] font-medium bg-white border border-portal-card-border text-portal-text hover:border-portal-sidebar transition-colors"
                   >
                     Allocate Students
                   </Link>
                   <Link
                     href={`/admin/classes/${intake.id}/groups`}
-                    className="btn btn-sm btn-secondary"
+                    className="inline-flex items-center px-4 py-2 rounded-lg text-[14px] font-medium bg-white border border-portal-card-border text-portal-text hover:border-portal-sidebar transition-colors"
                   >
                     Breakaway Groups
                   </Link>
                   <Link
                     href={`/admin/classes/${intake.id}/export`}
-                    className="btn btn-sm btn-outline"
+                    className="inline-flex items-center px-4 py-2 rounded-lg text-[14px] font-medium bg-white border border-portal-card-border text-portal-muted hover:text-portal-text hover:border-portal-sidebar transition-colors"
                   >
                     Export List
                   </Link>
@@ -125,29 +128,31 @@ export default async function AdminClassesPage() {
 
       {/* Future Intakes - Collapsed by default */}
       {futureIntakes.length > 0 && (
-        <details className="card">
-          <summary className="cursor-pointer font-semibold text-sm text-gray-600 hover:text-gray-900 py-2">
+        <details className="bg-white rounded-xl border border-portal-card-border shadow-sm p-6">
+          <summary className="cursor-pointer text-[15px] font-semibold text-portal-text hover:text-portal-sidebar transition-colors">
             Future Intakes ({futureIntakes.length}) - March & August 2027
           </summary>
-          <div className="space-y-3 mt-4">
+          <div className="space-y-4 mt-5 pt-5 border-t border-portal-card-border">
             {futureIntakes.map((intake) => (
-              <div key={intake.id} className="border border-gray-200 rounded-lg p-4">
+              <div key={intake.id} className="bg-gray-50 rounded-xl border border-gray-200 p-5 hover:bg-gray-100 transition-colors">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-1">
-                      <h3 className="font-medium text-sm">
+                    <div className="flex items-center gap-3 mb-2">
+                      <h3 className="text-[14px] font-medium text-portal-text">
                         {intake.label} - {intake.course.courseCode}
                       </h3>
-                      <span className="badge badge-info text-xs">Future</span>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        Future
+                      </span>
                     </div>
-                    <p className="text-xs text-gray-600">{intake.course.title}</p>
-                    <div className="flex gap-4 mt-1 text-xs text-gray-500">
+                    <p className="text-[13px] text-portal-muted mb-2">{intake.course.title}</p>
+                    <div className="text-[13px] text-portal-muted">
                       <span>
                         Start: {new Date(intake.startDate).toLocaleDateString("en-UG")}
                       </span>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right bg-white rounded-lg p-3 min-w-[80px]">
                     <p className="text-lg font-semibold text-gray-400">{intake._count.enrolments}</p>
                     <p className="text-xs text-gray-400">students</p>
                   </div>
