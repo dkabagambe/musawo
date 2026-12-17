@@ -101,11 +101,11 @@ export default async function AdminAttendancePage({ searchParams }: Props) {
   const notMarkedCount = attendanceRecords.filter((a: any) => a.id === null).length;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div className="portal-content">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Attendance Records</h1>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
+        <h1 className="text-2xl font-semibold text-portal-text leading-tight mb-2">Attendance Records</h1>
+        <p className="text-sm text-portal-muted">
           View and monitor student attendance from live classes
         </p>
       </div>
@@ -113,17 +113,17 @@ export default async function AdminAttendancePage({ searchParams }: Props) {
       <div className="grid lg:grid-cols-3 gap-6">
         {/* Class List Sidebar */}
         <div className="lg:col-span-1">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-            <h2 className="font-semibold text-sm mb-4 text-gray-700 dark:text-gray-300 uppercase tracking-wide flex items-center gap-2">
-              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="bg-white rounded-xl border border-portal-card-border p-6 shadow-sm">
+            <h2 className="font-semibold text-sm mb-4 text-portal-text uppercase tracking-wide flex items-center gap-2">
+              <svg className="h-5 w-5 text-portal-sidebar" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              Recent Classes
+              <span>Recent Classes</span>
             </h2>
             {recentClasses.length === 0 ? (
               <div className="text-center py-8">
                 <div className="text-4xl mb-3">📋</div>
-                <p className="text-gray-500 dark:text-gray-400 text-sm">
+                <p className="text-portal-muted text-sm">
                   No classes with attendance yet
                 </p>
               </div>
@@ -135,15 +135,15 @@ export default async function AdminAttendancePage({ searchParams }: Props) {
                     href={`/admin/attendance?classId=${c.id}`}
                     className={`block rounded-lg px-4 py-3 text-sm no-underline transition-all ${
                       selectedId === c.id
-                        ? "bg-primary text-white shadow-md"
-                        : "hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
+                        ? "bg-portal-sidebar text-white shadow-md"
+                        : "hover:bg-portal-primary-light border border-portal-card-border hover:border-portal-sidebar"
                     }`}
                   >
-                    <p className="font-medium truncate">{c.title}</p>
-                    <p className={`text-xs mt-1 ${selectedId === c.id ? "text-white/80" : "text-gray-500 dark:text-gray-400"}`}>
+                    <p className="font-semibold truncate">{c.title}</p>
+                    <p className={`text-xs mt-1 ${selectedId === c.id ? "text-white/80" : "text-portal-muted"}`}>
                       {c.course.title}
                     </p>
-                    <div className={`flex items-center gap-3 mt-2 text-xs ${selectedId === c.id ? "text-white/70" : "text-gray-500 dark:text-gray-400"}`}>
+                    <div className={`flex items-center gap-3 mt-2 text-xs ${selectedId === c.id ? "text-white/70" : "text-portal-muted"}`}>
                       <span className="inline-flex items-center gap-1">
                         <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -167,33 +167,33 @@ export default async function AdminAttendancePage({ searchParams }: Props) {
         {/* Attendance Details */}
         <div className="lg:col-span-2">
           {!selectedClass ? (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-16 text-center">
+            <div className="bg-white rounded-xl border border-portal-card-border p-16 text-center shadow-sm">
               <div className="text-6xl mb-4">👥</div>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Select a Class</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+              <h3 className="text-lg font-semibold text-portal-text mb-2">Select a Class</h3>
+              <p className="text-sm text-portal-muted">
                 Choose a class from the list to view attendance records
               </p>
             </div>
           ) : (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div className="bg-white rounded-xl border border-portal-card-border overflow-hidden shadow-sm">
               {/* Class Header */}
-              <div className="bg-gradient-to-r from-primary/10 to-primary/5 border-b border-gray-200 dark:border-gray-700 px-6 py-5">
-                <h2 className="font-semibold text-lg text-gray-900 dark:text-white mb-2">{selectedClass.title}</h2>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-600 dark:text-gray-400">
+              <div className="bg-portal-primary-light border-b border-portal-card-border px-6 py-5">
+                <h2 className="font-semibold text-lg text-portal-text mb-2.5">{selectedClass.title}</h2>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-portal-muted">
                   <span className="inline-flex items-center gap-1.5">
-                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="h-4 w-4 text-portal-sidebar" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                     </svg>
-                    {selectedClass.course.title}
+                    <span className="font-medium text-portal-text">{selectedClass.course.title}</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="h-4 w-4 text-portal-sidebar" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
                     {selectedClass.tutor.name}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="h-4 w-4 text-portal-sidebar" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
                     {new Date(selectedClass.scheduledAt).toLocaleString("en-UG", { 
@@ -210,7 +210,7 @@ export default async function AdminAttendancePage({ searchParams }: Props) {
               {attendanceRecords.length === 0 ? (
                 <div className="p-16 text-center">
                   <div className="text-5xl mb-3">📝</div>
-                  <p className="text-gray-500 dark:text-gray-400 text-sm">
+                  <p className="text-portal-muted text-sm">
                     No attendance records for this class yet
                   </p>
                 </div>
@@ -218,28 +218,28 @@ export default async function AdminAttendancePage({ searchParams }: Props) {
                 <div className="p-6">
                   {/* Stats */}
                   <div className="grid grid-cols-4 gap-4 mb-6">
-                    <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 border border-green-200 dark:border-green-800">
-                      <div className="text-2xl font-bold text-green-700 dark:text-green-400">{presentCount}</div>
-                      <div className="text-xs text-green-600 dark:text-green-500 mt-1">Present</div>
+                    <div className="bg-green-50 rounded-xl p-4 border border-green-200">
+                      <div className="text-2xl font-bold text-green-700">{presentCount}</div>
+                      <div className="text-xs text-green-600 mt-1 font-medium">Present</div>
                     </div>
-                    <div className="bg-red-50 dark:bg-red-900/20 rounded-lg p-4 border border-red-200 dark:border-red-800">
-                      <div className="text-2xl font-bold text-red-700 dark:text-red-400">{absentCount}</div>
-                      <div className="text-xs text-red-600 dark:text-red-500 mt-1">Absent</div>
+                    <div className="bg-red-50 rounded-xl p-4 border border-red-200">
+                      <div className="text-2xl font-bold text-red-700">{absentCount}</div>
+                      <div className="text-xs text-red-600 mt-1 font-medium">Absent</div>
                     </div>
                     {notMarkedCount > 0 && (
-                      <div className="bg-gray-50 dark:bg-gray-900/20 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
-                        <div className="text-2xl font-bold text-gray-700 dark:text-gray-400">{notMarkedCount}</div>
-                        <div className="text-xs text-gray-600 dark:text-gray-500 mt-1">Not Marked</div>
+                      <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
+                        <div className="text-2xl font-bold text-gray-700">{notMarkedCount}</div>
+                        <div className="text-xs text-gray-600 mt-1 font-medium">Not Marked</div>
                       </div>
                     )}
-                    <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
-                      <div className="text-2xl font-bold text-blue-700 dark:text-blue-400">
+                    <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
+                      <div className="text-2xl font-bold text-blue-700">
                         {markedRecords.length > 0
                           ? `${Math.round((presentCount / markedRecords.length) * 100)}%`
                           : "0%"
                         }
                       </div>
-                      <div className="text-xs text-blue-600 dark:text-blue-500 mt-1">Rate</div>
+                      <div className="text-xs text-blue-600 mt-1 font-medium">Rate</div>
                     </div>
                   </div>
 
@@ -247,34 +247,34 @@ export default async function AdminAttendancePage({ searchParams }: Props) {
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="text-left text-xs text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
+                        <tr className="text-left text-xs text-portal-muted border-b border-portal-card-border">
                           <th className="pb-3 font-semibold pr-4">Student Name</th>
                           <th className="pb-3 font-semibold pr-4">Registration No.</th>
                           <th className="pb-3 font-semibold">Attendance Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                      <tbody className="divide-y divide-portal-card-border">
                         {attendanceRecords.map((a) => (
-                          <tr key={a.id || `placeholder-${a.userId}`} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
-                            <td className="py-3 pr-4 font-medium text-gray-900 dark:text-white">{a.user.name}</td>
-                            <td className="py-3 pr-4 font-mono text-xs text-gray-500 dark:text-gray-400">
+                          <tr key={a.id || `placeholder-${a.userId}`} className="hover:bg-portal-primary-light transition-colors">
+                            <td className="py-3 pr-4 font-medium text-portal-text">{a.user.name}</td>
+                            <td className="py-3 pr-4 font-mono text-xs text-portal-muted">
                               {a.user.studentNumber ?? "-"}
                             </td>
                             <td className="py-3">
                               {a.id === null ? (
-                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
                                   ⚪ Not Marked
                                 </span>
                               ) : a.markedPresent ? (
-                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-200">
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-800">
                                   ✓ Present
                                 </span>
                               ) : a.joinedAt ? (
-                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-200">
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800">
                                   ⚠ Joined
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200">
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800">
                                   ✗ Absent
                                 </span>
                               )}
