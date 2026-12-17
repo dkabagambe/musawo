@@ -246,13 +246,16 @@ export default async function ApprovalDetailPage({ params }: Props) {
                 const diff = JSON.parse(request.evidence);
                 const before = diff.before ?? {};
                 const after  = diff.after  ?? {};
+                const changes = diff.changes ?? []; // Array of changed field names
                 const fieldLabels: Record<string, string> = {
                   name: "Name", email: "Email", phone: "Phone",
                   professionalTitle: "Title", registrationNumber: "Reg. number",
                   dateOfBirth: "Date of birth", gender: "Gender", status: "Status",
                 };
-                const profileRows = Object.keys(fieldLabels).filter(
-                  (k) => before[k] !== after[k]
+                // Only show fields that were actually changed (in the changes array)
+                // AND exclude "course assignments" since it's shown separately below
+                const profileRows = changes.filter(
+                  (k: string) => k !== "course assignments" && fieldLabels[k]
                 );
                 return (
                   <div className="pt-2 border-t border-border">
