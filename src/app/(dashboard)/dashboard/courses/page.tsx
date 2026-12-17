@@ -122,16 +122,16 @@ export default async function MyCoursesPage() {
                 </div>
 
                 <div className="p-5 flex flex-col flex-1">
-                  <h2 className="font-bold text-gray-900 dark:text-gray-100 leading-snug mb-1">{enr.course.title}</h2>
+                  <h2 className="card-title text-text-primary leading-snug mb-1">{enr.course.title}</h2>
 
                   {enr.course.accreditationText && (
-                    <p className="text-xs text-success flex items-center gap-1 mb-3">
+                    <p className="caption text-success flex items-center gap-1 mb-3">
                       <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
                       {enr.course.accreditationText}
                     </p>
                   )}
 
-                  <div className="flex items-center gap-3 text-xs text-gray-500 mb-4">
+                  <div className="flex items-center gap-3 caption text-text-secondary mb-4">
                     <span>{total} lessons</span>
                     {enr.course.durationWeeks && <span>· {enr.course.durationWeeks} weeks</span>}
                   </div>
@@ -139,7 +139,7 @@ export default async function MyCoursesPage() {
                   {/* Progress bar */}
                   {total > 0 && access && (
                     <div className="mb-4">
-                      <div className="flex justify-between text-xs text-gray-500 mb-1.5">
+                      <div className="flex justify-between caption text-text-secondary mb-1.5">
                         <span>Progress</span>
                         <span className="font-semibold text-primary">{pct}%</span>
                       </div>

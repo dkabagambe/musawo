@@ -4,6 +4,10 @@ import { db } from "@/lib/db";
 import Link from "next/link";
 import { BookOpen, FileText, Video, Lock } from "lucide-react";
 import { getAccessLevel } from "@/lib/enrolment/access";
+import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
+import EmptyState from "@/components/ui/EmptyState";
+import { getButtonClasses } from "@/components/ui/Button";
 export const dynamic = "force-dynamic";
 
 
@@ -63,26 +67,28 @@ export default async function StudentMaterialsPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-primary">Learning Materials</h1>
-        <p className="text-sm text-gray-500 mt-0.5">
-          All materials are read or watched inside the platform. Downloads are not available.
-        </p>
-      </div>
+    <Container maxWidth="wide">
+      <PageHeader
+        title="Learning Materials"
+        subtitle="All materials are read or watched inside the platform. Downloads are not available."
+        count={accessible.length}
+        countLabel={`${accessible.length} courses`}
+      />
 
       {accessible.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-border p-12 text-center">
-          <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-3">
-            <BookOpen className="w-6 h-6 text-primary/40" />
-          </div>
-          <p className="text-gray-500 text-sm">No course materials available yet.</p>
-          <Link href="/dashboard/enrolled" className="text-accent text-sm font-semibold mt-2 inline-block no-underline hover:underline">
-            View my programmes
-          </Link>
-        </div>
+        <EmptyState
+          icon={<BookOpen className="w-16 h-16" />}
+          title="No course materials available yet"
+          description={
+            <>
+              <Link href="/dashboard/enrolled" className="text-primary hover:underline">
+                View my programmes
+              </Link>
+            </>
+          }
+        />
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-5">
           {accessible.map((enrolment) => {
             const course = enrolment.course;
             const totalLessons = course.blocks.reduce((s, b) => s + b.lessons.length, 0);
@@ -95,11 +101,11 @@ export default async function StudentMaterialsPage() {
               0,
             );
             return (
-              <div key={enrolment.id} className="card">
-                <div className="flex items-center justify-between mb-4 pb-4 border-b border-border gap-4 flex-wrap">
+              <div key={enrolment.id} className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5">
+                <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-200 dark:border-gray-800 gap-4 flex-wrap">
                   <div>
-                    <h2 className="font-bold text-primary">{course.title}</h2>
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <h2 className="card-title text-text-primary">{course.title}</h2>
+                    <p className="caption mt-1">
                       {totalLessons} lesson{totalLessons !== 1 ? "s" : ""} &middot;
                       {totalVideos} video{totalVideos !== 1 ? "s" : ""} &middot;
                       {totalNotes} note file{totalNotes !== 1 ? "s" : ""}
@@ -107,16 +113,16 @@ export default async function StudentMaterialsPage() {
                   </div>
                   <Link
                     href={`/dashboard/courses/${course.slug}`}
-                    className="btn-secondary text-sm no-underline flex-shrink-0"
+                    className={getButtonClasses({ variant: "secondary", size: "small" }) + " no-underline flex-shrink-0"}
                   >
                     Open course
                   </Link>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {course.blocks.map((block) => (
                     <div key={block.id}>
-                      <p className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-2">
+                      <p className="table-header text-text-muted mb-2">
                         {block.title}
                       </p>
                       <div className="space-y-1">
@@ -128,18 +134,18 @@ export default async function StudentMaterialsPage() {
                             <Link
                               key={lesson.id}
                               href={`/dashboard/courses/${course.slug}?lesson=${lesson.id}`}
-                              className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-surface transition-colors no-underline group"
+                              className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-primary/5 transition-colors no-underline group"
                             >
                               <span className="flex-shrink-0">
                                 {hasContent
                                   ? (TYPE_ICON[lesson.type] ?? <FileText className="w-4 h-4 text-gray-400" />)
                                   : <Lock className="w-4 h-4 text-gray-300" />}
                               </span>
-                              <span className="flex-1 min-w-0 text-sm text-gray-700 group-hover:text-primary truncate">
+                              <span className="flex-1 min-w-0 small-text text-text-primary group-hover:text-primary truncate">
                                 {lesson.title}
                               </span>
                               {lesson.type === "VIDEO" && lesson.durationSec && (
-                                <span className="text-xs text-gray-400 flex-shrink-0">
+                                <span className="caption flex-shrink-0">
                                   {Math.floor(lesson.durationSec / 60)} min
                                 </span>
                               )}
@@ -147,7 +153,7 @@ export default async function StudentMaterialsPage() {
                           );
                         })}
                         {block.lessons.length === 0 && (
-                          <p className="text-xs text-gray-400 pl-3">No lessons in this block yet.</p>
+                          <p className="caption pl-3">No lessons in this block yet.</p>
                         )}
                       </div>
                     </div>
@@ -158,6 +164,6 @@ export default async function StudentMaterialsPage() {
           })}
         </div>
       )}
-    </div>
+    </Container>
   );
 }
