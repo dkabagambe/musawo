@@ -135,29 +135,29 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div className="portal-content">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Students</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-            Manage student records, enrollments, and academic progress • {total} total
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 mb-8">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold text-portal-text leading-tight mb-2">Students</h1>
+          <p className="text-sm text-portal-muted">
+            Manage student records, enrollments, and academic progress • <span className="font-semibold text-portal-text">{total}</span> total
           </p>
         </div>
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex gap-3 flex-wrap">
           <Link
             href="/admin/students/import"
-            className="inline-flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors font-medium text-sm shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-portal-card-border text-portal-text rounded-lg hover:bg-portal-primary-light hover:border-portal-sidebar transition-all font-medium text-sm shadow-sm"
           >
-            <Upload className="w-4 h-4 mr-2" />
-            Import CSV
+            <Upload className="w-4 h-4" />
+            <span>Import CSV</span>
           </Link>
           <Link
             href="/admin/students/create"
-            className="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium text-sm shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-portal-sidebar text-white rounded-lg hover:bg-portal-primary-dark transition-all font-semibold text-sm shadow-sm"
           >
-            <Plus className="w-4 h-4 mr-2" />
-            Register Student
+            <Plus className="w-4 h-4" />
+            <span>Register Student</span>
           </Link>
         </div>
       </div>
@@ -174,12 +174,12 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
 
       {/* Students list */}
       {students.length === 0 ? (
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-16 text-center">
+        <div className="bg-white rounded-xl border border-portal-card-border p-16 text-center">
           <div className="text-6xl mb-4">📚</div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+          <h3 className="text-lg font-semibold text-portal-text mb-2">
             {search || courseFilter || intakeFilter || statusFilter ? "No Students Found" : "No Students Yet"}
           </h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
+          <p className="text-sm text-portal-muted mb-8">
             {search || courseFilter || intakeFilter || statusFilter
               ? "No students match your current filters. Try adjusting your search criteria."
               : "Get started by registering your first student."}
@@ -187,22 +187,22 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
           {(search || courseFilter || intakeFilter || statusFilter) ? (
             <Link
               href="/admin/students"
-              className="inline-flex items-center px-6 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors font-medium"
+              className="inline-flex items-center px-6 py-2.5 bg-white border border-portal-card-border text-portal-text rounded-lg hover:bg-portal-primary-light hover:border-portal-sidebar transition-all font-medium"
             >
               Clear All Filters
             </Link>
           ) : (
             <Link
               href="/admin/students/create"
-              className="inline-flex items-center px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium shadow-sm"
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-portal-sidebar text-white rounded-lg hover:bg-portal-primary-dark transition-all font-semibold shadow-sm"
             >
-              <Plus className="w-5 h-5 mr-2" />
-              Register First Student
+              <Plus className="w-5 h-5" />
+              <span>Register First Student</span>
             </Link>
           )}
         </div>
       ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="bg-white rounded-xl border border-portal-card-border overflow-hidden shadow-sm">
           <DataTable
             columns={columns}
             data={data}
@@ -212,11 +212,11 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 px-6 py-4">
+        <div className="bg-white rounded-xl border border-portal-card-border px-6 py-4 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              Showing page <span className="font-semibold text-gray-900 dark:text-white">{page}</span> of{" "}
-              <span className="font-semibold text-gray-900 dark:text-white">{totalPages}</span> • {total} total students
+            <p className="text-sm text-portal-muted">
+              Showing page <span className="font-semibold text-portal-text">{page}</span> of{" "}
+              <span className="font-semibold text-portal-text">{totalPages}</span> • <span className="font-semibold text-portal-text">{total}</span> total students
             </p>
             <div className="flex gap-2">
               {page > 1 && (
@@ -228,12 +228,12 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
                     ...(statusFilter ? { status: statusFilter } : {}),
                     page: (page - 1).toString(),
                   }).toString()}`}
-                  className="inline-flex items-center px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors font-medium text-sm"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-portal-card-border text-portal-text rounded-lg hover:bg-portal-primary-light hover:border-portal-sidebar transition-all font-medium text-sm"
                 >
-                  <svg className="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                   </svg>
-                  Previous
+                  <span>Previous</span>
                 </Link>
               )}
               {page < totalPages && (
@@ -245,10 +245,10 @@ export default async function AdminStudentsPage({ searchParams }: Props) {
                     ...(statusFilter ? { status: statusFilter } : {}),
                     page: (page + 1).toString(),
                   }).toString()}`}
-                  className="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium text-sm shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-portal-sidebar text-white rounded-lg hover:bg-portal-primary-dark transition-all font-semibold text-sm shadow-sm"
                 >
-                  Next
-                  <svg className="h-4 w-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <span>Next</span>
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                   </svg>
                 </Link>

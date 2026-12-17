@@ -4,54 +4,57 @@
 
 @layer base {
   :root {
-    /* ST1 Color tokens */
+    /* ST1 Color tokens - Enhanced */
     --color-primary: #0b6b5d;
     --color-primary-dark: #07241f;
+    --color-primary-light: #e8f4f1;
     --color-accent: #f2a32e;
     --color-success: #00c47a;
     --color-warning: #f59e0b;
     --color-danger: #ef4444;
-    --color-surface-alt: #f1f7f5;
-    --color-muted: #4b5563;
-    --color-border: #e4eae8;
+    --color-surface-alt: #f8faf9;
+    --color-muted: #6b7280;
+    --color-border: #e5e7eb;
     
-    /* ST1 Typography tokens */
-    --font-heading: "Plus Jakarta Sans", var(--font-geist-sans), Inter, system-ui, sans-serif;
-    --font-body: Inter, var(--font-geist-sans), system-ui, sans-serif;
-    --font-mono: "JetBrains Mono", "Fira Code", monospace;
+    /* ST1 Typography tokens - Enhanced */
+    --font-heading: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    --font-body: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "SF Mono", "Fira Code", Menlo, Monaco, Consolas, monospace;
     
-    /* ST1 Spacing on 8px scale */
+    /* ST1 Spacing on 8px scale - Enhanced */
     --spacing-unit: 8px;
     --spacing-xs: 8px;
-    --spacing-sm: 16px;
-    --spacing-md: 24px;
-    --spacing-lg: 32px;
-    --spacing-xl: 40px;
+    --spacing-sm: 12px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
     --spacing-2xl: 48px;
+    --spacing-3xl: 64px;
     
-    /* ST1 Border radius */
-    --radius-card: 10px;
+    /* ST1 Border radius - Enhanced */
+    --radius-card: 12px;
     --radius-control: 8px;
     --radius-button: 8px;
     --radius-pill: 999px;
+    --radius-panel: 16px;
     
     /* ST1 Focus ring (2px teal with 2px offset) */
     --focus-ring: 0 0 0 2px var(--color-primary);
     --focus-offset: 2px;
     
-    /* ── Brand colors from MTC logo ── */
+    /* ── Brand colors from MTC logo - Enhanced ── */
     --portal-primary: #0b6b5d;
     --portal-primary-dark: #094f45;
     --portal-primary-light: #e8f4f1;
     --portal-accent: #e8971a;
     --portal-accent-light: #fef3e0;
 
-    /* ── Page structure ── */
+    /* ── Page structure - Enhanced ── */
     --portal-sidebar: #0b6b5d;
-    --portal-page: #f4f6f8;           /* neutral light gray */
-    --portal-widget: #e3edea;         /* tinted panel - reference spec */
-    --portal-widget-inner: #ffffff;   /* white inner cards inside tinted panels */
-    --portal-card-border: #dce6e3;    /* inner card border */
+    --portal-page: #f9fafb;           /* lighter neutral gray */
+    --portal-widget: #ffffff;         /* white for clean cards */
+    --portal-widget-inner: #ffffff;   /* white inner cards */
+    --portal-card-border: #e5e7eb;    /* softer border */
     --portal-card-border-hover: #0b6b5d;
 
     /* ── Typography ── */

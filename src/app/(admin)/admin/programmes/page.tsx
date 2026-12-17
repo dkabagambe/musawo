@@ -29,15 +29,17 @@ export default async function AdminProgrammesPage() {
 
   return (
     <Container>
-      <PageHeader 
-        title="Academic Programmes" 
-        description="View-only. Programme changes require Director approval via the Principal."
-      />
+      <div className="mb-8">
+        <h1 className="text-2xl font-semibold text-portal-text leading-tight mb-2">Academic Programmes</h1>
+        <p className="text-sm text-portal-muted">
+          View-only. Programme changes require Director approval via the Principal.
+        </p>
+      </div>
 
       {courses.length === 0 ? (
-        <div className="card text-center py-16">
+        <div className="bg-white rounded-xl border border-portal-card-border text-center py-16 px-6">
           <p className="text-5xl mb-4" aria-hidden="true">📚</p>
-          <p className="text-gray-600 dark:text-gray-400 text-sm">No programmes found.</p>
+          <p className="text-portal-muted text-sm">No programmes found.</p>
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
