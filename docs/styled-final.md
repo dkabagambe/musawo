@@ -71,6 +71,16 @@ Apply the following standards consistently across ALL roles, dashboards, modules
 
 **IMPORTANT:** These are global presentation improvements only. Preserve all existing wording, content, functionality, application logic, component behaviour, APIs, database operations, routes and permissions. Do not rewrite working application code or introduce unnecessary dependencies. Make carefully scoped styling changes and verify that improvements do not break other roles.
 
+### RESPONSIVENESS ON MOBILE
+
+1. The some cards are extremely compressed on mobile. some titles are breaking into individual words and even splitting words across multiple lines. Fix the card layout so all text has sufficient horizontal space and reads naturally. you even find some words on mobile when they are going vertical instead of horizontal
+2. Reorganise the date, class title, Roll Call and Start Class buttons so they fit properly on small screens without competing for space or squeezing the content.
+3. Allow action buttons to wrap or reposition intelligently on mobile while remaining properly aligned, accessible and fully visible.
+4. Ensure descriptions, course names, dates, time ranges, duration labels and meeting links are readable, with appropriate font sizes, line heights and spacing.
+5. Remove unnecessary horizontal gaps, prevent content overflow, and make cards use the available screen width effectively while maintaining balanced internal padding.
+6. Test at 320px, 375px, 390px, 414px and 440px screen widths, including the iPhone 16 Pro Max viewport. Do not compromise the existing desktop layout.
+7. Apply the fix properly in the actual responsive CSS/components, not through temporary workarounds. Check the entire role interface for similar mobile layout problems and ensure everything remains professional, consistent and readable.
+
 ## 2. Delivery sequence
 
 Follow this order, one complete role per delivery:

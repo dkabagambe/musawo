@@ -103,8 +103,6 @@ export default async function MyResultsPage() {
                   {result.status === "MARKED" && (
                     <>
                       <div className="text-2xl font-bold text-primary">{result.percentage}%</div>
-                        {result.percentage}%
-                      </div>
                       <div className="text-sm text-gray-600 dark:text-gray-400">
                         {result.score}/{result.maxScore}
                       </div>
@@ -122,6 +120,6 @@ export default async function MyResultsPage() {
           ))}
         </div>
       )}
-    </div>
+    </Container>
   );
 }

@@ -84,11 +84,11 @@ export default async function PaymentsPage() {
 
       {/* Outstanding balance reminder */}
       {outstanding.length > 0 && (
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col xs:flex-row items-start gap-3">
           <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-amber-800">Outstanding balance</p>
-            <p className="text-xs text-amber-700 mt-0.5">
+            <p className="label font-semibold text-amber-800">Outstanding balance</p>
+            <p className="caption text-amber-700 mt-0.5 break-words">
               {outstanding.length === 1
                 ? `You have an outstanding balance for ${outstanding[0]!.course.title}. `
                 : `You have outstanding balances across ${outstanding.length} courses. `}
@@ -98,7 +98,7 @@ export default async function PaymentsPage() {
           </div>
           <Link
             href="/dashboard/payments/claim"
-            className="btn-primary text-xs no-underline flex-shrink-0 self-center"
+            className="btn-primary caption no-underline flex-shrink-0 self-center w-full xs:w-auto text-center"
           >
             Submit payment
           </Link>
@@ -106,11 +106,11 @@ export default async function PaymentsPage() {
       )}
 
       {enrolments.length === 0 && (
-        <div className="bg-white rounded-2xl border border-border p-12 text-center">
+        <div className="bg-white rounded-2xl border border-border p-8 sm:p-12 text-center">
           <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <CreditCard className="w-7 h-7 text-primary/40" />
           </div>
-          <p className="text-gray-500 text-sm">No payment records yet.</p>
+          <p className="body-text-secondary">No payment records yet.</p>
         </div>
       )}
 
@@ -128,10 +128,10 @@ export default async function PaymentsPage() {
         return (
           <div key={enr.id} className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden">
             {/* Course header */}
-            <div className="px-6 py-5 border-b border-border">
-              <div className="flex items-start justify-between gap-4">
-                <h2 className="font-bold text-primary leading-snug">{enr.course.title}</h2>
-                <span className={`text-xs font-semibold px-2.5 py-1 rounded-full flex-shrink-0 ${
+            <div className="p-4 sm:px-6 sm:py-5 border-b border-border">
+              <div className="flex items-start justify-between gap-3 sm:gap-4">
+                <h2 className="card-title text-text-primary break-words min-w-0">{enr.course.title}</h2>
+                <span className={`caption font-medium px-2.5 py-1 rounded-full flex-shrink-0 whitespace-nowrap ${
                   enr.status === "ACTIVE"    ? "bg-success/10 text-success" :
                   enr.status === "COMPLETED" ? "bg-primary/10 text-primary" :
                   enr.status === "OVERDUE"   ? "bg-danger/10 text-danger"   :
@@ -141,18 +141,18 @@ export default async function PaymentsPage() {
               </div>
 
               {/* Payment summary */}
-              <div className="grid grid-cols-3 gap-4 mt-4 mb-4">
-                <div className="text-center p-3 bg-surface rounded-xl">
-                  <p className="text-xs text-gray-400 mb-1">Total Fee</p>
-                  <p className="font-bold text-primary text-sm">UGX {enr.totalAmountUgx.toLocaleString()}</p>
+              <div className="grid grid-cols-3 gap-2 sm:gap-4 mt-4 mb-4">
+                <div className="text-center p-2 sm:p-3 bg-surface rounded-xl">
+                  <p className="caption text-text-muted mb-1">Total Fee</p>
+                  <p className="label font-semibold text-text-primary break-words">UGX {enr.totalAmountUgx.toLocaleString()}</p>
                 </div>
-                <div className="text-center p-3 bg-success/5 rounded-xl">
-                  <p className="text-xs text-gray-400 mb-1">Paid</p>
-                  <p className="font-bold text-success text-sm">UGX {enr.paidAmountUgx.toLocaleString()}</p>
+                <div className="text-center p-2 sm:p-3 bg-success/5 rounded-xl">
+                  <p className="caption text-text-muted mb-1">Paid</p>
+                  <p className="label font-semibold text-success break-words">UGX {enr.paidAmountUgx.toLocaleString()}</p>
                 </div>
-                <div className="text-center p-3 bg-surface rounded-xl">
-                  <p className="text-xs text-gray-400 mb-1">Remaining</p>
-                  <p className={`font-bold text-sm ${remaining > 0 ? "text-warning" : "text-success"}`}>
+                <div className="text-center p-2 sm:p-3 bg-surface rounded-xl">
+                  <p className="caption text-text-muted mb-1">Remaining</p>
+                  <p className={`label font-semibold break-words ${remaining > 0 ? "text-warning" : "text-success"}`}>
                     {remaining > 0 ? `UGX ${remaining.toLocaleString()}` : "Fully paid"}
                   </p>
                 </div>
@@ -160,9 +160,9 @@ export default async function PaymentsPage() {
 
               {/* Progress bar */}
               <div>
-                <div className="flex items-center justify-between text-xs text-gray-400 mb-1.5">
+                <div className="flex items-center justify-between caption text-text-muted mb-1.5">
                   <span>Payment progress</span>
-                  <span className="font-semibold text-primary">{paidPct}%</span>
+                  <span className="label font-medium text-text-primary">{paidPct}%</span>
                 </div>
                 <div className="h-2 bg-surface rounded-full overflow-hidden">
                   <div className="h-full bg-success rounded-full transition-all" style={{ width: `${paidPct}%` }} />
@@ -172,18 +172,18 @@ export default async function PaymentsPage() {
 
             {/* Payment hold banner */}
             {isOverdue && (
-              <div className="px-6 py-4 bg-danger/5 border-b border-danger/20">
-                <div className="flex items-start gap-3">
+              <div className="p-4 sm:px-6 sm:py-4 bg-danger/5 border-b border-danger/20">
+                <div className="flex flex-col xs:flex-row items-start gap-3">
                   <ShieldAlert className="w-5 h-5 text-danger flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-danger">Payment hold</p>
-                    <p className="text-xs text-danger mt-0.5">
+                    <p className="label font-semibold text-danger">Payment hold</p>
+                    <p className="caption text-danger mt-0.5 break-words">
                       Your instalment is overdue{enr.graceUntil && enr.graceUntil > now ? `. Grace period ends ${enr.graceUntil.toLocaleDateString("en-UG")}.` : "."}
                       {" "}Submit your next payment to restore access to your course content.
                     </p>
                     <Link
                       href="/dashboard/payments/claim"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary no-underline hover:underline mt-2"
+                      className="inline-flex items-center gap-1 caption font-medium text-primary no-underline hover:underline mt-2"
                     >
                       Pay now <ArrowRight className="w-3 h-3" />
                     </Link>
@@ -194,8 +194,8 @@ export default async function PaymentsPage() {
 
             {/* Fee phases with status */}
             {enr.instalments.length > 1 && (
-              <div className="px-6 py-4 border-b border-border">
-                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Fee Phases</h3>
+              <div className="p-4 sm:px-6 sm:py-4 border-b border-border">
+                <h3 className="table-header text-text-muted mb-3">Fee Phases</h3>
                 <div className="space-y-3">
                   {enr.instalments.map((inst, idx) => {
                     const phaseLabel = PHASE_LABELS[idx] ?? `Phase ${inst.number}`;
@@ -224,7 +224,7 @@ export default async function PaymentsPage() {
                     }
 
                     return (
-                      <div key={inst.id} className="flex items-center gap-3 text-sm">
+                      <div key={inst.id} className="flex flex-col xs:flex-row items-start xs:items-center gap-3 body-text">
                         <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${
                           isPaid ? "bg-success/10" : isDue ? "bg-danger/10" : "bg-surface"
                         }`}>
@@ -235,15 +235,15 @@ export default async function PaymentsPage() {
                             : <Clock className="w-4 h-4 text-gray-300" />}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <span className="text-gray-700 font-medium">Phase {inst.number}: {phaseLabel}</span>
-                          <span className="block text-xs text-gray-400">
+                          <span className="text-text-primary font-medium break-words">Phase {inst.number}: {phaseLabel}</span>
+                          <span className="block caption text-text-muted break-words">
                             UGX {inst.amount.toLocaleString()}
                             {inst.dueDate && !isPaid && (
                               <> - due {new Date(inst.dueDate).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}</>
                             )}
                           </span>
                         </div>
-                        <span className={`text-xs font-semibold ${statusColor} flex-shrink-0`}>
+                        <span className={`caption font-medium ${statusColor} flex-shrink-0 whitespace-nowrap`}>
                           {phaseStatus}
                         </span>
                       </div>
@@ -255,11 +255,11 @@ export default async function PaymentsPage() {
 
             {/* Active claims with approval-chain status */}
             {activeClaims.length > 0 && (
-              <div className="px-6 py-4 border-b border-border">
-                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Payment Claims</h3>
+              <div className="p-4 sm:px-6 sm:py-4 border-b border-border">
+                <h3 className="table-header text-text-muted mb-3">Payment Claims</h3>
                 <div className="space-y-2">
                   {activeClaims.map((claim) => (
-                    <div key={claim.id} className="flex items-center gap-3 py-2 border-b border-border/50 last:border-0">
+                    <div key={claim.id} className="flex flex-col xs:flex-row items-start xs:items-center gap-3 py-2 border-b border-border/50 last:border-0">
                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
                         claim.status === "VERIFIED" ? "bg-success/10" :
                         claim.status === "REJECTED" ? "bg-danger/10" : "bg-warning/10"
@@ -271,20 +271,20 @@ export default async function PaymentsPage() {
                           : <Clock className="w-4 h-4 text-amber-500" />}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-primary">
+                        <p className="label font-semibold text-text-primary">
                           UGX {claim.amount.toLocaleString()}
                         </p>
-                        <p className="text-xs text-gray-400">
+                        <p className="caption text-text-muted break-all">
                           {CLAIM_METHOD_LABEL[claim.method] ?? claim.method.replace(/_/g, " ")}
                           {" "}- {claim.transactionId}
                         </p>
                         {claim.status === "REJECTED" && claim.rejectionReason && (
-                          <p className="text-xs text-danger mt-1">
+                          <p className="caption text-danger mt-1 break-words">
                             Reason: {claim.rejectionReason}
                           </p>
                         )}
                       </div>
-                      <span className={`text-xs font-semibold px-2.5 py-1 rounded-full flex-shrink-0 ${
+                      <span className={`caption font-medium px-2.5 py-1 rounded-full flex-shrink-0 whitespace-nowrap ${
                         claim.status === "VERIFIED" ? "bg-success/10 text-success" :
                         claim.status === "REJECTED" ? "bg-danger/10 text-danger" :
                         "bg-warning/10 text-amber-700"
@@ -299,11 +299,11 @@ export default async function PaymentsPage() {
 
             {/* Transaction history with receipts */}
             {enr.payments.length > 0 && (
-              <div className="px-6 py-4">
-                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Transactions</h3>
+              <div className="p-4 sm:px-6 sm:py-4">
+                <h3 className="table-header text-text-muted mb-3">Transactions</h3>
                 <div className="space-y-2">
                   {enr.payments.map((pmt) => (
-                    <div key={pmt.id} className="flex items-center gap-3 py-2 border-b border-border last:border-0">
+                    <div key={pmt.id} className="flex flex-col xs:flex-row items-start xs:items-center gap-3 py-2 border-b border-border last:border-0">
                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
                         pmt.status === "COMPLETED" ? "bg-success/10" :
                         pmt.status === "REFUNDED"  ? "bg-danger/10"  : "bg-warning/10"}`}>
@@ -312,20 +312,20 @@ export default async function PaymentsPage() {
                                                       <Clock className="w-4 h-4 text-amber-500" />}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-primary">UGX {pmt.amount.toLocaleString()}</p>
-                        <p className="text-xs text-gray-400">
+                        <p className="label font-semibold text-text-primary">UGX {pmt.amount.toLocaleString()}</p>
+                        <p className="caption text-text-muted">
                           {METHOD_LABEL[pmt.method] ?? pmt.method.replace(/_/g," ")}
                           {" "}- {new Date(pmt.createdAt).toLocaleDateString("en-UG")}
                         </p>
                         {pmt.receiptNumber && (
-                          <p className="text-xs text-gray-300 font-mono">{pmt.receiptNumber}</p>
+                          <p className="caption text-text-muted font-mono break-all">{pmt.receiptNumber}</p>
                         )}
                       </div>
                       {/* Receipt download */}
                       {pmt.status === "COMPLETED" && (
                         <Link
                           href={`/api/payments/${pmt.id}/receipt`}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary no-underline hover:underline flex-shrink-0"
+                          className="inline-flex items-center gap-1.5 caption font-medium text-primary no-underline hover:underline flex-shrink-0 whitespace-nowrap"
                         >
                           <Download className="w-3.5 h-3.5" />
                           Receipt
@@ -339,22 +339,22 @@ export default async function PaymentsPage() {
 
             {/* Pay CTA */}
             {remaining > 0 && enr.status !== "PENDING_PAYMENT" && !isOverdue && (
-              <div className="px-6 py-4 bg-surface border-t border-border">
+              <div className="p-4 sm:px-6 sm:py-4 bg-surface border-t border-border">
                 <Link href="/dashboard/payments/claim"
-                  className="btn-primary no-underline inline-flex items-center gap-2 text-sm">
+                  className="btn-primary no-underline inline-flex items-center justify-center gap-2 body-text w-full xs:w-auto">
                   Submit next payment <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             )}
             {(enr.status === "PENDING_PAYMENT" || isOverdue) && remaining > 0 && (
-              <div className="px-6 py-4 bg-warning/5 border-t border-border">
-                <p className="text-xs text-amber-700 mb-2">
+              <div className="p-4 sm:px-6 sm:py-4 bg-warning/5 border-t border-border">
+                <p className="caption text-amber-700 mb-3 break-words">
                   {isOverdue
                     ? "Your instalment is overdue. Submit proof of payment to restore access."
                     : "Your enrolment is awaiting payment. Submit proof of payment to unlock course content."}
                 </p>
                 <Link href="/dashboard/payments/claim"
-                  className="btn-primary no-underline inline-flex items-center gap-2 text-sm">
+                  className="btn-primary no-underline inline-flex items-center justify-center gap-2 body-text w-full xs:w-auto">
                   Submit payment claim <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
@@ -362,6 +362,6 @@ export default async function PaymentsPage() {
           </div>
         );
       })}
-    </div>
+    </Container>
   );
 }

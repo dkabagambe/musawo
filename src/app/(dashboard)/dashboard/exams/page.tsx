@@ -162,54 +162,54 @@ export default async function MyExamsPage() {
           {exams.map((exam) => (
             <div
               key={exam.id}
-              className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-shadow"
+              className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 sm:p-5 hover:shadow-md transition-shadow"
             >
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-lg">{exam.title}</h3>
-                    <span className={`text-xs px-2 py-1 rounded-full ${STATUS_BADGE[exam.status]?.color || ""}`}>
+              <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
+                <div className="flex-1 min-w-0 w-full sm:w-auto">
+                  <div className="flex flex-col xs:flex-row xs:items-center gap-2 mb-2">
+                    <h3 className="card-title text-text-primary break-words">{exam.title}</h3>
+                    <span className={`caption font-medium px-2 py-1 rounded-full whitespace-nowrap self-start ${STATUS_BADGE[exam.status]?.color || ""}`}>
                       {STATUS_BADGE[exam.status]?.label || exam.status}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                  <p className="label text-text-secondary mt-1 break-words">
                     {exam.courseTitle} • Block {exam.blockOrder}: {exam.blockTitle}
                   </p>
-                  <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">
+                  <p className="label text-text-muted mt-1">
                     Attempts: {exam.attemptNumber || 0} of {exam.attemptLimit}
                   </p>
 
                   {exam.status === "LOCKED" && (
-                    <p className="text-sm text-red-600 dark:text-red-400 mt-2 flex items-center gap-1">
-                      <Lock className="w-4 h-4" />
+                    <p className="label text-danger mt-2 flex items-start xs:items-center gap-1 break-words">
+                      <Lock className="w-4 h-4 flex-shrink-0 mt-0.5 xs:mt-0" />
                       {exam.access.reason}
                     </p>
                   )}
 
                   {exam.status === "PASSED" && exam.percentage !== undefined && (
-                    <p className="text-sm text-green-600 dark:text-green-400 mt-2 flex items-center gap-1">
-                      <CheckCircle2 className="w-4 h-4" />
+                    <p className="label text-success mt-2 flex items-center gap-1">
+                      <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
                       Scored: {exam.percentage}% ({exam.score}/{exam.maxScore})
                     </p>
                   )}
 
                   {exam.status === "FAILED" && exam.percentage !== undefined && (
-                    <p className="text-sm text-red-600 dark:text-red-400 mt-2 flex items-center gap-1">
-                      <XCircle className="w-4 h-4" />
+                    <p className="label text-danger mt-2 flex items-center gap-1">
+                      <XCircle className="w-4 h-4 flex-shrink-0" />
                       Scored: {exam.percentage}% ({exam.score}/{exam.maxScore})
                     </p>
                   )}
 
                   {exam.status === "PENDING_REVIEW" && (
-                    <p className="text-sm text-yellow-600 dark:text-yellow-400 mt-2 flex items-center gap-1">
-                      <Clock className="w-4 h-4" />
+                    <p className="label text-warning mt-2 flex items-start xs:items-center gap-1 break-words">
+                      <Clock className="w-4 h-4 flex-shrink-0 mt-0.5 xs:mt-0" />
                       Your tutor is reviewing this exam. Check back soon.
                     </p>
                   )}
 
                   {exam.timeLimitMin && (
-                    <p className="text-xs text-gray-500 dark:text-gray-500 mt-2 flex items-center gap-1">
-                      <Clock className="w-4 h-4" />
+                    <p className="caption text-text-muted mt-2 flex items-center gap-1">
+                      <Clock className="w-4 h-4 flex-shrink-0" />
                       Time limit: {exam.timeLimitMin} minutes
                     </p>
                   )}

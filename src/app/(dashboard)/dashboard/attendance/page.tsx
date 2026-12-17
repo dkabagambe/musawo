@@ -93,33 +93,33 @@ export default async function StudentAttendancePage() {
 
       {/* Overall summary */}
       {markedRecords.length > 0 && (
-        <div className="grid grid-cols-3 gap-4">
-          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 text-center">
-            <p className="text-2xl font-bold text-primary">{markedRecords.length}</p>
-            <p className="text-xs text-gray-500 mt-1">Classes recorded</p>
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">
+          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-3 sm:p-5 text-center">
+            <p className="section-title text-text-primary">{markedRecords.length}</p>
+            <p className="caption text-text-muted mt-1">Classes recorded</p>
           </div>
-          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 text-center">
-            <p className="text-2xl font-bold text-success">{present}</p>
-            <p className="text-xs text-gray-500 mt-1">Present</p>
+          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-3 sm:p-5 text-center">
+            <p className="section-title text-success">{present}</p>
+            <p className="caption text-text-muted mt-1">Present</p>
           </div>
-          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 text-center">
-            <p className="text-2xl font-bold text-primary">
+          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-3 sm:p-5 text-center">
+            <p className="section-title text-text-primary">
               {attendanceRate !== null ? `${attendanceRate}%` : "N/A"}
             </p>
-            <p className="text-xs text-gray-500 mt-1">Attendance rate</p>
+            <p className="caption text-text-muted mt-1">Attendance rate</p>
           </div>
         </div>
       )}
 
       {/* Minimum attendance warning */}
       {attendanceRate !== null && attendanceRate < overallMin && (
-        <div className="flex items-start gap-3 bg-warning/10 border border-warning/30 rounded-xl px-4 py-3">
+        <div className="flex flex-col xs:flex-row items-start gap-3 bg-warning/10 border border-warning/30 rounded-xl p-4">
           <AlertTriangle className="w-5 h-5 text-warning flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="text-sm font-semibold text-warning">
+          <div className="flex-1 min-w-0">
+            <p className="label font-semibold text-warning">
               Below minimum attendance ({overallMin}%)
             </p>
-            <p className="text-xs text-warning/80 mt-0.5">
+            <p className="caption text-warning/80 mt-0.5 break-words">
               Your attendance rate is {attendanceRate}%. The minimum required is {overallMin}%.
               You may not be eligible for examinations or certificates until this improves.
               Contact your instructor if you believe a record is incorrect.
@@ -131,29 +131,29 @@ export default async function StudentAttendancePage() {
       {/* Per-course-unit breakdown */}
       {courseStats.length > 0 && (
         <section>
-          <h2 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">
+          <h2 className="table-header text-text-muted mb-3">
             Per Course Unit
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {courseStats.map((stat, i) => (
               <div key={i} className="card space-y-1">
-                <p className="text-sm font-medium text-primary truncate">{stat.title}</p>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-gray-500">
+                <p className="label font-medium text-text-primary truncate">{stat.title}</p>
+                <div className="flex items-center justify-between caption">
+                  <span className="text-text-secondary">
                     {stat.present}/{stat.total} present
                   </span>
                   <span
                     className={
                       stat.rate !== null && stat.rate < stat.minPercent
-                        ? "font-bold text-danger"
-                        : "font-bold text-success"
+                        ? "font-semibold text-danger"
+                        : "font-semibold text-success"
                     }
                   >
                     {stat.rate !== null ? `${stat.rate}%` : "N/A"}
                   </span>
                 </div>
                 {stat.rate !== null && stat.rate < stat.minPercent && (
-                  <p className="text-xs text-danger">
+                  <p className="caption text-danger">
                     Below minimum ({stat.minPercent}%)
                   </p>
                 )}
@@ -172,53 +172,53 @@ export default async function StudentAttendancePage() {
         />
       ) : (
         <div className="card overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full body-text">
             <thead>
-              <tr className="text-left text-xs text-gray-400 border-b border-border">
-                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Class</th>
-                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Course</th>
-                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Instructor</th>
-                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Date</th>
-                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">Start</th>
-                <th className="pb-3 pt-2 font-semibold pr-4 whitespace-nowrap">End</th>
-                <th className="pb-3 pt-2 font-semibold"></th>
+              <tr className="text-left table-header text-text-muted border-b border-border">
+                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Class</th>
+                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Course</th>
+                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Instructor</th>
+                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Date</th>
+                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">Start</th>
+                <th className="pb-3 pt-2 font-medium pr-4 whitespace-nowrap">End</th>
+                <th className="pb-3 pt-2 font-medium"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {records.map((r) => (
                 <tr key={r.id} className="hover:bg-surface/40 transition-colors">
-                  <td className="py-3.5 pr-4 font-semibold text-gray-900 align-middle">{r.liveClass.title}</td>
-                  <td className="py-3.5 pr-4 text-xs text-gray-600 align-middle">
+                  <td className="py-3.5 pr-4 font-medium text-text-primary align-middle">{r.liveClass.title}</td>
+                  <td className="py-3.5 pr-4 caption text-text-secondary align-middle">
                     {r.liveClass.course.title}
                   </td>
-                  <td className="py-3.5 pr-4 text-xs text-gray-600 align-middle">
+                  <td className="py-3.5 pr-4 caption text-text-secondary align-middle">
                     {r.liveClass.tutor?.name ?? "-"}
                   </td>
-                  <td className="py-3.5 pr-4 text-xs text-gray-600 align-middle whitespace-nowrap">
+                  <td className="py-3.5 pr-4 caption text-text-secondary align-middle whitespace-nowrap">
                     {new Date(r.liveClass.scheduledAt).toLocaleDateString("en-UG")}
                   </td>
                   <td className="py-3.5 pr-4 align-middle">
                     {r.startMark ? (
-                      <span className="flex items-center gap-1.5 text-xs">
+                      <span className="flex items-center gap-1.5 caption">
                         {MARK_ICON[r.startMark] ?? (
                           <Clock className="w-4 h-4 text-gray-400" />
                         )}
                         {r.startMark}
                       </span>
                     ) : (
-                      <span className="text-xs text-gray-400">-</span>
+                      <span className="caption text-text-muted">-</span>
                     )}
                   </td>
                   <td className="py-3.5 pr-4 align-middle">
                     {r.endMark ? (
-                      <span className="flex items-center gap-1.5 text-xs">
+                      <span className="flex items-center gap-1.5 caption">
                         {MARK_ICON[r.endMark] ?? (
                           <Clock className="w-4 h-4 text-gray-400" />
                         )}
                         {r.endMark}
                       </span>
                     ) : (
-                      <span className="text-xs text-gray-400">-</span>
+                      <span className="caption text-text-muted">-</span>
                     )}
                   </td>
                   <td className="py-2.5">
