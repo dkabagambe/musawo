@@ -3,6 +3,10 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import Link from "next/link";
 import AvatarOrInitials from "@/components/ui/AvatarOrInitials";
+import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
+import EmptyState from "@/components/ui/EmptyState";
+import { BookOpen } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "My Programmes - Student" };
@@ -51,23 +55,29 @@ export default async function MyProgrammesPage() {
   });
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-primary">My Programmes</h1>
-        <p className="text-sm text-gray-500 mt-0.5">
-          {enrolments.length} enrolment{enrolments.length !== 1 ? "s" : ""}
-        </p>
-      </div>
+    <Container maxWidth="wide">
+      <PageHeader
+        title="My Programmes"
+        subtitle={`${enrolments.length} enrolment${enrolments.length !== 1 ? "s" : ""}`}
+        count={enrolments.length}
+        countLabel={`${enrolments.length} total`}
+      />
 
       {enrolments.length === 0 ? (
-        <div className="card py-16 text-center text-gray-400 text-sm">
-          You are not enrolled in any programme yet.{" "}
-          <Link href="/courses" className="text-accent underline">
-            Browse courses
-          </Link>
-        </div>
+        <EmptyState
+          icon={<BookOpen className="w-16 h-16" />}
+          title="No programmes yet"
+          description={
+            <>
+              You are not enrolled in any programme yet.{" "}
+              <Link href="/courses" className="text-primary hover:underline">
+                Browse courses
+              </Link>
+            </>
+          }
+        />
       ) : (
-        <div className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           {enrolments.map((e) => {
             // Calculate overall progress: completed lessons / total lessons
             const totalLessons = e.course.blocks.reduce((sum, block) => sum + block.lessons.length, 0);
@@ -84,27 +94,27 @@ export default async function MyProgrammesPage() {
               <Link
                 key={e.id}
                 href={`/dashboard/enrolled/${e.id}`}
-                className="card hover:border-accent transition-colors no-underline"
+                className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-primary/40 transition-all p-5 no-underline"
               >
                 <div className="space-y-3">
                   {/* Header: Course title + status */}
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-lg text-primary truncate">{e.course.title}</h3>
+                      <h3 className="card-title text-text-primary truncate">{e.course.title}</h3>
                       {e.course.courseCode && (
-                        <p className="text-xs text-gray-400">{e.course.courseCode}</p>
+                        <p className="caption mt-0.5">{e.course.courseCode}</p>
                       )}
                       {user?.studentNumber && (
-                        <p className="text-xs text-gray-400 mt-1">Registration: {user.studentNumber}</p>
+                        <p className="caption mt-1">Registration: {user.studentNumber}</p>
                       )}
                     </div>
                     <span
-                      className={`badge text-xs whitespace-nowrap ${
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${
                         e.status === "ACTIVE" || e.status === "COMPLETED"
-                          ? "badge-success"
+                          ? "bg-success/10 text-success border border-success/20"
                           : e.status === "OVERDUE"
-                          ? "badge-danger"
-                          : "badge-warning"
+                          ? "bg-danger/10 text-danger border border-danger/20"
+                          : "bg-warning/10 text-warning border border-warning/20"
                       }`}
                     >
                       {e.status.replace(/_/g, " ")}
@@ -113,7 +123,7 @@ export default async function MyProgrammesPage() {
 
                   {/* Intake + Instructor */}
                   <div className="flex items-center justify-between gap-4 text-sm">
-                    <p className="text-gray-500">{e.intake?.label ?? "No intake"}</p>
+                    <p className="small-text-secondary">{e.intake?.label ?? "No intake"}</p>
                     {e.course.tutor && (
                       <div className="flex items-center gap-2">
                         <AvatarOrInitials
@@ -121,15 +131,15 @@ export default async function MyProgrammesPage() {
                           avatarUrl={e.course.tutor.avatarUrl}
                           size={28}
                         />
-                        <span className="text-xs text-gray-600 dark:text-gray-400">{e.course.tutor.name}</span>
+                        <span className="caption">{e.course.tutor.name}</span>
                       </div>
                     )}
                   </div>
 
                   {/* Progress bar + percentage */}
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                      <span className="caption font-medium">
                         Learning progress
                       </span>
                       <span className="text-xs font-semibold text-primary">{progressPercent}%</span>
@@ -143,9 +153,9 @@ export default async function MyProgrammesPage() {
                   </div>
 
                   {/* Payment phase */}
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                      <span className="caption font-medium">
                         Payment phases
                       </span>
                       <span className="text-xs font-semibold text-primary">{e.paidPercent}%</span>
@@ -157,7 +167,7 @@ export default async function MyProgrammesPage() {
                         return (
                           <div
                             key={phase}
-                            className={`flex-1 h-2 rounded-full text-xs flex items-center justify-center text-white font-bold ${
+                            className={`flex-1 h-2 rounded-full ${
                               isPassed ? "bg-success" : "bg-gray-300 dark:bg-gray-600"
                             }`}
                             title={`Phase ${phase + 1}: ${phaseThreshold.toFixed(0)}%`}
@@ -165,7 +175,7 @@ export default async function MyProgrammesPage() {
                         );
                       })}
                     </div>
-                    <p className="text-xs text-gray-500 mt-1">{phaseStatus}</p>
+                    <p className="caption mt-1">{phaseStatus}</p>
                   </div>
 
                   {/* Requirements checklist preview */}
@@ -179,7 +189,7 @@ export default async function MyProgrammesPage() {
           })}
         </div>
       )}
-    </div>
+    </Container>
   );
 }
 
@@ -209,16 +219,16 @@ function RequirementsChecklistPreview({
   ];
 
   return (
-    <div className="pt-3 border-t border-border">
-      <div className="text-xs text-gray-500 mb-2">Requirements</div>
+    <div className="pt-3 border-t border-gray-200 dark:border-gray-800">
+      <div className="caption font-medium mb-2">Requirements</div>
       <div className="flex flex-wrap gap-2">
         {items.map((item) => (
           <span
             key={item.label}
-            className={`text-xs px-2 py-1 rounded-full ${
+            className={`caption px-2 py-1 rounded-full ${
               item.done
                 ? "bg-success/10 text-success border border-success/20"
-                : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400"
+                : "bg-gray-100 dark:bg-gray-700 text-text-secondary"
             }`}
           >
             {item.done ? "✓" : "○"} {item.label}
