@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import Link from "next/link";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Reports & Analytics - Director" };
@@ -183,57 +185,71 @@ export default async function DirectorReportsPage({ searchParams }: Props) {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
-      {/* Header */}
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold text-primary">Reports and Analytics</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Institution-wide. All numbers from live data.</p>
-        </div>
-        <a
-          href={`/api/director/export/reports?intake=${intakeFilter}&course=${courseFilter}&period=${period}`}
-          className="btn-secondary text-xs no-underline"
-        >
-          Export CSV
-        </a>
-      </div>
+    <div className="max-w-[1200px] mx-auto px-8 py-6 space-y-8">
+      <Breadcrumb
+        items={[
+          { label: "Overview", href: "/director" },
+          { label: "Reports and Analytics" },
+        ]}
+        className="mb-4"
+      />
+      
+      <PageHeader
+        title="Reports and Analytics"
+        subtitle="Institution-wide. All numbers from live data."
+        action={
+          <a
+            href={`/api/director/export/reports?intake=${intakeFilter}&course=${courseFilter}&period=${period}`}
+            className="btn-secondary no-underline"
+          >
+            Export CSV
+          </a>
+        }
+      />
 
       {/* Period + filters */}
-      <form method="GET" className="flex flex-wrap gap-3 items-end">
-        <div className="flex gap-1 flex-wrap">
+      <div className="space-y-4">
+        {/* Period tabs */}
+        <div className="flex gap-2 border-b border-gray-200 dark:border-gray-800">
           {PERIODS.map((p) => (
             <Link
               key={p.key}
               href={`/director/reports?period=${p.key}${courseFilter ? `&course=${courseFilter}` : ""}${intakeFilter ? `&intake=${intakeFilter}` : ""}`}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium no-underline transition-colors ${
-                period === p.key ? "bg-primary text-white" : "bg-surface text-gray-600 hover:bg-primary/10"
+              className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap no-underline ${
+                period === p.key
+                  ? "border-primary text-primary"
+                  : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:border-gray-300 dark:hover:border-gray-700"
               }`}
             >
               {p.label}
             </Link>
           ))}
         </div>
-        <select name="course" defaultValue={courseFilter} className="input text-sm max-w-xs">
-          <option value="">All courses</option>
-          {allCourses.map((c) => (
-            <option key={c.id} value={c.id}>{c.title}</option>
-          ))}
-        </select>
-        <select name="intake" defaultValue={intakeFilter} className="input text-sm max-w-xs">
-          <option value="">All intakes</option>
-          {allIntakes.map((i) => (
-            <option key={i.id} value={i.id}>{i.label}</option>
-          ))}
-        </select>
-        <input type="hidden" name="period" value={period} />
-        <button type="submit" className="btn-secondary text-sm">Apply</button>
-        {(courseFilter || intakeFilter) && (
-          <Link href={`/director/reports?period=${period}`} className="btn-ghost text-sm no-underline">Clear</Link>
-        )}
-      </form>
+        
+        {/* Course and Intake filters */}
+        <form method="GET" className="flex flex-wrap gap-3 items-end">
+          <select name="course" defaultValue={courseFilter} className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary max-w-xs">
+            <option value="">All courses</option>
+            {allCourses.map((c) => (
+              <option key={c.id} value={c.id}>{c.title}</option>
+            ))}
+          </select>
+          <select name="intake" defaultValue={intakeFilter} className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary max-w-xs">
+            <option value="">All intakes</option>
+            {allIntakes.map((i) => (
+              <option key={i.id} value={i.id}>{i.label}</option>
+            ))}
+          </select>
+          <input type="hidden" name="period" value={period} />
+          <button type="submit" className="btn-primary">Apply</button>
+          {(courseFilter || intakeFilter) && (
+            <Link href={`/director/reports?period=${period}`} className="btn-ghost no-underline">Clear</Link>
+          )}
+        </form>
+      </div>
 
       {/* Snapshot header cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: "Active students",   value: totalActiveStudents,  href: "/director/students" },
           { label: "Active courses",    value: totalActiveCourses,   href: "/director/courses" },
@@ -243,10 +259,10 @@ export default async function DirectorReportsPage({ searchParams }: Props) {
           <Link
             key={s.label}
             href={s.href}
-            className={`card text-center no-underline hover:shadow-md transition-shadow ${s.warn ? "border-warning/40 bg-warning/5" : ""}`}
+            className={`card text-center no-underline hover:shadow-md transition-shadow ${s.warn ? "border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/10" : ""}`}
           >
-            <p className="text-2xl font-bold text-primary">{s.value.toLocaleString()}</p>
-            <p className="text-xs text-gray-500 mt-1">{s.label}</p>
+            <p className="text-2xl font-bold text-primary mb-1">{s.value.toLocaleString()}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{s.label}</p>
           </Link>
         ))}
       </div>

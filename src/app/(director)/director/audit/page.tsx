@@ -3,6 +3,8 @@ import { can } from "@/lib/rbac";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import Link from "next/link";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Audit Logs - Director" };
@@ -179,21 +181,27 @@ export default async function DirectorAuditPage({ searchParams }: Props) {
   const hasFilters = actionFilter || roleFilter || userFilter || entityFilter || fromDate || toDate || q;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold text-primary">Audit Logs</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
-            {total.toLocaleString()} entries. Append-only. Director cannot edit or delete rows.
-          </p>
-        </div>
-        <a
-          href={`/api/director/export/audit?action=${actionFilter}&role=${roleFilter}&user=${encodeURIComponent(userFilter)}&entity=${entityFilter}&from=${fromDate}&to=${toDate}`}
-          className="btn-secondary text-xs no-underline"
-        >
-          Export CSV
-        </a>
-      </div>
+    <div className="max-w-[1200px] mx-auto px-8 py-6 space-y-6">
+      <Breadcrumb
+        items={[
+          { label: "Overview", href: "/director" },
+          { label: "Audit Logs" },
+        ]}
+        className="mb-4"
+      />
+      
+      <PageHeader
+        title="Audit Logs"
+        subtitle={`${total.toLocaleString()} entries. Append-only. Director cannot edit or delete rows.`}
+        action={
+          <a
+            href={`/api/director/export/audit?action=${actionFilter}&role=${roleFilter}&user=${encodeURIComponent(userFilter)}&entity=${entityFilter}&from=${fromDate}&to=${toDate}`}
+            className="btn-secondary no-underline"
+          >
+            Export CSV
+          </a>
+        }
+      />
 
       {/* Filters */}
       <form method="GET" className="grid sm:grid-cols-3 gap-3">
