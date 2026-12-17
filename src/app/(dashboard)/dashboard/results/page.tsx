@@ -3,6 +3,9 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import Link from "next/link";
 import { CheckCircle2, XCircle, Clock } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
+import EmptyState from "@/components/ui/EmptyState";
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "My Results" };
@@ -43,51 +46,53 @@ export default async function MyResultsPage() {
   }));
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">My Results</h1>
-        <p className="text-gray-600 dark:text-gray-400 mt-2">
-          {results.length} exam result{results.length !== 1 ? "s" : ""}
-        </p>
-      </div>
+    <Container>
+      <PageHeader
+        title="My Results"
+        subtitle="Your exam results and performance"
+        count={results.length}
+        countLabel={`${results.length} results`}
+      />
 
       {results.length === 0 ? (
-        <div className="rounded-lg border border-gray-200 dark:border-gray-700 p-8 text-center">
-          <p className="text-gray-600 dark:text-gray-400">No exam results yet. Complete an exam to see your results here.</p>
-        </div>
+        <EmptyState
+          icon={<CheckCircle2 className="w-16 h-16" />}
+          title="No exam results yet"
+          description="Complete an exam to see your results here"
+        />
       ) : (
         <div className="space-y-4">
           {results.map((result) => (
             <div
               key={result.id}
-              className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 hover:shadow-md transition-shadow"
+              className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 hover:border-primary/40 transition-all"
             >
               <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-lg">{result.examTitle}</h3>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap mb-2">
+                    <h3 className="card-title text-text-primary">{result.examTitle}</h3>
                     {result.status === "MARKED" && result.passed && (
-                      <span className="text-xs px-2 py-1 rounded-full bg-green-500/10 text-green-700 dark:text-green-400 flex items-center gap-1">
+                      <span className="inline-flex items-center gap-1 caption px-2 py-0.5 rounded-full bg-success/10 text-success border border-success/20">
                         <CheckCircle2 className="w-3 h-3" /> PASSED
                       </span>
                     )}
                     {result.status === "MARKED" && !result.passed && (
-                      <span className="text-xs px-2 py-1 rounded-full bg-red-500/10 text-red-700 dark:text-red-400 flex items-center gap-1">
+                      <span className="inline-flex items-center gap-1 caption px-2 py-0.5 rounded-full bg-danger/10 text-danger border border-danger/20">
                         <XCircle className="w-3 h-3" /> FAILED
                       </span>
                     )}
                     {result.status === "SUBMITTED" && (
-                      <span className="text-xs px-2 py-1 rounded-full bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 flex items-center gap-1">
+                      <span className="inline-flex items-center gap-1 caption px-2 py-0.5 rounded-full bg-warning/10 text-warning border border-warning/20">
                         <Clock className="w-3 h-3" /> PENDING REVIEW
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                  <p className="small-text-secondary mt-1">
                     {result.courseTitle} • Block {result.blockOrder}: {result.blockTitle}
                   </p>
-                  <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">Attempt {result.attemptNumber}</p>
+                  <p className="caption mt-1">Attempt {result.attemptNumber}</p>
                   {result.submittedAt && (
-                    <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                    <p className="caption mt-1">
                       Submitted: {new Date(result.submittedAt).toLocaleDateString()} at{" "}
                       {new Date(result.submittedAt).toLocaleTimeString()}
                     </p>
@@ -97,7 +102,7 @@ export default async function MyResultsPage() {
                 <div className="flex flex-col items-end gap-2">
                   {result.status === "MARKED" && (
                     <>
-                      <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                      <div className="text-2xl font-bold text-primary">{result.percentage}%</div>
                         {result.percentage}%
                       </div>
                       <div className="text-sm text-gray-600 dark:text-gray-400">

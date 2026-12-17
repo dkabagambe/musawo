@@ -6,6 +6,8 @@ import {
   CreditCard, CheckCircle2, Clock, XCircle, ArrowRight,
   AlertCircle, FileText, Download, ShieldAlert,
 } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import Container from "@/components/ui/Container";
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "My Fees" };
@@ -72,13 +74,13 @@ export default async function PaymentsPage() {
   );
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-primary">My Fees</h1>
-        <p className="text-gray-500 text-sm mt-1">
-          Your payment phases, claims and receipts
-        </p>
-      </div>
+    <Container maxWidth="narrow">
+      <PageHeader
+        title="My Fees"
+        subtitle="Your payment phases, claims and receipts"
+        count={enrolments.length}
+        countLabel={`${enrolments.length} enrolments`}
+      />
 
       {/* Outstanding balance reminder */}
       {outstanding.length > 0 && (

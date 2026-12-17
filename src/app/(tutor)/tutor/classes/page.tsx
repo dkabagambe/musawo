@@ -181,31 +181,40 @@ function ClassCard({
   }
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5 hover:border-primary/40 transition-colors">
-      <div className="flex items-start gap-4">
-        {/* Date block */}
-        <div className="flex-shrink-0 w-16 h-16 rounded-lg bg-primary/10 flex flex-col items-center justify-center">
-          <div className="text-2xl font-bold text-primary leading-none">{day}</div>
-          <div className="text-xs font-semibold text-primary/70 uppercase mt-1">{month}</div>
+    <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-4 sm:p-5 hover:border-primary/40 transition-colors">
+      {/* Mobile-first responsive layout */}
+      <div className="flex flex-col sm:flex-row sm:items-start gap-4">
+        {/* Date block - smaller on mobile, larger on desktop */}
+        <div className="flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-primary/10 flex flex-col items-center justify-center">
+          <div className="text-xl sm:text-2xl font-bold text-primary leading-none">{day}</div>
+          <div className="text-xs font-semibold text-primary/70 uppercase mt-0.5 sm:mt-1">{month}</div>
         </div>
 
-        {/* Content */}
+        {/* Content - full width on mobile */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-3 mb-2">
-            <h3 className="font-bold text-gray-900 dark:text-gray-100 text-lg leading-tight">{cls.title}</h3>
+          {/* Title */}
+          <div className="mb-3">
+            <h3 className="card-title text-text-primary leading-tight break-words">{cls.title}</h3>
           </div>
 
-          <div className="space-y-1 text-sm text-gray-600 dark:text-gray-400">
-            <p className="font-medium text-primary">{cls.course.title}</p>
-            <div className="flex items-center gap-4 flex-wrap">
-              <span className="flex items-center gap-1.5">
-                <Clock className="w-4 h-4" />
-                {formatTimeRange(cls.scheduledAt, cls.durationMin)}
+          {/* Course and metadata */}
+          <div className="space-y-2 small-text">
+            <p className="font-medium text-primary break-words">{cls.course.title}</p>
+            
+            {/* Time and duration - stack on very small screens */}
+            <div className="flex flex-col xs:flex-row xs:items-center gap-2 xs:gap-4 text-text-secondary">
+              <span className="flex items-center gap-1.5 flex-shrink-0">
+                <Clock className="w-4 h-4 flex-shrink-0" />
+                <span className="whitespace-nowrap">{formatTimeRange(cls.scheduledAt, cls.durationMin)}</span>
               </span>
-              <span className="flex items-center gap-1.5">
-                <Calendar className="w-4 h-4" />
-                {formatDuration(cls.durationMin)}
+              <span className="flex items-center gap-1.5 flex-shrink-0">
+                <Calendar className="w-4 h-4 flex-shrink-0" />
+                <span className="whitespace-nowrap">{formatDuration(cls.durationMin)}</span>
               </span>
+            </div>
+            
+            {/* Badges - wrap on mobile */}
+            <div className="flex items-center gap-2 flex-wrap">
               <Badge variant="info">
                 <Video className="w-3 h-3 mr-1 inline-block" />
                 {detectPlatformLabel(cls.platform, cls.joinUrl)}
@@ -215,14 +224,14 @@ function ClassCard({
             </div>
           </div>
 
-          {/* Inline link input — shown when tutor clicks Start and no link is set */}
+          {/* Inline link input — full width on mobile */}
           {showLinkInput && (
-            <div className="mt-3 p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
-              <p className="text-sm font-semibold text-blue-800 dark:text-blue-200 mb-2 flex items-center gap-1.5">
-                <Link2 className="w-4 h-4" />
-                Paste your Google Meet or Zoom link to start
+            <div className="mt-4 p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
+              <p className="caption font-semibold text-blue-800 dark:text-blue-200 mb-2 flex items-center gap-1.5">
+                <Link2 className="w-4 h-4 flex-shrink-0" />
+                <span>Paste your Google Meet or Zoom link to start</span>
               </p>
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   autoFocus
                   type="url"
@@ -232,55 +241,59 @@ function ClassCard({
                   placeholder="https://meet.google.com/xxx-xxxx-xxx"
                   className="flex-1 px-3 py-2 text-sm rounded-lg border border-blue-300 dark:border-blue-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
                 />
-                <Button variant="primary" size="small" onClick={handleSaveAndStart} disabled={savingLink}>
-                  {savingLink ? "Starting…" : "Start class"}
-                </Button>
-                <button
-                  onClick={() => { setShowLinkInput(false); setLinkError(""); }}
-                  className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
-                  aria-label="Cancel"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+                <div className="flex gap-2">
+                  <Button variant="primary" size="small" onClick={handleSaveAndStart} disabled={savingLink} className="flex-1 sm:flex-initial">
+                    {savingLink ? "Starting…" : "Start class"}
+                  </Button>
+                  <button
+                    onClick={() => { setShowLinkInput(false); setLinkError(""); }}
+                    className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors flex-shrink-0"
+                    aria-label="Cancel"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-              {linkError && <p className="mt-1.5 text-xs text-red-600 dark:text-red-400">{linkError}</p>}
+              {linkError && <p className="mt-1.5 caption text-red-600 dark:text-red-400">{linkError}</p>}
             </div>
           )}
         </div>
 
-        {/* Actions */}
-        <div className="flex-shrink-0 flex items-center gap-2">
-          <a href={`/tutor/attendance?classId=${cls.id}`} className="no-underline">
-            <Button variant="secondary" size="small">
+        {/* Actions - full width on mobile, side-by-side on desktop */}
+        <div className="flex sm:flex-col items-center gap-2 mt-2 sm:mt-0 w-full sm:w-auto sm:flex-shrink-0">
+          <a href={`/tutor/attendance?classId=${cls.id}`} className="no-underline flex-1 sm:flex-initial w-full sm:w-auto">
+            <Button variant="secondary" size="small" className="w-full">
               Roll call
             </Button>
           </a>
           {canManage && cls.status !== "LIVE" && (
-            <Button variant="primary" size="small" onClick={handleStartClick}>
+            <Button variant="primary" size="small" onClick={handleStartClick} className="flex-1 sm:flex-initial w-full sm:w-auto">
               Start class
             </Button>
           )}
           {canManage && cls.status === "LIVE" && (
-            <Button variant="danger" size="small" onClick={onStart}>
+            <Button variant="danger" size="small" onClick={onStart} className="flex-1 sm:flex-initial w-full sm:w-auto">
               End class
             </Button>
           )}
           {canManage && (
-            <DropdownMenu
-              items={[
-                {
-                  label: "Reschedule",
-                  onClick: () => {
-                    // TODO: Implement reschedule
+            <div className="sm:w-full">
+              <DropdownMenu
+                items={[
+                  {
+                    label: "Reschedule",
+                    onClick: () => {
+                      // TODO: Implement reschedule
+                    },
                   },
-                },
-                {
-                  label: "Cancel class",
-                  onClick: onDelete,
-                  variant: "danger",
-                },
-              ]}
-            />
+                  {
+                    label: "Cancel class",
+                    onClick: onDelete,
+                    variant: "danger",
+                  },
+                ]}
+              />
+            </div>
           )}
         </div>
       </div>
