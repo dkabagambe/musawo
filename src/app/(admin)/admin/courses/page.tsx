@@ -88,40 +88,44 @@ export default async function AdminCoursesPage() {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div className="portal-content">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Courses</h1>
-        <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-          Manage course catalog, content, and enrollments • {courses.length} total
-        </p>
+        <div className="flex items-center justify-between gap-5">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-semibold text-portal-text leading-tight mb-2">Courses</h1>
+            <p className="text-sm text-portal-muted">
+              Manage course catalog, content, and enrollments • <span className="font-semibold text-portal-text">{courses.length}</span> total
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-5">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+        <div className="bg-white rounded-xl border border-portal-card-border p-5 hover:shadow-md hover:border-portal-sidebar transition-all">
           <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Courses</p>
-              <p className="text-3xl font-bold text-primary mt-2">{courses.length}</p>
+            <div className="flex-1">
+              <p className="text-sm font-medium text-portal-muted mb-1">Total Courses</p>
+              <p className="text-3xl font-bold text-portal-sidebar">{courses.length}</p>
             </div>
-            <div className="p-3 bg-primary/10 rounded-full">
-              <svg className="h-8 w-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="p-3 bg-portal-primary-light rounded-xl">
+              <svg className="h-8 w-8 text-portal-sidebar" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
               </svg>
             </div>
           </div>
         </div>
         
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-5">
+        <div className="bg-white rounded-xl border border-portal-card-border p-5 hover:shadow-md hover:border-portal-sidebar transition-all">
           <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Published</p>
-              <p className="text-3xl font-bold text-green-600 mt-2">
+            <div className="flex-1">
+              <p className="text-sm font-medium text-portal-muted mb-1">Published</p>
+              <p className="text-3xl font-bold text-green-600">
                 {courses.filter(c => c.status === "PUBLISHED").length}
               </p>
             </div>
-            <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-full">
+            <div className="p-3 bg-green-50 rounded-xl">
               <svg className="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -129,15 +133,15 @@ export default async function AdminCoursesPage() {
           </div>
         </div>
         
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-5">
+        <div className="bg-white rounded-xl border border-portal-card-border p-5 hover:shadow-md hover:border-portal-sidebar transition-all">
           <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Enrollments</p>
-              <p className="text-3xl font-bold text-blue-600 mt-2">
+            <div className="flex-1">
+              <p className="text-sm font-medium text-portal-muted mb-1">Total Enrollments</p>
+              <p className="text-3xl font-bold text-blue-600">
                 {courses.reduce((sum, c) => sum + c._count.enrolments, 0)}
               </p>
             </div>
-            <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-full">
+            <div className="p-3 bg-blue-50 rounded-xl">
               <svg className="h-8 w-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
@@ -145,15 +149,15 @@ export default async function AdminCoursesPage() {
           </div>
         </div>
         
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-5">
+        <div className="bg-white rounded-xl border border-portal-card-border p-5 hover:shadow-md hover:border-portal-sidebar transition-all">
           <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Lessons</p>
-              <p className="text-3xl font-bold text-purple-600 mt-2">
+            <div className="flex-1">
+              <p className="text-sm font-medium text-portal-muted mb-1">Total Lessons</p>
+              <p className="text-3xl font-bold text-purple-600">
                 {courses.reduce((sum, c) => sum + c.blocks.reduce((s, b) => s + b._count.lessons, 0), 0)}
               </p>
             </div>
-            <div className="p-3 bg-purple-100 dark:bg-purple-900/30 rounded-full">
+            <div className="p-3 bg-purple-50 rounded-xl">
               <svg className="h-8 w-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
               </svg>
@@ -164,15 +168,15 @@ export default async function AdminCoursesPage() {
 
       {/* Courses Table */}
       {courses.length === 0 ? (
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-16 text-center">
+        <div className="bg-white rounded-xl border border-portal-card-border p-16 text-center shadow-sm">
           <div className="text-6xl mb-4">📚</div>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Courses Yet</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <h3 className="text-lg font-semibold text-portal-text mb-2">No Courses Yet</h3>
+          <p className="text-sm text-portal-muted">
             Get started by creating your first course
           </p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="bg-white rounded-xl border border-portal-card-border overflow-hidden shadow-sm">
           <DataTable
             columns={columns}
             data={data}
