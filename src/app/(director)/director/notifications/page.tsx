@@ -3,8 +3,6 @@ import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import UnifiedNotificationInbox from "@/components/notifications/UnifiedNotificationInbox";
-import { PageHeader } from "@/components/page-header";
-import { Breadcrumb } from "@/components/breadcrumb";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Notifications - Director" };
@@ -25,17 +23,11 @@ export default async function DirectorNotificationsPage() {
   ]);
 
   return (
-    <>
-      <PageHeader
-        title="Notifications"
-        description="All system notifications and updates"
-      />
-      <Breadcrumb
-        items={[
-          { label: "Dashboard", href: "/director" },
-          { label: "Notifications" },
-        ]}
-      />
+    <div className="container py-6 space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">Notifications</h1>
+        <p className="text-muted-foreground">All system notifications and updates</p>
+      </div>
       
       <UnifiedNotificationInbox
         initialNotifications={notifications.map((notification) => ({
@@ -49,6 +41,6 @@ export default async function DirectorNotificationsPage() {
         }))}
         initialUnreadCount={unreadCount}
       />
-    </>
+    </div>
   );
 }

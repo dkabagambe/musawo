@@ -13,8 +13,6 @@ import { useState, useId, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ShieldCheck, AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
-import { PageHeader } from "@/components/page-header";
-import { Breadcrumb } from "@/components/breadcrumb";
 
 const CODE_LENGTH = 6;
 
@@ -87,17 +85,11 @@ export default function DirectorReauthPage() {
   const codeComplete = useBackup ? backupCode.trim().length > 0 : digits.every(Boolean);
 
   return (
-    <>
-      <PageHeader
-        title="Confirm your identity"
-        description="This action requires recent two-factor authentication."
-      />
-      <Breadcrumb
-        items={[
-          { label: "Dashboard", href: "/director" },
-          { label: "Re-authentication" },
-        ]}
-      />
+    <div className="container py-6">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold">Confirm your identity</h1>
+        <p className="text-muted-foreground">This action requires recent two-factor authentication.</p>
+      </div>
       
       <div className="max-w-md mx-auto px-8 py-6 space-y-6">
       <div className="card p-6">
@@ -190,6 +182,7 @@ export default function DirectorReauthPage() {
           <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to {nextPath === "/director" ? "dashboard" : "previous page"}
         </Link>
       </div>
-    </>
+      </div>
+    </div>
   );
 }

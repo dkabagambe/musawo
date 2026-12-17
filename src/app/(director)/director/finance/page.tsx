@@ -3,8 +3,6 @@ import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import Link from "next/link";
-import { PageHeader } from "@/components/page-header";
-import { Breadcrumb } from "@/components/breadcrumb";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Finance - Director" };
@@ -222,25 +220,19 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
   ];
 
   return (
-    <>
-      <PageHeader
-        title="Finance"
-        description="Read-only overview. Approve payment proofs and fee changes via Approvals."
-        action={
-          <a
-            href={`/api/director/export/payments?period=${period}`}
-            className="btn-secondary text-sm no-underline"
-          >
-            Export CSV
-          </a>
-        }
-      />
-      <Breadcrumb
-        items={[
-          { label: "Dashboard", href: "/director" },
-          { label: "Finance" },
-        ]}
-      />
+    <div className="container py-6 space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">Finance</h1>
+          <p className="text-muted-foreground">Read-only overview. Approve payment proofs and fee changes via Approvals.</p>
+        </div>
+        <a
+          href={`/api/director/export/payments?period=${period}`}
+          className="btn-secondary text-sm no-underline"
+        >
+          Export CSV
+        </a>
+      </div>
       
       <div className="max-w-[1200px] mx-auto px-8 py-6 space-y-6">
 
@@ -672,6 +664,7 @@ export default async function DirectorFinancePage({ searchParams }: Props) {
         <Link href="/director/finance/approvals" className="btn-outline text-sm no-underline">Finance approvals</Link>
         <Link href="/director/finance/ledger"    className="btn-outline text-sm no-underline">Ledger</Link>
       </div>
-    </>
+      </div>
+    </div>
   );
 }

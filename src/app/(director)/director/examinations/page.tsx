@@ -3,8 +3,6 @@ import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import Link from "next/link";
-import { PageHeader } from "@/components/page-header";
-import { Breadcrumb } from "@/components/breadcrumb";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Examinations & Results - Director" };
@@ -132,17 +130,11 @@ export default async function DirectorExaminationsPage({ searchParams }: Props) 
   }
 
   return (
-    <>
-      <PageHeader
-        title="Examinations and Results"
-        description="Read-only. The Director approves results publication."
-      />
-      <Breadcrumb
-        items={[
-          { label: "Dashboard", href: "/director" },
-          { label: "Examinations" },
-        ]}
-      />
+    <div className="container py-6 space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">Examinations and Results</h1>
+        <p className="text-muted-foreground">Read-only. The Director approves results publication.</p>
+      </div>
       
       <div className="max-w-[1200px] mx-auto px-8 py-6 space-y-6">
 
@@ -306,6 +298,7 @@ export default async function DirectorExaminationsPage({ searchParams }: Props) 
           </div>
         )}
       </div>
-    </>
+      </div>
+    </div>
   );
 }
