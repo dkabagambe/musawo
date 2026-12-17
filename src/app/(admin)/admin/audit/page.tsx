@@ -54,14 +54,14 @@ export default async function AdminAuditPage({ searchParams }: Props) {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto">
-      <h1 className="text-2xl mb-6">Audit Log</h1>
+    <div className="p-8">
+      <h1 className="text-2xl font-semibold text-portal-text mb-8">Audit Log</h1>
 
-      <form method="GET" className="mb-6 flex gap-3 flex-wrap">
+      <form method="GET" className="mb-8 flex gap-3 flex-wrap">
         <select
           name="action"
           defaultValue={actionFilter}
-          className="input w-auto"
+          className="px-3 py-2 border border-portal-card-border rounded-lg bg-white text-[14px] focus:ring-2 focus:ring-portal-sidebar focus:border-portal-sidebar w-auto min-w-[200px]"
         >
           <option value="">All actions</option>
           {ACTION_OPTIONS.map((a) => (
@@ -70,69 +70,73 @@ export default async function AdminAuditPage({ searchParams }: Props) {
             </option>
           ))}
         </select>
-        <button type="submit" className="btn-primary text-sm">
+        <button type="submit" className="inline-flex items-center px-4 py-2 rounded-lg text-[14px] font-medium bg-portal-sidebar text-white hover:bg-opacity-90 transition-colors">
           Filter
         </button>
         {actionFilter && (
-          <a href="/admin/audit" className="btn-ghost text-sm no-underline">
+          <a href="/admin/audit" className="inline-flex items-center px-4 py-2 rounded-lg text-[14px] font-medium bg-white border border-portal-card-border text-portal-text hover:border-portal-sidebar transition-colors no-underline">
             Clear
           </a>
         )}
       </form>
 
-      <div className="card overflow-x-auto">
-        <p className="text-sm text-gray-500 mb-3">
-          {total.toLocaleString()} entries
-        </p>
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-xs text-gray-400 border-b border-border">
-              <th className="pb-2 font-semibold pr-4">Action</th>
-              <th className="pb-2 font-semibold pr-4">Actor</th>
-              <th className="pb-2 font-semibold pr-4">Entity</th>
-              <th className="pb-2 font-semibold pr-4">IP</th>
-              <th className="pb-2 font-semibold">Date</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {logs.map((log) => (
-              <tr key={log.id}>
-                <td className="py-2 pr-4">
-                  <span className="badge badge-info text-xs">
-                    {log.action.replace(/_/g, " ")}
-                  </span>
-                </td>
-                <td className="py-2 pr-4 text-gray-700">
-                  {log.actor?.name ?? (
-                    <span className="text-gray-400">System</span>
-                  )}
-                </td>
-                <td className="py-2 pr-4 text-gray-500 text-xs">
-                  {log.entityType
-                    ? `${log.entityType} ${log.entityId?.slice(0, 8) ?? ""}`
-                    : "-"}
-                </td>
-                <td className="py-2 pr-4 text-gray-400 text-xs font-mono">
-                  {log.ip ?? "-"}
-                </td>
-                <td className="py-2 text-gray-400 text-xs">
-                  {new Date(log.createdAt).toLocaleString("en-UG")}
-                </td>
+      <div className="bg-white rounded-xl border border-portal-card-border shadow-sm overflow-hidden">
+        <div className="p-6 border-b border-portal-card-border">
+          <p className="text-[14px] text-portal-muted">
+            {total.toLocaleString()} entries
+          </p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm min-w-[700px]">
+            <thead>
+              <tr className="text-left text-xs text-portal-muted border-b border-portal-card-border bg-gray-50">
+                <th className="py-3 px-4 font-semibold">Action</th>
+                <th className="py-3 px-4 font-semibold">Actor</th>
+                <th className="py-3 px-4 font-semibold">Entity</th>
+                <th className="py-3 px-4 font-semibold">IP</th>
+                <th className="py-3 px-4 font-semibold">Date</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-portal-card-border">
+              {logs.map((log) => (
+                <tr key={log.id} className="hover:bg-gray-50 transition-colors">
+                  <td className="py-3 px-4">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                      {log.action.replace(/_/g, " ")}
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 text-[14px] text-portal-text">
+                    {log.actor?.name ?? (
+                      <span className="text-portal-muted">System</span>
+                    )}
+                  </td>
+                  <td className="py-3 px-4 text-portal-muted text-[13px]">
+                    {log.entityType
+                      ? `${log.entityType} ${log.entityId?.slice(0, 8) ?? ""}`
+                      : "-"}
+                  </td>
+                  <td className="py-3 px-4 text-portal-muted text-[13px] font-mono">
+                    {log.ip ?? "-"}
+                  </td>
+                  <td className="py-3 px-4 text-portal-muted text-[13px]">
+                    {new Date(log.createdAt).toLocaleString("en-UG")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-between mt-4 pt-4 border-t border-border">
-            <p className="text-xs text-gray-400">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-6 border-t border-portal-card-border bg-gray-50">
+            <p className="text-[13px] text-portal-muted">
               Page {page} of {totalPages}
             </p>
             <div className="flex gap-2">
               {page > 1 && (
                 <a
                   href={`/admin/audit?action=${actionFilter}&page=${page - 1}`}
-                  className="btn-outline text-xs px-3 py-1.5 no-underline"
+                  className="inline-flex items-center px-4 py-2 rounded-lg text-[14px] font-medium bg-white border border-portal-card-border text-portal-text hover:border-portal-sidebar transition-colors no-underline"
                 >
                   Previous
                 </a>
@@ -140,7 +144,7 @@ export default async function AdminAuditPage({ searchParams }: Props) {
               {page < totalPages && (
                 <a
                   href={`/admin/audit?action=${actionFilter}&page=${page + 1}`}
-                  className="btn-primary text-xs px-3 py-1.5 no-underline"
+                  className="inline-flex items-center px-4 py-2 rounded-lg text-[14px] font-medium bg-portal-sidebar text-white hover:bg-opacity-90 transition-colors no-underline"
                 >
                   Next
                 </a>

@@ -168,20 +168,22 @@ export default async function SettingsPage() {
   );
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <h1 className="text-2xl mb-2">
-        {canViewAll ? "Site Settings" : "Operational Settings"}
-      </h1>
-      <p className="text-gray-500 text-sm mb-6">
-        {canViewAll
-          ? "Settings are stored in the database and take effect immediately."
-          : "Update operational contact details, intake label, support categories, and reminder templates."}
-      </p>
+    <div className="p-8">
+      <div className="max-w-3xl mx-auto">
+        <h1 className="text-2xl font-semibold text-portal-text mb-2">
+          {canViewAll ? "Site Settings" : "Operational Settings"}
+        </h1>
+        <p className="text-[14px] text-portal-muted mb-8">
+          {canViewAll
+            ? "Settings are stored in the database and take effect immediately."
+            : "Update operational contact details, intake label, support categories, and reminder templates."}
+        </p>
 
-      <AdminSettingsForm
-        groups={canViewAll ? visibleGroups : operationalGroups}
-        currentSettings={canViewAll ? settings : operationalSettings}
-      />
+        <AdminSettingsForm
+          groups={canViewAll ? visibleGroups : operationalGroups}
+          currentSettings={canViewAll ? settings : operationalSettings}
+        />
+      </div>
     </div>
   );
 }
