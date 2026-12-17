@@ -31,32 +31,34 @@ export default async function AdminDocumentsPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="p-8">
       <PageHeader
         title="Student Documents"
         subtitle="Upload and manage student academic and personal documents"
       />
-      <DocumentsClient
-        students={students.map((s) => ({
-          id: s.id,
-          name: s.name,
-          studentNumber: s.studentNumber,
-        }))}
-        documents={documents.map((d) => ({
-          id: d.id,
-          title: d.title,
-          type: d.type,
-          fileName: d.fileName,
-          mimeType: d.mimeType,
-          fileSize: d.fileSize,
-          createdAt: d.createdAt.toISOString(),
-          user: {
-            name: d.user.name,
-            studentNumber: d.user.studentNumber,
-          },
-          uploadedBy: { name: d.uploadedBy.name },
-        }))}
-      />
+      <div className="mt-8">
+        <DocumentsClient
+          students={students.map((s) => ({
+            id: s.id,
+            name: s.name,
+            studentNumber: s.studentNumber,
+          }))}
+          documents={documents.map((d) => ({
+            id: d.id,
+            title: d.title,
+            type: d.type,
+            fileName: d.fileName,
+            mimeType: d.mimeType,
+            fileSize: d.fileSize,
+            createdAt: d.createdAt.toISOString(),
+            user: {
+              name: d.user.name,
+              studentNumber: d.user.studentNumber,
+            },
+            uploadedBy: { name: d.uploadedBy.name },
+          }))}
+        />
+      </div>
     </div>
   );
 }

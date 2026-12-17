@@ -41,7 +41,7 @@ export default async function AdminEquipmentPage() {
   });
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
+    <div className="p-8">
       <PageHeader
         title="Skills Lab Equipment"
         subtitle="Preparation checklist for practical sessions. Submit requests for Principal approval."
@@ -49,17 +49,17 @@ export default async function AdminEquipmentPage() {
 
       {/* Pending approval requests */}
       {pendingRequests.length > 0 && (
-        <div className="card border-l-4 border-l-warning">
-          <h2 className="font-semibold text-sm mb-3">Pending Equipment Requests</h2>
-          <div className="space-y-2">
+        <div className="bg-white rounded-xl border border-portal-card-border border-l-4 border-l-yellow-500 shadow-sm p-6 mb-8">
+          <h2 className="text-[15px] font-semibold text-portal-text mb-4">Pending Equipment Requests</h2>
+          <div className="space-y-3">
             {pendingRequests.map((r) => (
-              <div key={r.id} className="flex items-center justify-between text-sm">
-                <p className="text-gray-700 line-clamp-1">{r.reason}</p>
-                <div className="flex items-center gap-3 flex-shrink-0 ml-4">
-                  <span className="badge badge-warning text-xs">
+              <div key={r.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4 pb-3 border-b border-portal-card-border last:border-0 last:pb-0">
+                <p className="text-[14px] text-portal-text line-clamp-2 flex-1">{r.reason}</p>
+                <div className="flex items-center gap-3 flex-shrink-0">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
                     {r.status === "IN_REVIEW" ? "With Principal" : "Submitted"}
                   </span>
-                  <span className="text-xs text-gray-400">
+                  <span className="text-[13px] text-portal-muted whitespace-nowrap">
                     {new Date(r.createdAt).toLocaleDateString("en-UG")}
                   </span>
                 </div>
@@ -70,9 +70,9 @@ export default async function AdminEquipmentPage() {
       )}
 
       {/* Submit new request */}
-      <div className="card">
-        <h2 className="font-semibold text-base mb-4">Submit Equipment Request</h2>
-        <p className="text-sm text-gray-500 mb-4">
+      <div className="bg-white rounded-xl border border-portal-card-border shadow-sm p-6 mb-8">
+        <h2 className="text-[15px] font-semibold text-portal-text mb-3">Submit Equipment Request</h2>
+        <p className="text-[14px] text-portal-muted mb-5">
           Prepare an equipment request for a practical session. The Principal will approve it before procurement.
         </p>
         <EquipmentRequestForm
@@ -93,44 +93,46 @@ export default async function AdminEquipmentPage() {
 
       {/* Equipment checklist per session */}
       {practicals.length > 0 && (
-        <div className="card">
-          <h2 className="font-semibold text-base mb-4">Current Checklists</h2>
-          <div className="space-y-6">
+        <div className="bg-white rounded-xl border border-portal-card-border shadow-sm p-6">
+          <h2 className="text-[15px] font-semibold text-portal-text mb-5">Current Checklists</h2>
+          <div className="space-y-8">
             {practicals.map((p) => (
-              <div key={p.id}>
-                <div className="flex items-center gap-2 mb-2">
-                  <h3 className="font-medium text-sm">{p.title}</h3>
-                  <span className="text-xs text-gray-400">
-                    {p.venue.name} &middot; {new Date(p.startsAt).toLocaleString("en-UG")}
+              <div key={p.id} className="pb-6 border-b border-portal-card-border last:border-0 last:pb-0">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-4">
+                  <h3 className="text-[14px] font-medium text-portal-text">{p.title}</h3>
+                  <span className="text-[13px] text-portal-muted">
+                    {p.venue.name} • {new Date(p.startsAt).toLocaleString("en-UG")}
                   </span>
                 </div>
                 {p.equipment.length === 0 ? (
-                  <p className="text-xs text-gray-400">No equipment items listed.</p>
+                  <p className="text-[13px] text-portal-muted">No equipment items listed.</p>
                 ) : (
-                  <table className="w-full text-xs text-left">
-                    <thead>
-                      <tr className="text-gray-400 border-b border-border">
-                        <th className="pb-1 font-semibold pr-4">Item</th>
-                        <th className="pb-1 font-semibold pr-4 text-center">Needed</th>
-                        <th className="pb-1 font-semibold pr-4 text-center">Available</th>
-                        <th className="pb-1 font-semibold">Notes</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">
-                      {p.equipment.map((item) => (
-                        <tr key={item.id}>
-                          <td className="py-1.5 pr-4 font-medium">{item.name}</td>
-                          <td className="py-1.5 pr-4 text-center">{item.needed}</td>
-                          <td className={`py-1.5 pr-4 text-center font-medium ${
-                            item.available < item.needed ? "text-danger" : "text-green-600"
-                          }`}>
-                            {item.available}
-                          </td>
-                          <td className="py-1.5 text-gray-500">{item.notes ?? "-"}</td>
+                  <div className="overflow-x-auto -mx-6 px-6 sm:mx-0 sm:px-0">
+                    <table className="w-full text-[13px] text-left min-w-[500px]">
+                      <thead>
+                        <tr className="text-portal-muted border-b border-portal-card-border">
+                          <th className="pb-2 font-semibold pr-4">Item</th>
+                          <th className="pb-2 font-semibold pr-4 text-center">Needed</th>
+                          <th className="pb-2 font-semibold pr-4 text-center">Available</th>
+                          <th className="pb-2 font-semibold">Notes</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-portal-card-border">
+                        {p.equipment.map((item) => (
+                          <tr key={item.id} className="hover:bg-gray-50 transition-colors">
+                            <td className="py-2 pr-4 font-medium text-portal-text">{item.name}</td>
+                            <td className="py-2 pr-4 text-center text-portal-text">{item.needed}</td>
+                            <td className={`py-2 pr-4 text-center font-medium ${
+                              item.available < item.needed ? "text-red-600" : "text-green-600"
+                            }`}>
+                              {item.available}
+                            </td>
+                            <td className="py-2 text-portal-muted">{item.notes ?? "-"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
               </div>
             ))}
@@ -139,9 +141,9 @@ export default async function AdminEquipmentPage() {
       )}
 
       {practicals.length === 0 && (
-        <div className="card text-center py-12">
+        <div className="bg-white rounded-xl border border-portal-card-border shadow-sm p-12 text-center">
           <p className="text-3xl mb-3" aria-hidden="true">🔧</p>
-          <p className="text-gray-500 text-sm">
+          <p className="text-[14px] text-portal-muted">
             No practical sessions scheduled yet. Sessions are added in the Timetable.
           </p>
         </div>

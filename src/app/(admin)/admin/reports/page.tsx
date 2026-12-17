@@ -34,12 +34,14 @@ export default async function AdminReportsPage() {
   ]);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6">
+    <div className="p-8">
       <PageHeader
         title="Reports"
         subtitle="Student lists, attendance, results, and operational summaries"
       />
-      <AdminReportsClient courses={courses} intakes={intakes} />
+      <div className="mt-8">
+        <AdminReportsClient courses={courses} intakes={intakes} />
+      </div>
     </div>
   );
 }

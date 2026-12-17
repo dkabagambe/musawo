@@ -25,17 +25,19 @@ export default async function AdminNotificationsPage() {
   });
 
   return (
-    <UnifiedNotificationInbox
-      initialNotifications={notifications.map((notification) => ({
-        id: notification.id,
-        type: notification.type,
-        subject: notification.subject,
-        body: notification.body,
-        readAt: notification.readAt?.toISOString() ?? null,
-        createdAt: notification.createdAt.toISOString(),
-        metadata: notification.metadata as Record<string, unknown> | null,
-      }))}
-      initialUnreadCount={unreadCount}
-    />
+    <div className="p-8">
+      <UnifiedNotificationInbox
+        initialNotifications={notifications.map((notification) => ({
+          id: notification.id,
+          type: notification.type,
+          subject: notification.subject,
+          body: notification.body,
+          readAt: notification.readAt?.toISOString() ?? null,
+          createdAt: notification.createdAt.toISOString(),
+          metadata: notification.metadata as Record<string, unknown> | null,
+        }))}
+        initialUnreadCount={unreadCount}
+      />
+    </div>
   );
 }

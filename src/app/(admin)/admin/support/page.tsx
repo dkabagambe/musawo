@@ -38,12 +38,14 @@ export default async function AdminSupportPage() {
   });
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="p-8">
       <PageHeader
         title="My Support Tickets"
         subtitle="Submit tickets to IT Admin and track your requests"
       />
-      <AdminSupportClient initialTickets={myTickets} />
+      <div className="mt-8 max-w-4xl">
+        <AdminSupportClient initialTickets={myTickets} />
+      </div>
     </div>
   );
 }

@@ -35,15 +35,17 @@ export default async function AdminMessagesPage() {
   ]);
 
   return (
-    <main className="max-w-4xl mx-auto space-y-6">
+    <main className="p-8">
       <PageHeader
         title="Messages"
         subtitle="Send and receive direct messages"
       />
-      <AdminMessagesClient
-        instructors={instructors}
-        students={students}
-      />
+      <div className="mt-8">
+        <AdminMessagesClient
+          instructors={instructors}
+          students={students}
+        />
+      </div>
     </main>
   );
 }
