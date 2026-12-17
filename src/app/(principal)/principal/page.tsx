@@ -52,7 +52,7 @@ export default async function PrincipalPage({
               href={`/principal?tab=${tabOption.value}`}
               className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap no-underline ${
                 tab === tabOption.value
-                  ? "border-amber-500 text-amber-600 dark:text-amber-500"
+                  ? "border-primary text-primary"
                   : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:border-gray-300 dark:hover:border-gray-700"
               }`}
             >

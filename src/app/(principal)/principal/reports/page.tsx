@@ -74,38 +74,38 @@ export default async function PrincipalReportsPage() {
       />
 
       {/* KPI Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {stats.map(({ label, value }) => (
-          <div key={label} className="card p-5">
-            <p className="text-2xl font-extrabold text-primary">{value}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{label}</p>
+          <div key={label} className="card">
+            <p className="text-2xl font-bold text-primary mb-1">{value}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
           </div>
         ))}
       </div>
 
       {/* Top courses by enrolments */}
       <section>
-        <h2 className="font-semibold text-lg mb-3 text-gray-900 dark:text-gray-100">Enrolments by course</h2>
+        <h2 className="font-semibold text-base mb-4 text-gray-900 dark:text-gray-100">Enrolments by course</h2>
         <div className="card overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-gray-400 border-b border-border">
-                <th className="pb-2 font-semibold pr-4">Course</th>
-                <th className="pb-2 font-semibold text-right">Enrolments</th>
+              <tr className="text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide border-b border-border">
+                <th className="pb-3 font-semibold pr-4">Course</th>
+                <th className="pb-3 font-semibold text-right">Enrolments</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {enrolmentsByCourse.map((e) => (
-                <tr key={e.courseId}>
-                  <td className="py-2.5 pr-4 font-medium text-gray-900 dark:text-gray-100">
+                <tr key={e.courseId} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                  <td className="py-3 pr-4 font-medium text-gray-900 dark:text-gray-100">
                     {titleMap[e.courseId] ?? e.courseId}
                   </td>
-                  <td className="py-2.5 text-right font-bold text-gray-900 dark:text-gray-100">{e._count.id}</td>
+                  <td className="py-3 text-right font-bold text-gray-900 dark:text-gray-100">{e._count.id}</td>
                 </tr>
               ))}
               {enrolmentsByCourse.length === 0 && (
                 <tr>
-                  <td colSpan={2} className="py-8 text-center text-gray-400 text-sm">No enrolments yet.</td>
+                  <td colSpan={2} className="py-12 text-center text-gray-400 dark:text-gray-500">No enrolments yet.</td>
                 </tr>
               )}
             </tbody>

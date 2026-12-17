@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
 import Link from "next/link";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 export const dynamic = "force-dynamic";
 
 
@@ -70,24 +72,32 @@ export default async function PrincipalUserManagementPage({ searchParams }: Prop
   const roles = ["ALL", "DIRECTOR", "PRINCIPAL", "ADMIN", "INSTRUCTOR", "STUDENT", "SYSTEM_IT"];
 
   return (
-    <div className="max-w-5xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold">User Management</h1>
-          <p className="text-sm text-gray-500 mt-1">All accounts across the platform</p>
-        </div>
-      </div>
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
+      <Breadcrumb
+        items={[
+          { label: "People", href: "/principal" },
+          { label: "User Management" },
+        ]}
+        className="mb-4"
+      />
+      
+      <PageHeader
+        title="User Management"
+        subtitle="All accounts across the platform"
+        count={users.length}
+        countLabel={`${users.length} ${users.length === 1 ? "user" : "users"}`}
+      />
 
       {/* Role filter */}
-      <div className="flex gap-2 mb-4 flex-wrap">
+      <div className="flex gap-2 mb-6 flex-wrap">
         {roles.map((r) => (
           <Link
             key={r}
             href={`/principal/user-management?role=${r}${q ? `&q=${q}` : ""}`}
-            className={`px-3 py-1.5 rounded-xl text-xs font-medium no-underline transition-colors ${
+            className={`px-4 py-2 rounded-lg text-sm font-medium no-underline transition-colors ${
               roleFilter === r
                 ? "bg-primary text-white"
-                : "bg-surface text-gray-500 hover:bg-border"
+                : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
             }`}
           >
             {r === "ALL" ? "All" : (ROLE_LABELS[r] ?? r)}{" "}
@@ -96,18 +106,18 @@ export default async function PrincipalUserManagementPage({ searchParams }: Prop
         ))}
       </div>
 
-      <form method="GET" className="flex gap-3 mb-6">
+      <form method="GET" className="flex gap-3 mb-6 flex-wrap">
         <input type="hidden" name="role" value={roleFilter} />
         <input
           name="q"
           type="search"
           defaultValue={q}
           placeholder="Search name or email..."
-          className="input max-w-xs"
+          className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary flex-1 max-w-md"
         />
-        <button type="submit" className="btn-primary text-sm">Search</button>
+        <button type="submit" className="btn-primary">Search</button>
         {q && (
-          <Link href={`/principal/user-management?role=${roleFilter}`} className="btn-ghost text-sm no-underline">
+          <Link href={`/principal/user-management?role=${roleFilter}`} className="btn-ghost no-underline">
             Clear
           </Link>
         )}
@@ -115,45 +125,45 @@ export default async function PrincipalUserManagementPage({ searchParams }: Prop
 
       <div className="card overflow-x-auto">
         {users.length === 0 ? (
-          <p className="text-gray-400 text-sm py-8 text-center">No users found.</p>
+          <p className="text-gray-400 dark:text-gray-500 py-12 text-center">No users found.</p>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-gray-400 border-b border-border">
-                <th className="pb-2 font-semibold pr-4">Name</th>
-                <th className="pb-2 font-semibold pr-4">Email</th>
-                <th className="pb-2 font-semibold pr-4">Role</th>
-                <th className="pb-2 font-semibold pr-4">Status</th>
-                <th className="pb-2 font-semibold">Joined</th>
+              <tr className="text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide border-b border-border">
+                <th className="pb-3 font-semibold pr-4">Name</th>
+                <th className="pb-3 font-semibold pr-4">Email</th>
+                <th className="pb-3 font-semibold pr-4">Role</th>
+                <th className="pb-3 font-semibold pr-4">Status</th>
+                <th className="pb-3 font-semibold">Joined</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {users.map((u) => (
-                <tr key={u.id} className="hover:bg-surface/50">
-                  <td className="py-2.5 pr-4">
-                    <p className="font-medium">{u.name}</p>
+                <tr key={u.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                  <td className="py-3 pr-4">
+                    <p className="font-medium text-gray-900 dark:text-gray-100">{u.name}</p>
                     {u.studentNumber && (
-                      <p className="text-xs font-mono text-gray-400">{u.studentNumber}</p>
+                      <p className="text-xs font-mono text-gray-500 dark:text-gray-400">{u.studentNumber}</p>
                     )}
                   </td>
-                  <td className="py-2.5 pr-4 text-xs text-gray-500">{u.email ?? "-"}</td>
-                  <td className="py-2.5 pr-4">
-                    <span className={`badge text-xs ${ROLE_BADGE[u.role] ?? "badge-info"}`}>
+                  <td className="py-3 pr-4 text-sm text-gray-600 dark:text-gray-400">{u.email ?? "-"}</td>
+                  <td className="py-3 pr-4">
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${ROLE_BADGE[u.role] ?? "bg-gray-100 text-gray-800"}`}>
                       {ROLE_LABELS[u.role] ?? u.role}
                     </span>
                   </td>
-                  <td className="py-2.5 pr-4">
+                  <td className="py-3 pr-4">
                     {u.status === "ACTIVE" ? (
-                      <span className="badge badge-success text-xs">Active</span>
+                      <span className="badge badge-success">Active</span>
                     ) : u.status === "SUSPENDED" ? (
-                      <span className="badge badge-danger text-xs">Suspended</span>
+                      <span className="badge badge-danger">Suspended</span>
                     ) : (
-                      <span className="badge badge-warning text-xs">
+                      <span className="badge badge-warning">
                         {u.status.replace(/_/g, " ")}
                       </span>
                     )}
                   </td>
-                  <td className="py-2.5 text-xs text-gray-400">
+                  <td className="py-3 text-xs text-gray-500 dark:text-gray-400">
                     {new Date(u.createdAt).toLocaleDateString("en-UG")}
                   </td>
                 </tr>
@@ -163,7 +173,7 @@ export default async function PrincipalUserManagementPage({ searchParams }: Prop
         )}
       </div>
 
-      <p className="text-xs text-gray-400 mt-4">
+      <p className="text-xs text-gray-500 dark:text-gray-400 mt-4">
         Role assignments for Director and Principal require Director approval.
         Staff invitations are managed by the Admin, who sends setup links to new users.
       </p>

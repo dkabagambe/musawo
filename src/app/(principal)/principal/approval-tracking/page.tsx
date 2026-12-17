@@ -3,6 +3,8 @@ import { can } from "@/lib/rbac";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import Link from "next/link";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 import { Clock } from "lucide-react";
 
 export const metadata = { title: "Approval Tracking - Principal" };
@@ -108,22 +110,31 @@ export default async function ApprovalTrackingPage({ searchParams }: Props) {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <h1 className="text-2xl mb-2">Approval Tracking</h1>
-      <p className="text-sm text-gray-500 mb-6">
-        Requests you forwarded to the Director, with current status and age.
-      </p>
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
+      <Breadcrumb
+        items={[
+          { label: "Overview", href: "/principal" },
+          { label: "Approval Tracking" },
+        ]}
+        className="mb-4"
+      />
+      
+      <PageHeader
+        title="Approval Tracking"
+        subtitle="Requests you forwarded to the Director, with current status and age"
+        count={requests.length}
+      />
 
       {/* Status tabs */}
-      <div className="flex gap-2 mb-6 border-b border-border pb-2 flex-wrap">
+      <div className="flex gap-2 mb-6 border-b border-gray-200 dark:border-gray-800">
         {TABS.map((t) => (
           <Link
             key={t.value}
             href={`/principal/approval-tracking?status=${t.value}`}
-            className={`px-4 py-2 rounded-xl text-sm font-medium no-underline transition-colors ${
+            className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap no-underline ${
               statusTab === t.value
-                ? "bg-primary text-white"
-                : "text-gray-500 hover:bg-surface"
+                ? "border-primary text-primary"
+                : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:border-gray-300 dark:hover:border-gray-700"
             }`}
           >
             {t.label}
@@ -132,11 +143,11 @@ export default async function ApprovalTrackingPage({ searchParams }: Props) {
       </div>
 
       {requests.length === 0 ? (
-        <div className="card text-center py-10">
-          <p className="text-3xl mb-3" aria-hidden="true">
+        <div className="card text-center py-16">
+          <p className="text-5xl mb-3" aria-hidden="true">
             {statusTab === "PENDING" ? "✅" : "📋"}
           </p>
-          <p className="text-gray-500 text-sm">
+          <p className="text-gray-500 dark:text-gray-400">
             {statusTab === "PENDING"
               ? "Nothing waiting for the Director."
               : `No ${statusTab.toLowerCase()} requests.`}
@@ -161,30 +172,30 @@ export default async function ApprovalTrackingPage({ searchParams }: Props) {
                 className="card flex items-start gap-4"
               >
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <h2 className="font-semibold text-sm">
+                  <div className="flex items-center gap-2 flex-wrap mb-2">
+                    <h2 className="font-semibold text-sm text-gray-900 dark:text-gray-100">
                       {title}
                     </h2>
-                    <span className={`badge text-xs ${STATUS_BADGE[r.status] ?? "badge-info"}`}>
+                    <span className={`badge ${STATUS_BADGE[r.status] ?? "badge-info"}`}>
                       {STATUS_LABEL[r.status] ?? r.status.replace(/_/g, " ")}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500 line-clamp-2 mb-1">{r.reason}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-400 line-clamp-2 mb-2">{r.reason}</p>
                   {r.reviewNote && (
-                    <p className="text-xs text-gray-600 italic mb-1">
+                    <p className="text-xs text-gray-700 dark:text-gray-300 italic mb-2">
                       Your note: {r.reviewNote}
                     </p>
                   )}
                   {r.decisionNote && (
-                    <p className="text-xs text-success mb-1">
+                    <p className="text-xs text-green-600 dark:text-green-500 mb-2">
                       Director: {r.decisionNote}
                     </p>
                   )}
-                  <p className="text-xs mt-1">
-                    <span className="text-gray-400">
+                  <p className="text-xs">
+                    <span className="text-gray-500 dark:text-gray-400">
                       Originally from {r.initiator.name}{" "}
                     </span>
-                    <span className={isPending ? ageClass(age) : "text-gray-400"}>
+                    <span className={isPending ? ageClass(age) : "text-gray-500 dark:text-gray-400"}>
                       • Forwarded {ageLabel(age)}
                     </span>
                   </p>
@@ -199,7 +210,7 @@ export default async function ApprovalTrackingPage({ searchParams }: Props) {
                     <button
                       type="button"
                       disabled
-                      className="btn-sm btn-outline flex items-center gap-1 opacity-50 cursor-not-allowed"
+                      className="btn-sm btn-secondary flex items-center gap-1 opacity-50 cursor-not-allowed"
                       title="Remind feature coming soon"
                     >
                       <Clock className="w-3 h-3" />

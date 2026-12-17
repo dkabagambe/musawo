@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { can } from "@/lib/rbac";
 import Link from "next/link";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 import FeeRequestForm from "./FeeRequestForm";
 import StudentFeeStatus from "./StudentFeeStatus";
 import PaymentProofActions from "./PaymentProofActions";
@@ -112,41 +114,46 @@ export default async function PrincipalFinancePage({ searchParams }: Props) {
   };
 
   return (
-    <div className="max-w-5xl mx-auto">
-      <div className="mb-6 flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold">Finance</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Review payment proofs, fee requests and forwarding to Director
-          </p>
-        </div>
-        <FeeRequestForm />
-      </div>
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
+      <Breadcrumb
+        items={[
+          { label: "Operations", href: "/principal" },
+          { label: "Finance and Fees" },
+        ]}
+        className="mb-4"
+      />
+      
+      <PageHeader
+        title="Finance and Fees"
+        subtitle="Review payment proofs, fee requests and financial oversight"
+        action={<FeeRequestForm />}
+      />
 
       {/* Fee KPIs - from enrolment table (source of truth) */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {[
           { label: "Total billed",  value: `UGX ${totalFees.toLocaleString()}`,      style: "text-primary" },
-          { label: "Collected",     value: `UGX ${totalCollected.toLocaleString()}`,  style: "text-success" },
-          { label: "Outstanding",   value: `UGX ${outstanding.toLocaleString()}`,     style: outstanding > 0 ? "text-warning" : "text-gray-400" },
-          { label: "Proofs waiting",value: paymentProofsTotal.toString(),             style: paymentProofsTotal > 0 ? "text-warning" : "text-gray-400" },
+          { label: "Collected",     value: `UGX ${totalCollected.toLocaleString()}`,  style: "text-green-600 dark:text-green-500" },
+          { label: "Outstanding",   value: `UGX ${outstanding.toLocaleString()}`,     style: outstanding > 0 ? "text-amber-600 dark:text-amber-500" : "text-gray-400" },
+          { label: "Proofs waiting",value: paymentProofsTotal.toString(),             style: paymentProofsTotal > 0 ? "text-amber-600 dark:text-amber-500" : "text-gray-400" },
         ].map((s) => (
-          <div key={s.label} className="card py-3 px-4 text-center">
-            <p className={`text-lg font-bold ${s.style}`}>{s.value}</p>
-            <p className="text-xs text-gray-500 mt-0.5">{s.label}</p>
+          <div key={s.label} className="card">
+            <p className={`text-2xl font-bold ${s.style} mb-1`}>{s.value}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{s.label}</p>
           </div>
         ))}
       </div>
 
-      <div className="flex gap-2 mb-6 border-b border-border pb-2 flex-wrap">
+      {/* Tab Navigation */}
+      <div className="flex gap-2 mb-6 border-b border-gray-200 dark:border-gray-800">
         {TABS.map((t) => (
           <Link
             key={t.value}
             href={`/principal/finance?tab=${t.value}`}
-            className={`px-4 py-2 rounded-xl text-sm font-medium no-underline transition-colors ${
+            className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap no-underline ${
               tab === t.value
-                ? "bg-primary text-white"
-                : "text-gray-500 hover:bg-surface"
+                ? "border-primary text-primary"
+                : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:border-gray-300 dark:hover:border-gray-700"
             }`}
           >
             {t.label}
@@ -156,14 +163,14 @@ export default async function PrincipalFinancePage({ searchParams }: Props) {
 
       {tab === "student-fees" && (
         <>
-          <div className="mb-4">
-            <form method="get" className="flex gap-2">
+          <div className="mb-6">
+            <form method="get" className="flex gap-3 items-end flex-wrap">
               <input type="hidden" name="tab" value="student-fees" />
               <input
                 type="search"
                 name="search"
                 placeholder="Search by student name, number, or course..."
-                className="input flex-1"
+                className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary flex-1 max-w-xl"
                 defaultValue={search}
               />
               <button type="submit" className="btn-primary">
@@ -182,22 +189,22 @@ export default async function PrincipalFinancePage({ searchParams }: Props) {
         <>
           {paymentProofsPending.length === 0 ? (
             <div className="card text-center py-16">
-              <p className="text-3xl mb-3">✅</p>
-              <p className="text-gray-500 text-sm">No payment proofs awaiting review.</p>
+              <p className="text-5xl mb-3" aria-hidden="true">✅</p>
+              <p className="text-gray-500 dark:text-gray-400">No payment proofs awaiting review.</p>
             </div>
           ) : (
             <div className="space-y-3">
               {paymentProofsPending.map((r) => (
                 <div key={r.id} className="card">
                   <div className="flex items-start justify-between gap-4 mb-3">
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="badge badge-warning text-xs">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-2 flex-wrap">
+                        <span className="badge badge-warning">
                           {r.status === "IN_REVIEW" ? "Forwarded to Director" : "Awaiting your review"}
                         </span>
                       </div>
-                      <p className="text-sm text-gray-700 line-clamp-2">{r.reason}</p>
-                      <p className="text-xs text-gray-400 mt-1">
+                      <p className="text-sm text-gray-700 dark:text-gray-300 mb-2 line-clamp-2">{r.reason}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
                         Submitted by {r.initiator.name} on{" "}
                         {new Date(r.createdAt).toLocaleDateString("en-UG")}
                       </p>
@@ -207,7 +214,7 @@ export default async function PrincipalFinancePage({ searchParams }: Props) {
                     <PaymentProofActions proofId={r.id} initiatorName={r.initiator.name} />
                   )}
                   {r.initiatorId === session.user.id && (
-                    <p className="text-xs text-amber-700 bg-warning/10 px-3 py-2 rounded-xl mt-3">
+                    <p className="text-xs text-amber-700 dark:text-amber-600 bg-amber-50 dark:bg-amber-900/20 px-3 py-2 rounded-lg mt-3">
                       You cannot review your own submission.
                     </p>
                   )}
@@ -266,8 +273,8 @@ export default async function PrincipalFinancePage({ searchParams }: Props) {
         <>
           {feeApprovals.length === 0 ? (
             <div className="card text-center py-16">
-              <p className="text-3xl mb-3">✅</p>
-              <p className="text-gray-500 text-sm">No fee change or waiver requests pending.</p>
+              <p className="text-5xl mb-3" aria-hidden="true">✅</p>
+              <p className="text-gray-500 dark:text-gray-400">No fee change or waiver requests pending.</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -278,24 +285,24 @@ export default async function PrincipalFinancePage({ searchParams }: Props) {
                   className="card block hover:shadow-md transition-shadow no-underline"
                 >
                   <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="text-xs font-medium text-gray-600">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-2 flex-wrap">
+                        <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">
                           {r.type.replace(/_/g, " ")}
                         </span>
-                        <span className="badge badge-warning text-xs">{r.status.replace(/_/g, " ")}</span>
+                        <span className="badge badge-warning">{r.status.replace(/_/g, " ")}</span>
                       </div>
-                      <p className="text-sm text-gray-700 line-clamp-2">{r.reason}</p>
+                      <p className="text-sm text-gray-700 dark:text-gray-300 mb-2 line-clamp-2">{r.reason}</p>
                       {r.amount != null && (
-                        <p className="text-xs font-bold text-primary mt-1">
+                        <p className="text-sm font-bold text-primary mb-1">
                           UGX {r.amount.toLocaleString()}
                         </p>
                       )}
-                      <p className="text-xs text-gray-400 mt-1">
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
                         from {r.initiator.name} &middot; {new Date(r.createdAt).toLocaleDateString("en-UG")}
                       </p>
                     </div>
-                    <span className="text-xs text-accent flex-shrink-0">Review &rarr;</span>
+                    <span className="text-xs text-primary flex-shrink-0 font-medium">Review &rarr;</span>
                   </div>
                 </Link>
               ))}

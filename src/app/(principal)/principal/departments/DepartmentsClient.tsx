@@ -140,16 +140,16 @@ export default function DepartmentsClient({ departments, potentialHeads, canEdit
   const archivedDepts = departments.filter((d) => !d.isActive);
 
   return (
-    <div className="max-w-5xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
+      <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
         <div>
-          <h1 className="text-2xl font-bold">Departments</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="page-title">Departments</h1>
+          <p className="subtitle">
             {activeDepts.length} active, {archivedDepts.length} archived
           </p>
         </div>
         {canEdit && (
-          <button onClick={handleCreate} className="btn-primary text-sm">
+          <button onClick={handleCreate} className="btn-primary">
             + Create Department
           </button>
         )}
@@ -157,38 +157,38 @@ export default function DepartmentsClient({ departments, potentialHeads, canEdit
 
       {activeDepts.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-3xl mb-3">📂</p>
-          <p className="text-gray-500 text-sm">No active departments yet.</p>
+          <p className="text-5xl mb-3" aria-hidden="true">📂</p>
+          <p className="text-gray-500 dark:text-gray-400">No active departments yet.</p>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-1 lg:grid-cols-2">
           {activeDepts.map((d) => (
             <div key={d.id} className="card hover:shadow-md transition-shadow">
-              <div className="flex items-start justify-between gap-3 mb-2">
-                <h2 className="font-semibold text-base">{d.name}</h2>
-                <span className="badge badge-success text-xs">Active</span>
+              <div className="flex items-start justify-between gap-3 mb-3">
+                <h2 className="font-semibold text-base text-gray-900 dark:text-gray-100">{d.name}</h2>
+                <span className="badge badge-success">Active</span>
               </div>
               
-              <p className="text-sm text-gray-500 mb-3">{d.description}</p>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{d.description}</p>
 
               {d.head && (
-                <p className="text-xs text-gray-600 mb-2">
-                  👤 Head: <span className="font-medium">{d.head.name}</span>
+                <p className="text-xs text-gray-600 dark:text-gray-400 mb-2">
+                  👤 Head: <span className="font-medium text-gray-900 dark:text-gray-100">{d.head.name}</span>
                 </p>
               )}
 
-              <p className="text-xs text-gray-500 mb-3">
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
                 📚 {d._count.courses} programme{d._count.courses !== 1 ? "s" : ""}
               </p>
 
               {canEdit && (
-                <div className="flex gap-2 pt-2 border-t border-border">
-                  <button onClick={() => handleEdit(d)} className="btn-ghost text-xs flex-1">
+                <div className="flex gap-2 pt-3 border-t border-border">
+                  <button onClick={() => handleEdit(d)} className="btn-ghost text-sm flex-1">
                     ✏ Edit
                   </button>
                   <button
                     onClick={() => handleArchive(d)}
-                    className="btn-ghost text-xs text-red-600"
+                    className="btn-ghost text-sm text-red-600 dark:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20"
                     disabled={loading}
                   >
                     🗄 Archive
@@ -202,19 +202,19 @@ export default function DepartmentsClient({ departments, potentialHeads, canEdit
 
       {archivedDepts.length > 0 && (
         <div className="mt-8">
-          <h2 className="text-lg font-semibold mb-4">Archived Departments</h2>
-          <div className="grid gap-4 md:grid-cols-2">
+          <h2 className="text-lg font-semibold mb-4 text-gray-900 dark:text-gray-100">Archived Departments</h2>
+          <div className="grid gap-4 sm:grid-cols-1 lg:grid-cols-2">
             {archivedDepts.map((d) => (
-              <div key={d.id} className="card opacity-60 hover:opacity-100 transition-opacity">
-                <div className="flex items-start justify-between gap-3 mb-2">
-                  <h3 className="font-semibold text-base">{d.name}</h3>
-                  <span className="badge badge-neutral text-xs">Archived</span>
+              <div key={d.id} className="card opacity-70 hover:opacity-100 transition-opacity">
+                <div className="flex items-start justify-between gap-3 mb-3">
+                  <h3 className="font-semibold text-base text-gray-900 dark:text-gray-100">{d.name}</h3>
+                  <span className="badge badge-neutral">Archived</span>
                 </div>
-                <p className="text-sm text-gray-500 mb-3">{d.description}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{d.description}</p>
                 {canEdit && (
                   <button
                     onClick={() => handleRestore(d)}
-                    className="btn-ghost text-xs text-green-600"
+                    className="btn-ghost text-sm text-green-600 dark:text-green-500 hover:bg-green-50 dark:hover:bg-green-900/20"
                     disabled={loading}
                   >
                     ↻ Restore

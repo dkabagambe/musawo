@@ -120,15 +120,15 @@ export default async function ApprovalsInboxPage({ searchParams }: Props) {
       />
 
       {/* Status tabs */}
-      <div className="flex gap-2 mb-4 border-b border-border pb-2 flex-wrap">
+      <div className="flex gap-2 mb-6 border-b border-gray-200 dark:border-gray-800">
         {TABS.map((t) => (
           <Link
             key={t.value}
             href={`/principal/approvals-inbox?status=${t.value}`}
-            className={`px-4 py-2 rounded-xl text-sm font-medium no-underline transition-colors ${
+            className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap no-underline ${
               statusTab === t.value
-                ? "bg-primary text-white"
-                : "text-gray-500 hover:bg-surface"
+                ? "border-primary text-primary"
+                : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:border-gray-300 dark:hover:border-gray-700"
             }`}
           >
             {t.label}
@@ -145,11 +145,11 @@ export default async function ApprovalsInboxPage({ searchParams }: Props) {
       />
 
       {requests.length === 0 ? (
-        <div className="card text-center py-10">
-          <p className="text-3xl mb-3" aria-hidden="true">
+        <div className="card text-center py-16">
+          <p className="text-5xl mb-3" aria-hidden="true">
             {statusTab === "PENDING" ? "✅" : "📋"}
           </p>
-          <p className="text-gray-500 text-sm">
+          <p className="text-gray-500 dark:text-gray-400">
             {statusTab === "PENDING"
               ? "All caught up. No pending requests."
               : `No ${statusTab.toLowerCase()} requests.`}
@@ -176,20 +176,20 @@ export default async function ApprovalsInboxPage({ searchParams }: Props) {
                 className="card flex items-start gap-4 hover:shadow-md transition-shadow no-underline block"
               >
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <h2 className="font-semibold text-sm">
+                  <div className="flex items-center gap-2 flex-wrap mb-2">
+                    <h2 className="font-semibold text-sm text-gray-900 dark:text-gray-100">
                       {title}
                     </h2>
-                    <span className={`badge text-xs ${STATUS_BADGE[r.status] ?? "badge-info"}`}>
+                    <span className={`badge ${STATUS_BADGE[r.status] ?? "badge-info"}`}>
                       {STATUS_LABEL[r.status] ?? r.status.replace(/_/g, " ")}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500 line-clamp-2">{r.reason}</p>
-                  <p className="text-xs mt-1">
-                    <span className="text-gray-400">
+                  <p className="text-xs text-gray-600 dark:text-gray-400 line-clamp-2 mb-2">{r.reason}</p>
+                  <p className="text-xs">
+                    <span className="text-gray-500 dark:text-gray-400">
                       From {r.initiator.name} ({r.initiator.role.replace(/_/g, " ")}){" "}
                     </span>
-                    <span className={isPending ? ageClass(age) : "text-gray-400"}>
+                    <span className={isPending ? ageClass(age) : "text-gray-500 dark:text-gray-400"}>
                       {ageLabel(age)}
                     </span>
                   </p>
