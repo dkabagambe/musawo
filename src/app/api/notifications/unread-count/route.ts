@@ -21,7 +21,7 @@ export async function GET() {
     where: {
       userId: session.user.id,
       channel: "IN_APP",
-      status: { in: ["UNREAD", "READ"] }, // Exclude RESOLVED
+      readAt: null, // Only count notifications that haven't been read yet
     },
   });
 

@@ -145,7 +145,7 @@ export async function POST(req: NextRequest) {
     where: { 
       userId: session.user.id, 
       channel: "IN_APP", 
-      status: { in: ["UNREAD", "READ"] }, // Exclude RESOLVED
+      readAt: null, // Only count unread notifications
     },
   });
   return NextResponse.json({ updated: updatedCount, unreadCount });
