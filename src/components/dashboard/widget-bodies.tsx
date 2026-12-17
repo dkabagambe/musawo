@@ -2232,6 +2232,7 @@ async function AdminRescheduledClassesBody({ fullPageHref }: WidgetBodyProps) {
 
 // Finance Tab
 async function AdminCollectionsMonthBody({ fullPageHref }: WidgetBodyProps) {
+  const { ACTIONABLE_STATUSES } = await import("@/lib/data/approvals");
   const startOfMonth = new Date();
   startOfMonth.setDate(1);
   startOfMonth.setHours(0, 0, 0, 0);
@@ -2242,7 +2243,7 @@ async function AdminCollectionsMonthBody({ fullPageHref }: WidgetBodyProps) {
       _sum: { paidAmountUgx: true, totalAmountUgx: true },
     }),
     db.approvalRequest.count({
-      where: { type: "PAYMENT_PROOF", status: { in: ["SUBMITTED", "IN_REVIEW"] } },
+      where: { type: "PAYMENT_PROOF", status: { in: ACTIONABLE_STATUSES } },
     }),
     db.enrolment.aggregate({
       where: { status: { in: ["PARTIALLY_PAID", "OVERDUE", "PENDING_PAYMENT"] } },
@@ -2309,8 +2310,9 @@ async function AdminFeeStatusesBody({ fullPageHref }: WidgetBodyProps) {
 }
 
 async function AdminProofsWaitingBody({ fullPageHref }: WidgetBodyProps) {
+  const { ACTIONABLE_STATUSES } = await import("@/lib/data/approvals");
   const proofs = await db.approvalRequest.findMany({
-    where: { type: "PAYMENT_PROOF", status: { in: ["SUBMITTED", "IN_REVIEW"] } },
+    where: { type: "PAYMENT_PROOF", status: { in: ACTIONABLE_STATUSES } },
     orderBy: { createdAt: "asc" },
     take: 5,
     select: {
@@ -2647,6 +2649,7 @@ async function RecentPaymentsListBody({ fullPageHref }: WidgetBodyProps) {
 
 /* revenue-summary  (finance/director general) */
 async function RevenueSummaryBody({ fullPageHref }: WidgetBodyProps) {
+  const { ACTIONABLE_STATUSES } = await import("@/lib/data/approvals");
   const [collected, outstanding, pendingProofs] = await Promise.all([
     // Source of truth: enrolment.paidAmountUgx (includes cash, mobile money, waivers, adjustments)
     db.enrolment.aggregate({
@@ -2658,7 +2661,7 @@ async function RevenueSummaryBody({ fullPageHref }: WidgetBodyProps) {
       _sum: { totalAmountUgx: true, paidAmountUgx: true },
     }),
     db.approvalRequest.count({
-      where: { type: "PAYMENT_PROOF", status: { in: ["SUBMITTED", "IN_REVIEW"] } },
+      where: { type: "PAYMENT_PROOF", status: { in: ACTIONABLE_STATUSES } },
     }),
   ]);
   const href = fullPageHref ?? routes.director.finance();
@@ -2876,6 +2879,7 @@ async function DirectorKeyNumbersBody({ fullPageHref }: WidgetBodyProps) {
 
 /* director-alerts  (Director general tab - security events, failed checks, system health) */
 async function DirectorAlertsBody({ fullPageHref }: WidgetBodyProps) {
+  const { ACTIONABLE_STATUSES } = await import("@/lib/data/approvals");
   const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const [securityLogins, failedPaymentChecks, pendingProofs] = await Promise.all([
     // Recent login events as a proxy for security events
@@ -2891,7 +2895,7 @@ async function DirectorAlertsBody({ fullPageHref }: WidgetBodyProps) {
     db.approvalRequest.count({
       where: {
         type: "PAYMENT_PROOF",
-        status: { in: ["SUBMITTED", "IN_REVIEW"] },
+        status: { in: ACTIONABLE_STATUSES },
       },
     }).catch(() => 0),
   ]);
@@ -3093,10 +3097,11 @@ async function DirectorInstructorActivityBody({ fullPageHref }: WidgetBodyProps)
 
 /* director-certificates-awaiting  (Director academics tab) */
 async function DirectorCertificatesAwaitingBody({ fullPageHref }: WidgetBodyProps) {
+  const { ACTIONABLE_STATUSES } = await import("@/lib/data/approvals");
   const pending = await db.approvalRequest.count({
     where: {
       type: "CERTIFICATE_ISSUANCE",
-      status: { in: ["SUBMITTED", "IN_REVIEW"] },
+      status: { in: ACTIONABLE_STATUSES },
     },
   });
   const recentlyIssued = await db.certificate.count({
@@ -3123,10 +3128,11 @@ async function DirectorCertificatesAwaitingBody({ fullPageHref }: WidgetBodyProp
 
 /* director-payment-proofs  (Director finance tab) */
 async function DirectorPaymentProofsBody({ fullPageHref }: WidgetBodyProps) {
+  const { ACTIONABLE_STATUSES } = await import("@/lib/data/approvals");
   const proofs = await db.approvalRequest.findMany({
     where: {
       type: "PAYMENT_PROOF",
-      status: { in: ["SUBMITTED", "IN_REVIEW"] },
+      status: { in: ACTIONABLE_STATUSES },
     },
     orderBy: { createdAt: "asc" },
     take: 5,
@@ -3205,10 +3211,11 @@ async function DirectorFinanceByPhaseBody({ fullPageHref }: WidgetBodyProps) {
 
 /* director-fee-changes  (Director finance tab - fee changes and waivers pending) */
 async function DirectorFeeChangesBody({ fullPageHref }: WidgetBodyProps) {
+  const { ACTIONABLE_STATUSES } = await import("@/lib/data/approvals");
   const pending = await db.approvalRequest.findMany({
     where: {
       type: { in: ["FEE_CHANGE", "WAIVER", "REFUND"] as ApprovalRequestType[] },
-      status: { in: ["SUBMITTED", "IN_REVIEW"] },
+      status: { in: ACTIONABLE_STATUSES },
     },
     orderBy: { createdAt: "asc" },
     take: 5,
@@ -3416,17 +3423,10 @@ export const WIDGET_COMPONENTS: Record<string, WidgetBodyComponent> = {
    ═══════════════════════════════════════════════ */
 
 /* principal-approvals-inbox (General tab) */
-async function PrincipalApprovalsInboxBody({ userId, fullPageHref }: WidgetBodyProps) {
-  // Query approvals awaiting the Principal (SUBMITTED or IN_REVIEW, not yet forwarded to Director)
-  const items = await db.approvalRequest.findMany({
-    where: {
-      status: { in: ["SUBMITTED", "IN_REVIEW"] },
-      decidedById: null,
-    },
-    include: { initiator: { select: { name: true } } },
-    orderBy: { createdAt: "asc" },
-    take: 5,
-  });
+async function PrincipalApprovalsInboxBody({ userId, role, fullPageHref }: WidgetBodyProps) {
+  const { getPendingFor } = await import("@/lib/data/approvals");
+  // Use centralized function to get approvals for Principal
+  const items = await getPendingFor(userId, role);
   
   const href = fullPageHref ?? "/principal/approvals-inbox";
   if (!items.length) {
@@ -3438,9 +3438,11 @@ async function PrincipalApprovalsInboxBody({ userId, fullPageHref }: WidgetBodyP
     return days === 0 ? "today" : days === 1 ? "1 day ago" : `${days} days ago`;
   };
   
+  const visible = items.slice(0, 5);
+  
   return (
     <>
-      {items.map((item) => (
+      {visible.map((item) => (
         <ListRow
           key={item.id}
           href={`${href}/${item.id}`}
@@ -3450,7 +3452,7 @@ async function PrincipalApprovalsInboxBody({ userId, fullPageHref }: WidgetBodyP
           {item.type.replace(/_/g, " ")} from {item.initiator?.name ?? "Admin"}
         </ListRow>
       ))}
-      {items.length >= 5 && <ViewMoreLink href={href}>View all approvals</ViewMoreLink>}
+      {items.length > 5 && <ViewMoreLink href={href}>View {items.length - 5} more approvals</ViewMoreLink>}
     </>
   );
 }
@@ -3505,10 +3507,11 @@ async function PrincipalLiveClassesBody({ fullPageHref }: WidgetBodyProps) {
 
 /* principal-admissions-awaiting (General tab) */
 async function PrincipalAdmissionsAwaitingBody({ fullPageHref }: WidgetBodyProps) {
+  const { ACTIONABLE_STATUSES } = await import("@/lib/data/approvals");
   const admissions = await db.approvalRequest.findMany({
     where: {
       type: "ADMISSION",
-      status: { in: ["SUBMITTED", "IN_REVIEW"] },
+      status: { in: ACTIONABLE_STATUSES },
       decidedById: null,
     },
     include: {
@@ -3543,10 +3546,11 @@ async function PrincipalAdmissionsAwaitingBody({ fullPageHref }: WidgetBodyProps
 
 /* principal-results-awaiting (General tab) */
 async function PrincipalResultsAwaitingBody({ fullPageHref }: WidgetBodyProps) {
+  const { ACTIONABLE_STATUSES } = await import("@/lib/data/approvals");
   const results = await db.approvalRequest.findMany({
     where: {
       type: "RESULTS_PUBLICATION",
-      status: { in: ["SUBMITTED", "IN_REVIEW"] },
+      status: { in: ACTIONABLE_STATUSES },
       decidedById: null,
     },
     include: {
@@ -3791,11 +3795,12 @@ async function PrincipalDraftCoursesBody({ fullPageHref }: WidgetBodyProps) {
 
 /* principal-approval-tracking (Approvals tab) */
 async function PrincipalApprovalTrackingBody({ userId, fullPageHref }: WidgetBodyProps) {
+  const { ACTIONABLE_STATUSES } = await import("@/lib/data/approvals");
   // Items the Principal forwarded to the Director (reviewer = Principal)
   const tracking = await db.approvalRequest.findMany({
     where: {
       reviewerId: userId,
-      status: { in: ["SUBMITTED", "IN_REVIEW"] },
+      status: { in: ACTIONABLE_STATUSES },
     },
     orderBy: { createdAt: "asc" },
     take: 5,
