@@ -186,6 +186,15 @@ const NAV: Array<{ item: NavItem; permission: Parameters<typeof can>[1] }> = [
   },
   {
     item: {
+      href: "/admin/payments/record",
+      label: "Record Payment",
+      icon: <FileText className="w-4 h-4" />,
+      group: "Finance",
+    },
+    permission: "payments.collect",
+  },
+  {
+    item: {
       href: "/admin/payments/import",
       label: "Upload Receipts",
       icon: <FileText className="w-4 h-4" />,
@@ -201,15 +210,6 @@ const NAV: Array<{ item: NavItem; permission: Parameters<typeof can>[1] }> = [
       group: "Finance",
     },
     permission: "payments.view",
-  },
-  {
-    item: {
-      href: "/admin/payments/proofs",
-      label: "Payment Proofs",
-      icon: <FileText className="w-4 h-4" />,
-      group: "Finance",
-    },
-    permission: "payments.collect",
   },
   // ── Operations ────────────────────────────────────────────────────
   {
