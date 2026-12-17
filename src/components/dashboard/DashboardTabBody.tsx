@@ -31,7 +31,25 @@ async function WidgetBodyAsync({
   try {
     const Body = WIDGET_COMPONENTS[widget.component];
     if (!Body) {
-      console.error(`Widget component not found: ${widget.component} for widget ${widget.id}`);
+      const errorMsg = `Widget component not found: ${widget.component} for widget ${widget.id}`;
+      console.error(errorMsg);
+      
+      // Log to SystemLog
+      await db.systemLog.create({
+        data: {
+          level: "ERROR",
+          source: "dashboard-widget",
+          message: errorMsg,
+          metadata: {
+            widgetId: widget.id,
+            component: widget.component,
+            role: bodyProps.role,
+          },
+        },
+      }).catch(() => {
+        // Non-fatal: never let logging break the flow
+      });
+      
       return (
         <Widget title={widget.title} href={widget.fullPageHref}>
           <p className="dashboard-widget-empty">Widget component not configured.</p>
@@ -46,7 +64,30 @@ async function WidgetBodyAsync({
       </Widget>
     );
   } catch (error) {
-    console.error(`Error rendering widget ${widget.id} (${widget.component}):`, error);
+    const errorMsg = `Error rendering widget ${widget.id} (${widget.component})`;
+    const errorDetail = error instanceof Error ? error.message : String(error);
+    const errorStack = error instanceof Error ? error.stack : undefined;
+    
+    console.error(errorMsg, error);
+    
+    // Log to SystemLog with full error details
+    await db.systemLog.create({
+      data: {
+        level: "ERROR",
+        source: "dashboard-widget",
+        message: `${errorMsg}: ${errorDetail}`,
+        metadata: {
+          widgetId: widget.id,
+          component: widget.component,
+          role: bodyProps.role,
+          errorMessage: errorDetail,
+          errorStack,
+        },
+      },
+    }).catch(() => {
+      // Non-fatal: never let logging break the flow
+    });
+    
     return (
       <Widget title={widget.title} href={widget.fullPageHref}>
         <p className="dashboard-widget-empty text-danger">

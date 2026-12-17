@@ -1801,23 +1801,13 @@ async function DeputyTodosBody({ fullPageHref }: WidgetBodyProps) {
   );
 }
 
-async function PrincipalTodosBody({ fullPageHref }: WidgetBodyProps) {
-  // Principal decides: admissions, marks changes, storage clearing.
-  // Also reviews (and may forward to Director): payment proofs, results, certificates.
-  // May approve or forward: equipment requests.
-  const PRINCIPAL_TYPES: ApprovalRequestType[] = [
-    "ADMISSION", "MARKS_CHANGE", "PAYMENT_PROOF",
-    "RESULTS_PUBLICATION", "EQUIPMENT_REQUEST", "STORAGE_CLEARING",
-    "CERTIFICATE_ISSUANCE",
-  ];
+async function PrincipalTodosBody({ userId, role, fullPageHref }: WidgetBodyProps) {
+  // Use centralized approval function
+  const { countPendingFor } = await import("@/lib/data/approvals");
+  
   const [pendingResults, pendingApprovals, draftCourses] = await Promise.all([
     db.examAttempt.count({ where: { status: "SUBMITTED" } }),
-    db.approvalRequest.count({
-      where: {
-        status: { in: ["SUBMITTED" as const, "IN_REVIEW" as const] },
-        type: { in: PRINCIPAL_TYPES },
-      },
-    }),
+    countPendingFor(userId, role),
     db.course.count({ where: { status: "DRAFT" } }),
   ]);
   const allClear =
@@ -1846,19 +1836,22 @@ async function PrincipalTodosBody({ fullPageHref }: WidgetBodyProps) {
 }
 
 /* finance-todos (Finance/Admin dashboard) */
-async function FinanceTodosBody({ fullPageHref }: WidgetBodyProps) {
+async function FinanceTodosBody({ userId, role, fullPageHref }: WidgetBodyProps) {
+  // Use centralized approval function
+  const { ACTIONABLE_STATUSES } = await import("@/lib/data/approvals");
+  
   // Finance/Admin dashboard shows pending payment proofs and fee requests
   const [pendingProofs, pendingFeeRequests] = await Promise.all([
     db.approvalRequest.count({
       where: {
         type: "PAYMENT_PROOF",
-        status: { in: ["SUBMITTED" as const, "IN_REVIEW" as const] },
+        status: { in: ACTIONABLE_STATUSES },
       },
     }),
     db.approvalRequest.count({
       where: {
-        type: { in: ["FEE_CHANGE" as const, "WAIVER" as const, "REFUND" as const] },
-        status: { in: ["SUBMITTED" as const, "IN_REVIEW" as const] },
+        type: { in: ["FEE_CHANGE", "WAIVER", "REFUND"] },
+        status: { in: ACTIONABLE_STATUSES },
       },
     }),
   ]);
@@ -1882,39 +1875,37 @@ async function FinanceTodosBody({ fullPageHref }: WidgetBodyProps) {
 }
 
 /* director-todos  (Director) */
-async function DirectorTodosBody({ fullPageHref }: WidgetBodyProps) {
-  // Director decides: programme/course changes, results publication, certificate
-  // issuance, payment proof, equipment requests, role assignments, fee/waiver/refund.
-  // Does NOT decide: admissions, marks changes, storage clearing.
-  const DIRECTOR_TYPES: ApprovalRequestType[] = [
-    "ACADEMIC_PROGRAMME_CHANGE", "COURSE_CHANGE", "RESULTS_PUBLICATION",
-    "CERTIFICATE_ISSUANCE", "PAYMENT_PROOF", "EQUIPMENT_REQUEST",
-    "ROLE_ASSIGNMENT", "FEE_CHANGE", "WAIVER", "REFUND",
-  ];
-  const [pendingApprovals, pendingClaims] = await Promise.all([
-    db.approvalRequest.count({
+async function DirectorTodosBody({ userId, role, fullPageHref }: WidgetBodyProps) {
+  // Use centralized approval function
+  const { countPendingFor, getApprovableTypes } = await import("@/lib/data/approvals");
+  
+  const approvableTypes = getApprovableTypes(role);
+  const [pendingApprovals, pendingAlerts] = await Promise.all([
+    countPendingFor(userId, role),
+    // Security alerts or storage clearing notices (if applicable)
+    db.systemLog.count({
       where: {
-        status: { in: ["SUBMITTED" as const, "IN_REVIEW" as const] },
-        type:   { in: DIRECTOR_TYPES },
+        level: "ERROR",
+        createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) }, // Last 24h
       },
-    }),
-    db.manualPaymentClaim.count({
-      where: { status: { in: ["SUBMITTED", "UNDER_REVIEW"] } },
-    }),
+    }).catch(() => 0),
   ]);
-  const allClear = pendingApprovals === 0 && pendingClaims === 0;
+  
+  const totalItems = pendingApprovals + (pendingAlerts > 5 ? 1 : 0); // Show alerts only if > 5
   const href = fullPageHref ?? routes.director.approvals();
-  if (allClear) return <Empty>All caught up. No pending actions.</Empty>;
+  
+  if (totalItems === 0) return <Empty>All caught up. No pending actions.</Empty>;
+  
   return (
     <>
       {pendingApprovals > 0 && (
         <ListRow href={href} icon={<ShieldCheck size={16} />}>
-          {formatCount(pendingApprovals, "approval")} requiring your decision
+          {formatCount(pendingApprovals, "item")} requiring your decision
         </ListRow>
       )}
-      {pendingClaims > 0 && (
-        <ListRow href={routes.director.finance()} icon={<Receipt size={16} />}>
-          {formatCount(pendingClaims, "payment claim")} awaiting verification
+      {pendingAlerts > 5 && (
+        <ListRow href={routes.director.audit()} icon={<AlertCircle size={16} />}>
+          {formatCount(pendingAlerts, "system alert")} in the last 24 hours
         </ListRow>
       )}
     </>
