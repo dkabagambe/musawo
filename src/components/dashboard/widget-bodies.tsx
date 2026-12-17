@@ -1877,12 +1877,22 @@ async function FinanceTodosBody({ userId, role, fullPageHref }: WidgetBodyProps)
 /* director-todos  (Director) */
 async function DirectorTodosBody({ userId, role, fullPageHref }: WidgetBodyProps) {
   // Use centralized approval function
-  const { countPendingFor, getApprovableTypes } = await import("@/lib/data/approvals");
+  const { countPendingFor, getPendingFor } = await import("@/lib/data/approvals");
   
-  const approvableTypes = getApprovableTypes(role);
-  const [pendingApprovals, pendingAlerts] = await Promise.all([
+  const [pendingApprovals, pendingPaymentProofs, pendingCertificates, securityAlerts] = await Promise.all([
     countPendingFor(userId, role),
-    // Security alerts or storage clearing notices (if applicable)
+    db.approvalRequest.count({
+      where: {
+        type: "PAYMENT_PROOF",
+        status: { in: ["SUBMITTED", "IN_REVIEW"] },
+      },
+    }),
+    db.approvalRequest.count({
+      where: {
+        type: "CERTIFICATE_ISSUANCE",
+        status: { in: ["SUBMITTED", "IN_REVIEW"] },
+      },
+    }),
     db.systemLog.count({
       where: {
         level: "ERROR",
@@ -1891,7 +1901,7 @@ async function DirectorTodosBody({ userId, role, fullPageHref }: WidgetBodyProps
     }).catch(() => 0),
   ]);
   
-  const totalItems = pendingApprovals + (pendingAlerts > 5 ? 1 : 0); // Show alerts only if > 5
+  const totalItems = pendingApprovals + (securityAlerts > 5 ? 1 : 0);
   const href = fullPageHref ?? routes.director.approvals();
   
   if (totalItems === 0) return <Empty>All caught up. No pending actions.</Empty>;
@@ -1900,12 +1910,22 @@ async function DirectorTodosBody({ userId, role, fullPageHref }: WidgetBodyProps
     <>
       {pendingApprovals > 0 && (
         <ListRow href={href} icon={<ShieldCheck size={16} />}>
-          {formatCount(pendingApprovals, "item")} requiring your decision
+          {formatCount(pendingApprovals, "approval")} requiring your decision
         </ListRow>
       )}
-      {pendingAlerts > 5 && (
+      {pendingPaymentProofs > 0 && (
+        <ListRow href={href} icon={<Receipt size={16} />}>
+          {formatCount(pendingPaymentProofs, "payment proof")} awaiting verification
+        </ListRow>
+      )}
+      {pendingCertificates > 0 && (
+        <ListRow href={routes.director.certificates()} icon={<Award size={16} />}>
+          {formatCount(pendingCertificates, "certificate")} awaiting issuance
+        </ListRow>
+      )}
+      {securityAlerts > 5 && (
         <ListRow href={routes.director.audit()} icon={<AlertCircle size={16} />}>
-          {formatCount(pendingAlerts, "system alert")} in the last 24 hours
+          {formatCount(securityAlerts, "system alert")} in the last 24 hours
         </ListRow>
       )}
     </>

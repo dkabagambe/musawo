@@ -40,12 +40,13 @@ const APPROVAL_POLICY: Record<UserRole, ApprovalRequestType[]> = {
   ADMIN: [
     // Admin prepares, doesn't decide
   ],
-  TUTOR: [],
+  INSTRUCTOR: [],
   STUDENT: [],
-  IT_ADMIN: [
+  SYSTEM_IT: [
     "STORAGE_CLEARING",
     "BULK_EXPORT",
   ],
+  ARCHIVED: [],
 };
 
 /**
@@ -114,8 +115,8 @@ export async function getPendingFor(userId: string, role: UserRole) {
       initiator: { select: { id: true, name: true, role: true } },
       reviewer:  { select: { id: true, name: true, role: true } },
       decidedBy: { select: { id: true, name: true, role: true } },
-      student:   { select: { id: true, name: true, studentNumber: true } },
-      course:    { select: { id: true, title: true } },
+      // Note: student, course, programme relations don't exist in schema
+      // Those are referenced by ID only (studentId, courseId, applicationId)
     },
   });
 }
@@ -157,8 +158,7 @@ export async function getRecentDecisions(userId: string, role: UserRole, days: n
     include: {
       initiator: { select: { id: true, name: true, role: true } },
       decidedBy: { select: { id: true, name: true, role: true } },
-      student:   { select: { id: true, name: true, studentNumber: true } },
-      course:    { select: { id: true, title: true } },
+      // Note: student, course relations don't exist in schema
     },
   });
 }
@@ -173,9 +173,8 @@ export async function getApprovalById(id: string) {
       initiator:  { select: { id: true, name: true, email: true, role: true } },
       reviewer:   { select: { id: true, name: true, email: true, role: true } },
       decidedBy:  { select: { id: true, name: true, email: true, role: true } },
-      student:    { select: { id: true, name: true, studentNumber: true, email: true } },
-      course:     { select: { id: true, title: true, code: true } },
-      programme:  { select: { id: true, name: true } },
+      // Note: student, course, programme relations don't exist in schema
+      // Use studentId, courseId, applicationId to fetch separately if needed
     },
   });
 }
@@ -263,14 +262,12 @@ function formatValue(value: unknown): string {
 
 /**
  * Build a descriptive title for an approval
- * Format: "Type: Requester requests Subject [Amount] (Age)"
+ * Format: "Type: Requester [Amount] (Age)"
+ * Note: student/course/programme data must be fetched separately since schema has no relations
  */
 export function buildApprovalTitle(approval: {
   type: ApprovalRequestType;
   initiator: { name: string | null; role: UserRole } | null;
-  student?: { name: string | null } | null;
-  course?: { title: string | null } | null;
-  programme?: { name: string | null } | null;
   amount?: number | null;
   reason?: string | null;
   createdAt: Date;
@@ -279,14 +276,8 @@ export function buildApprovalTitle(approval: {
   const requester = approval.initiator?.name ?? "Unknown";
   const age = ageLabel(ageDays(approval.createdAt));
   
-  let subject = "";
-  if (approval.student?.name) subject = approval.student.name;
-  else if (approval.course?.title) subject = approval.course.title;
-  else if (approval.programme?.name) subject = approval.programme.name;
-  else if (approval.reason) subject = approval.reason.slice(0, 50);
-  
   let result = `${typeName}: ${requester}`;
-  if (subject) result += ` → ${subject}`;
+  if (approval.reason) result += ` - ${approval.reason.slice(0, 50)}`;
   if (approval.amount) result += ` (UGX ${approval.amount.toLocaleString()})`;
   result += ` (${age})`;
   
