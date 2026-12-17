@@ -45,8 +45,16 @@ const config: Config = {
         success: "#00C47A",
         warning: "#F59E0B",
         danger:  "#EF4444",
-        "body-text": "#1F2937",
-        muted:       "#4B5563",
+        
+        // Professional text color scale
+        "text-primary": "#1a2332",        // Near-black for primary text
+        "text-secondary": "#596579",      // Readable grey for secondary text
+        "text-muted": "#6b7280",          // Supporting/muted text
+        "text-disabled": "#9ca3af",       // Disabled state
+        
+        // Legacy/compatibility colors
+        "body-text": "#1a2332",
+        muted:       "#6b7280",
         surface:     "#F8FAF9",
         "surface-alt": "#F1F7F5",
         border:      "#E4EAE8",
@@ -65,22 +73,24 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans:    ["var(--font-geist-sans)", "Inter", "system-ui", "sans-serif"],
-        heading: ['"Plus Jakarta Sans"', "var(--font-geist-sans)", "Inter", "system-ui", "sans-serif"],
-        body:    ["Inter", "var(--font-geist-sans)", "system-ui", "sans-serif"],
-        mono:    ["JetBrains Mono", "Fira Code", "monospace"],
+        sans:    ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "system-ui", "sans-serif"],
+        heading: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "system-ui", "sans-serif"],
+        body:    ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "system-ui", "sans-serif"],
+        mono:    ["JetBrains Mono", "Fira Code", "SF Mono", "Menlo", "Monaco", "Consolas", "monospace"],
       },
       fontSize: {
-        // ST1 design tokens
-        h1: ["28px", { lineHeight: "1.2", fontWeight: "700" }],
-        h2: ["22px", { lineHeight: "1.3", fontWeight: "700" }],
-        h3: ["18px", { lineHeight: "1.4", fontWeight: "600" }],
-        "widget-title": ["16px", { lineHeight: "1.5", fontWeight: "700" }],
-        "card-title": ["16px", { lineHeight: "1.5", fontWeight: "700" }],
-        "table-header": ["12px", { lineHeight: "1.5", fontWeight: "700", letterSpacing: "0.04em" }],
-        body: ["15px", { lineHeight: "1.6", fontWeight: "400" }],
-        small: ["13px", { lineHeight: "1.5", fontWeight: "500" }],
-        button: ["14px", { lineHeight: "1.4", fontWeight: "600" }],
+        // Professional typography scale
+        "page-title": ["24px", { lineHeight: "32px", fontWeight: "600", letterSpacing: "-0.01em" }],
+        "section-title": ["18px", { lineHeight: "26px", fontWeight: "600", letterSpacing: "-0.01em" }],
+        "card-title": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+        "body": ["15px", { lineHeight: "22px", fontWeight: "400" }],
+        "label": ["14px", { lineHeight: "20px", fontWeight: "500" }],
+        "small": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+        "caption": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+        "table-header": ["12px", { lineHeight: "16px", fontWeight: "600", letterSpacing: "0.03em" }],
+        "table-cell": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+        "button": ["14px", { lineHeight: "20px", fontWeight: "500" }],
+        "nav": ["14px", { lineHeight: "20px", fontWeight: "400" }],
       },
       fontFeatureSettings: {
         tnum: '"tnum"',

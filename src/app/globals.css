@@ -16,10 +16,16 @@
     --color-muted: #6b7280;
     --color-border: #e5e7eb;
     
-    /* ST1 Typography tokens - Enhanced */
-    --font-heading: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    /* ST1 Typography tokens - Professional & Consistent */
+    --font-heading: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
     --font-body: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
     --font-mono: "JetBrains Mono", "SF Mono", "Fira Code", Menlo, Monaco, Consolas, monospace;
+    
+    /* Typography color scale - Professional readability */
+    --text-primary: #1a2332;        /* Near-black for primary text */
+    --text-secondary: #596579;      /* Readable medium grey for secondary text */
+    --text-muted: #6b7280;          /* Lighter grey for supporting text */
+    --text-disabled: #9ca3af;       /* Disabled state */
     
     /* ST1 Spacing on 8px scale - Enhanced */
     --spacing-unit: 8px;
@@ -57,35 +63,66 @@
     --portal-card-border: #e5e7eb;    /* softer border */
     --portal-card-border-hover: #0b6b5d;
 
-    /* ── Typography ── */
-    --portal-text: #1a2332;
-    --portal-text-secondary: #4b5563;
-    --portal-muted: #6b7280;
-    --portal-font-ui: var(--font-geist-sans), Inter, system-ui, sans-serif;
-    --portal-font-display: var(--font-geist-sans), Inter, system-ui, sans-serif;
+    /* ── Typography - Professional & Consistent ── */
+    --portal-text: #1a2332;              /* Near-black for primary content */
+    --portal-text-secondary: #596579;    /* Readable grey for secondary content */
+    --portal-muted: #6b7280;             /* Supporting text */
+    --portal-font-ui: Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --portal-font-display: Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     --portal-weight-regular: 400;
     --portal-weight-medium: 500;
     --portal-weight-semibold: 600;
+    --portal-weight-bold: 700;
 
-    /* ── Type scale ── */
-    --portal-size-greeting: 24px;
-    --portal-line-greeting: 32px;
-    --portal-size-page-title: 20px;
-    --portal-line-page-title: 28px;
-    --portal-size-tab: 14px;
-    --portal-line-tab: 20px;
-    --portal-size-widget-title: 15px;
-    --portal-line-widget-title: 22px;
-    --portal-size-stat-number: 28px;
-    --portal-line-stat-number: 36px;
-    --portal-size-card-title: 14px;
-    --portal-line-card-title: 20px;
-    --portal-size-body: 14px;
-    --portal-line-body: 20px;
-    --portal-size-meta: 13px;
-    --portal-line-meta: 18px;
-    --portal-size-caption: 12px;
+    /* ── Professional Type Scale - Consistent Hierarchy ── */
+    --portal-size-page-title: 24px;        /* Page titles */
+    --portal-line-page-title: 32px;
+    --portal-weight-page-title: 600;
+    
+    --portal-size-section-title: 18px;     /* Section headings */
+    --portal-line-section-title: 26px;
+    --portal-weight-section-title: 600;
+    
+    --portal-size-card-title: 16px;        /* Card and widget titles */
+    --portal-line-card-title: 24px;
+    --portal-weight-card-title: 600;
+    
+    --portal-size-body: 15px;              /* Body text, descriptions */
+    --portal-line-body: 22px;
+    --portal-weight-body: 400;
+    
+    --portal-size-label: 14px;             /* Form labels, table labels */
+    --portal-line-label: 20px;
+    --portal-weight-label: 500;
+    
+    --portal-size-small: 13px;             /* Small text, captions */
+    --portal-line-small: 18px;
+    --portal-weight-small: 400;
+    
+    --portal-size-caption: 12px;           /* Very small text, metadata */
     --portal-line-caption: 16px;
+    --portal-weight-caption: 400;
+    
+    /* Table-specific typography */
+    --portal-size-table-header: 12px;
+    --portal-line-table-header: 16px;
+    --portal-weight-table-header: 600;
+    --portal-spacing-table-header: 0.03em;
+    
+    --portal-size-table-cell: 14px;
+    --portal-line-table-cell: 20px;
+    --portal-weight-table-cell: 400;
+    
+    /* Button typography */
+    --portal-size-button: 14px;
+    --portal-line-button: 20px;
+    --portal-weight-button: 500;
+    
+    /* Navigation typography */
+    --portal-size-nav-item: 14px;
+    --portal-line-nav-item: 20px;
+    --portal-weight-nav-item: 400;
+    --portal-weight-nav-item-active: 500;
 
     /* ── Spacing ── */
     --portal-page-padding: 24px;
@@ -139,15 +176,15 @@
   }
 
   body {
-    @apply text-body-text antialiased;
+    @apply antialiased;
     margin: 0;
     width: 100%;
-    /* Keep body background neutral — same as the portal shell */
     background: var(--portal-page, #f1f5f9);
     font-family: var(--font-body);
-    font-size: 15px;
-    line-height: 1.6;
-    font-weight: 400;
+    font-size: var(--portal-size-body);
+    line-height: var(--portal-line-body);
+    font-weight: var(--portal-weight-body);
+    color: var(--text-primary);
     font-feature-settings:
       "rlig" 1,
       "calt" 1;
@@ -160,32 +197,64 @@
   h4,
   h5,
   h6 {
-    @apply text-primary;
     font-family: var(--font-heading);
+    font-weight: var(--portal-weight-semibold);
+    color: var(--text-primary);
     letter-spacing: -0.01em;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    line-height: 1.3;
   }
 
   h1 {
-    font-size: 28px;
-    line-height: 1.2;
-    font-weight: 700;
+    font-size: var(--portal-size-page-title);
+    line-height: var(--portal-line-page-title);
+    font-weight: var(--portal-weight-page-title);
   }
 
   h2 {
-    font-size: 22px;
-    line-height: 1.3;
-    font-weight: 700;
+    font-size: var(--portal-size-section-title);
+    line-height: var(--portal-line-section-title);
+    font-weight: var(--portal-weight-section-title);
   }
 
   h3 {
-    font-size: 18px;
-    line-height: 1.4;
-    font-weight: 600;
+    font-size: var(--portal-size-card-title);
+    line-height: var(--portal-line-card-title);
+    font-weight: var(--portal-weight-card-title);
   }
 
-  p, li, td, th {
-    overflow-wrap: anywhere;
+  p {
+    color: var(--text-primary);
+    font-size: var(--portal-size-body);
+    line-height: var(--portal-line-body);
+    overflow-wrap: break-word;
+  }
+  
+  /* Secondary text elements */
+  .text-secondary {
+    color: var(--text-secondary);
+  }
+  
+  .text-muted {
+    color: var(--text-muted);
+  }
+  
+  /* Labels */
+  label {
+    font-size: var(--portal-size-label);
+    font-weight: var(--portal-weight-label);
+    color: var(--text-primary);
+  }
+  
+  /* Small text */
+  small {
+    font-size: var(--portal-size-small);
+    line-height: var(--portal-line-small);
+    color: var(--text-secondary);
+  }
+
+  li, td, th {
+    overflow-wrap: break-word;
   }
 
   /* Prevent iOS from zooming on input focus  - all inputs must be >= 16px */
@@ -223,8 +292,154 @@
   }
 }
 
-/* ST1 Typography utilities */
+/* Professional Typography Utilities */
 @layer utilities {
+  /* ── Page Structure Typography ── */
+  .page-title {
+    font-size: var(--portal-size-page-title);
+    line-height: var(--portal-line-page-title);
+    font-weight: var(--portal-weight-page-title);
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+  }
+  
+  .section-title {
+    font-size: var(--portal-size-section-title);
+    line-height: var(--portal-line-section-title);
+    font-weight: var(--portal-weight-section-title);
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+  }
+  
+  .card-title {
+    font-size: var(--portal-size-card-title);
+    line-height: var(--portal-line-card-title);
+    font-weight: var(--portal-weight-card-title);
+    color: var(--text-primary);
+  }
+  
+  .subtitle {
+    font-size: var(--portal-size-body);
+    line-height: var(--portal-line-body);
+    font-weight: var(--portal-weight-body);
+    color: var(--text-secondary);
+  }
+  
+  /* ── Body Text ── */
+  .body-text {
+    font-size: var(--portal-size-body);
+    line-height: var(--portal-line-body);
+    font-weight: var(--portal-weight-body);
+    color: var(--text-primary);
+  }
+  
+  .body-text-secondary {
+    font-size: var(--portal-size-body);
+    line-height: var(--portal-line-body);
+    font-weight: var(--portal-weight-body);
+    color: var(--text-secondary);
+  }
+  
+  /* ── Small Text ── */
+  .small-text {
+    font-size: var(--portal-size-small);
+    line-height: var(--portal-line-small);
+    font-weight: var(--portal-weight-small);
+    color: var(--text-primary);
+  }
+  
+  .small-text-secondary {
+    font-size: var(--portal-size-small);
+    line-height: var(--portal-line-small);
+    font-weight: var(--portal-weight-small);
+    color: var(--text-secondary);
+  }
+  
+  .caption {
+    font-size: var(--portal-size-caption);
+    line-height: var(--portal-line-caption);
+    font-weight: var(--portal-weight-caption);
+    color: var(--text-muted);
+  }
+  
+  /* ── Form Typography ── */
+  .form-label {
+    font-size: var(--portal-size-label);
+    line-height: var(--portal-line-label);
+    font-weight: var(--portal-weight-label);
+    color: var(--text-primary);
+    display: block;
+  }
+  
+  .form-help {
+    font-size: var(--portal-size-small);
+    line-height: var(--portal-line-small);
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+  
+  .form-error {
+    font-size: var(--portal-size-small);
+    line-height: var(--portal-line-small);
+    color: var(--color-danger);
+    margin-top: 4px;
+  }
+  
+  /* ── Table Typography ── */
+  .table-header {
+    font-size: var(--portal-size-table-header);
+    line-height: var(--portal-line-table-header);
+    font-weight: var(--portal-weight-table-header);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--portal-spacing-table-header);
+  }
+  
+  .table-cell {
+    font-size: var(--portal-size-table-cell);
+    line-height: var(--portal-line-table-cell);
+    font-weight: var(--portal-weight-table-cell);
+    color: var(--text-primary);
+  }
+  
+  .table-cell-secondary {
+    font-size: var(--portal-size-table-cell);
+    line-height: var(--portal-line-table-cell);
+    font-weight: var(--portal-weight-table-cell);
+    color: var(--text-secondary);
+  }
+  
+  /* ── Button Typography ── */
+  .button-text {
+    font-size: var(--portal-size-button);
+    line-height: var(--portal-line-button);
+    font-weight: var(--portal-weight-button);
+  }
+  
+  /* ── Navigation Typography ── */
+  .nav-item {
+    font-size: var(--portal-size-nav-item);
+    line-height: var(--portal-line-nav-item);
+    font-weight: var(--portal-weight-nav-item);
+  }
+  
+  .nav-item-active {
+    font-weight: var(--portal-weight-nav-item-active);
+  }
+  
+  /* ── Utility Classes ── */
+  .text-near-black {
+    color: var(--text-primary);
+  }
+  
+  .text-readable-grey {
+    color: var(--text-secondary);
+  }
+  
+  .text-muted-grey {
+    color: var(--text-muted);
+  }
+  
   /* Prevent text wrap in controls */
   .no-wrap-control {
     white-space: nowrap;
@@ -239,21 +454,31 @@
     white-space: nowrap;
   }
   
-  /* Table header style */
-  .table-header-style {
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-  }
-  
   /* Clamp to 2 lines */
   .line-clamp-2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  
+  /* Clamp to 3 lines */
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  /* Proper word wrapping */
+  .break-words {
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  
+  /* Balanced text wrapping */
+  .text-balance {
+    text-wrap: balance;
   }
 }
 

@@ -13,9 +13,10 @@ interface PageHeaderProps {
 
 /**
  * Shared page header component
- * Clean, professional header with portal design tokens
- * H1 with semibold weight, muted subtitle/description
- * Count badge beside title, action buttons right aligned
+ * Professional typography with consistent hierarchy:
+ * - Title: 24px/600 near-black (#1a2332)
+ * - Subtitle: 15px/400 readable grey (#596579)
+ * Clean spacing, responsive layout
  */
 export default function PageHeader({
   title,
@@ -31,26 +32,26 @@ export default function PageHeader({
   const displaySubtitle = description || subtitle;
   
   return (
-    <div className={`flex items-start justify-between gap-5 mb-8 ${className}`}>
+    <div className={`flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6 ${className}`}>
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-3 flex-wrap mb-2">
-          <h1 className="text-2xl leading-tight font-semibold text-portal-text m-0">
+        <div className="flex items-center gap-3 flex-wrap mb-1.5">
+          <h1 className="page-title m-0">
             {title}
           </h1>
           {(count !== undefined || countLabel) && (
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-portal-primary-light text-portal-sidebar text-xs font-semibold whitespace-nowrap">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-medium whitespace-nowrap">
               {countLabel || `${count} total`}
             </span>
           )}
         </div>
         {displaySubtitle && (
-          <p className="text-sm font-normal text-portal-muted mt-0 mb-0">
+          <p className="subtitle m-0 max-w-3xl">
             {displaySubtitle}
           </p>
         )}
       </div>
       {displayAction && (
-        <div className="flex-shrink-0">
+        <div className="flex-shrink-0 flex items-center gap-2 flex-wrap">
           {displayAction}
         </div>
       )}

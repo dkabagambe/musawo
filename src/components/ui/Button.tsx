@@ -23,9 +23,9 @@ const variantStyles: Record<ButtonVariant, string> = {
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  small: "h-8 min-h-[32px] px-3 text-[14px] font-semibold min-w-[84px]",
-  medium: "h-10 min-h-[40px] px-4 text-[14px] font-semibold min-w-[84px]",
-  large: "h-12 min-h-[48px] px-6 text-[14px] font-semibold min-w-[100px]",
+  small: "h-8 min-h-[32px] px-3 button-text min-w-[84px]",
+  medium: "h-10 min-h-[40px] px-4 button-text min-w-[84px]",
+  large: "h-12 min-h-[48px] px-6 button-text min-w-[100px]",
 };
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -48,7 +48,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     
     const buttonClasses = `
       inline-flex items-center justify-center gap-2
-      rounded-[8px] font-semibold whitespace-nowrap flex-shrink-0
+      rounded-[8px] button-text whitespace-nowrap flex-shrink-0
       transition-all duration-150
       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2
       disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none
@@ -94,7 +94,7 @@ export function getButtonClasses({
 } = {}): string {
   return `
     inline-flex items-center justify-center gap-2
-    rounded-[8px] font-semibold whitespace-nowrap flex-shrink-0
+    rounded-[8px] button-text whitespace-nowrap flex-shrink-0
     transition-all duration-150
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2
     ${variantStyles[variant]}
