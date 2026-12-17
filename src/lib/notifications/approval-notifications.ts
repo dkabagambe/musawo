@@ -164,15 +164,24 @@ export async function resolveApprovalNotifications(
     : "Unknown";
 
   const typeLabel = TYPE_LABELS[approval.type] ?? approval.type.replace(/_/g, " ");
-  const outcomeLabel = decision === "APPROVED" ? "approved" : "rejected";
+
+  // Create clear, distinct messages for approved vs rejected
+  const isApproved = decision === "APPROVED";
+  const subject = isApproved
+    ? `✓ ${typeLabel} request APPROVED`
+    : `✗ ${typeLabel} request REJECTED`;
+  
+  const body = isApproved
+    ? `${deciderName} has APPROVED your request. The changes have been applied.`
+    : `${deciderName} has REJECTED your request. See decision notes for details.`;
 
   await db.notification.create({
     data: {
       userId: approval.initiatorId,
       type: `APPROVAL_REQUEST_${decision}`,
       channel: "IN_APP",
-      subject: `Your ${typeLabel} request was ${outcomeLabel}`,
-      body: `${deciderName} has ${outcomeLabel} your request. The decision has been recorded.`,
+      subject,
+      body,
       entityType: "APPROVAL_REQUEST",
       entityId: approvalId,
       href: `/approvals/${approvalId}`, // Generic, they can view from any role
