@@ -98,16 +98,17 @@ export default function SemestersClient({ intakes, courses, canEdit }: Props) {
   );
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
+  return (
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
+      <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
         <div>
-          <h1 className="text-2xl font-bold">Academic Intakes</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="page-title">Academic Intakes</h1>
+          <p className="subtitle">
             Musawo Training Center has 3 intake periods per year
           </p>
         </div>
         {canEdit && (
-          <button onClick={handleCreate} className="btn-primary text-sm">
+          <button onClick={handleCreate} className="btn-primary">
             + Create Intake
           </button>
         )}
@@ -115,8 +116,8 @@ export default function SemestersClient({ intakes, courses, canEdit }: Props) {
 
       {uniqueIntakes.length === 0 ? (
         <div className="card text-center py-16">
-          <p className="text-3xl mb-3">📅</p>
-          <p className="text-gray-500 text-sm">No intakes configured yet.</p>
+          <p className="text-5xl mb-3" aria-hidden="true">📅</p>
+          <p className="text-gray-500 dark:text-gray-400">No intakes configured yet.</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -133,19 +134,19 @@ export default function SemestersClient({ intakes, courses, canEdit }: Props) {
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="text-3xl">📅</div>
+                    <div className="text-3xl" aria-hidden="true">📅</div>
                     <div>
                       <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">
                         {intake.label}
                       </h3>
-                      <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
                         {intake.isOpen ? (
                           isActive ? (
-                            <span className="text-green-600 dark:text-green-400 font-medium">
+                            <span className="text-green-600 dark:text-green-500 font-medium">
                               ✓ Currently Open
                             </span>
                           ) : (
-                            <span className="text-blue-600 dark:text-blue-400 font-medium">
+                            <span className="text-blue-600 dark:text-blue-500 font-medium">
                               Open for Applications
                             </span>
                           )

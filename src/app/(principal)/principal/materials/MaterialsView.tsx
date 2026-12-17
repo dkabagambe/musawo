@@ -211,12 +211,12 @@ export default function MaterialsView({
   };
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
       {/* Header */}
       <div className="mb-6 flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold">Learning Materials</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="page-title">Learning Materials</h1>
+          <p className="subtitle">
             Manage all course materials across programmes
           </p>
         </div>

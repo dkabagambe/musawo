@@ -128,17 +128,17 @@ export default function CertificatesView({
   const eligibleStudents = eligibilityData.filter((e) => e.isEligible);
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
       {/* Header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">Certificates</h1>
-        <p className="text-sm text-gray-500 mt-1">
+        <h1 className="page-title">Certificates</h1>
+        <p className="subtitle">
           Check eligibility, request issuance in batches, track status
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 mb-6 border-b border-border pb-2 flex-wrap">
+      <div className="flex gap-2 mb-6 border-b border-gray-200 dark:border-gray-800">
         {[
           { value: "eligibility", label: `Eligibility (${eligibleStudents.length})` },
           { value: "issued", label: `Issued (${issued.length})` },
@@ -149,10 +149,10 @@ export default function CertificatesView({
           <Link
             key={t.value}
             href={`/principal/certificates?tab=${t.value}`}
-            className={`px-4 py-2 rounded-xl text-sm font-medium no-underline transition-colors ${
+            className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap no-underline ${
               tab === t.value
-                ? "bg-primary text-white"
-                : "text-gray-500 hover:bg-surface"
+                ? "border-primary text-primary"
+                : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:border-gray-300 dark:hover:border-gray-700"
             }`}
           >
             {t.label}
@@ -162,11 +162,11 @@ export default function CertificatesView({
 
       {/* Course Filter */}
       {(tab === "eligibility" || tab === "issued" || tab === "revoked") && (
-        <div className="mb-4">
+        <div className="mb-6">
           <select
             value={selectedCourseId || ""}
             onChange={(e) => handleCourseFilter(e.target.value)}
-            className="input max-w-md"
+            className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary max-w-md"
           >
             <option value="">All Courses</option>
             {courses.map((c) => (

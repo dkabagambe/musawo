@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { can } from "@/lib/rbac";
 import { db } from "@/lib/db";
 import Link from "next/link";
+import PageHeader from "@/components/ui/PageHeader";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 import SupportDesk from "./SupportDesk";
 import AllTicketsView from "./AllTicketsView";
 
@@ -42,23 +44,31 @@ export default async function PrincipalSupportPage({ searchParams }: Props) {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold">Support</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          View all institutional support tickets, comment, and escalate to IT Admin
-        </p>
-      </div>
+    <div className="max-w-[1200px] mx-auto px-8 py-6">
+      <Breadcrumb
+        items={[
+          { label: "Operations", href: "/principal" },
+          { label: "Support" },
+        ]}
+        className="mb-4"
+      />
+      
+      <PageHeader
+        title="Support"
+        subtitle="View all institutional support tickets, comment, and escalate to IT Admin"
+        count={allTickets.length}
+      />
 
-      <div className="flex gap-2 mb-6 border-b border-border pb-2 flex-wrap">
+      {/* Tab Navigation */}
+      <div className="flex gap-2 mb-6 border-b border-gray-200 dark:border-gray-800">
         {TABS.map((t) => (
           <Link
             key={t.value}
             href={`/principal/support?tab=${t.value}`}
-            className={`px-4 py-2 rounded-xl text-sm font-medium no-underline transition-colors ${
+            className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap no-underline ${
               tab === t.value
-                ? "bg-primary text-white"
-                : "text-gray-500 hover:bg-surface"
+                ? "border-primary text-primary"
+                : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:border-gray-300 dark:hover:border-gray-700"
             }`}
           >
             {t.label}
