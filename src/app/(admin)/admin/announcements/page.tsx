@@ -56,16 +56,20 @@ export default async function AdminAnnouncementsPage() {
   }));
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <PageHeader
-        title="Announcements"
-        subtitle="Create administrative announcements and operational notices"
-      />
-      <AnnouncementsClient
-        courses={courses}
-        intakes={intakes}
-        initialAnnouncements={announcements}
-      />
+    <div className="portal-content">
+      <div className="max-w-5xl mx-auto space-y-6">
+        <div className="mb-8">
+          <h1 className="text-2xl font-semibold text-portal-text leading-tight mb-2">Announcements</h1>
+          <p className="text-sm text-portal-muted">
+            Create administrative announcements and operational notices
+          </p>
+        </div>
+        <AnnouncementsClient
+          courses={courses}
+          intakes={intakes}
+          initialAnnouncements={announcements}
+        />
+      </div>
     </div>
   );
 }
