@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
         data: {
           type: "INSTITUTION_ANNOUNCEMENT",
           initiatorId: session.user.id,
-          reason: `Institution-wide announcement: "${title}"\n\nAudience: ${audienceType}\nDelivery: ${channel}\n\nMessage:\n${body}`,
+          reason: `Institution-wide announcement: "${title}"\n\nAudience: ALL (every active user)\nDelivery: ${channel === "EMAIL" ? "In-app notification + Email" : "In-app notification only"}\n\nMessage:\n${body}`,
           evidence: announcement.id, // Store announcement ID in evidence field
           status: "SUBMITTED",
         },
