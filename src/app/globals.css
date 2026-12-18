@@ -493,17 +493,10 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ── Shell layout ─────────────────────────────────────────────────────── */
-/* CRITICAL: These properties prevent the timetable layout leak bug.
-   DO NOT change without reading docs/UI-REGRESSION-NOTES.md
-   - height: 100vh (NOT min-height) keeps shell fixed
-   - overflow: hidden prevents content from escaping shell
-   See commit 65ca8da for original fix details */
 .portal-shell {
-  height: 100vh;
-  width: 100%;
+  min-height: 100vh;
   padding-top: var(--banner-h, 0px);
   display: flex;
-  overflow: hidden;
   color: var(--portal-text);
   background: var(--portal-page);
   font-family: var(--portal-font-ui);
@@ -522,27 +515,22 @@
 .portal-desktop-sidebar {
   width: 240px;
   flex: 0 0 240px;
-  position: sticky;
-  top: 0;
-  height: 100vh;
   transition: width 180ms ease, flex-basis 180ms ease;
-  overflow-y: auto;
-  overflow-x: hidden;
 }
-/* CRITICAL: overflow: hidden contains children and prevents content escape */
 .portal-main-column {
   min-width: 0;
   flex: 1 1 0%;
-  width: 100%;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  min-height: 100vh;
 }
 
 /* ── Sidebar ──────────────────────────────────────────────────────────── */
 .portal-sidebar {
   width: 100%;
-  height: 100%;
+  min-height: 100vh;
+  position: sticky;
+  top: 0;
   display: flex;
   flex-direction: column;
   background: var(--portal-sidebar);
@@ -913,12 +901,7 @@
 .portal-mobile-menu { display: none; color: var(--portal-text); }
 
 /* ── Main content area ────────────────────────────────────────────────── */
-/* CRITICAL: These create the single scroll area and prevent layout bugs.
-   - overflow-y: auto (NOT visible) creates the scroll container
-   - overflow-x: hidden (NOT clip or visible) prevents horizontal scroll
-   The shell has overflow:hidden, main-column has overflow:hidden, and this is 
-   the ONLY element that scrolls. See docs/UI-REGRESSION-NOTES.md */
-.portal-main { min-width: 0; flex: 1 1 0%; overflow-y: auto; overflow-x: hidden; background: var(--portal-page); }
+.portal-main { min-width: 0; flex: 1; overflow: auto; background: var(--portal-page); }
 
 /* ── Messages page full-height shell ─────────────────────────────────── */
 /* Fill the visible viewport minus the sticky topbar (60px). The window
