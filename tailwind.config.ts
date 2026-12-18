@@ -79,18 +79,18 @@ const config: Config = {
         mono:    ["JetBrains Mono", "Fira Code", "SF Mono", "Menlo", "Monaco", "Consolas", "monospace"],
       },
       fontSize: {
-        // Professional typography scale
-        "page-title": ["24px", { lineHeight: "32px", fontWeight: "600", letterSpacing: "-0.01em" }],
-        "section-title": ["18px", { lineHeight: "26px", fontWeight: "600", letterSpacing: "-0.01em" }],
-        "card-title": ["16px", { lineHeight: "24px", fontWeight: "600" }],
-        "body": ["15px", { lineHeight: "22px", fontWeight: "400" }],
+        // Professional typography scale - Premium International Standard
+        "page-title": ["28px", { lineHeight: "36px", fontWeight: "600", letterSpacing: "-0.02em" }],
+        "section-title": ["20px", { lineHeight: "28px", fontWeight: "600", letterSpacing: "-0.01em" }],
+        "card-title": ["17px", { lineHeight: "24px", fontWeight: "600", letterSpacing: "-0.01em" }],
+        "body": ["15px", { lineHeight: "24px", fontWeight: "400" }],
         "label": ["14px", { lineHeight: "20px", fontWeight: "500" }],
-        "small": ["13px", { lineHeight: "18px", fontWeight: "400" }],
-        "caption": ["12px", { lineHeight: "16px", fontWeight: "400" }],
-        "table-header": ["12px", { lineHeight: "16px", fontWeight: "600", letterSpacing: "0.03em" }],
-        "table-cell": ["14px", { lineHeight: "20px", fontWeight: "400" }],
-        "button": ["14px", { lineHeight: "20px", fontWeight: "500" }],
-        "nav": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+        "small": ["13px", { lineHeight: "20px", fontWeight: "400" }],
+        "caption": ["12px", { lineHeight: "18px", fontWeight: "400" }],
+        "table-header": ["12px", { lineHeight: "18px", fontWeight: "600", letterSpacing: "0.05em" }],
+        "table-cell": ["14px", { lineHeight: "22px", fontWeight: "400" }],
+        "button": ["15px", { lineHeight: "20px", fontWeight: "500" }],
+        "nav": ["15px", { lineHeight: "22px", fontWeight: "400" }],
       },
       fontFeatureSettings: {
         tnum: '"tnum"',
@@ -104,22 +104,23 @@ const config: Config = {
         "5xl": "3840px", // 4K / UHD displays
       },
       borderRadius: {
-        card: "10px",
-        control: "8px",
-        widget: "8px",
-        panel: "6px",
+        card: "12px",
+        control: "10px",           // Enhanced from 8px
+        widget: "12px",            // Standardized
+        panel: "10px",             // Enhanced from 6px
         "2xl": "1rem",
         "3xl": "1.5rem",
       },
       spacing: {
         4.5: "18px",
         18: "72px",
+        13: "3.25rem",             // 52px for large buttons
       },
       boxShadow: {
-        card: "0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06)",
-        "card-hover": "0 4px 12px 0 rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.06)",
-        cta: "0 8px 24px -4px rgb(242 163 46 / 0.40)",
-        "primary-glow": "0 8px 24px -4px rgb(11 107 93 / 0.35)",
+        card: "0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.03)",
+        "card-hover": "0 6px 16px 0 rgb(0 0 0 / 0.08), 0 3px 6px -2px rgb(0 0 0 / 0.06)",
+        cta: "0 4px 12px -2px rgb(242 163 46 / 0.35)",
+        "primary-glow": "0 4px 12px -2px rgb(11 107 93 / 0.30)",
       },
       animation: {
         "fade-up": "fadeUp 0.5s ease-out both",

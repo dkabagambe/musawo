@@ -74,21 +74,21 @@
     --portal-weight-semibold: 600;
     --portal-weight-bold: 700;
 
-    /* ── Professional Type Scale - Consistent Hierarchy ── */
-    --portal-size-page-title: 24px;        /* Page titles */
-    --portal-line-page-title: 32px;
+    /* ── Professional Type Scale - Premium International Standard ── */
+    --portal-size-page-title: 28px;        /* Page titles - increased for prominence */
+    --portal-line-page-title: 36px;
     --portal-weight-page-title: 600;
     
-    --portal-size-section-title: 18px;     /* Section headings */
-    --portal-line-section-title: 26px;
+    --portal-size-section-title: 20px;     /* Section headings - enhanced hierarchy */
+    --portal-line-section-title: 28px;
     --portal-weight-section-title: 600;
     
-    --portal-size-card-title: 16px;        /* Card and widget titles */
+    --portal-size-card-title: 17px;        /* Card and widget titles - improved readability */
     --portal-line-card-title: 24px;
     --portal-weight-card-title: 600;
     
-    --portal-size-body: 15px;              /* Body text, descriptions */
-    --portal-line-body: 22px;
+    --portal-size-body: 15px;              /* Body text, descriptions - comfortable reading */
+    --portal-line-body: 24px;              /* Increased line-height for readability */
     --portal-weight-body: 400;
     
     --portal-size-label: 14px;             /* Form labels, table labels */
@@ -96,46 +96,47 @@
     --portal-weight-label: 500;
     
     --portal-size-small: 13px;             /* Small text, captions */
-    --portal-line-small: 18px;
+    --portal-line-small: 20px;             /* Improved line-height */
     --portal-weight-small: 400;
     
     --portal-size-caption: 12px;           /* Very small text, metadata */
-    --portal-line-caption: 16px;
+    --portal-line-caption: 18px;           /* Better readability for small text */
     --portal-weight-caption: 400;
     
-    /* Table-specific typography */
+    /* Table-specific typography - Enhanced for professional data presentation */
     --portal-size-table-header: 12px;
-    --portal-line-table-header: 16px;
+    --portal-line-table-header: 18px;      /* Improved vertical rhythm */
     --portal-weight-table-header: 600;
-    --portal-spacing-table-header: 0.03em;
+    --portal-spacing-table-header: 0.05em; /* Enhanced letter-spacing for readability */
     
     --portal-size-table-cell: 14px;
-    --portal-line-table-cell: 20px;
+    --portal-line-table-cell: 22px;        /* Increased for comfortable scanning */
     --portal-weight-table-cell: 400;
     
-    /* Button typography */
-    --portal-size-button: 14px;
+    /* Button typography - Refined for touch and readability */
+    --portal-size-button: 15px;            /* Slightly larger for better legibility */
     --portal-line-button: 20px;
     --portal-weight-button: 500;
     
     /* Navigation typography */
-    --portal-size-nav-item: 14px;
-    --portal-line-nav-item: 20px;
+    --portal-size-nav-item: 15px;          /* Enhanced for readability */
+    --portal-line-nav-item: 22px;
     --portal-weight-nav-item: 400;
     --portal-weight-nav-item-active: 500;
 
-    /* ── Spacing ── */
-    --portal-page-padding: 24px;
-    --portal-space-section: 24px;
-    --portal-space-widget: 28px;      /* gap between widgets in a column */
-    --portal-space-column: 28px;      /* gap between the two columns */
-    --portal-space-card: 24px;        /* internal widget panel padding */
-    --portal-space-card-gap: 10px;    /* gap between inner rows */
+    /* ── Spacing - Premium International Standard ── */
+    --portal-page-padding: 32px;          /* Increased for spacious feel */
+    --portal-space-section: 32px;         /* Enhanced section separation */
+    --portal-space-widget: 24px;          /* Refined widget gap */
+    --portal-space-column: 24px;          /* Balanced column gap */
+    --portal-space-card: 28px;            /* Enhanced internal padding */
+    --portal-space-card-gap: 16px;        /* Improved internal spacing */
 
-    /* ── Card style ── */
+    /* ── Card style - Refined for Premium Experience ── */
     --portal-card-radius: 12px;
-    --portal-inner-radius: 8px;
-    --portal-card-shadow: none;
+    --portal-inner-radius: 10px;          /* Slightly larger for modern look */
+    --portal-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+    --portal-card-shadow-hover: 0 8px 16px rgba(0, 0, 0, 0.06), 0 4px 6px rgba(0, 0, 0, 0.04);
   }
 
   /* ── Dark mode overrides ─────────────────────────────────────── */
@@ -492,11 +493,17 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ── Shell layout ─────────────────────────────────────────────────────── */
+/* CRITICAL: These properties prevent the timetable layout leak bug.
+   DO NOT change without reading docs/UI-REGRESSION-NOTES.md
+   - height: 100vh (NOT min-height) keeps shell fixed
+   - overflow: hidden prevents content from escaping shell
+   See commit 65ca8da for original fix details */
 .portal-shell {
-  min-height: 100dvh;
+  height: 100vh;
   width: 100%;
   padding-top: var(--banner-h, 0px);
   display: flex;
+  overflow: hidden;
   color: var(--portal-text);
   background: var(--portal-page);
   font-family: var(--portal-font-ui);
@@ -517,17 +524,19 @@
   flex: 0 0 240px;
   position: sticky;
   top: 0;
-  height: 100dvh;
+  height: 100vh;
   transition: width 180ms ease, flex-basis 180ms ease;
   overflow-y: auto;
   overflow-x: hidden;
 }
+/* CRITICAL: overflow: hidden contains children and prevents content escape */
 .portal-main-column {
   min-width: 0;
   flex: 1 1 0%;
   width: 100%;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 /* ── Sidebar ──────────────────────────────────────────────────────────── */
@@ -609,7 +618,7 @@
 .portal-icon-button:hover { background: rgb(255 255 255 / 0.12); }
 .portal-sidebar-toggle { width: 30px; height: 30px; color: rgb(255 255 255 / 0.7); }
 
-/* ── Professional Navigation with Improved Typography ── */
+/* ── Professional Navigation with Premium Typography and Spacing ── */
 .portal-nav {
   flex: 1;
   min-height: 0;
@@ -631,10 +640,10 @@
   background: rgb(255 255 255 / 0.4);
 }
 .portal-nav-group { 
-  margin-bottom: 4px; 
+  margin-bottom: 6px; 
 }
 .portal-nav-group + .portal-nav-group { 
-  margin-top: 8px; 
+  margin-top: 12px; 
 }
 .portal-nav-parent {
   width: 100%;
@@ -658,7 +667,7 @@
 .portal-nav-subitems {
   position: relative;
   margin-left: 28px !important;
-  padding-left: 12px !important;
+  padding-left: 14px !important;        /* Increased for better indentation */
   border-left: 1px solid rgb(255 255 255 / 0.2);
 }
 .portal-nav-subitems .portal-nav-icon { 
@@ -666,13 +675,13 @@
 }
 .portal-nav-subitems .portal-nav-link {
   padding-left: 0;
-  font-size: 13px;
+  font-size: 14px;                       /* Maintained for balance */
   font-weight: 400;
   color: rgb(255 255 255 / 0.85);
-  min-height: 36px;
+  min-height: 38px;                      /* Increased for better touch targets */
 }
 .portal-nav-heading {
-  margin: 16px 0 8px 12px;
+  margin: 20px 0 10px 12px;              /* Enhanced spacing */
   color: rgb(255 255 255 / 0.5);
   font-size: 11px;
   font-weight: 600;
@@ -681,43 +690,43 @@
 }
 .portal-nav ul {
   display: grid;
-  gap: 2px;
+  gap: 3px;                              /* Increased from 2px */
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .portal-nav-link {
-  min-height: 40px;
+  min-height: 44px;                      /* Enhanced from 40px */
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 12px;
+  padding: 0 14px;                       /* Increased padding */
   color: rgb(255 255 255 / 0.9);
-  border-radius: 8px;
+  border-radius: 10px;                   /* Increased from 8px */
   text-decoration: none;
-  font-size: 14px;
+  font-size: 15px;                       /* Enhanced from 14px */
   font-weight: 400;
   letter-spacing: -0.01em;
   transition: all 150ms ease;
 }
 .portal-nav-link:hover { 
   color: white; 
-  background: rgb(255 255 255 / 0.12); 
+  background: rgb(255 255 255 / 0.14);  /* Enhanced hover */
 }
-/* Active: white pill with primary text, medium weight */
+/* Active: white pill with primary text, medium weight, enhanced shadow */
 .portal-nav-link.is-active {
   color: var(--portal-sidebar);
   background: white;
   font-weight: 500;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.08);
 }
 .portal-nav-link.is-active .portal-nav-icon { 
   color: var(--portal-sidebar); 
 }
 .portal-nav-icon {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
+  width: 20px;                           /* Standardized icon size */
+  height: 20px;
+  flex: 0 0 20px;
   display: grid;
   place-items: center;
 }
@@ -729,14 +738,18 @@
   line-height: 1.4;
 }
 .portal-nav-badge {
-  min-width: 20px;
-  padding: 1px 6px;
+  min-width: 22px;                       /* Slightly larger */
+  height: 22px;
+  padding: 2px 7px;
   border-radius: 999px;
   background: var(--portal-accent);
   color: white;
   font-size: 11px;
   font-weight: 600;
   text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* User block at sidebar bottom */
@@ -900,9 +913,12 @@
 .portal-mobile-menu { display: none; color: var(--portal-text); }
 
 /* ── Main content area ────────────────────────────────────────────────── */
-/* overflow-x: clip prevents horizontal overflow without forcing overflow-y: auto
-   (unlike hidden, clip does not coerce the other axis to auto per CSS spec) */
-.portal-main { min-width: 0; flex: 1 1 0%; overflow-x: clip; overflow-y: visible; background: var(--portal-page); }
+/* CRITICAL: These create the single scroll area and prevent layout bugs.
+   - overflow-y: auto (NOT visible) creates the scroll container
+   - overflow-x: hidden (NOT clip or visible) prevents horizontal scroll
+   The shell has overflow:hidden, main-column has overflow:hidden, and this is 
+   the ONLY element that scrolls. See docs/UI-REGRESSION-NOTES.md */
+.portal-main { min-width: 0; flex: 1 1 0%; overflow-y: auto; overflow-x: hidden; background: var(--portal-page); }
 
 /* ── Messages page full-height shell ─────────────────────────────────── */
 /* Fill the visible viewport minus the sticky topbar (60px). The window
@@ -1061,29 +1077,30 @@
   gap: var(--portal-space-widget);
 }
 
-/* ── Widget panel - Enhanced with better shadows and depth ─────────── */
+/* ── Widget panel - Premium with Enhanced Depth and Sophistication ─────────── */
 .dashboard-widget {
   min-width: 0;
-  padding: 28px;  /* Increased from 24px for more spacious feel */
-  border-radius: 16px;  /* Slightly larger radius for modern look */
+  padding: 32px;                         /* Increased from 28px for more luxurious spacing */
+  border-radius: 16px;                   /* Slightly larger radius for premium feel */
   border: 1px solid var(--portal-card-border);
   background: var(--portal-widget);
   container-type: inline-size;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
 }
 
 .dashboard-widget:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.03);
-  border-color: rgb(11, 107, 93, 0.15);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08), 0 3px 8px rgba(0, 0, 0, 0.04);
+  border-color: rgba(11, 107, 93, 0.2);
+  transform: translateY(-1px);           /* Subtle lift for premium interaction */
 }
 
 .dark .dashboard-widget {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 .dark .dashboard-widget:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 .dashboard-widget-enter { animation: dashboard-widget-enter 200ms ease-out both; }
 .dashboard-widget-enter:nth-child(n + 2) { animation-delay: 30ms; }
@@ -1092,59 +1109,64 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Widget header - Enhanced with better spacing and typography */
+/* Widget header - Premium Spacing and Typography */
 .dashboard-widget-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;  /* Increased from 10px */
-  min-height: 52px;  /* Increased from 48px */
+  gap: 16px;                             /* Enhanced from 12px */
+  min-height: 56px;                      /* Increased from 52px */
   margin-bottom: 0;
-  padding-bottom: 20px;  /* Increased from 16px */
-  border-bottom: 1px solid var(--portal-card-border);  /* Added subtle separator */
+  padding-bottom: 24px;                  /* Enhanced from 20px */
+  border-bottom: 1px solid var(--portal-card-border);
 }
 .dashboard-widget-header h2 {
   margin: 0;
   color: var(--portal-text);
-  font-size: 17px;  /* Slightly larger for better hierarchy */
+  font-size: 18px;                       /* Increased from 17px for better hierarchy */
   line-height: 1.4;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
 .dashboard-widget-header h2 span {
-  margin-left: 8px;  /* Increased from 6px */
+  margin-left: 10px;                     /* Enhanced from 8px */
   color: var(--portal-muted);
-  font-size: 14px;  /* Slightly larger */
+  font-size: 15px;                       /* Increased from 14px */
   font-weight: 400;
 }
 .dashboard-widget-open {
-  width: 38px; height: 38px;  /* Slightly larger touch target */
+  width: 40px; height: 40px;             /* Enhanced from 38px */
   display: grid; place-items: center;
   flex: 0 0 auto;
-  border-radius: 10px;  /* Increased from 8px */
+  border-radius: 10px;
   color: var(--portal-muted);
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: all 0.25s ease;
 }
 .dashboard-widget-open:hover { 
   color: var(--portal-sidebar); 
   background: var(--portal-primary-light);
-  transform: scale(1.05);
+  transform: scale(1.08);                /* Enhanced from 1.05 */
 }
 .dashboard-widget-content {
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;  /* Increased from card-gap */
-  margin-top: 20px;  /* Added top margin for better separation */
+  gap: 16px;                             /* Increased from 14px */
+  margin-top: 24px;                      /* Enhanced from 20px */
 }
-.dashboard-widget-footer { display: flex; justify-content: flex-end; margin-top: 16px; }
+.dashboard-widget-footer { 
+  display: flex; 
+  justify-content: flex-end; 
+  margin-top: 20px;                      /* Enhanced from 16px */
+}
 .dashboard-widget-empty {
-  margin: 8px 0;
-  padding: 24px 0;
+  margin: 12px 0;                        /* Increased from 8px */
+  padding: 32px 0;                       /* Enhanced from 24px */
   color: var(--portal-muted);
-  font-size: 13px;
+  font-size: 14px;                       /* Increased from 13px */
   text-align: center;
+  line-height: 1.6;
 }
 
 /* Skeleton shimmer */
@@ -1179,11 +1201,11 @@
   padding: 48px 0; text-align: center; color: var(--portal-muted); font-size: 14px;
 }
 
-/* ── STAT CARD - Enhanced with better proportions and depth ──────────── */
+/* ── STAT CARD - Premium Proportions, Enhanced Depth and Interactions ──────────── */
 .dashboard-glance-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;  /* Increased from 10px for better breathing room */
+  gap: 20px;                             /* Enhanced from 16px for better breathing room */
 }
 @container (min-width: 440px) {
   .dashboard-glance-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -1192,73 +1214,108 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding: 20px;  /* Increased from 16px */
+  padding: 24px;                         /* Enhanced from 20px */
   border: 1px solid var(--portal-card-border);
-  border-radius: 14px;  /* Slightly larger radius */
+  border-radius: 14px;
   background: white;
   color: var(--portal-text);
   text-decoration: none;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
-  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: all 0.25s ease;
 }
 .dashboard-stat-card:hover { 
   border-color: var(--portal-sidebar); 
   background: var(--portal-primary-light); 
-  box-shadow: 0 4px 12px rgba(11, 107, 93, 0.08), 0 2px 4px rgba(11, 107, 93, 0.04);
-  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(11, 107, 93, 0.10), 0 3px 6px rgba(11, 107, 93, 0.06);
+  transform: translateY(-3px);           /* Enhanced lift from -2px */
 }
 .dashboard-stat-icon {
-  width: 42px; height: 42px;  /* Increased from 36px */
+  width: 48px; height: 48px;             /* Enhanced from 42px */
   display: grid; place-items: center;
-  border-radius: 12px;  /* Softer, more modern than circle */
+  border-radius: 12px;
   background: var(--portal-primary-light);
   color: var(--portal-sidebar);
-  margin-bottom: 16px;  /* Increased from 14px */
+  margin-bottom: 20px;                   /* Enhanced from 16px */
   flex-shrink: 0;
-  box-shadow: 0 2px 4px rgba(11, 107, 93, 0.06);
+  box-shadow: 0 2px 6px rgba(11, 107, 93, 0.08);
 }
-.dashboard-stat-icon svg { width: 20px; height: 20px; stroke-width: 2; }
+.dashboard-stat-icon svg { 
+  width: 22px;                           /* Increased from 20px */
+  height: 22px; 
+  stroke-width: 2; 
+}
 .dashboard-stat-number {
-  font-size: 32px;  /* Increased from 28px for more impact */
+  font-size: 36px;                       /* Enhanced from 32px for maximum impact */
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--portal-text);
-  margin-bottom: 6px;  /* Increased from 4px */
+  margin-bottom: 8px;                    /* Enhanced from 6px */
 }
 .dashboard-stat-label {
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 13px;                       /* Increased from 12px */
+  font-weight: 500;                      /* Enhanced from 400 */
   color: var(--portal-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  letter-spacing: -0.01em;
 }
 
-/* ── LIST ROW ────────────────────────────────────────────────────────── */
+/* ── LIST ROW - Premium Typography and Enhanced Interactions ────────────────────────────────────── */
 .dashboard-list-row {
   width: 100%;
   max-width: 100%;
-  min-height: 44px;
+  min-height: 52px;                      /* Enhanced from 44px */
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 12px;
+  gap: 12px;                             /* Increased from 10px */
+  padding: 0 16px;                       /* Increased from 12px */
   border: 1px solid var(--portal-card-border);
-  border-radius: 8px;
+  border-radius: 10px;                   /* Increased from 8px */
   background: white;
   color: var(--portal-text);
   text-decoration: none;
-  font-size: 13.5px;
+  font-size: 14px;                       /* Increased from 13.5px */
   font-weight: 400;
-  transition: border-color 120ms, background 120ms;
+  line-height: 1.5;
+  transition: all 0.2s ease;
 }
-.dashboard-list-row:hover { border-color: var(--portal-sidebar); background: var(--portal-primary-light); }
-.dashboard-list-leading { display: grid; place-items: center; flex: 0 0 auto; color: var(--portal-sidebar); }
-.dashboard-list-label { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dashboard-list-date { flex: 0 0 auto; color: var(--portal-muted); font-size: var(--portal-size-meta); }
-.dashboard-list-row > svg:last-child { flex: 0 0 auto; color: #c4ccd4; }
+.dashboard-list-row:hover { 
+  border-color: var(--portal-sidebar); 
+  background: var(--portal-primary-light); 
+  box-shadow: 0 2px 6px rgba(11, 107, 93, 0.06);
+  transform: translateX(2px);            /* Subtle slide for premium feel */
+}
+.dashboard-list-leading { 
+  display: grid; 
+  place-items: center; 
+  flex: 0 0 auto; 
+  color: var(--portal-sidebar);
+  width: 20px;
+  height: 20px;
+}
+.dashboard-list-label { 
+  min-width: 0; 
+  flex: 1; 
+  overflow: hidden; 
+  text-overflow: ellipsis; 
+  white-space: nowrap;
+  font-weight: 450;                      /* Slightly heavier for readability */
+}
+.dashboard-list-date { 
+  flex: 0 0 auto; 
+  color: var(--portal-muted); 
+  font-size: 13px;                       /* Increased from meta size */
+  font-weight: 400;
+}
+.dashboard-list-row > svg:last-child { 
+  flex: 0 0 auto; 
+  color: #c4ccd4;
+  width: 16px;
+  height: 16px;
+}
 
 /* ── MINI CARD (class / course card) ─────────────────────────────────── */
 .dashboard-mini-grid {
@@ -1609,7 +1666,7 @@
    RESPONSIVE BREAKPOINTS
    ══════════════════════════════════════════════════════════════════════════ */
 
-/* Tablet: 768-1023px - icon-only sidebar rail */
+/* Tablet: 768-1023px - icon-only sidebar rail with enhanced spacing */
 @media (min-width: 768px) and (max-width: 1023px) {
   .portal-desktop-sidebar { width: 72px; flex-basis: 72px; }
   .portal-sidebar { padding-right: 8px; padding-left: 8px; }
@@ -1625,48 +1682,54 @@
   .portal-nav-link { justify-content: center; padding: 0; }
   .portal-nav-subitems .portal-nav-icon { display: grid; }
   .portal-nav-link.is-active .portal-nav-icon {
-    width: 36px; height: 36px; border-radius: 6px; background: white; color: var(--portal-sidebar);
+    width: 40px; height: 40px; border-radius: 8px; background: white; color: var(--portal-sidebar);
   }
   .portal-user-button { justify-content: center; padding: 4px 0; }
   .portal-user-menu { left: 60px; bottom: 4px; }
   .portal-mobile-menu { display: inline-flex; }
   /* Tab bar scrolls horizontally at tablet when tabs overflow */
   .portal-tabbar { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  /* Slightly tighter content padding at tablet */
-  .portal-content { padding: 20px; }
-  .portal-content {
-    --portal-space-widget: 24px;
-    --portal-space-column: 20px;
-    --portal-space-card: 20px;
-  }
-  /* Tab bar moves to its own row */
-  .dashboard-page-header { flex-wrap: wrap; }
-  .dashboard-page-header h1 { flex: 1; }
-  .dashboard-page-header .portal-tabbar { order: 3; flex-basis: 100%; justify-content: space-between; }
-}
-
-/* Phone: <768px - hidden sidebar, hamburger + drawer */
-@media (max-width: 767px) {
-  .portal-desktop-sidebar { display: none; }
-  .portal-topbar { padding: 0 16px; }
-  .portal-mobile-menu { display: inline-flex; }
-  .portal-content { padding: 16px; }
+  /* Enhanced tablet spacing */
+  .portal-content { padding: 24px; }                                      /* Enhanced from 20px */
   .portal-content {
     --portal-space-widget: 20px;
-    --portal-space-column: 18px;
-    --portal-space-card: 18px;
+    --portal-space-column: 20px;
+    --portal-space-card: 24px;                                            /* Maintained premium */
+  }
+  /* Tab bar adapts to smaller screens */
+  .dashboard-page-header { flex-wrap: wrap; gap: 16px; }                  /* Enhanced gap */
+  .dashboard-page-header h1 { flex: 1; font-size: 24px; }                 /* Slightly reduced */
+  .dashboard-page-header .portal-tabbar { order: 3; flex-basis: 100%; justify-content: space-between; }
+  /* Widget grid stays 2-column on tablet */
+  .dashboard-widget-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+/* Phone: <768px - hidden sidebar, enhanced mobile experience */
+@media (max-width: 767px) {
+  .portal-desktop-sidebar { display: none; }
+  .portal-topbar { padding: 0 20px; height: 56px; }              /* Enhanced padding and height */
+  .portal-topbar h1 { font-size: 18px; }                        /* Better mobile size */
+  .portal-mobile-menu { display: inline-flex; }
+  .portal-content { padding: 20px; }                            /* Enhanced from 16px */
+  .portal-content {
+    --portal-space-widget: 20px;
+    --portal-space-column: 20px;                                /* Unified gap */
+    --portal-space-card: 24px;                                  /* Maintained premium */
   }
   /* Extra bottom padding so last widget is not hidden behind the bottom nav bar */
-  .portal-content-with-bottom-nav { padding-bottom: calc(16px + 64px + env(safe-area-inset-bottom, 0px)); }
+  .portal-content-with-bottom-nav { padding-bottom: calc(20px + 64px + env(safe-area-inset-bottom, 0px)); }
 
   /* Utility: extra bottom padding to clear device safe area (home indicator) */
-  .safe-bottom { padding-bottom: max(12px, env(safe-area-inset-bottom, 12px)); }
+  .safe-bottom { padding-bottom: max(16px, env(safe-area-inset-bottom, 16px)); }
 
   /* Messages page: strip portal-content padding and fill the viewport between
-     the topbar (60px) and the bottom nav (60px + safe-area) exactly.
+     the topbar (56px enhanced) and the bottom nav (60px + safe-area) exactly.
      100dvh = dynamic viewport height (excludes browser chrome like address bar). */
   .messages-page-shell {
-    height: calc(100dvh - 60px - 60px - env(safe-area-inset-bottom, 0px));
+    height: calc(100dvh - 56px - 60px - env(safe-area-inset-bottom, 0px));
     min-height: 300px;
     display: flex;
     flex-direction: column;
@@ -1677,39 +1740,39 @@
   }
   .portal-scrim {
     position: fixed; top: var(--banner-h, 0px); bottom: 0; left: 0; right: 0; z-index: 40; display: block; border: 0;
-    background: rgb(17 24 39 / 0.48);
+    background: rgb(17 24 39 / 0.52);                           /* Enhanced opacity */
   }
   .portal-mobile-drawer {
     position: fixed; top: var(--banner-h, 0px); bottom: 0; left: 0; right: auto; z-index: 50; display: block;
-    width: min(280px, calc(100vw - 48px));
+    width: min(300px, calc(100vw - 48px));                      /* Enhanced from 280px */
     transform: translateX(-102%); visibility: hidden;
-    transition: transform 180ms ease, visibility 180ms;
+    transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1), visibility 220ms;  /* Enhanced easing */
   }
   .portal-mobile-drawer.is-open { transform: translateX(0); visibility: visible; }
   .portal-mobile-drawer .portal-sidebar {
     position: absolute; inset: 0; height: 100%;
-    box-shadow: 12px 0 32px rgb(15 23 42 / 0.16);
+    box-shadow: 12px 0 36px rgb(15 23 42 / 0.20);              /* Enhanced shadow */
   }
   .portal-mobile-drawer .portal-sidebar-toggle { display: inline-flex; }
   .portal-mobile-drawer .portal-nav-label,
   .portal-mobile-drawer .portal-user-copy,
   .portal-mobile-drawer .portal-user-chevron { display: initial; }
-  .portal-mobile-drawer .portal-nav-link { justify-content: flex-start; padding: 0 12px; }
+  .portal-mobile-drawer .portal-nav-link { justify-content: flex-start; padding: 0 14px; }
   .portal-mobile-drawer .portal-nav-icon { display: grid; }
   .portal-mobile-drawer .portal-brand { justify-content: space-between; }
-  /* Phone page header */
+  /* Phone page header - Enhanced */
   .dashboard-page-header {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 12px;
-    margin-bottom: 16px;
+    gap: 16px;                                                  /* Enhanced from 12px */
+    margin-bottom: 20px;                                        /* Enhanced from 16px */
   }
-  .dashboard-page-header h1 { grid-column: 1; font-size: 22px; }
+  .dashboard-page-header h1 { grid-column: 1; font-size: 24px; }  /* Enhanced from 22px */
   .dashboard-page-header > .portal-tabbar {
     grid-column: 1 / -1;
     width: 100%;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 6px;                                                   /* Enhanced from 4px */
     overflow: visible;
   }
   .dashboard-page-header > .portal-tabbar .portal-tab {
@@ -1717,6 +1780,8 @@
     flex: 1 1 40%;
     white-space: normal;
     text-align: center;
+    font-size: 14px;                                            /* Enhanced readability */
+    padding: 8px 12px;                                          /* Enhanced touch target */
   }
   .dashboard-list-label {
     overflow: visible;
@@ -1725,14 +1790,29 @@
     white-space: normal;
   }
   .dashboard-page-header > .dashboard-edit-widgets {
-    width: 40px; min-width: 40px; height: 40px; padding: 0;
+    width: 44px; min-width: 44px; height: 44px; padding: 0;    /* Enhanced touch target */
   }
   .dashboard-page-header > .dashboard-edit-widgets span { display: none; }
-  /* 1-column widget grid on phone */
+  /* 1-column widget grid on phone with enhanced spacing */
   .dashboard-widget-grid {
     grid-template-columns: minmax(0, 1fr);
+    gap: 20px;                                                  /* Enhanced gap */
   }
   .dashboard-widget-column:empty { display: none; }
+  /* Enhanced widget padding on mobile */
+  .dashboard-widget {
+    padding: 24px;                                              /* Reduced from 32px for mobile */
+  }
+  /* Enhanced stat card grid on mobile */
+  .dashboard-glance-grid {
+    gap: 16px;
+  }
+  /* Better list row wrapping on mobile */
+  .dashboard-list-row {
+    min-height: 56px;                                           /* Enhanced touch target */
+    padding: 8px 16px;                                          /* Better vertical padding */
+    flex-wrap: wrap;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
