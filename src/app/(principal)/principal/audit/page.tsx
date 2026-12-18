@@ -146,7 +146,21 @@ export default async function PrincipalAuditPage({ searchParams }: Props) {
   const actionFilter = searchParams.action ?? "";
 
   const where: Record<string, unknown> = {};
-  if (actionFilter) where.action = { contains: actionFilter, mode: "insensitive" };
+  // Action is an enum, so we search in actor name instead, or by exact action match
+  if (actionFilter) {
+    // Try to match as an exact action enum value (uppercase)
+    const upperFilter = actionFilter.toUpperCase().replace(/\s+/g, "_");
+    const isExactAction = Object.keys(ACTION_LABELS).some(k => k === upperFilter);
+    
+    if (isExactAction) {
+      where.action = upperFilter as never;
+    } else {
+      // Search by actor name instead
+      where.actor = {
+        name: { contains: actionFilter, mode: "insensitive" as never },
+      };
+    }
+  }
 
   const [entries, total] = await Promise.all([
     db.auditLog.findMany({
@@ -185,10 +199,10 @@ export default async function PrincipalAuditPage({ searchParams }: Props) {
           name="action"
           type="search"
           defaultValue={actionFilter}
-          placeholder="Filter by action (e.g. APPROVAL)..."
+          placeholder="Search by person name or exact action (e.g. LOGIN, APPROVAL_APPROVED)..."
           className="h-11 min-h-[44px] px-4 rounded-control border border-border focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary flex-1 max-w-md"
         />
-        <button type="submit" className="btn-primary">Filter</button>
+        <button type="submit" className="btn-primary">Search</button>
         {actionFilter && <a href="/principal/audit" className="btn-ghost no-underline">Clear</a>}
       </form>
 
