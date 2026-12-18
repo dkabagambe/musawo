@@ -1061,14 +1061,29 @@
   gap: var(--portal-space-widget);
 }
 
-/* ── Widget panel - tinted (#E3EDEA), inner cards are white ─────────── */
+/* ── Widget panel - Enhanced with better shadows and depth ─────────── */
 .dashboard-widget {
   min-width: 0;
-  padding: var(--portal-space-card);
-  border-radius: var(--portal-card-radius);
+  padding: 28px;  /* Increased from 24px for more spacious feel */
+  border-radius: 16px;  /* Slightly larger radius for modern look */
   border: 1px solid var(--portal-card-border);
-  background: var(--portal-widget);   /* tinted panel */
+  background: var(--portal-widget);
   container-type: inline-size;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.dashboard-widget:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.03);
+  border-color: rgb(11, 107, 93, 0.15);
+}
+
+.dark .dashboard-widget {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.dark .dashboard-widget:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 .dashboard-widget-enter { animation: dashboard-widget-enter 200ms ease-out both; }
 .dashboard-widget-enter:nth-child(n + 2) { animation-delay: 30ms; }
@@ -1077,45 +1092,51 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Widget header - 48px high */
+/* Widget header - Enhanced with better spacing and typography */
 .dashboard-widget-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  min-height: 48px;
+  gap: 12px;  /* Increased from 10px */
+  min-height: 52px;  /* Increased from 48px */
   margin-bottom: 0;
-  padding-bottom: 16px;
+  padding-bottom: 20px;  /* Increased from 16px */
+  border-bottom: 1px solid var(--portal-card-border);  /* Added subtle separator */
 }
 .dashboard-widget-header h2 {
   margin: 0;
   color: var(--portal-text);
-  font-size: var(--portal-size-widget-title);
-  line-height: var(--portal-line-widget-title);
+  font-size: 17px;  /* Slightly larger for better hierarchy */
+  line-height: 1.4;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 .dashboard-widget-header h2 span {
-  margin-left: 6px;
+  margin-left: 8px;  /* Increased from 6px */
   color: var(--portal-muted);
-  font-size: var(--portal-size-meta);
+  font-size: 14px;  /* Slightly larger */
   font-weight: 400;
 }
 .dashboard-widget-open {
-  width: 36px; height: 36px;
+  width: 38px; height: 38px;  /* Slightly larger touch target */
   display: grid; place-items: center;
   flex: 0 0 auto;
-  border-radius: 8px;
+  border-radius: 10px;  /* Increased from 8px */
   color: var(--portal-muted);
   text-decoration: none;
-  transition: color 120ms, background 120ms;
+  transition: all 0.2s ease;
 }
-.dashboard-widget-open:hover { color: var(--portal-sidebar); background: var(--portal-primary-light); }
+.dashboard-widget-open:hover { 
+  color: var(--portal-sidebar); 
+  background: var(--portal-primary-light);
+  transform: scale(1.05);
+}
 .dashboard-widget-content {
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--portal-space-card-gap);
+  gap: 14px;  /* Increased from card-gap */
+  margin-top: 20px;  /* Added top margin for better separation */
 }
 .dashboard-widget-footer { display: flex; justify-content: flex-end; margin-top: 16px; }
 .dashboard-widget-empty {
@@ -1158,12 +1179,11 @@
   padding: 48px 0; text-align: center; color: var(--portal-muted); font-size: 14px;
 }
 
-/* ── STAT CARD (At a glance) ─────────────────────────────────────────── */
-/* Icon circle top-left, bold 28px number, 12px gray label - per reference */
+/* ── STAT CARD - Enhanced with better proportions and depth ──────────── */
 .dashboard-glance-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 16px;  /* Increased from 10px for better breathing room */
 }
 @container (min-width: 440px) {
   .dashboard-glance-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -1172,32 +1192,39 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding: 16px;
+  padding: 20px;  /* Increased from 16px */
   border: 1px solid var(--portal-card-border);
-  border-radius: var(--portal-card-radius);
+  border-radius: 14px;  /* Slightly larger radius */
   background: white;
   color: var(--portal-text);
   text-decoration: none;
-  transition: border-color 140ms, background 140ms;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  transition: all 0.2s ease;
 }
-.dashboard-stat-card:hover { border-color: var(--portal-sidebar); background: var(--portal-primary-light); }
+.dashboard-stat-card:hover { 
+  border-color: var(--portal-sidebar); 
+  background: var(--portal-primary-light); 
+  box-shadow: 0 4px 12px rgba(11, 107, 93, 0.08), 0 2px 4px rgba(11, 107, 93, 0.04);
+  transform: translateY(-2px);
+}
 .dashboard-stat-icon {
-  width: 36px; height: 36px;
+  width: 42px; height: 42px;  /* Increased from 36px */
   display: grid; place-items: center;
-  border-radius: 50%;
+  border-radius: 12px;  /* Softer, more modern than circle */
   background: var(--portal-primary-light);
   color: var(--portal-sidebar);
-  margin-bottom: 14px;
+  margin-bottom: 16px;  /* Increased from 14px */
   flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(11, 107, 93, 0.06);
 }
-.dashboard-stat-icon svg { width: 18px; height: 18px; stroke-width: 1.75; }
+.dashboard-stat-icon svg { width: 20px; height: 20px; stroke-width: 2; }
 .dashboard-stat-number {
-  font-size: 28px;
+  font-size: 32px;  /* Increased from 28px for more impact */
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--portal-text);
-  margin-bottom: 4px;
+  margin-bottom: 6px;  /* Increased from 4px */
 }
 .dashboard-stat-label {
   font-size: 12px;
@@ -1798,13 +1825,130 @@
   }
 
   /* ── Cards ─────────────────────────────────────────────────────── */
+  /* Enhanced card system with better shadows and spacing */
   .card {
-    @apply bg-white rounded-2xl shadow-card border border-border p-6;
+    @apply bg-white rounded-2xl border border-gray-200 dark:border-gray-700 p-6
+           shadow-sm dark:bg-gray-800
+           transition-all duration-200;
   }
 
   .card-hover {
-    @apply card hover:shadow-card-hover hover:-translate-y-0.5 transition-all duration-200
-           cursor-pointer;
+    @apply card cursor-pointer
+           hover:shadow-lg hover:border-primary/30 hover:-translate-y-0.5
+           active:translate-y-0 active:shadow-md;
+  }
+  
+  /* Enhanced stat cards for dashboards */
+  .stat-card {
+    @apply bg-white rounded-2xl border border-gray-200 dark:border-gray-700 p-6
+           shadow-sm hover:shadow-md transition-all duration-200
+           dark:bg-gray-800;
+  }
+  
+  /* Programme and course cards with better visual hierarchy */
+  .programme-card {
+    @apply bg-white rounded-2xl border border-gray-200 dark:border-gray-700 p-6
+           shadow-sm hover:shadow-lg hover:border-primary/40 hover:-translate-y-1
+           transition-all duration-300 cursor-pointer
+           dark:bg-gray-800;
+  }
+  
+  /* Student information cards */
+  .student-card {
+    @apply bg-white rounded-xl border border-gray-200 dark:border-gray-700 p-5
+           shadow-sm hover:shadow-md transition-all duration-200
+           dark:bg-gray-800;
+  }
+  
+  /* Class cards with enhanced spacing */
+  .class-card {
+    @apply bg-white rounded-xl border border-gray-200 dark:border-gray-700 p-5
+           shadow-sm hover:shadow-md hover:border-blue-300 
+           transition-all duration-200
+           dark:bg-gray-800 dark:hover:border-blue-600;
+  }
+  
+  /* Enhanced content spacing utilities */
+  .content-spacing-sm {
+    @apply space-y-3;
+  }
+  
+  .content-spacing-md {
+    @apply space-y-4;
+  }
+  
+  .content-spacing-lg {
+    @apply space-y-6;
+  }
+  
+  /* Card headers with better hierarchy */
+  .card-header {
+    @apply flex items-center justify-between gap-4 mb-5 pb-4 border-b border-gray-200 dark:border-gray-700;
+  }
+  
+  .card-title {
+    @apply text-lg font-semibold text-gray-900 dark:text-gray-100 tracking-tight;
+  }
+  
+  .card-subtitle {
+    @apply text-sm text-gray-600 dark:text-gray-400 mt-1;
+  }
+  
+  /* Enhanced grid layouts for cards */
+  .card-grid-2 {
+    @apply grid grid-cols-1 sm:grid-cols-2 gap-5;
+  }
+  
+  .card-grid-3 {
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5;
+  }
+  
+  .card-grid-4 {
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5;
+  }
+  
+  /* Information hierarchy - labels and values */
+  .info-label {
+    @apply text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1;
+  }
+  
+  .info-value {
+    @apply text-sm font-medium text-gray-900 dark:text-gray-100;
+  }
+  
+  .info-value-lg {
+    @apply text-base font-semibold text-gray-900 dark:text-gray-100;
+  }
+  
+  /* Meta information styling */
+  .meta-text {
+    @apply text-sm text-gray-600 dark:text-gray-400;
+  }
+  
+  .meta-text-xs {
+    @apply text-xs text-gray-500 dark:text-gray-500;
+  }
+  
+  /* Stat display with better proportions */
+  .stat-display {
+    @apply flex flex-col space-y-1;
+  }
+  
+  .stat-number {
+    @apply text-3xl font-bold text-gray-900 dark:text-gray-100 tracking-tight;
+  }
+  
+  .stat-label {
+    @apply text-sm text-gray-600 dark:text-gray-400 font-medium;
+  }
+  
+  /* Badge improvements with better spacing */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium;
+  }
+  
+  .badge-lg {
+    @apply inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium;
   }
 
   /* ── Auth-specific card and button ─────────────────────────────── */
