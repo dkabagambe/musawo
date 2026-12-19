@@ -857,7 +857,7 @@ export function WidgetCustomizer({
         onClick={() => setOpen(true)}
       >
         <SlidersHorizontal size={16} />
-        <span>Edit My Widgets</span>
+        <span>Customize Dashboard</span>
       </button>
       {open && (
         <div
@@ -874,7 +874,7 @@ export function WidgetCustomizer({
           >
             <header>
               <div>
-                <h2 id="widget-customizer-title">Edit My Widgets</h2>
+                <h2 id="widget-customizer-title">Customize Dashboard</h2>
                 <p>Choose what appears on this dashboard tab.</p>
               </div>
               <button

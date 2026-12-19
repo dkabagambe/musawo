@@ -631,7 +631,7 @@ async function StudentCardsBody({
       </div>
       {sorted.length > visible.length && (
         <ViewMoreLink href={listHref}>
-          View {sorted.length - visible.length} more
+          View all students
         </ViewMoreLink>
       )}
     </>
@@ -1301,7 +1301,7 @@ async function TeacherClassesBody({ userId, fullPageHref }: WidgetBodyProps) {
       </div>
       {classes.length > visible.length && (
         <ViewMoreLink href={href}>
-          View {classes.length - visible.length} more
+          View all classes
         </ViewMoreLink>
       )}
     </>

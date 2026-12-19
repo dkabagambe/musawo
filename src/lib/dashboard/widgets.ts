@@ -72,7 +72,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
   // ════════════════════════════════════════════════════════════════
   {
     id: "student-todos",
-    title: "To Dos",
+    title: "Tasks",
     requiredPermission: "courses.view",
     defaultTab: "general",
     defaultColumn: 0,
@@ -249,7 +249,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
   // ════════════════════════════════════════════════════════════════
   {
     id: "todos",
-    title: "To Dos",
+    title: "Tasks",
     requiredPermission: "exams.mark",
     defaultTab: "general",
     defaultColumn: 0,
@@ -608,7 +608,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
   // ── General tab ──────────────────────────────────────────────────
   {
     id: "director-todos",
-    title: "To Dos",
+    title: "Tasks",
     requiredPermission: "approvals.decide",
     defaultTab: "general",
     defaultColumn: 0,
@@ -874,7 +874,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
   // ════════════════════════════════════════════════════════════════
   {
     id: "hr-todos",
-    title: "To Dos",
+    title: "Tasks",
     requiredPermission: "staff.view",
     defaultTab: "general",
     defaultColumn: 0,

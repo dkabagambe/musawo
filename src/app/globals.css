@@ -49,19 +49,19 @@
     --focus-offset: 2px;
     
     /* ── Brand colors from MTC logo - Enhanced ── */
-    --portal-primary: #0b6b5d;
-    --portal-primary-dark: #094f45;
-    --portal-primary-light: #e8f4f1;
+    --portal-primary: #0B5D4E;
+    --portal-primary-dark: #064236;
+    --portal-primary-light: #E8F4F1;
     --portal-accent: #e8971a;
     --portal-accent-light: #fef3e0;
 
     /* ── Page structure - Enhanced ── */
-    --portal-sidebar: #0b6b5d;
-    --portal-page: #f9fafb;           /* lighter neutral gray */
+    --portal-sidebar: #0B5D4E;
+    --portal-page: #F8FAFC;           /* lighter neutral gray */
     --portal-widget: #ffffff;         /* white for clean cards */
     --portal-widget-inner: #ffffff;   /* white inner cards */
-    --portal-card-border: #e5e7eb;    /* softer border */
-    --portal-card-border-hover: #0b6b5d;
+    --portal-card-border: #E5E7EB;    /* softer border */
+    --portal-card-border-hover: #0B5D4E;
 
     /* ── Typography - Professional & Consistent ── */
     --portal-text: #1a2332;              /* Near-black for primary content */
@@ -74,33 +74,36 @@
     --portal-weight-semibold: 600;
     --portal-weight-bold: 700;
 
-    /* ── Professional Type Scale - Premium International Standard ── */
-    --portal-size-page-title: 28px;        /* Page titles - increased for prominence */
-    --portal-line-page-title: 36px;
+    /* ── Professional Type Scale - Clean Standard ── */
+    --portal-size-page-title: 20px;        /* Page titles */
+    --portal-line-page-title: 28px;
     --portal-weight-page-title: 600;
     
-    --portal-size-section-title: 20px;     /* Section headings - enhanced hierarchy */
-    --portal-line-section-title: 28px;
+    --portal-size-section-title: 18px;     /* Section headings */
+    --portal-line-section-title: 24px;
     --portal-weight-section-title: 600;
     
-    --portal-size-card-title: 17px;        /* Card and widget titles - improved readability */
-    --portal-line-card-title: 24px;
+    --portal-size-card-title: 16px;        /* Card and widget titles */
+    --portal-line-card-title: 22px;
     --portal-weight-card-title: 600;
     
-    --portal-size-body: 15px;              /* Body text, descriptions - comfortable reading */
-    --portal-line-body: 24px;              /* Increased line-height for readability */
+    --portal-size-body: 13px;              /* Body text, descriptions */
+    --portal-line-body: 20px;
     --portal-weight-body: 400;
     
-    --portal-size-label: 14px;             /* Form labels, table labels */
-    --portal-line-label: 20px;
+    --portal-size-label: 13px;             /* Form labels, table labels */
+    --portal-line-label: 18px;
     --portal-weight-label: 500;
     
-    --portal-size-small: 13px;             /* Small text, captions */
-    --portal-line-small: 20px;             /* Improved line-height */
+    --portal-size-small: 12px;             /* Small text, captions */
+    --portal-line-small: 18px;
     --portal-weight-small: 400;
     
+    --portal-size-meta: 12px;              /* Metadata */
+    --portal-line-meta: 18px;
+    
     --portal-size-caption: 12px;           /* Very small text, metadata */
-    --portal-line-caption: 18px;           /* Better readability for small text */
+    --portal-line-caption: 16px;
     --portal-weight-caption: 400;
     
     /* Table-specific typography - Enhanced for professional data presentation */
@@ -124,19 +127,19 @@
     --portal-weight-nav-item: 400;
     --portal-weight-nav-item-active: 500;
 
-    /* ── Spacing - Premium International Standard ── */
-    --portal-page-padding: 32px;          /* Increased for spacious feel */
-    --portal-space-section: 32px;         /* Enhanced section separation */
-    --portal-space-widget: 24px;          /* Refined widget gap */
-    --portal-space-column: 24px;          /* Balanced column gap */
-    --portal-space-card: 28px;            /* Enhanced internal padding */
-    --portal-space-card-gap: 16px;        /* Improved internal spacing */
+    /* ── Spacing - Clean Standard ── */
+    --portal-page-padding: 24px;
+    --portal-space-section: 24px;
+    --portal-space-widget: 24px;
+    --portal-space-column: 24px;
+    --portal-space-card: 20px;
+    --portal-space-card-gap: 12px;
 
-    /* ── Card style - Refined for Premium Experience ── */
+    /* ── Card style - Clean professional ── */
     --portal-card-radius: 12px;
-    --portal-inner-radius: 10px;          /* Slightly larger for modern look */
-    --portal-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
-    --portal-card-shadow-hover: 0 8px 16px rgba(0, 0, 0, 0.06), 0 4px 6px rgba(0, 0, 0, 0.04);
+    --portal-inner-radius: 8px;
+    --portal-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --portal-card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.08);
   }
 
   /* ── Dark mode overrides ─────────────────────────────────────── */
@@ -974,11 +977,11 @@
 .dashboard-page-header h1 {
   flex: 0 0 auto;
   margin: 0;
-  color: var(--portal-text);
-  font-size: var(--portal-size-greeting);
-  line-height: var(--portal-line-greeting);
+  color: #0F172A;
+  font-size: 20px;
+  line-height: 28px;
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
 }
 .dashboard-page-header h1 span { font-size: 0.88em; }
 
@@ -1046,7 +1049,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: var(--portal-space-column);
+  gap: 24px;
 }
 /* Full-width widget spans both columns */
 .dashboard-widget-full {
@@ -1057,25 +1060,24 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--portal-space-widget);
+  gap: 24px;
 }
 
-/* ── Widget panel - Premium with Enhanced Depth and Sophistication ─────────── */
+/* ── Widget panel - Clean professional design ─────────── */
 .dashboard-widget {
   min-width: 0;
-  padding: 32px;                         /* Increased from 28px for more luxurious spacing */
-  border-radius: 16px;                   /* Slightly larger radius for premium feel */
-  border: 1px solid var(--portal-card-border);
-  background: var(--portal-widget);
+  padding: 20px;                         /* Reduced for cleaner look */
+  border-radius: 12px;                   /* Standard radius */
+  border: 1px solid #E5E7EB;            /* Clean border */
+  background: white;
   container-type: inline-size;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
-  transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .dashboard-widget:hover {
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08), 0 3px 8px rgba(0, 0, 0, 0.04);
-  border-color: rgba(11, 107, 93, 0.2);
-  transform: translateY(-1px);           /* Subtle lift for premium interaction */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-color: #D1D5DB;
 }
 
 .dark .dashboard-widget {
@@ -1092,51 +1094,65 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Widget header - Premium Spacing and Typography */
+/* Widget header - Clean professional */
 .dashboard-widget-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;                             /* Enhanced from 12px */
-  min-height: 56px;                      /* Increased from 52px */
+  gap: 12px;
+  min-height: 32px;
   margin-bottom: 0;
-  padding-bottom: 24px;                  /* Enhanced from 20px */
-  border-bottom: 1px solid var(--portal-card-border);
+  padding-bottom: 16px;
+  border-bottom: 1px solid #E5E7EB;
 }
 .dashboard-widget-header h2 {
   margin: 0;
-  color: var(--portal-text);
-  font-size: 18px;                       /* Increased from 17px for better hierarchy */
+  color: #0F172A;
+  font-size: 16px;
   line-height: 1.4;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+  text-align: left;                       /* Force left align */
 }
 .dashboard-widget-header h2 span {
-  margin-left: 10px;                     /* Enhanced from 8px */
-  color: var(--portal-muted);
-  font-size: 15px;                       /* Increased from 14px */
+  margin-left: 8px;
+  color: #64748B;
+  font-size: 14px;
   font-weight: 400;
 }
 .dashboard-widget-open {
-  width: 40px; height: 40px;             /* Enhanced from 38px */
-  display: grid; place-items: center;
+  width: auto;
+  height: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
   flex: 0 0 auto;
-  border-radius: 10px;
-  color: var(--portal-muted);
+  border-radius: 0;
+  color: #0B5D4E;
+  background: transparent;
   text-decoration: none;
-  transition: all 0.25s ease;
+  font-size: 13px;
+  font-weight: 600;
+  transition: color 0.2s ease;
 }
-.dashboard-widget-open:hover { 
-  color: var(--portal-sidebar); 
-  background: var(--portal-primary-light);
-  transform: scale(1.08);                /* Enhanced from 1.05 */
+.dashboard-widget-open:hover {
+  color: #064236;
+  background: transparent;
+  transform: none;
+}
+.dashboard-widget-open svg {
+  display: none;                          /* Hide external link icon */
+}
+.dashboard-widget-open::after {
+  content: "View all";                    /* Add text */
 }
 .dashboard-widget-content {
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;                             /* Increased from 14px */
-  margin-top: 24px;                      /* Enhanced from 20px */
+  gap: 12px;
+  margin-top: 16px;
 }
 .dashboard-widget-footer { 
   display: flex; 
@@ -1315,52 +1331,55 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;              /* Left align */
   padding: 16px;
-  border: 1px solid var(--portal-card-border);
-  border-radius: var(--portal-card-radius);
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
   background: white;
-  text-align: center;
+  text-align: left;                     /* Force left align */
   transition: border-color 150ms, background 150ms;
 }
-.dashboard-mini-card:hover { border-color: var(--portal-sidebar); background: var(--portal-primary-light); }
+.dashboard-mini-card:hover { border-color: #0B5D4E; background: #F8FAFC; }
 .dashboard-mini-card h3 {
   max-width: 100%;
   margin: 0;
   overflow: hidden;
-  color: var(--portal-text);
+  color: #0F172A;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   text-overflow: ellipsis;
   white-space: normal;
   word-break: break-word;
-  font-size: var(--portal-size-card-title);
+  font-size: 14px;                      /* Course title size */
   font-weight: 600;
   letter-spacing: -0.01em;
+  text-align: left;                     /* Force left align */
 }
 .dashboard-mini-card p {
   margin: 3px 0 2px;
-  color: var(--portal-muted);
-  font-size: var(--portal-size-meta);
-  line-height: var(--portal-line-meta);
+  color: #64748B;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;                     /* Force left align */
 }
 .dashboard-mini-card .dashboard-class-time {
   margin: 0 0 12px;
-  color: var(--portal-muted);
-  font-size: var(--portal-size-meta);
+  color: #64748B;
+  font-size: 12px;
+  text-align: left;                     /* Force left align */
 }
 .dashboard-meta-line {
   display: flex;
   min-width: 0;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;          /* Left align */
   gap: 5px;
   margin: 2px 0;
-  color: var(--portal-muted);
-  font-size: var(--portal-size-meta);
+  color: #64748B;
+  font-size: 12px;
 }
-.dashboard-meta-line svg { width: 14px; height: 14px; flex: 0 0 14px; color: var(--portal-sidebar); stroke-width: 1.75; }
+.dashboard-meta-line svg { width: 14px; height: 14px; flex: 0 0 14px; color: #0B5D4E; stroke-width: 1.75; }
 
 /* Status chip on mini card */
 .dashboard-class-status {
@@ -1382,27 +1401,37 @@
 /* Open/action button inside mini card */
 .dashboard-mini-open {
   width: 100%;
-  min-height: 34px;
+  min-height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-top: auto;
-  border: 1px solid var(--portal-card-border);
+  border: 1px solid #0B5D4E;
   border-radius: 8px;
-  color: var(--portal-sidebar);
+  color: #0B5D4E;
   background: white;
   text-decoration: none;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  transition: border-color 120ms, background 120ms;
+  transition: all 150ms;
 }
-.dashboard-mini-open:hover { border-color: var(--portal-sidebar); background: var(--portal-primary-light); }
+.dashboard-mini-open:hover { 
+  border-color: #064236; 
+  background: #F0FDF9;
+  color: #064236;
+}
+
+@media (max-width: 639px) {
+  .dashboard-mini-open {
+    min-height: 44px;                   /* Mobile touch target */
+  }
+}
 
 /* ── PROFILE CARD (student/staff) ────────────────────────────────────── */
 .dashboard-profile-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--portal-space-card-gap);
+  gap: 16px;
 }
 @container (min-width: 440px) {
   .dashboard-profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1411,15 +1440,15 @@
   position: relative;
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: start;                     /* Align to top */
   gap: 8px 12px;
   padding: 14px 16px;
-  border: 1px solid var(--portal-card-border);
-  border-radius: var(--portal-card-radius);
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
   background: white;
   transition: border-color 150ms, background 150ms;
 }
-.dashboard-profile-card:hover { border-color: var(--portal-sidebar); background: var(--portal-primary-light); }
+.dashboard-profile-card:hover { border-color: #0B5D4E; background: #F8FAFC; }
 
 /* Round avatar - pastel teal tones */
 .dashboard-profile-avatar {
@@ -1449,11 +1478,21 @@
 }
 .dashboard-profile-copy span,
 .dashboard-profile-copy a {
-  overflow: hidden; color: var(--portal-muted); text-overflow: ellipsis; white-space: nowrap;
-  font-size: var(--portal-size-meta);
+  overflow: hidden; color: #64748B; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 12px;
 }
-.dashboard-profile-copy a { color: var(--portal-sidebar); }
-.dashboard-profile-card > .dashboard-mini-open { grid-column: 1 / -1; margin-top: 6px; }
+.dashboard-profile-copy a { color: #0B5D4E; }
+.dashboard-profile-card > .dashboard-mini-open { 
+  grid-column: 3; 
+  grid-row: 1; 
+  align-self: start;
+  margin-top: 0; 
+  width: auto;
+  min-width: 80px;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
 
 /* Status pills */
 .dashboard-status-pill {
