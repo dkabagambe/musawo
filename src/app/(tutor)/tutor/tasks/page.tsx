@@ -158,7 +158,7 @@ export default async function TutorTasksPage() {
       status: "pending",
       priority: "low",
       type: "general",
-      href: routes.tutor.exam(exam.id),
+      href: routes.tutor.exams(),
     });
   });
 
