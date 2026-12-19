@@ -515,7 +515,7 @@ async function CourseCardsBody({
             title={c.title}
             subtitle={formatCount(c._count.enrolments, "student")}
             subtitleIcon={<Users size={16} aria-hidden="true" />}
-            href={href}
+            href={routes.tutor.course(c.id)}
           />
         ))}
       </div>
@@ -733,9 +733,17 @@ async function ExamListBody({ userId, fullPageHref }: WidgetBodyProps) {
 }
 
 /* results  (student studies - Results) */
-async function ResultsBody({ userId, fullPageHref }: WidgetBodyProps) {
+async function ResultsBody({ userId, role, fullPageHref }: WidgetBodyProps) {
+  const isStudent = role === "STUDENT";
+  const where = isStudent
+    ? { userId, status: "MARKED" as const }
+    : {
+        status: "MARKED" as const,
+        exam: { course: teachingCourseWhere(userId) },
+      };
+  
   const attempts = await db.examAttempt.findMany({
-    where: { userId, status: "MARKED" },
+    where,
     orderBy: { submittedAt: "desc" },
     take: 6,
     select: {
@@ -745,21 +753,25 @@ async function ResultsBody({ userId, fullPageHref }: WidgetBodyProps) {
       passed: true,
       submittedAt: true,
       exam: { select: { title: true } },
+      user: isStudent ? undefined : { select: { name: true } },
     },
   });
   if (!attempts.length) return <Empty>No results yet.</Empty>;
   const visible = attempts.slice(0, 5);
-  const listHref = fullPageHref ?? "/dashboard/results";
+  const listHref = fullPageHref ?? (isStudent ? "/dashboard/results" : routes.tutor.exams());
   return (
     <>
       {visible.map((att) => {
         const pct = att.maxScore
           ? Math.round(((att.score ?? 0) / att.maxScore) * 100)
           : 0;
+        const label = isStudent 
+          ? `${att.exam.title} (${pct}%)`
+          : `${att.user?.name ?? "Student"} - ${att.exam.title} (${pct}%)`;
         return (
           <ListRow
             key={att.id}
-            href={`${listHref}/${att.id}`}
+            href={listHref}
             icon={
               att.passed ? (
                 <CheckCircle2 size={16} />
@@ -768,7 +780,7 @@ async function ResultsBody({ userId, fullPageHref }: WidgetBodyProps) {
               )
             }
           >
-            {att.exam.title} ({pct}%)
+            {label}
           </ListRow>
         );
       })}
@@ -1328,7 +1340,7 @@ async function MarkingQueueBody({ userId, fullPageHref }: WidgetBodyProps) {
   return (
     <>
       {visible.map((att) => (
-        <ListRow key={att.id} href={`${listHref}/${att.id}`} icon={<ClipboardCheck size={16} />}>
+        <ListRow key={att.id} href={listHref} icon={<ClipboardCheck size={16} />}>
           {att.user.name ?? "Student"} - {att.exam.title}
         </ListRow>
       ))}

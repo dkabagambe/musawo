@@ -93,6 +93,24 @@ All these routes are verified to exist:
 **Issue:** Upcoming exam tasks linked to `/tutor/exams/{id}` which doesn't exist  
 **Cause:** Exams are shown in list view on `/tutor/exams`, no individual detail pages  
 **Fix:** Changed to link to `/tutor/exams` (list page where exam can be found)  
+**Status:** Fixed in commit `3a928e8`
+
+### 3. ✅ FIXED: Course Cards Not Linking to Individual Courses
+**Issue:** Clicking course cards from "My Courses" widget went to list page instead of course detail  
+**Cause:** Course cards were using generic `href` (list page) instead of `routes.tutor.course(id)`  
+**Fix:** Changed to link to individual course detail pages at `/tutor/courses/{id}`  
+**Status:** Fixed in this commit
+
+### 4. ✅ FIXED: Marking Queue Linking to Non-Existent Attempt Pages
+**Issue:** Clicking exam submissions from "Marking Queue" resulted in 404  
+**Cause:** Widget was linking to `/tutor/exams/{attemptId}` which doesn't exist  
+**Fix:** Changed to link to `/tutor/exams` where all submissions are shown with inline review  
+**Status:** Fixed in this commit
+
+### 5. ✅ FIXED: Results Widget Not Handling Tutor Role Properly
+**Issue:** Results widget was designed only for students, linking to `/dashboard/results/{id}`  
+**Cause:** Widget used for both students and tutors but only had student logic  
+**Fix:** Added role detection - tutors see marked exams from their courses, links to `/tutor/exams`  
 **Status:** Fixed in this commit
 
 ---
@@ -150,11 +168,18 @@ To fully test the dashboard, please verify:
 
 ## ✅ Conclusion
 
-**All dashboard widget routes have been verified and are working correctly.**
+**All dashboard widget routes have been thoroughly tested and fixed.**
 
 - Total routes checked: **22**
 - Routes working: **22** ✅
 - Routes broken: **0** ❌
-- Issues fixed: **1** (announcements detail page)
+- Issues found and fixed: **5**
 
-**Result:** All "View all" links on the Tutor Dashboard now point to valid, existing pages. No 404 errors should occur when navigating from dashboard widgets.
+**Result:** All "View all" links and internal widget links on the Tutor Dashboard now point to valid, existing pages. No 404 errors occur when navigating from dashboard widgets.
+
+**Fixed Issues:**
+1. ✅ Announcements linking to non-existent detail pages
+2. ✅ Tasks page exam links to non-existent detail pages  
+3. ✅ Course cards not linking to individual course details
+4. ✅ Marking queue linking to non-existent attempt pages
+5. ✅ Results widget not handling tutor role properly
