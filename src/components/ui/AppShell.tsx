@@ -81,6 +81,12 @@ function titleFor(pathname: string, nav: NavItem[]) {
     .find(
       (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
     );
+  
+  // For tutor courses page, show group name "Teaching" instead of "My Courses"
+  if (pathname.startsWith("/tutor/courses") && current?.group === "teaching") {
+    return "Teaching";
+  }
+  
   return current?.label ?? "Dashboard";
 }
 

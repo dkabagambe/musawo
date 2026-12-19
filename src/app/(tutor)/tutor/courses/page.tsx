@@ -3,11 +3,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import Link from "next/link";
 import { teachingCourseWhere } from "@/lib/teaching/scope";
-import { BookOpen, ExternalLink, Users, Layers, FileText } from "lucide-react";
-import PageHeader from "@/components/ui/PageHeader";
-import Container from "@/components/ui/Container";
-import { getButtonClasses } from "@/components/ui/Button";
-import Badge from "@/components/ui/Badge";
+import { BookOpen, ArrowRight, Users, Layers, FileText, ExternalLink } from "lucide-react";
 import EmptyState from "@/components/ui/EmptyState";
 export const revalidate = 60;
 
@@ -27,13 +23,23 @@ export default async function TutorCoursesPage() {
   });
 
   return (
-    <Container>
-      <PageHeader
-        title="My Courses"
-        subtitle={`${courses.length} course${courses.length !== 1 ? "s" : ""} assigned to you`}
-        count={courses.length}
-        countLabel={`${courses.length} total`}
-      />
+    <div className="tutor-courses-page">
+      {/* Page Header */}
+      <div className="tutor-courses-header">
+        <div className="tutor-courses-header-left">
+          <h1 className="tutor-courses-title">My Courses</h1>
+          {courses.length > 0 && (
+            <span className="tutor-courses-badge">
+              {courses.length} total
+            </span>
+          )}
+        </div>
+        {courses.length > 0 && (
+          <p className="tutor-courses-subtitle">
+            {courses.length} course{courses.length !== 1 ? "s" : ""} assigned to you
+          </p>
+        )}
+      </div>
 
       {courses.length === 0 ? (
         <EmptyState
@@ -42,58 +48,69 @@ export default async function TutorCoursesPage() {
           description="You are not assigned to any courses. Contact the administrator to get started."
         />
       ) : (
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="tutor-courses-grid">
           {courses.map((c) => {
             const totalLessons = c.blocks.reduce((s, b) => s + b._count.lessons, 0);
             const isPublished = c.status === "PUBLISHED";
             return (
               <div
                 key={c.id}
-                className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-primary/40 transition-all overflow-hidden flex flex-col"
+                className="tutor-course-card"
               >
-                <div className={`h-1 w-full ${isPublished ? "bg-success" : "bg-warning"}`} />
-                <div className="p-5 flex flex-col flex-1">
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <h2 className="font-bold text-base text-gray-900 dark:text-gray-100 leading-snug">
+                {/* Top accent bar with gradient */}
+                <div className="tutor-course-accent" />
+                
+                {/* Card content */}
+                <div className="tutor-course-body">
+                  {/* Title and badge row */}
+                  <div className="tutor-course-header">
+                    <h2 className="tutor-course-title">
                       {c.title}
                     </h2>
-                    <Badge variant={isPublished ? "success" : "warning"}>
+                    <span className={`tutor-course-status ${isPublished ? 'published' : 'draft'}`}>
                       {isPublished ? "Published" : c.status.charAt(0) + c.status.slice(1).toLowerCase()}
-                    </Badge>
-                  </div>
-
-                  <div className="flex flex-wrap gap-4 text-sm text-gray-500 mb-4">
-                    <span className="flex items-center gap-1.5">
-                      <Layers className="w-3.5 h-3.5" />
-                      {c._count.blocks} block{c._count.blocks !== 1 ? "s" : ""}
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <FileText className="w-3.5 h-3.5" />
-                      {totalLessons} lesson{totalLessons !== 1 ? "s" : ""}
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Users className="w-3.5 h-3.5" />
-                      {c._count.enrolments} enrolled
                     </span>
                   </div>
 
-                  <div className="flex gap-2 mt-auto">
+                  {/* Stats row with divider */}
+                  <div className="tutor-course-stats-wrapper">
+                    <div className="tutor-course-stats">
+                      <span className="tutor-course-stat">
+                        <Layers className="w-4 h-4" />
+                        <span>{c._count.blocks} block{c._count.blocks !== 1 ? "s" : ""}</span>
+                      </span>
+                      <span className="tutor-course-stat">
+                        <FileText className="w-4 h-4" />
+                        <span>{totalLessons} lesson{totalLessons !== 1 ? "s" : ""}</span>
+                      </span>
+                      <span className="tutor-course-stat">
+                        <Users className="w-4 h-4" />
+                        <span>{c._count.enrolments} enrolled</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Footer with button */}
+                  <div className="tutor-course-footer">
                     <Link
                       href={`/tutor/courses/${c.id}`}
-                      className={getButtonClasses({ variant: "primary", size: "small" }) + " no-underline flex-1 justify-center"}
+                      className="tutor-course-open-btn"
                     >
-                      Open course
+                      <span>Open course</span>
+                      <ArrowRight className="w-4 h-4" />
                     </Link>
-                    <Link
-                      href={`/courses/${c.slug}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={getButtonClasses({ variant: "ghost", size: "small" }) + " no-underline"}
-                      aria-label="View public course page"
-                      title="View public course page"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                    </Link>
+                    {c.slug && (
+                      <Link
+                        href={`/courses/${c.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tutor-course-preview-btn"
+                        aria-label="Preview public course page"
+                        title="Preview"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                      </Link>
+                    )}
                   </div>
                 </div>
               </div>
@@ -101,6 +118,6 @@ export default async function TutorCoursesPage() {
           })}
         </div>
       )}
-    </Container>
+    </div>
   );
 }
