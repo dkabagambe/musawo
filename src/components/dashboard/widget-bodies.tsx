@@ -553,7 +553,7 @@ async function InboxListBody({ userId, role, fullPageHref }: WidgetBodyProps) {
   return (
     <>
       {visible.map((a) => (
-        <ListRow key={a.id} href={`${href}/${a.id}`} date={fmtDay(a.createdAt)}>
+        <ListRow key={a.id} href={href} date={fmtDay(a.createdAt)}>
           {a.pinned ? `📌 ${a.title}` : a.title}
         </ListRow>
       ))}
