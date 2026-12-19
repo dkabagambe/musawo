@@ -1814,8 +1814,8 @@
     white-space: nowrap;
   }
 }
-/* Nav is invisible (not just hidden) above phone breakpoint */
-@media (min-width: 768px) {
+/* Nav is invisible (not just hidden) at 640px and above (tablet uses hamburger) */
+@media (min-width: 640px) {
   .portal-bottom-nav { display: none; }
 }
 
@@ -1951,29 +1951,18 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   TABLET: 640px to 1024px - Icons-only sidebar with tooltips (72px)
-   Clean pattern: Collapsed sidebar, 1-column main grid, 2 cards per row for courses
+   TABLET: 640px to 1024px - Hidden sidebar, hamburger menu, full-width content
+   Clean pattern: No sidebar, hamburger visible, drawer overlay on click
    ══════════════════════════════════════════════════════════════════════════ */
 @media (min-width: 640px) and (max-width: 1023px) {
-  /* Sidebar collapsed to 72px icons only */
-  .portal-desktop-sidebar { width: 72px; flex-basis: 72px; }
-  .portal-sidebar { padding-right: 8px; padding-left: 8px; }
-  .portal-sidebar-toggle,
-  .portal-wordmark,
-  .portal-nav-heading,
-  .portal-nav-label,
-  .portal-nav-badge,
-  .portal-nav-parent-chevron,
-  .portal-user-copy,
-  .portal-user-chevron { display: none; }
-  .portal-brand { justify-content: center; margin-right: 0; margin-left: 0; }
-  .portal-nav-link { justify-content: center; padding: 0; }
-  .portal-nav-subitems .portal-nav-icon { display: grid; }
-  .portal-nav-link.is-active .portal-nav-icon {
-    width: 40px; height: 40px; border-radius: 8px; background: white; color: var(--portal-sidebar);
-  }
-  .portal-user-button { justify-content: center; padding: 4px 0; }
-  .portal-user-menu { left: 60px; bottom: 4px; }
+  /* Hide desktop sidebar completely on tablet */
+  .portal-desktop-sidebar { display: none; }
+  
+  /* Show hamburger menu */
+  .portal-mobile-menu { display: inline-flex; }
+  
+  /* Full-width main content */
+  .portal-main-column { margin-left: 0; }
   
   /* Main padding 20px */
   .portal-content { padding: 20px; }
@@ -4392,13 +4381,21 @@
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.04);
   transition: all 180ms ease;
   display: flex;
-  align-items: flex-start;
-  gap: 16px;
+  flex-direction: column;
+  gap: 0;
 }
 
 .tutor-class-card:hover {
   border-color: #0B5D4E;
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+}
+
+/* Top row with date, content, and actions */
+.tutor-class-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
 }
 
 /* Date Box */
@@ -4511,6 +4508,7 @@
   border: 1px solid #BBF7D0;
   border-radius: 12px;
   animation: tutor-link-panel-slide 200ms ease-out;
+  width: 100%;
 }
 
 @keyframes tutor-link-panel-slide {
@@ -4590,10 +4588,24 @@
 .tutor-class-link-form {
   display: flex;
   gap: 12px;
+  align-items: flex-end;
+}
+
+.tutor-class-link-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }
 
 .tutor-class-link-field {
   flex: 1;
+  min-width: 0;
   height: 44px;
   padding: 0 12px;
   font-size: 14px;
@@ -4627,6 +4639,7 @@
 .tutor-class-link-field-wrap {
   position: relative;
   flex: 1;
+  min-width: 0;
 }
 
 .tutor-class-link-check {
@@ -5322,8 +5335,11 @@
   }
 
   .tutor-class-card {
-    flex-direction: column;
     padding: 16px;
+  }
+
+  .tutor-class-card-top {
+    flex-direction: column;
   }
 
   .tutor-class-date {

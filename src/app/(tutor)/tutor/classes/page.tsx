@@ -208,157 +208,168 @@ function ClassCard({
 
   return (
     <div className="tutor-class-card">
-      {/* Date box */}
-      <div className="tutor-class-date">
-        <div className="tutor-class-day">{day}</div>
-        <div className="tutor-class-month">{month}</div>
-      </div>
-
-      {/* Content */}
-      <div className="tutor-class-content">
-        <h3 className="tutor-class-title">{cls.title}</h3>
-        <p className="tutor-class-course">{cls.course.title}</p>
-        
-        <div className="tutor-class-meta">
-          <span className="tutor-class-meta-item">
-            <Clock className="w-4 h-4" />
-            <span>{formatTimeRange(cls.scheduledAt, cls.durationMin)}</span>
-          </span>
-          <span className="tutor-class-meta-item">
-            <Calendar className="w-4 h-4" />
-            <span>{formatDuration(cls.durationMin)}</span>
-          </span>
-          <span className={`tutor-class-badge ${platformLabel === 'Google Meet' ? 'google-meet' : 'zoom'}`}>
-            <Video className="w-3 h-3" />
-            <span>{platformLabel}</span>
-          </span>
+      {/* Top row with date, content, and actions */}
+      <div className="tutor-class-card-top">
+        {/* Date box */}
+        <div className="tutor-class-date">
+          <div className="tutor-class-day">{day}</div>
+          <div className="tutor-class-month">{month}</div>
         </div>
 
-        {/* Inline link input */}
-        {showLinkInput && (
-          <div className="tutor-class-link-input">
-            <div className="tutor-class-link-header">
-              <div className="tutor-class-link-title">
-                <Link2 />
-                <span>Paste your Google Meet link to start</span>
-              </div>
-              <button
-                onClick={() => setShowLinkInput(false)}
-                className="tutor-class-link-close"
-                aria-label="Close"
-              >
-                <X />
-              </button>
-            </div>
-            <p className="tutor-class-link-helper">
-              Paste a new Google Meet link each time you start this class. Link is not saved.
-            </p>
-            <div className="tutor-class-link-form">
-              <div className="tutor-class-link-field-wrap">
-                <input
-                  id={`link-input-${cls.id}`}
-                  type="url"
-                  value={linkValue}
-                  onChange={(e) => { setLinkValue(e.target.value); setLinkError(""); }}
-                  onKeyDown={(e) => { 
-                    if (e.key === "Enter") handleSaveAndStart(); 
-                    if (e.key === "Escape") setShowLinkInput(false); 
-                  }}
-                  placeholder="https://meet.google.com/xxx-xxxx-xxx"
-                  className={`tutor-class-link-field ${linkError ? 'error' : linkValue && linkValue.startsWith('https://') ? 'success' : ''}`}
-                  aria-label="Meeting link"
-                  aria-invalid={linkError ? "true" : "false"}
-                  aria-describedby={linkError ? `link-error-${cls.id}` : undefined}
-                />
-                {linkValue && linkValue.startsWith('https://') && !linkError && (
-                  <span className="tutor-class-link-check" aria-hidden="true">
-                    <Check />
-                  </span>
-                )}
-              </div>
-              <button 
-                onClick={handleSaveAndStart} 
-                disabled={savingLink || !linkValue.trim()}
-                className="tutor-class-link-submit"
-              >
-                {savingLink ? "Starting…" : "Start class"}
-              </button>
-            </div>
-            {linkError && (
-              <p id={`link-error-${cls.id}`} className="tutor-class-link-error-text" role="alert">
-                {linkError}
-              </p>
-            )}
+        {/* Content */}
+        <div className="tutor-class-content">
+          <h3 className="tutor-class-title">{cls.title}</h3>
+          <p className="tutor-class-course">{cls.course.title}</p>
+          
+          <div className="tutor-class-meta">
+            <span className="tutor-class-meta-item">
+              <Clock className="w-4 h-4" />
+              <span>{formatTimeRange(cls.scheduledAt, cls.durationMin)}</span>
+            </span>
+            <span className="tutor-class-meta-item">
+              <Calendar className="w-4 h-4" />
+              <span>{formatDuration(cls.durationMin)}</span>
+            </span>
+            <span className={`tutor-class-badge ${platformLabel === 'Google Meet' ? 'google-meet' : 'zoom'}`}>
+              <Video className="w-3 h-3" />
+              <span>{platformLabel}</span>
+            </span>
           </div>
-        )}
+        </div>
+
+        {/* Actions */}
+        <div className="tutor-class-actions">
+          <a href={`/tutor/attendance?classId=${cls.id}`} className="tutor-class-btn-roll-call">
+            <Users className="w-4 h-4" />
+            <span>Roll call</span>
+          </a>
+          {canManage && cls.status !== "LIVE" && !showLinkInput && (
+            <button onClick={handleStartClick} className="tutor-class-btn-start">
+              <span>Start class</span>
+            </button>
+          )}
+          {canManage && cls.status !== "LIVE" && showLinkInput && (
+            <button 
+              onClick={() => setShowLinkInput(false)} 
+              className="tutor-class-btn-cancel"
+            >
+              <span>Cancel</span>
+            </button>
+          )}
+          {canManage && cls.status === "LIVE" && (
+            <button onClick={onStart} className="tutor-class-btn-end">
+              <span>End class</span>
+            </button>
+          )}
+          {canManage && (
+            <div className="tutor-class-menu-wrap">
+              <button
+                onClick={() => setMenuOpen(!menuOpen)}
+                className="tutor-class-menu-btn"
+                aria-label="Class actions"
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
+              >
+                <MoreVertical className="w-5 h-5" />
+              </button>
+              {menuOpen && (
+                <>
+                  <div className="tutor-class-menu-backdrop" onClick={() => setMenuOpen(false)} />
+                  <div className="tutor-class-menu">
+                    <button
+                      onClick={() => {
+                        setMenuOpen(false);
+                        // TODO: Implement reschedule
+                      }}
+                      className="tutor-class-menu-item"
+                    >
+                      <CalendarClock />
+                      <span>Reschedule</span>
+                    </button>
+                    <div className="tutor-class-menu-divider" />
+                    <button
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onDelete();
+                      }}
+                      className="tutor-class-menu-item danger"
+                    >
+                      <XCircle />
+                      <span>Cancel class</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Actions */}
-      <div className="tutor-class-actions">
-        <a href={`/tutor/attendance?classId=${cls.id}`} className="tutor-class-btn-roll-call">
-          <Users className="w-4 h-4" />
-          <span>Roll call</span>
-        </a>
-        {canManage && cls.status !== "LIVE" && !showLinkInput && (
-          <button onClick={handleStartClick} className="tutor-class-btn-start">
-            <span>Start class</span>
-          </button>
-        )}
-        {canManage && cls.status !== "LIVE" && showLinkInput && (
-          <button 
-            onClick={() => setShowLinkInput(false)} 
-            className="tutor-class-btn-cancel"
-          >
-            <span>Cancel</span>
-          </button>
-        )}
-        {canManage && cls.status === "LIVE" && (
-          <button onClick={onStart} className="tutor-class-btn-end">
-            <span>End class</span>
-          </button>
-        )}
-        {canManage && (
-          <div className="tutor-class-menu-wrap">
+      {/* Panel - full width second row */}
+      {showLinkInput && (
+        <div className="tutor-class-link-input">
+          <div className="tutor-class-link-header">
+            <div className="tutor-class-link-title">
+              <Link2 />
+              <span>Paste your Google Meet link to start</span>
+            </div>
             <button
-              onClick={() => setMenuOpen(!menuOpen)}
-              className="tutor-class-menu-btn"
-              aria-label="Class actions"
-              aria-expanded={menuOpen}
-              aria-haspopup="menu"
+              onClick={() => setShowLinkInput(false)}
+              className="tutor-class-link-close"
+              aria-label="Close"
             >
-              <MoreVertical className="w-5 h-5" />
+              <X />
             </button>
-            {menuOpen && (
-              <>
-                <div className="tutor-class-menu-backdrop" onClick={() => setMenuOpen(false)} />
-                <div className="tutor-class-menu">
-                  <button
-                    onClick={() => {
-                      setMenuOpen(false);
-                      // TODO: Implement reschedule
-                    }}
-                    className="tutor-class-menu-item"
-                  >
-                    <CalendarClock />
-                    <span>Reschedule</span>
-                  </button>
-                  <div className="tutor-class-menu-divider" />
-                  <button
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onDelete();
-                    }}
-                    className="tutor-class-menu-item danger"
-                  >
-                    <XCircle />
-                    <span>Cancel class</span>
-                  </button>
-                </div>
-              </>
-            )}
           </div>
-        )}
-      </div>
+          <p className="tutor-class-link-helper">
+            Paste a new Google Meet link each time you start this class. Link is not saved.
+          </p>
+          <form 
+            className="tutor-class-link-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSaveAndStart();
+            }}
+          >
+            <div className="tutor-class-link-field-wrap">
+              <label htmlFor={`link-input-${cls.id}`} className="tutor-class-link-label">
+                Meeting link
+              </label>
+              <input
+                id={`link-input-${cls.id}`}
+                name={`meetingLink-${cls.id}`}
+                type="url"
+                value={linkValue}
+                onChange={(e) => { setLinkValue(e.target.value); setLinkError(""); }}
+                onKeyDown={(e) => { 
+                  if (e.key === "Escape") setShowLinkInput(false); 
+                }}
+                placeholder="https://meet.google.com/xxx-xxxx-xxx"
+                className={`tutor-class-link-field ${linkError ? 'error' : linkValue && linkValue.startsWith('https://') ? 'success' : ''}`}
+                aria-invalid={linkError ? "true" : "false"}
+                aria-describedby={linkError ? `link-error-${cls.id}` : undefined}
+              />
+              {linkValue && linkValue.startsWith('https://') && !linkError && (
+                <span className="tutor-class-link-check" aria-hidden="true">
+                  <Check />
+                </span>
+              )}
+            </div>
+            <button 
+              type="submit"
+              disabled={savingLink || !linkValue.trim()}
+              className="tutor-class-link-submit"
+            >
+              {savingLink ? "Starting…" : "Start class"}
+            </button>
+          </form>
+          {linkError && (
+            <p id={`link-error-${cls.id}`} className="tutor-class-link-error-text" role="alert">
+              {linkError}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
