@@ -119,13 +119,40 @@ export function DashboardPageHeader({
   tabs: DashboardTabItem[];
   customizer?: React.ReactNode;
 }) {
+  // For now, hardcoded stats - in real implementation, these would come from props
+  const stats = [
+    { icon: <CalendarDays size={16} />, label: "4 upcoming classes" },
+    { icon: <Users size={16} />, label: "9 students" },
+    { icon: <Clock3 size={16} />, label: "1 task pending" },
+  ];
+  
+  const today = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date());
+
   return (
     <header className="dashboard-page-header">
-      <h1>
-        Hello {firstName}! <span aria-hidden="true">👋</span>
-      </h1>
+      <div className="dashboard-greeting-wrapper">
+        <div className="dashboard-greeting-content">
+          <h1>
+            Hello, {firstName}! <span aria-hidden="true">👋</span>
+          </h1>
+          <p className="dashboard-greeting-subtitle">{today}</p>
+          <div className="dashboard-greeting-stats">
+            {stats.map((stat, index) => (
+              <div key={index} className="dashboard-stat-chip">
+                {stat.icon}
+                {stat.label}
+              </div>
+            ))}
+          </div>
+        </div>
+        {customizer}
+      </div>
       <TabBar tabs={tabs} />
-      {customizer}
     </header>
   );
 }

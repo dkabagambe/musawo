@@ -392,12 +392,12 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     fullPageHref: routes.tutor.exams(),
     roles: ["INSTRUCTOR"],
   },
-  // Support tab
+  // Communication tab
   {
     id: "tutor-announcements",
     title: "Announcements",
     requiredPermission: "announcements.send.own",
-    defaultTab: "support",
+    defaultTab: "communication",
     defaultColumn: 0,
     component: "inbox-list",
     fullPageHref: routes.tutor.announcements(),
@@ -407,7 +407,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     id: "tutor-inbox",
     title: "Inbox",
     requiredPermission: "enrolments.view",
-    defaultTab: "support",
+    defaultTab: "communication",
     defaultColumn: 1,
     component: "inbox-list",
     fullPageHref: routes.tutor.announcements(),

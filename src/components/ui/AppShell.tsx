@@ -636,23 +636,32 @@ export function Topbar({
 }
 
 // ── Bottom navigation (mobile only, ≤767px) ──────────────────────────────────
-// Groups the full nav into 5 primary tabs: Dashboard, Classes, Learn, Fees, More.
-// "More" opens the existing side drawer so all pages remain reachable.
-const BOTTOM_NAV_GROUPS: {
+// Dynamic groups based on user role/portal
+function getBottomNavGroups(pathname: string): {
   label: string;
   groupKey: string;
   icon: React.ReactNode;
-}[] = [
-  {
-    label: "Dashboard",
-    groupKey: "general",
-    icon: <LayoutDashboardIcon size={22} />,
-  },
-  { label: "Classes", groupKey: "classes", icon: <CalendarDays size={22} /> },
-  { label: "Learn", groupKey: "learning", icon: <BookOpen size={22} /> },
-  { label: "Fees", groupKey: "finance", icon: <Wallet size={22} /> },
-  { label: "More", groupKey: "__more__", icon: <MoreHorizontal size={22} /> },
-];
+}[] {
+  // Tutor portal
+  if (pathname.startsWith("/tutor")) {
+    return [
+      { label: "Dashboard", groupKey: "general", icon: <LayoutDashboardIcon size={22} /> },
+      { label: "Teaching", groupKey: "teaching", icon: <GraduationCap size={22} /> },
+      { label: "Students", groupKey: "students", icon: <Users size={22} /> },
+      { label: "Assessment", groupKey: "assessment", icon: <ClipboardCheck size={22} /> },
+      { label: "More", groupKey: "__more__", icon: <MoreHorizontal size={22} /> },
+    ];
+  }
+  
+  // Student portal (default)
+  return [
+    { label: "Dashboard", groupKey: "general", icon: <LayoutDashboardIcon size={22} /> },
+    { label: "Classes", groupKey: "classes", icon: <CalendarDays size={22} /> },
+    { label: "Learn", groupKey: "learning", icon: <BookOpen size={22} /> },
+    { label: "Fees", groupKey: "finance", icon: <Wallet size={22} /> },
+    { label: "More", groupKey: "__more__", icon: <MoreHorizontal size={22} /> },
+  ];
+}
 
 function BottomNav({
   nav,
@@ -663,6 +672,8 @@ function BottomNav({
   pathname: string;
   onMore: () => void;
 }) {
+  const groups = getBottomNavGroups(pathname);
+  
   // Find the first href for each group
   const hrefForGroup = (groupKey: string) => {
     const item = nav.find((n) => n.group === groupKey);
@@ -679,7 +690,7 @@ function BottomNav({
 
   return (
     <nav className="portal-bottom-nav" aria-label="Bottom navigation">
-      {BOTTOM_NAV_GROUPS.map(({ label, groupKey, icon }) => {
+      {groups.map(({ label, groupKey, icon }) => {
         if (groupKey === "__more__") {
           return (
             <button

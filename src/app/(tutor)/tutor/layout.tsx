@@ -31,7 +31,7 @@ const NAV: NavItem[] = [
   { href: "/tutor/support",       label: "Support",        icon: <LifeBuoy className="w-4 h-4" />, group: "communication" },
 ];
 
-const TABS = ["general", "teaching", "students", "assessment", "support"] as const;
+const TABS = ["general", "teaching", "students", "assessment", "communication"] as const;
 
 export default async function TutorLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();

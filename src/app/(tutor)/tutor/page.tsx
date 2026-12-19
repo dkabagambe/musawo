@@ -11,7 +11,7 @@ const VALID_TABS = new Set<string>([
   "teaching",
   "students",
   "assessment",
-  "support",
+  "communication",
 ]);
 
 export default async function TutorDashboardPage({
