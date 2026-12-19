@@ -2032,52 +2032,29 @@
   }
 }
 
-/* Phone: <768px - hidden sidebar, enhanced mobile experience */
-@media (max-width: 767px) {
+/* Phone and Tablet: <1024px - hamburger menu with drawer */
+@media (max-width: 1023px) {
   .portal-desktop-sidebar { display: none; }
-  .portal-topbar { padding: 0 16px; height: 64px; }              /* Updated height to match spec */
-  .portal-topbar h1 { font-size: 18px; white-space: nowrap; }   /* Prevent wrapping */
-  .portal-topbar-actions { gap: 8px; }                           /* Better spacing on mobile */
+  .portal-topbar { padding: 0 16px; height: 64px; }
+  .portal-topbar h1 { font-size: 18px; white-space: nowrap; }
+  .portal-topbar-actions { gap: 8px; }
   .portal-mobile-menu { display: inline-flex; }
-  .portal-content { padding: 20px; }                            /* Enhanced from 16px */
-  .portal-content {
-    --portal-space-widget: 20px;
-    --portal-space-column: 20px;                                /* Unified gap */
-    --portal-space-card: 24px;                                  /* Maintained premium */
-  }
-  /* Extra bottom padding so last widget is not hidden behind the bottom nav bar */
-  .portal-content-with-bottom-nav { padding-bottom: calc(20px + 64px + env(safe-area-inset-bottom, 0px)); }
-
-  /* Utility: extra bottom padding to clear device safe area (home indicator) */
-  .safe-bottom { padding-bottom: max(16px, env(safe-area-inset-bottom, 16px)); }
-
-  /* Messages page: strip portal-content padding and fill the viewport between
-     the topbar (56px enhanced) and the bottom nav (60px + safe-area) exactly.
-     100dvh = dynamic viewport height (excludes browser chrome like address bar). */
-  .messages-page-shell {
-    height: calc(100dvh - 56px - 60px - env(safe-area-inset-bottom, 0px));
-    min-height: 300px;
-    display: flex;
-    flex-direction: column;
-  }
-  /* Strip the portal-content padding when this shell is the direct child */
-  .portal-content:has(> .messages-page-shell) {
-    padding: 0 !important;
-  }
+  
+  /* Drawer and overlay */
   .portal-scrim {
-    position: fixed; top: var(--banner-h, 0px); bottom: 0; left: 0; right: 0; z-index: 40; display: block; border: 0;
-    background: rgb(17 24 39 / 0.52);                           /* Enhanced opacity */
+    position: fixed; top: var(--banner-h, 0px); bottom: 0; left: 0; right: 0; z-index: 999; display: block; border: 0;
+    background: rgb(0 0 0 / 0.4);
   }
   .portal-mobile-drawer {
-    position: fixed; top: var(--banner-h, 0px); bottom: 0; left: 0; right: auto; z-index: 50; display: block;
-    width: min(300px, calc(100vw - 48px));                      /* Enhanced from 280px */
+    position: fixed; top: var(--banner-h, 0px); bottom: 0; left: 0; right: auto; z-index: 1000; display: block;
+    width: 260px;
     transform: translateX(-102%); visibility: hidden;
-    transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1), visibility 220ms;  /* Enhanced easing */
+    transition: transform 250ms cubic-bezier(0.4, 0, 0.2, 1), visibility 250ms;
   }
   .portal-mobile-drawer.is-open { transform: translateX(0); visibility: visible; }
   .portal-mobile-drawer .portal-sidebar {
     position: absolute; inset: 0; height: 100%;
-    box-shadow: 12px 0 36px rgb(15 23 42 / 0.20);              /* Enhanced shadow */
+    box-shadow: 12px 0 36px rgb(15 23 42 / 0.20);
   }
   .portal-mobile-drawer .portal-sidebar-toggle { display: inline-flex; }
   .portal-mobile-drawer .portal-nav-label,
@@ -2086,19 +2063,51 @@
   .portal-mobile-drawer .portal-nav-link { justify-content: flex-start; padding: 0 14px; }
   .portal-mobile-drawer .portal-nav-icon { display: grid; }
   .portal-mobile-drawer .portal-brand { justify-content: space-between; }
+}
+
+/* Mobile specific: <640px */
+@media (max-width: 639px) {
+  .portal-content { padding: 16px; }
+  .portal-mobile-drawer { width: min(260px, calc(100vw - 48px)); }
+  
+  .portal-content {
+    --portal-space-widget: 20px;
+    --portal-space-column: 20px;
+    --portal-space-card: 24px;
+  }
+  /* Extra bottom padding so last widget is not hidden behind the bottom nav bar */
+  .portal-content-with-bottom-nav { padding-bottom: calc(20px + 64px + env(safe-area-inset-bottom, 0px)); }
+
+  /* Utility: extra bottom padding to clear device safe area (home indicator) */
+  .safe-bottom { padding-bottom: max(16px, env(safe-area-inset-bottom, 16px)); }
+
+  /* Messages page: strip portal-content padding and fill the viewport between
+     the topbar and the bottom nav exactly.
+     100dvh = dynamic viewport height (excludes browser chrome like address bar). */
+  .messages-page-shell {
+    height: calc(100dvh - 64px - 64px - env(safe-area-inset-bottom, 0px));
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Strip the portal-content padding when this shell is the direct child */
+  .portal-content:has(> .messages-page-shell) {
+    padding: 0 !important;
+  }
+  
   /* Phone page header - Enhanced */
   .dashboard-page-header {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 16px;                                                  /* Enhanced from 12px */
-    margin-bottom: 20px;                                        /* Enhanced from 16px */
+    gap: 16px;
+    margin-bottom: 20px;
   }
-  .dashboard-page-header h1 { grid-column: 1; font-size: 24px; }  /* Enhanced from 22px */
+  .dashboard-page-header h1 { grid-column: 1; font-size: 24px; }
   .dashboard-page-header > .portal-tabbar {
     grid-column: 1 / -1;
     width: 100%;
     flex-wrap: wrap;
-    gap: 6px;                                                   /* Enhanced from 4px */
+    gap: 6px;
     overflow: visible;
   }
   .dashboard-page-header > .portal-tabbar .portal-tab {
@@ -2106,8 +2115,8 @@
     flex: 1 1 40%;
     white-space: normal;
     text-align: center;
-    font-size: 14px;                                            /* Enhanced readability */
-    padding: 8px 12px;                                          /* Enhanced touch target */
+    font-size: 14px;
+    padding: 8px 12px;
   }
   .dashboard-list-label {
     overflow: visible;
@@ -2116,18 +2125,18 @@
     white-space: normal;
   }
   .dashboard-page-header > .dashboard-edit-widgets {
-    width: 44px; min-width: 44px; height: 44px; padding: 0;    /* Enhanced touch target */
+    width: 44px; min-width: 44px; height: 44px; padding: 0;
   }
   .dashboard-page-header > .dashboard-edit-widgets span { display: none; }
   /* 1-column widget grid on phone with enhanced spacing */
   .dashboard-widget-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;                                                  /* Enhanced gap */
+    gap: 20px;
   }
   .dashboard-widget-column:empty { display: none; }
   /* Enhanced widget padding on mobile */
   .dashboard-widget {
-    padding: 24px;                                              /* Reduced from 32px for mobile */
+    padding: 24px;
   }
   /* Enhanced stat card grid on mobile */
   .dashboard-glance-grid {
@@ -5452,6 +5461,10 @@
 @media (min-width: 640px) and (max-width: 1023px) {
   .tutor-classes-page {
     padding: 20px;
+  }
+
+  .tutor-classes-header {
+    margin-bottom: 20px;
   }
 
   .tutor-class-actions {
