@@ -254,7 +254,7 @@ export const DASHBOARD_WIDGETS: DashboardWidgetDefinition[] = [
     defaultTab: "general",
     defaultColumn: 0,
     component: "task-list",
-    fullPageHref: routes.tutor.exams(),
+    fullPageHref: routes.tutor.tasks(),
     roles: ["INSTRUCTOR"],
   },
   {

@@ -77,6 +77,7 @@ export const routes = {
   tutor: {
     dashboard: () => "/tutor",
     profile: () => "/tutor/profile",
+    tasks: () => "/tutor/tasks",
     students: () => "/tutor/students",
     student: (id: string) => `/tutor/students/${id}`,
     classes: () => "/tutor/classes",
