@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Calendar, Clock, Video, Users, MoreVertical, AlertTriangle, X, Plus, ChevronDown, ChevronUp, Link2, CalendarClock, XCircle } from "lucide-react";
+import { Calendar, Clock, Video, Users, MoreVertical, AlertTriangle, X, Plus, ChevronDown, ChevronUp, Link2, CalendarClock, XCircle, Check } from "lucide-react";
 import LiveClassPanel from "@/components/live/LiveClassPanel";
 import PresentationPanel from "@/components/live/PresentationPanel";
 import GroupPanel from "@/components/live/GroupPanel";
@@ -131,10 +131,28 @@ function ClassCard({
 
   const needsLink = isPlaceholderUrl(cls.joinUrl);
   const [showLinkInput, setShowLinkInput] = useState(false);
-  const [linkValue, setLinkValue] = useState(needsLink ? "" : cls.joinUrl);
+  const [linkValue, setLinkValue] = useState("");
   const [savingLink, setSavingLink] = useState(false);
   const [linkError, setLinkError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // Reset link input when closing panel
+  useEffect(() => {
+    if (!showLinkInput) {
+      setLinkValue("");
+      setLinkError("");
+    }
+  }, [showLinkInput]);
+
+  // Auto-focus input when panel opens
+  useEffect(() => {
+    if (showLinkInput) {
+      const input = document.getElementById(`link-input-${cls.id}`);
+      if (input) {
+        setTimeout(() => input.focus(), 100);
+      }
+    }
+  }, [showLinkInput, cls.id]);
 
   // Close menu on Escape key
   useEffect(() => {
@@ -219,41 +237,58 @@ function ClassCard({
         {/* Inline link input */}
         {showLinkInput && (
           <div className="tutor-class-link-input">
-            <p className="tutor-class-link-label">
-              <Link2 className="w-4 h-4" />
-              <span>Paste your {platformLabel} link to start</span>
-            </p>
-            <div className="tutor-class-link-row">
-              <input
-                autoFocus
-                type="url"
-                value={linkValue}
-                onChange={(e) => { setLinkValue(e.target.value); setLinkError(""); }}
-                onKeyDown={(e) => { if (e.key === "Enter") handleSaveAndStart(); if (e.key === "Escape") setShowLinkInput(false); }}
-                placeholder={`https://${platformLabel === 'Zoom' ? 'zoom.us' : 'meet.google.com'}/xxx-xxxx-xxx`}
-                className="tutor-class-link-field"
-                id={`link-${cls.id}`}
-                name={`link-${cls.id}`}
-                aria-label="Meeting link"
-              />
-              <div className="tutor-class-link-actions">
-                <button 
-                  onClick={handleSaveAndStart} 
-                  disabled={savingLink}
-                  className="tutor-class-btn-primary"
-                >
-                  {savingLink ? "Starting…" : "Start class"}
-                </button>
-                <button
-                  onClick={() => { setShowLinkInput(false); setLinkError(""); }}
-                  className="tutor-class-link-cancel"
-                  aria-label="Cancel"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+            <div className="tutor-class-link-header">
+              <div className="tutor-class-link-title">
+                <Link2 />
+                <span>Paste your Google Meet link to start</span>
               </div>
+              <button
+                onClick={() => setShowLinkInput(false)}
+                className="tutor-class-link-close"
+                aria-label="Close"
+              >
+                <X />
+              </button>
             </div>
-            {linkError && <p className="tutor-class-link-error">{linkError}</p>}
+            <p className="tutor-class-link-helper">
+              Paste a new Google Meet link each time you start this class. Link is not saved.
+            </p>
+            <div className="tutor-class-link-form">
+              <div className="tutor-class-link-field-wrap">
+                <input
+                  id={`link-input-${cls.id}`}
+                  type="url"
+                  value={linkValue}
+                  onChange={(e) => { setLinkValue(e.target.value); setLinkError(""); }}
+                  onKeyDown={(e) => { 
+                    if (e.key === "Enter") handleSaveAndStart(); 
+                    if (e.key === "Escape") setShowLinkInput(false); 
+                  }}
+                  placeholder="https://meet.google.com/xxx-xxxx-xxx"
+                  className={`tutor-class-link-field ${linkError ? 'error' : linkValue && linkValue.startsWith('https://') ? 'success' : ''}`}
+                  aria-label="Meeting link"
+                  aria-invalid={linkError ? "true" : "false"}
+                  aria-describedby={linkError ? `link-error-${cls.id}` : undefined}
+                />
+                {linkValue && linkValue.startsWith('https://') && !linkError && (
+                  <span className="tutor-class-link-check" aria-hidden="true">
+                    <Check />
+                  </span>
+                )}
+              </div>
+              <button 
+                onClick={handleSaveAndStart} 
+                disabled={savingLink || !linkValue.trim()}
+                className="tutor-class-link-submit"
+              >
+                {savingLink ? "Starting…" : "Start class"}
+              </button>
+            </div>
+            {linkError && (
+              <p id={`link-error-${cls.id}`} className="tutor-class-link-error-text" role="alert">
+                {linkError}
+              </p>
+            )}
           </div>
         )}
       </div>
@@ -264,9 +299,17 @@ function ClassCard({
           <Users className="w-4 h-4" />
           <span>Roll call</span>
         </a>
-        {canManage && cls.status !== "LIVE" && (
+        {canManage && cls.status !== "LIVE" && !showLinkInput && (
           <button onClick={handleStartClick} className="tutor-class-btn-start">
             <span>Start class</span>
+          </button>
+        )}
+        {canManage && cls.status !== "LIVE" && showLinkInput && (
+          <button 
+            onClick={() => setShowLinkInput(false)} 
+            className="tutor-class-btn-cancel"
+          >
+            <span>Cancel</span>
           </button>
         )}
         {canManage && cls.status === "LIVE" && (

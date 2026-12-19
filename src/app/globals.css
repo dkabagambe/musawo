@@ -4503,46 +4503,107 @@
   flex-shrink: 0;
 }
 
-/* Link Input */
+/* Link Input Panel */
 .tutor-class-link-input {
-  margin-top: 6px;
-  padding: 12px;
-  background: #EFF6FF;
-  border: 1px solid #BFDBFE;
+  margin-top: 16px;
+  padding: 16px;
+  background: #F0FDF9;
+  border: 1px solid #BBF7D0;
   border-radius: 12px;
+  animation: tutor-link-panel-slide 200ms ease-out;
 }
 
-.tutor-class-link-label {
+@keyframes tutor-link-panel-slide {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tutor-class-link-header {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #1E40AF;
-  margin: 0 0 8px 0;
-  line-height: 1.5;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
 }
 
-.tutor-class-link-label svg {
-  flex-shrink: 0;
-}
-
-.tutor-class-link-row {
+.tutor-class-link-title {
   display: flex;
+  align-items: center;
   gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.tutor-class-link-title svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: #0B5D4E;
+}
+
+.tutor-class-link-title span {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0B5D4E;
+  line-height: 1.4;
+}
+
+.tutor-class-link-close {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  color: #6B7280;
+  cursor: pointer;
+  transition: background 120ms, color 120ms;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tutor-class-link-close:hover {
+  background: #E5E7EB;
+  color: #111827;
+}
+
+.tutor-class-link-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+.tutor-class-link-helper {
+  font-size: 12px;
+  color: #6B7280;
+  line-height: 1.5;
+  margin: 0 0 12px 0;
+}
+
+.tutor-class-link-form {
+  display: flex;
+  gap: 12px;
 }
 
 .tutor-class-link-field {
   flex: 1;
-  height: 40px;
+  height: 44px;
   padding: 0 12px;
-  font-size: 13px;
+  font-size: 14px;
   color: #111827;
   background: white;
-  border: 1px solid #BFDBFE;
+  border: 1px solid #D1D5DB;
   border-radius: 8px;
   outline: none;
   transition: border-color 120ms, box-shadow 120ms;
+  font-family: inherit;
 }
 
 .tutor-class-link-field:focus {
@@ -4550,57 +4611,66 @@
   box-shadow: 0 0 0 3px rgb(11 93 78 / 0.08);
 }
 
-.tutor-class-link-actions {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
+.tutor-class-link-field.error {
+  border-color: #DC2626;
 }
 
-.tutor-class-btn-primary {
-  height: 40px;
-  padding: 0 16px;
+.tutor-class-link-field.error:focus {
+  box-shadow: 0 0 0 3px rgb(220 38 38 / 0.08);
+}
+
+.tutor-class-link-field.success {
+  border-color: #10B981;
+  padding-right: 44px;
+}
+
+.tutor-class-link-field-wrap {
+  position: relative;
+  flex: 1;
+}
+
+.tutor-class-link-check {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #10B981;
+  pointer-events: none;
+}
+
+.tutor-class-link-check svg {
+  width: 20px;
+  height: 20px;
+}
+
+.tutor-class-link-submit {
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 20px;
   background: #0B5D4E;
   color: white;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  transition: background 120ms;
+  transition: background 120ms, box-shadow 120ms;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
 
-.tutor-class-btn-primary:hover:not(:disabled) {
+.tutor-class-link-submit:hover:not(:disabled) {
   background: #094A3F;
+  box-shadow: 0 2px 8px rgb(11 93 78 / 0.2);
 }
 
-.tutor-class-btn-primary:disabled {
-  opacity: 0.6;
+.tutor-class-link-submit:disabled {
+  background: #D1D5DB;
+  color: #9CA3AF;
   cursor: not-allowed;
 }
 
-.tutor-class-link-cancel {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: none;
-  color: #6B7280;
-  cursor: pointer;
-  border-radius: 8px;
-  transition: color 120ms, background 120ms;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.tutor-class-link-cancel:hover {
-  color: #111827;
-  background: #F3F4F6;
-}
-
-.tutor-class-link-error {
+.tutor-class-link-error-text {
   margin: 8px 0 0 0;
   font-size: 12px;
   color: #DC2626;
@@ -4664,6 +4734,30 @@
 .tutor-class-btn-start:hover {
   background: #094A3F;
   box-shadow: 0 2px 8px rgb(11 93 78 / 0.2);
+}
+
+.tutor-class-btn-cancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
+  background: white;
+  color: #6B7280;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #D1D5DB;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 120ms, color 120ms, border-color 120ms;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tutor-class-btn-cancel:hover {
+  background: #F9FAFB;
+  color: #111827;
+  border-color: #9CA3AF;
 }
 
 .tutor-class-btn-end {
@@ -5248,6 +5342,7 @@
 
   .tutor-class-btn-roll-call,
   .tutor-class-btn-start,
+  .tutor-class-btn-cancel,
   .tutor-class-btn-end {
     flex: 1;
     height: 44px;
@@ -5308,22 +5403,13 @@
     margin: 8px 0;
   }
 
-  .tutor-class-link-row {
+  .tutor-class-link-form {
     flex-direction: column;
+    gap: 10px;
   }
 
-  .tutor-class-link-actions {
+  .tutor-class-link-submit {
     width: 100%;
-  }
-
-  .tutor-class-btn-primary {
-    flex: 1;
-    height: 44px;
-  }
-
-  .tutor-class-link-cancel {
-    width: 44px;
-    height: 44px;
   }
 
   .tutor-class-form-row {
