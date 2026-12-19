@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { Eye, EyeOff } from "lucide-react";
 
 interface Props {
   userId: string;
@@ -25,9 +26,8 @@ export default function InstructorProfileForm({
   initialBio,
   initialTheme,
   email,
-  totpEnabled,
 }: Props) {
-  const [name, setName] = useState(initialName);
+  const [name] = useState(initialName);
   const [phone, setPhone] = useState(initialPhone);
   const [bio, setBio] = useState(initialBio);
   const [theme, setTheme] = useState(initialTheme);
@@ -40,6 +40,9 @@ export default function InstructorProfileForm({
     newPassword: "",
     confirmPassword: "",
   });
+  const [showOldPw, setShowOldPw] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
+  const [showConfirmPw, setShowConfirmPw] = useState(false);
   const [pwMsg, setPwMsg] = useState("");
   const [pwErr, setPwErr] = useState("");
   const [pwSaving, setPwSaving] = useState(false);
@@ -79,7 +82,7 @@ export default function InstructorProfileForm({
       });
       const data = await res.json();
       if (!res.ok) setErr(data.error ?? "Save failed.");
-      else setMsg("Profile updated.");
+      else setMsg("Profile updated successfully.");
     } catch {
       setErr("Network error.");
     } finally {
@@ -112,7 +115,7 @@ export default function InstructorProfileForm({
       const data = await res.json();
       if (!res.ok) setPwErr(data.error ?? "Password change failed.");
       else {
-        setPwMsg("Password changed.");
+        setPwMsg("Password changed successfully.");
         setPwForm({ oldPassword: "", newPassword: "", confirmPassword: "" });
       }
     } catch {
@@ -140,183 +143,218 @@ export default function InstructorProfileForm({
   }
 
   return (
-    <div className="space-y-8">
-      <form onSubmit={handleSave} className="space-y-4">
-        <h2 className="font-semibold text-sm text-gray-600 uppercase tracking-wide">
-          Basic Information
-        </h2>
-        <div>
-          <label className="label">
-            Full name <span className="font-normal text-gray-400">(read-only, contact Admin to change)</span>
-          </label>
-          <input
-            className="input opacity-60"
-            value={name}
-            disabled
-            readOnly
-          />
-        </div>
-        <div>
-          <label className="label">
-            Email <span className="font-normal text-gray-400">(read-only)</span>
-          </label>
-          <input
-            className="input opacity-60"
-            value={email}
-            disabled
-            readOnly
-          />
-        </div>
-        <div>
-          <label className="label">Phone</label>
-          <input
-            className="input"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="+256..."
-          />
-        </div>
-        <div>
-          <label className="label">Short bio (optional, max 500 characters)</label>
-          <textarea
-            className="input min-h-[80px]"
-            value={bio}
-            onChange={(e) => setBio(e.target.value)}
-            maxLength={500}
-            placeholder="Tell us a bit about yourself..."
-          />
-          <p className="text-xs text-gray-400 mt-1">
-            {bio.length}/500 characters
-          </p>
-        </div>
-        <div>
-          <label className="label">Theme preference</label>
-          <select
-            className="input"
-            value={theme}
-            onChange={(e) => setTheme(e.target.value)}
-          >
-            <option value="system">System default</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </div>
-        {msg && <p className="text-sm text-success font-medium">{msg}</p>}
-        {err && <p className="text-sm text-danger font-medium">{err}</p>}
-        <button
-          type="submit"
-          disabled={saving}
-          className="btn-secondary text-sm"
-        >
-          {saving ? "Saving..." : "Save changes"}
-        </button>
-      </form>
-
-      <div className="pt-6 border-t border-border">
-        <h2 className="font-semibold text-sm text-gray-600 uppercase tracking-wide mb-3">
-          Notification Preferences
-        </h2>
-        {notifLoading ? (
-          <p className="text-sm text-gray-400">Loading preferences...</p>
-        ) : notifPrefs.length === 0 ? (
-          <p className="text-sm text-gray-400">
-            No notification preferences configured.
-          </p>
-        ) : (
-          <div className="space-y-3">
-            {notifPrefs.map((pref) => (
-              <label
-                key={pref.id}
-                className="flex items-center gap-3 cursor-pointer"
-              >
-                <input
-                  type="checkbox"
-                  checked={pref.enabled}
-                  onChange={(e) =>
-                    toggleNotificationPref(pref.id, e.target.checked)
-                  }
-                  className="w-4 h-4 accent-primary"
-                />
-                <span className="text-sm">
-                  {pref.type.replace(/_/g, " ")} ({pref.channel})
-                </span>
-              </label>
-            ))}
+    <div className="profile-forms-wrapper">
+      {/* Personal Information Card */}
+      <div className="profile-info-card">
+        <h2 className="profile-card-title">Personal Information</h2>
+        <form onSubmit={handleSave} className="profile-form-grid">
+          <div className="profile-form-group">
+            <label className="profile-form-label">Full Name</label>
+            <input
+              className="profile-form-input profile-input-disabled"
+              value={name}
+              disabled
+              readOnly
+            />
+            <p className="profile-form-hint">Contact Admin to change your name</p>
           </div>
-        )}
+          <div className="profile-form-group">
+            <label className="profile-form-label">Email Address</label>
+            <input
+              className="profile-form-input profile-input-disabled"
+              value={email}
+              disabled
+              readOnly
+            />
+            <p className="profile-form-hint">Your institutional email</p>
+          </div>
+          <div className="profile-form-group">
+            <label className="profile-form-label">Phone Number</label>
+            <input
+              className="profile-form-input"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+256..."
+            />
+            <p className="profile-form-hint">For important communications</p>
+          </div>
+          <div className="profile-form-group profile-form-group-full">
+            <label className="profile-form-label">Short Bio</label>
+            <textarea
+              className="profile-form-textarea"
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              maxLength={500}
+              placeholder="Tell students a bit about yourself and your teaching approach..."
+              rows={4}
+            />
+            <p className="profile-form-hint">
+              {bio.length}/500 characters
+            </p>
+          </div>
+          {msg && <div className="profile-success-message">{msg}</div>}
+          {err && <div className="profile-error-message">{err}</div>}
+          <div className="profile-form-actions">
+            <button
+              type="submit"
+              disabled={saving}
+              className="profile-btn-primary"
+            >
+              {saving ? "Saving..." : "Save Changes"}
+            </button>
+          </div>
+        </form>
       </div>
 
-      <form
-        onSubmit={handlePwChange}
-        id="password"
-        className="space-y-4 pt-6 border-t border-border"
-      >
-        <h2 className="font-semibold text-sm text-gray-600 uppercase tracking-wide">
-          Change Password
-        </h2>
-        <div>
-          <label className="label">Current password</label>
-          <input
-            className="input"
-            type="password"
-            autoComplete="current-password"
-            value={pwForm.oldPassword}
-            onChange={(e) =>
-              setPwForm((f) => ({ ...f, oldPassword: e.target.value }))
-            }
-            required
-          />
-        </div>
-        <div>
-          <label className="label">New password</label>
-          <input
-            className="input"
-            type="password"
-            autoComplete="new-password"
-            value={pwForm.newPassword}
-            onChange={(e) =>
-              setPwForm((f) => ({ ...f, newPassword: e.target.value }))
-            }
-            required
-            minLength={8}
-          />
-        </div>
-        <div>
-          <label className="label">Confirm new password</label>
-          <input
-            className="input"
-            type="password"
-            autoComplete="new-password"
-            value={pwForm.confirmPassword}
-            onChange={(e) =>
-              setPwForm((f) => ({ ...f, confirmPassword: e.target.value }))
-            }
-            required
-            minLength={8}
-          />
-        </div>
-        {pwMsg && <p className="text-sm text-success font-medium">{pwMsg}</p>}
-        {pwErr && <p className="text-sm text-danger font-medium">{pwErr}</p>}
-        <button
-          type="submit"
-          disabled={pwSaving}
-          className="btn-secondary text-sm"
-        >
-          {pwSaving ? "Updating..." : "Change password"}
-        </button>
-      </form>
+      {/* Preferences Card */}
+      <div className="profile-info-card">
+        <h2 className="profile-card-title">Preferences</h2>
+        <div className="profile-form-grid">
+          <div className="profile-form-group">
+            <label className="profile-form-label">Theme</label>
+            <select
+              className="profile-form-input"
+              value={theme}
+              onChange={(e) => setTheme(e.target.value)}
+            >
+              <option value="system">System Default</option>
+              <option value="light">Light Mode</option>
+              <option value="dark">Dark Mode</option>
+            </select>
+            <p className="profile-form-hint">Choose your preferred appearance</p>
+          </div>
 
-      <div className="pt-6 border-t border-border">
-        <h2 className="font-semibold text-sm text-gray-600 uppercase tracking-wide mb-3">
-          Two-Factor Authentication
-        </h2>
-        {totpEnabled ? (
-          <p className="text-sm text-success font-medium">2FA is enabled.</p>
-        ) : (
-          <p className="text-sm text-warning font-medium">
-            2FA is not enabled. Contact IT Admin to set it up.
-          </p>
-        )}
+          <div className="profile-form-group profile-form-group-full">
+            <label className="profile-form-label">Notifications</label>
+            {notifLoading ? (
+              <p className="profile-form-hint">Loading preferences...</p>
+            ) : notifPrefs.length === 0 ? (
+              <p className="profile-form-hint">
+                No notification preferences configured.
+              </p>
+            ) : (
+              <div className="profile-notif-list">
+                {notifPrefs.map((pref) => (
+                  <label
+                    key={pref.id}
+                    className="profile-notif-item"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={pref.enabled}
+                      onChange={(e) =>
+                        toggleNotificationPref(pref.id, e.target.checked)
+                      }
+                      className="profile-checkbox"
+                    />
+                    <span className="profile-notif-label">
+                      {pref.type.replace(/_/g, " ")} ({pref.channel})
+                    </span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Security Card */}
+      <div className="profile-info-card">
+        <h2 className="profile-card-title">Security</h2>
+        <form onSubmit={handlePwChange} className="profile-form-grid">
+          <div className="profile-form-group profile-form-group-full">
+            <label className="profile-form-label">Current Password</label>
+            <div className="profile-password-wrapper">
+              <input
+                className="profile-form-input"
+                type={showOldPw ? "text" : "password"}
+                autoComplete="current-password"
+                value={pwForm.oldPassword}
+                onChange={(e) =>
+                  setPwForm((f) => ({ ...f, oldPassword: e.target.value }))
+                }
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowOldPw(!showOldPw)}
+                className="profile-password-toggle"
+              >
+                {showOldPw ? (
+                  <EyeOff className="profile-eye-icon" />
+                ) : (
+                  <Eye className="profile-eye-icon" />
+                )}
+              </button>
+            </div>
+          </div>
+          <div className="profile-form-group">
+            <label className="profile-form-label">New Password</label>
+            <div className="profile-password-wrapper">
+              <input
+                className="profile-form-input"
+                type={showNewPw ? "text" : "password"}
+                autoComplete="new-password"
+                value={pwForm.newPassword}
+                onChange={(e) =>
+                  setPwForm((f) => ({ ...f, newPassword: e.target.value }))
+                }
+                required
+                minLength={8}
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPw(!showNewPw)}
+                className="profile-password-toggle"
+              >
+                {showNewPw ? (
+                  <EyeOff className="profile-eye-icon" />
+                ) : (
+                  <Eye className="profile-eye-icon" />
+                )}
+              </button>
+            </div>
+            <p className="profile-form-hint">At least 8 characters</p>
+          </div>
+          <div className="profile-form-group">
+            <label className="profile-form-label">Confirm New Password</label>
+            <div className="profile-password-wrapper">
+              <input
+                className="profile-form-input"
+                type={showConfirmPw ? "text" : "password"}
+                autoComplete="new-password"
+                value={pwForm.confirmPassword}
+                onChange={(e) =>
+                  setPwForm((f) => ({ ...f, confirmPassword: e.target.value }))
+                }
+                required
+                minLength={8}
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPw(!showConfirmPw)}
+                className="profile-password-toggle"
+              >
+                {showConfirmPw ? (
+                  <EyeOff className="profile-eye-icon" />
+                ) : (
+                  <Eye className="profile-eye-icon" />
+                )}
+              </button>
+            </div>
+          </div>
+          {pwMsg && <div className="profile-success-message">{pwMsg}</div>}
+          {pwErr && <div className="profile-error-message">{pwErr}</div>}
+          <div className="profile-form-actions">
+            <button
+              type="submit"
+              disabled={pwSaving}
+              className="profile-btn-secondary"
+            >
+              {pwSaving ? "Updating..." : "Change Password"}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );

@@ -38,13 +38,14 @@ interface AvatarUploadProps {
   userId: string;
   avatarUrl?: string | null;
   name: string;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
 }
 
 const SIZES = {
   sm: { outer: "w-10 h-10",  text: "text-base", icon: 14, badge: "w-5 h-5 -bottom-0.5 -right-0.5" },
   md: { outer: "w-14 h-14",  text: "text-xl",   icon: 16, badge: "w-6 h-6 -bottom-0.5 -right-0.5" },
   lg: { outer: "w-24 h-24",  text: "text-3xl",  icon: 20, badge: "w-8 h-8 -bottom-1 -right-1" },
+  xl: { outer: "w-20 h-20",  text: "text-2xl",  icon: 18, badge: "w-7 h-7 -bottom-1 -right-1" },
 };
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
