@@ -1,19 +1,14 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Calendar, Clock, Video, Users, MoreVertical, AlertTriangle, X, Plus, ChevronDown, ChevronUp, Link2 } from "lucide-react";
+import { Calendar, Clock, Video, Users, MoreVertical, AlertTriangle, X, Plus, ChevronDown, ChevronUp, Link2, CalendarClock, XCircle } from "lucide-react";
 import LiveClassPanel from "@/components/live/LiveClassPanel";
 import PresentationPanel from "@/components/live/PresentationPanel";
 import GroupPanel from "@/components/live/GroupPanel";
 import GroupWorkPanel from "@/components/live/GroupWorkPanel";
-import PageHeader from "@/components/ui/PageHeader";
-import Container from "@/components/ui/Container";
-import Button from "@/components/ui/Button";
-import Badge from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
 import Drawer from "@/components/ui/Drawer";
 import Dialog from "@/components/ui/Dialog";
-import DropdownMenu from "@/components/ui/DropdownMenu";
 
 interface LiveClass {
   id: string;
@@ -132,13 +127,24 @@ function ClassCard({
 }) {
   const scheduledDate = new Date(cls.scheduledAt);
   const day = scheduledDate.getDate();
-  const month = scheduledDate.toLocaleDateString("en-US", { month: "short" });
+  const month = scheduledDate.toLocaleDateString("en-US", { month: "short" }).toUpperCase();
 
   const needsLink = isPlaceholderUrl(cls.joinUrl);
   const [showLinkInput, setShowLinkInput] = useState(false);
   const [linkValue, setLinkValue] = useState(needsLink ? "" : cls.joinUrl);
   const [savingLink, setSavingLink] = useState(false);
   const [linkError, setLinkError] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Close menu on Escape key
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [menuOpen]);
 
   async function handleStartClick() {
     if (needsLink || !cls.joinUrl) {
@@ -180,122 +186,135 @@ function ClassCard({
     }
   }
 
+  const platformLabel = detectPlatformLabel(cls.platform, cls.joinUrl);
+
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-4 sm:p-5 hover:border-primary/40 transition-colors">
-      {/* Mobile-first responsive layout */}
-      <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-        {/* Date block - smaller on mobile, larger on desktop */}
-        <div className="flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-primary/10 flex flex-col items-center justify-center">
-          <div className="text-xl sm:text-2xl font-bold text-primary leading-none">{day}</div>
-          <div className="text-xs font-semibold text-primary/70 uppercase mt-0.5 sm:mt-1">{month}</div>
+    <div className="tutor-class-card">
+      {/* Date box */}
+      <div className="tutor-class-date">
+        <div className="tutor-class-day">{day}</div>
+        <div className="tutor-class-month">{month}</div>
+      </div>
+
+      {/* Content */}
+      <div className="tutor-class-content">
+        <h3 className="tutor-class-title">{cls.title}</h3>
+        <p className="tutor-class-course">{cls.course.title}</p>
+        
+        <div className="tutor-class-meta">
+          <span className="tutor-class-meta-item">
+            <Clock className="w-4 h-4" />
+            <span>{formatTimeRange(cls.scheduledAt, cls.durationMin)}</span>
+          </span>
+          <span className="tutor-class-meta-item">
+            <Calendar className="w-4 h-4" />
+            <span>{formatDuration(cls.durationMin)}</span>
+          </span>
+          <span className={`tutor-class-badge ${platformLabel === 'Google Meet' ? 'google-meet' : 'zoom'}`}>
+            <Video className="w-3 h-3" />
+            <span>{platformLabel}</span>
+          </span>
         </div>
 
-        {/* Content - full width on mobile */}
-        <div className="flex-1 min-w-0">
-          {/* Title */}
-          <div className="mb-3">
-            <h3 className="card-title text-text-primary leading-tight break-words">{cls.title}</h3>
-          </div>
-
-          {/* Course and metadata */}
-          <div className="space-y-2 small-text">
-            <p className="font-medium text-primary break-words">{cls.course.title}</p>
-            
-            {/* Time and duration - stack on very small screens */}
-            <div className="flex flex-col xs:flex-row xs:items-center gap-2 xs:gap-4 text-text-secondary">
-              <span className="flex items-center gap-1.5 flex-shrink-0">
-                <Clock className="w-4 h-4 flex-shrink-0" />
-                <span className="whitespace-nowrap">{formatTimeRange(cls.scheduledAt, cls.durationMin)}</span>
-              </span>
-              <span className="flex items-center gap-1.5 flex-shrink-0">
-                <Calendar className="w-4 h-4 flex-shrink-0" />
-                <span className="whitespace-nowrap">{formatDuration(cls.durationMin)}</span>
-              </span>
+        {/* Inline link input */}
+        {showLinkInput && (
+          <div className="tutor-class-link-input">
+            <p className="tutor-class-link-label">
+              <Link2 className="w-4 h-4" />
+              <span>Paste your {platformLabel} link to start</span>
+            </p>
+            <div className="tutor-class-link-row">
+              <input
+                autoFocus
+                type="url"
+                value={linkValue}
+                onChange={(e) => { setLinkValue(e.target.value); setLinkError(""); }}
+                onKeyDown={(e) => { if (e.key === "Enter") handleSaveAndStart(); if (e.key === "Escape") setShowLinkInput(false); }}
+                placeholder={`https://${platformLabel === 'Zoom' ? 'zoom.us' : 'meet.google.com'}/xxx-xxxx-xxx`}
+                className="tutor-class-link-field"
+                id={`link-${cls.id}`}
+                name={`link-${cls.id}`}
+                aria-label="Meeting link"
+              />
+              <div className="tutor-class-link-actions">
+                <button 
+                  onClick={handleSaveAndStart} 
+                  disabled={savingLink}
+                  className="tutor-class-btn-primary"
+                >
+                  {savingLink ? "Starting…" : "Start class"}
+                </button>
+                <button
+                  onClick={() => { setShowLinkInput(false); setLinkError(""); }}
+                  className="tutor-class-link-cancel"
+                  aria-label="Cancel"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-            
-            {/* Badges - wrap on mobile */}
-            <div className="flex items-center gap-2 flex-wrap">
-              <Badge variant="info">
-                <Video className="w-3 h-3 mr-1 inline-block" />
-                {detectPlatformLabel(cls.platform, cls.joinUrl)}
-              </Badge>
-              {cls.status === "RESCHEDULED" && <Badge variant="warning">Rescheduled</Badge>}
-              {cls.status === "LIVE" && <Badge variant="success">Live now</Badge>}
-            </div>
+            {linkError && <p className="tutor-class-link-error">{linkError}</p>}
           </div>
+        )}
+      </div>
 
-          {/* Inline link input — full width on mobile */}
-          {showLinkInput && (
-            <div className="mt-4 p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
-              <p className="caption font-semibold text-blue-800 dark:text-blue-200 mb-2 flex items-center gap-1.5">
-                <Link2 className="w-4 h-4 flex-shrink-0" />
-                <span>Paste your Google Meet or Zoom link to start</span>
-              </p>
-              <div className="flex flex-col sm:flex-row gap-2">
-                <input
-                  autoFocus
-                  type="url"
-                  value={linkValue}
-                  onChange={(e) => { setLinkValue(e.target.value); setLinkError(""); }}
-                  onKeyDown={(e) => { if (e.key === "Enter") handleSaveAndStart(); if (e.key === "Escape") setShowLinkInput(false); }}
-                  placeholder="https://meet.google.com/xxx-xxxx-xxx"
-                  className="flex-1 px-3 py-2 text-sm rounded-lg border border-blue-300 dark:border-blue-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
-                />
-                <div className="flex gap-2">
-                  <Button variant="primary" size="small" onClick={handleSaveAndStart} disabled={savingLink} className="flex-1 sm:flex-initial">
-                    {savingLink ? "Starting…" : "Start class"}
-                  </Button>
+      {/* Actions */}
+      <div className="tutor-class-actions">
+        <a href={`/tutor/attendance?classId=${cls.id}`} className="tutor-class-btn-roll-call">
+          <Users className="w-4 h-4" />
+          <span>Roll call</span>
+        </a>
+        {canManage && cls.status !== "LIVE" && (
+          <button onClick={handleStartClick} className="tutor-class-btn-start">
+            <span>Start class</span>
+          </button>
+        )}
+        {canManage && cls.status === "LIVE" && (
+          <button onClick={onStart} className="tutor-class-btn-end">
+            <span>End class</span>
+          </button>
+        )}
+        {canManage && (
+          <div className="tutor-class-menu-wrap">
+            <button
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="tutor-class-menu-btn"
+              aria-label="Class actions"
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+            >
+              <MoreVertical className="w-5 h-5" />
+            </button>
+            {menuOpen && (
+              <>
+                <div className="tutor-class-menu-backdrop" onClick={() => setMenuOpen(false)} />
+                <div className="tutor-class-menu">
                   <button
-                    onClick={() => { setShowLinkInput(false); setLinkError(""); }}
-                    className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors flex-shrink-0"
-                    aria-label="Cancel"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      // TODO: Implement reschedule
+                    }}
+                    className="tutor-class-menu-item"
                   >
-                    <X className="w-4 h-4" />
+                    <CalendarClock />
+                    <span>Reschedule</span>
+                  </button>
+                  <div className="tutor-class-menu-divider" />
+                  <button
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onDelete();
+                    }}
+                    className="tutor-class-menu-item danger"
+                  >
+                    <XCircle />
+                    <span>Cancel class</span>
                   </button>
                 </div>
-              </div>
-              {linkError && <p className="mt-1.5 caption text-red-600 dark:text-red-400">{linkError}</p>}
-            </div>
-          )}
-        </div>
-
-        {/* Actions - full width on mobile, side-by-side on desktop */}
-        <div className="flex sm:flex-col items-center gap-2 mt-2 sm:mt-0 w-full sm:w-auto sm:flex-shrink-0">
-          <a href={`/tutor/attendance?classId=${cls.id}`} className="no-underline flex-1 sm:flex-initial w-full sm:w-auto">
-            <Button variant="secondary" size="small" className="w-full">
-              Roll call
-            </Button>
-          </a>
-          {canManage && cls.status !== "LIVE" && (
-            <Button variant="primary" size="small" onClick={handleStartClick} className="flex-1 sm:flex-initial w-full sm:w-auto">
-              Start class
-            </Button>
-          )}
-          {canManage && cls.status === "LIVE" && (
-            <Button variant="danger" size="small" onClick={onStart} className="flex-1 sm:flex-initial w-full sm:w-auto">
-              End class
-            </Button>
-          )}
-          {canManage && (
-            <div className="sm:w-full">
-              <DropdownMenu
-                items={[
-                  {
-                    label: "Reschedule",
-                    onClick: () => {
-                      // TODO: Implement reschedule
-                    },
-                  },
-                  {
-                    label: "Cancel class",
-                    onClick: onDelete,
-                    variant: "danger",
-                  },
-                ]}
-              />
-            </div>
-          )}
-        </div>
+              </>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -437,42 +456,52 @@ export default function TutorClassesPage() {
   const { today, thisWeek, later } = groupClassesByTime(scheduled);
 
   return (
-    <Container>
-      <PageHeader
-        title="My Classes"
-        subtitle="Schedule and manage live classes with your students"
-        count={scheduled.length}
-        countLabel={`${scheduled.length} upcoming`}
-        action={
-          canManageClasses ? (
-            <Button 
-              variant="primary" 
-              size="medium" 
-              icon={<Plus className="w-4 h-4" />}
-              onClick={() => setShowForm(true)}
-            >
-              New class
-            </Button>
-          ) : undefined
-        }
-      />
+    <div className="tutor-classes-page">
+      {/* Page Header */}
+      <div className="tutor-classes-header">
+        <div className="tutor-classes-header-left">
+          <h1 className="tutor-classes-title">My Classes</h1>
+          {scheduled.length > 0 && (
+            <span className="tutor-classes-badge">
+              {scheduled.length} upcoming
+            </span>
+          )}
+        </div>
+        {scheduled.length > 0 && (
+          <p className="tutor-classes-subtitle">
+            Your scheduled classes
+          </p>
+        )}
+        {canManageClasses && (
+          <button 
+            onClick={() => setShowForm(true)}
+            className="tutor-classes-new-btn"
+          >
+            <Plus className="w-4 h-4" />
+            <span>New class</span>
+          </button>
+        )}
+      </div>
 
       {classMessage && (
-        <div role="alert" className="mb-6 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-800 dark:text-red-200 flex items-start justify-between gap-3">
+        <div role="alert" className="tutor-classes-alert">
           <span>{classMessage}</span>
-          <button onClick={() => setClassMessage("")} className="flex-shrink-0 text-red-500 hover:text-red-700 font-bold leading-none" aria-label="Dismiss">✕</button>
+          <button onClick={() => setClassMessage("")} className="tutor-classes-alert-close" aria-label="Dismiss">✕</button>
         </div>
       )}
 
       {loading ? (
-        <div className="py-16 text-center text-gray-400">Loading classes...</div>
+        <div className="tutor-classes-loading">Loading classes...</div>
       ) : (
-        <div className="space-y-8">
+        <div className="tutor-classes-sections">
           {/* Today */}
           {today.length > 0 && (
-            <section>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Today</h2>
-              <div className="space-y-3">
+            <section className="tutor-classes-section">
+              <h2 className="tutor-classes-section-title">
+                Today
+                <span className="tutor-classes-section-count">{today.length}</span>
+              </h2>
+              <div className="tutor-classes-list">
                 {today.map((cls) => (
                   <React.Fragment key={cls.id}>
                     {cls.status === "LIVE" ? (
@@ -483,7 +512,7 @@ export default function TutorClassesPage() {
                           onStop={() => handleStartStop(cls)}
                         />
                         {canManageClasses && (
-                          <div className="space-y-3">
+                          <div className="tutor-classes-list">
                             <PresentationPanel classId={cls.id} />
                             <GroupPanel classId={cls.id} courseId={cls.course.id} />
                             <GroupWorkPanel classId={cls.id} isInstructor />
@@ -507,9 +536,12 @@ export default function TutorClassesPage() {
 
           {/* This week */}
           {thisWeek.length > 0 && (
-            <section>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">This week</h2>
-              <div className="space-y-3">
+            <section className="tutor-classes-section">
+              <h2 className="tutor-classes-section-title">
+                This week
+                <span className="tutor-classes-section-count">{thisWeek.length}</span>
+              </h2>
+              <div className="tutor-classes-list">
                 {thisWeek.map((cls) => (
                   <ClassCard
                     key={cls.id}
@@ -526,9 +558,12 @@ export default function TutorClassesPage() {
 
           {/* Later */}
           {later.length > 0 && (
-            <section>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Later</h2>
-              <div className="space-y-3">
+            <section className="tutor-classes-section">
+              <h2 className="tutor-classes-section-title">
+                Later
+                <span className="tutor-classes-section-count">{later.length}</span>
+              </h2>
+              <div className="tutor-classes-list">
                 {later.map((cls) => (
                   <ClassCard
                     key={cls.id}
@@ -551,9 +586,9 @@ export default function TutorClassesPage() {
               description={canManageClasses ? "Schedule your first class to get started." : "No classes scheduled yet."}
               action={
                 canManageClasses ? (
-                  <Button variant="primary" size="medium" onClick={() => setShowForm(true)}>
+                  <button onClick={() => setShowForm(true)} className="tutor-classes-empty-btn">
                     Schedule a class
-                  </Button>
+                  </button>
                 ) : undefined
               }
             />
@@ -561,44 +596,40 @@ export default function TutorClassesPage() {
 
           {/* Past classes */}
           {past.length > 0 && (
-            <section className="pt-4 border-t border-gray-200 dark:border-gray-800">
+            <section className="tutor-classes-past">
               <button
                 onClick={() => setShowPastClasses(!showPastClasses)}
-                className="flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4 hover:text-primary transition-colors"
+                className="tutor-classes-past-toggle"
               >
                 <span>Past classes ({past.length})</span>
                 {showPastClasses ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
               </button>
               
               {showPastClasses && (
-                <div className="space-y-2">
+                <div className="tutor-classes-past-list">
                   {past.map((cls) => (
-                    <div key={cls.id} className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-4 flex items-center gap-4">
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-gray-900 dark:text-gray-100">{cls.title}</h3>
-                        <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400 mt-1">
+                    <div key={cls.id} className="tutor-class-past-card">
+                      <div className="tutor-class-past-content">
+                        <h3 className="tutor-class-past-title">{cls.title}</h3>
+                        <div className="tutor-class-past-meta">
                           <span>{cls.course.title}</span>
                           <span>•</span>
                           <span>{formatDate(cls.scheduledAt)}</span>
-                          <Badge variant={cls.status === "COMPLETED" ? "success" : "danger"}>
+                          <span className={`tutor-class-past-badge ${cls.status === 'COMPLETED' ? 'completed' : 'cancelled'}`}>
                             {cls.status === "COMPLETED" ? "Completed" : "Cancelled"}
-                          </Badge>
+                          </span>
                         </div>
                       </div>
                       {cls.status === "COMPLETED" && (
-                        <div className="flex items-center gap-2">
-                          <a href={`/tutor/attendance?classId=${cls.id}`} className="no-underline">
-                            <Button variant="secondary" size="small">Attendance</Button>
-                          </a>
+                        <div className="tutor-class-past-actions">
+                          <a href={`/tutor/attendance?classId=${cls.id}`} className="tutor-class-past-btn">Attendance</a>
                           {cls.recordingUrl && (
-                            <a href={cls.recordingUrl} target="_blank" rel="noopener noreferrer" className="no-underline">
-                              <Button variant="secondary" size="small">Recording</Button>
-                            </a>
+                            <a href={cls.recordingUrl} target="_blank" rel="noopener noreferrer" className="tutor-class-past-btn">Recording</a>
                           )}
                           {canManageClasses && (
-                            <Button variant="primary" size="small" onClick={() => handleRestart(cls)}>
+                            <button onClick={() => handleRestart(cls)} className="tutor-class-past-btn-primary">
                               Restart
-                            </Button>
+                            </button>
                           )}
                         </div>
                       )}
@@ -619,22 +650,23 @@ export default function TutorClassesPage() {
         size="md"
         position="center"
       >
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="tutor-class-form">
           {error && (
-            <div role="alert" className="bg-danger/10 border border-danger/20 text-danger text-sm rounded-xl px-4 py-3">
+            <div role="alert" className="tutor-class-form-error">
               {error}
             </div>
           )}
 
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="courseId">
+          <div className="tutor-class-form-field">
+            <label className="tutor-class-form-label" htmlFor="new-class-courseId">
               Course *
             </label>
             <select
-              id="courseId"
+              id="new-class-courseId"
+              name="courseId"
               value={form.courseId}
               onChange={(e) => setForm((f) => ({ ...f, courseId: e.target.value, blockName: "" }))}
-              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="tutor-class-form-select"
               required
             >
               <option value="">Select course</option>
@@ -642,171 +674,171 @@ export default function TutorClassesPage() {
             </select>
           </div>
 
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="blockName">
+          <div className="tutor-class-form-field">
+            <label className="tutor-class-form-label" htmlFor="new-class-blockName">
               Block/Topic (optional)
             </label>
             <input
-              id="blockName"
+              id="new-class-blockName"
+              name="blockName"
               type="text"
               value={form.blockName}
               onChange={(e) => setForm((f) => ({ ...f, blockName: e.target.value }))}
-              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="tutor-class-form-input"
               placeholder="e.g., Block 1, Module 2"
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="title">
+          <div className="tutor-class-form-field">
+            <label className="tutor-class-form-label" htmlFor="new-class-title">
               Title *
             </label>
             <input
-              id="title"
+              id="new-class-title"
+              name="title"
               type="text"
               required
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="tutor-class-form-input"
               placeholder="Week 1 Introduction"
             />
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="scheduledAt">
+          <div className="tutor-class-form-row">
+            <div className="tutor-class-form-field">
+              <label className="tutor-class-form-label" htmlFor="new-class-scheduledAt">
                 Date and time *
               </label>
               <input
-                id="scheduledAt"
+                id="new-class-scheduledAt"
+                name="scheduledAt"
                 type="datetime-local"
                 required
                 value={form.scheduledAt}
                 onChange={(e) => setForm((f) => ({ ...f, scheduledAt: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
+                className="tutor-class-form-input"
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="durationMin">
+            <div className="tutor-class-form-field">
+              <label className="tutor-class-form-label" htmlFor="new-class-durationMin">
                 Duration (minutes) *
               </label>
               <input
-                id="durationMin"
+                id="new-class-durationMin"
+                name="durationMin"
                 type="number"
                 min="15"
                 max="240"
                 value={form.durationMin}
                 onChange={(e) => setForm((f) => ({ ...f, durationMin: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
+                className="tutor-class-form-input"
               />
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="platform">
+          <div className="tutor-class-form-field">
+            <label className="tutor-class-form-label" htmlFor="new-class-platform">
               Platform *
             </label>
             <select
-              id="platform"
+              id="new-class-platform"
+              name="platform"
               value={form.platform}
               onChange={(e) => setForm((f) => ({ ...f, platform: e.target.value }))}
-              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="tutor-class-form-select"
             >
               <option value="google_meet">Google Meet</option>
               <option value="zoom">Zoom</option>
             </select>
           </div>
 
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2" htmlFor="joinUrl">
-              Meeting link <span className="font-normal text-gray-400">(optional — you can add it when starting)</span>
+          <div className="tutor-class-form-field">
+            <label className="tutor-class-form-label" htmlFor="new-class-joinUrl">
+              Meeting link <span className="tutor-class-form-optional">(optional — you can add it when starting)</span>
             </label>
             <input
-              id="joinUrl"
+              id="new-class-joinUrl"
+              name="joinUrl"
               type="url"
               value={form.joinUrl}
               onChange={(e) => setForm((f) => ({ ...f, joinUrl: e.target.value }))}
-              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="tutor-class-form-input"
               placeholder="https://meet.google.com/xxx-xxxx-xxx"
             />
-            <p className="mt-1.5 text-xs text-gray-500">Leave blank and paste the link when you&apos;re ready to start the class</p>
+            <p className="tutor-class-form-hint">Leave blank and paste the link when you&apos;re ready to start the class</p>
           </div>
 
-          <label className="flex items-center gap-2.5 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+          <label className="tutor-class-form-checkbox">
             <input
               type="checkbox"
               checked={form.selfCheckIn}
               onChange={(e) => setForm((f) => ({ ...f, selfCheckIn: e.target.checked }))}
-              className="w-4 h-4 rounded text-primary focus:ring-2 focus:ring-primary"
+              className="tutor-class-form-checkbox-input"
             />
-            <span>Allow self check-in from 15 minutes before class until 30 minutes after start</span>
+            <span>Allow students to self-check in</span>
           </label>
 
-          <div className="flex gap-3 pt-4">
-            <Button
+          <div className="tutor-class-form-actions">
+            <button
               type="button"
-              variant="secondary"
-              size="medium"
               onClick={() => setShowForm(false)}
-              className="flex-1"
+              className="tutor-class-form-btn-cancel"
             >
               Cancel
-            </Button>
-            <Button
+            </button>
+            <button
               type="submit"
-              variant="primary"
-              size="medium"
-              loading={submitting}
-              className="flex-1"
+              disabled={submitting}
+              className="tutor-class-form-btn-submit"
             >
-              {submitting ? "Scheduling..." : "Schedule class"}
-            </Button>
+              {submitting ? "Scheduling…" : "Schedule class"}
+            </button>
           </div>
         </form>
       </Drawer>
 
-      {/* Delete confirmation dialog */}
-      {deleteTarget && (
-        <Dialog
-          open={!!deleteTarget}
-          onClose={() => setDeleteTarget(null)}
-          title="Delete class?"
-          size="sm"
-          variant="danger"
-          footer={
-            <>
-              <Button
-                variant="secondary"
-                size="medium"
-                onClick={() => setDeleteTarget(null)}
-                disabled={deleting}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="danger"
-                size="medium"
-                onClick={confirmDelete}
-                loading={deleting}
-              >
-                {deleting ? "Deleting..." : "Delete"}
-              </Button>
-            </>
-          }
-        >
-          <div className="flex items-start gap-3">
-            <div className="flex-shrink-0 w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5 text-red-600" />
-            </div>
-            <div>
-              <p className="font-semibold text-gray-900 dark:text-gray-100 mb-1">{deleteTarget.title}</p>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                This class will be permanently removed. This cannot be undone.
-              </p>
-            </div>
+      {/* Delete confirmation */}
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Cancel this class"
+        size="sm"
+      >
+        <div className="tutor-class-delete-dialog">
+          <div className="tutor-class-delete-icon">
+            <AlertTriangle />
           </div>
-        </Dialog>
-      )}
-    </Container>
+          <p className="tutor-class-delete-text">
+            Are you sure you want to cancel <strong>{deleteTarget?.title}</strong>?
+            {deleteTarget && (
+              <span className="tutor-class-delete-date">
+                {" "}Scheduled for {formatDate(deleteTarget.scheduledAt)} at {formatTime(deleteTarget.scheduledAt)}
+              </span>
+            )}
+          </p>
+          <p className="tutor-class-delete-subtext">
+            Students will be notified about the cancellation.
+          </p>
+          <div className="tutor-class-delete-actions">
+            <button
+              onClick={() => setDeleteTarget(null)}
+              disabled={deleting}
+              className="tutor-class-delete-btn-cancel"
+            >
+              Keep class
+            </button>
+            <button
+              onClick={confirmDelete}
+              disabled={deleting}
+              className="tutor-class-delete-btn-confirm"
+            >
+              {deleting ? "Cancelling…" : "Yes, cancel class"}
+            </button>
+          </div>
+        </div>
+      </Dialog>
+    </div>
   );
 }
