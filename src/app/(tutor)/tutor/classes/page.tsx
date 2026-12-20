@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Calendar, Clock, Video, Users, MoreVertical, AlertTriangle, X, Plus, ChevronDown, ChevronUp, Link2, CalendarClock, XCircle, Check } from "lucide-react";
+import { Calendar, Clock, Video, Users, MoreVertical, AlertTriangle, X, Plus, ChevronDown, ChevronUp, Link2, CalendarClock, XCircle, Check, Trash2 } from "lucide-react";
 import LiveClassPanel from "@/components/live/LiveClassPanel";
 import PresentationPanel from "@/components/live/PresentationPanel";
 import GroupPanel from "@/components/live/GroupPanel";
@@ -392,6 +392,7 @@ export default function TutorClassesPage() {
   const [deleteTarget, setDeleteTarget] = useState<LiveClass | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [showPastClasses, setShowPastClasses] = useState(false);
+  const [menuOpen, setMenuOpen] = useState<string | null>(null);
 
   useEffect(() => {
     Promise.all([
@@ -492,9 +493,18 @@ export default function TutorClassesPage() {
   async function confirmDelete() {
     if (!deleteTarget) return;
     setDeleting(true);
+    setClassMessage("");
     try {
       const res = await fetch(`/api/tutor/classes/${deleteTarget.id}`, { method: "DELETE" });
-      if (res.ok) setClasses((prev) => prev.filter((c) => c.id !== deleteTarget.id));
+      if (res.ok) {
+        setClasses((prev) => prev.filter((c) => c.id !== deleteTarget.id));
+        setClassMessage("Class deleted. Attendance records have been kept.");
+      } else {
+        const data = await res.json();
+        setClassMessage(data.error ?? "Could not delete class.");
+      }
+    } catch {
+      setClassMessage("Network error. Please try again.");
     } finally {
       setDeleting(false);
       setDeleteTarget(null);
@@ -683,19 +693,51 @@ export default function TutorClassesPage() {
                           </span>
                         </div>
                       </div>
-                      {cls.status === "COMPLETED" && (
-                        <div className="tutor-class-past-actions">
-                          <a href={`/tutor/attendance?classId=${cls.id}`} className="tutor-class-past-btn">Attendance</a>
-                          {cls.recordingUrl && (
-                            <a href={cls.recordingUrl} target="_blank" rel="noopener noreferrer" className="tutor-class-past-btn">Recording</a>
-                          )}
-                          {canManageClasses && (
-                            <button onClick={() => handleRestart(cls)} className="tutor-class-past-btn-primary">
-                              Restart
+                      <div className="tutor-class-past-actions">
+                        {cls.status === "COMPLETED" && (
+                          <>
+                            <a href={`/tutor/attendance?classId=${cls.id}`} className="tutor-class-past-btn">Attendance</a>
+                            {cls.recordingUrl && (
+                              <a href={cls.recordingUrl} target="_blank" rel="noopener noreferrer" className="tutor-class-past-btn">Recording</a>
+                            )}
+                            {canManageClasses && (
+                              <button onClick={() => handleRestart(cls)} className="tutor-class-past-btn-primary">
+                                Restart
+                              </button>
+                            )}
+                          </>
+                        )}
+                        {canManageClasses && (
+                          <div className="tutor-class-menu-wrap">
+                            <button
+                              onClick={() => setMenuOpen(cls.id)}
+                              className="tutor-class-menu-btn"
+                              aria-label="Past class actions"
+                              aria-expanded={menuOpen === cls.id}
+                              aria-haspopup="menu"
+                            >
+                              <MoreVertical className="w-5 h-5" />
                             </button>
-                          )}
-                        </div>
-                      )}
+                            {menuOpen === cls.id && (
+                              <>
+                                <div className="tutor-class-menu-backdrop" onClick={() => setMenuOpen(null)} />
+                                <div className="tutor-class-menu">
+                                  <button
+                                    onClick={() => {
+                                      setMenuOpen(null);
+                                      setDeleteTarget(cls);
+                                    }}
+                                    className="tutor-class-menu-item danger"
+                                  >
+                                    <Trash2 />
+                                    <span>Delete class</span>
+                                  </button>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -863,44 +905,70 @@ export default function TutorClassesPage() {
         </form>
       </Drawer>
 
-      {/* Delete confirmation */}
+      {/* Delete/Cancel confirmation */}
       <Dialog
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
-        title="Cancel this class"
+        title={deleteTarget && ["COMPLETED", "CANCELLED"].includes(deleteTarget.status) ? "Delete class" : "Cancel this class"}
         size="sm"
       >
         <div className="tutor-class-delete-dialog">
-          <div className="tutor-class-delete-icon">
-            <AlertTriangle />
-          </div>
-          <p className="tutor-class-delete-text">
-            Are you sure you want to cancel <strong>{deleteTarget?.title}</strong>?
-            {deleteTarget && (
-              <span className="tutor-class-delete-date">
-                {" "}Scheduled for {formatDate(deleteTarget.scheduledAt)} at {formatTime(deleteTarget.scheduledAt)}
-              </span>
-            )}
-          </p>
-          <p className="tutor-class-delete-subtext">
-            Students will be notified about the cancellation.
-          </p>
-          <div className="tutor-class-delete-actions">
-            <button
-              onClick={() => setDeleteTarget(null)}
-              disabled={deleting}
-              className="tutor-class-delete-btn-cancel"
-            >
-              Keep class
-            </button>
-            <button
-              onClick={confirmDelete}
-              disabled={deleting}
-              className="tutor-class-delete-btn-confirm"
-            >
-              {deleting ? "Cancelling…" : "Yes, cancel class"}
-            </button>
-          </div>
+          {deleteTarget && ["COMPLETED", "CANCELLED"].includes(deleteTarget.status) ? (
+            <>
+              <p className="tutor-class-delete-text">
+                Delete this past class? Attendance records will be kept.
+              </p>
+              <div className="tutor-class-delete-actions">
+                <button
+                  onClick={() => setDeleteTarget(null)}
+                  disabled={deleting}
+                  className="tutor-class-delete-btn-cancel"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={confirmDelete}
+                  disabled={deleting}
+                  className="tutor-class-delete-btn-confirm"
+                >
+                  {deleting ? "Deleting…" : "Delete class"}
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="tutor-class-delete-icon">
+                <AlertTriangle />
+              </div>
+              <p className="tutor-class-delete-text">
+                Are you sure you want to cancel <strong>{deleteTarget?.title}</strong>?
+                {deleteTarget && (
+                  <span className="tutor-class-delete-date">
+                    {" "}Scheduled for {formatDate(deleteTarget.scheduledAt)} at {formatTime(deleteTarget.scheduledAt)}
+                  </span>
+                )}
+              </p>
+              <p className="tutor-class-delete-subtext">
+                Students will be notified about the cancellation.
+              </p>
+              <div className="tutor-class-delete-actions">
+                <button
+                  onClick={() => setDeleteTarget(null)}
+                  disabled={deleting}
+                  className="tutor-class-delete-btn-cancel"
+                >
+                  Keep class
+                </button>
+                <button
+                  onClick={confirmDelete}
+                  disabled={deleting}
+                  className="tutor-class-delete-btn-confirm"
+                >
+                  {deleting ? "Cancelling…" : "Yes, cancel class"}
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </Dialog>
     </div>

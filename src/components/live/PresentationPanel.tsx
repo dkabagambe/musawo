@@ -125,7 +125,7 @@ export default function PresentationPanel({ classId }: { classId: string }) {
             Slides or PDFs shown to students in-platform only. No download link is ever served.
           </p>
         </div>
-        <label className="btn-outline text-xs cursor-pointer flex items-center gap-1.5">
+        <label className="presentation-upload-btn btn-outline text-xs cursor-pointer flex items-center gap-1.5">
           {uploading ? (
             <><Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> Uploading…</>
           ) : (
@@ -155,28 +155,30 @@ export default function PresentationPanel({ classId }: { classId: string }) {
       ) : (
         <ul className="space-y-2">
           {items.map((p) => (
-            <li key={p.id} className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-2.5">
+            <li key={p.id} className="presentation-item flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-2.5">
               <FileText className="w-4 h-4 text-primary flex-shrink-0" aria-hidden="true" />
               <span className="flex-1 min-w-0">
                 <span className="text-sm font-medium truncate block">{p.fileName}</span>
                 <span className="text-xs text-gray-400">{fmt(p.sizeBytes)}</span>
               </span>
-              <a
-                href={p.viewUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-outline text-xs no-underline"
-              >
-                Preview
-              </a>
-              <button
-                type="button"
-                className="text-danger hover:text-red-700 transition-colors"
-                aria-label={`Remove ${p.fileName}`}
-                onClick={() => void handleDelete(p.id)}
-              >
-                <Trash2 className="w-4 h-4" aria-hidden="true" />
-              </button>
+              <div className="presentation-item-actions">
+                <a
+                  href={p.viewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-outline text-xs no-underline"
+                >
+                  Preview
+                </a>
+                <button
+                  type="button"
+                  className="text-danger hover:text-red-700 transition-colors"
+                  aria-label={`Remove ${p.fileName}`}
+                  onClick={() => void handleDelete(p.id)}
+                >
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
             </li>
           ))}
         </ul>

@@ -6151,3 +6151,196 @@ body.modal-overlay-open .floating-widget {
 body.drawer-overlay-open .floating-widget {
   display: none !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LIVE CLASS PANEL + PRESENTATION + BREAKAWAY GROUPS - RESPONSIVE
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Mobile: below 640px */
+@media (max-width: 639px) {
+  /* Live class panel header - stack layout */
+  .live-class-banner {
+    padding: 12px 16px !important;
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 12px;
+  }
+  
+  .live-class-banner-left {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  
+  .live-class-banner-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+  
+  .live-class-banner-buttons a,
+  .live-class-banner-buttons button {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+    height: 40px !important;
+    font-size: 13px !important;
+    padding: 0 12px !important;
+    justify-content: center;
+  }
+  
+  /* Stop class button full width if three buttons squeeze */
+  .live-class-banner-buttons button:last-child {
+    flex: 1 1 100%;
+  }
+  
+  /* Live class body padding */
+  .live-class-body {
+    padding: 16px !important;
+  }
+  
+  /* Quick tip text smaller */
+  .live-class-body .quick-tip {
+    font-size: 13px !important;
+  }
+  
+  .live-class-body .quick-tip a {
+    word-break: break-word;
+  }
+  
+  /* Empty state centered */
+  .live-class-empty {
+    text-align: center;
+    padding: 32px 16px;
+  }
+  
+  /* Presentation and Breakaway panels */
+  .tutor-classes-list > * {
+    width: 100%;
+  }
+  
+  /* Upload file button full width */
+  .presentation-upload-btn,
+  .group-action-btn {
+    width: 100% !important;
+    height: 44px !important;
+    justify-content: center;
+  }
+  
+  /* Presentation items stack */
+  .presentation-item {
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 12px;
+  }
+  
+  .presentation-item-actions {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+  
+  .presentation-item-actions > * {
+    flex: 1;
+  }
+}
+
+/* Tablet: 640px to 1023px */
+@media (min-width: 640px) and (max-width: 1023px) {
+  /* Live header one row, wrap if needed */
+  .live-class-banner {
+    padding: 16px 20px !important;
+    flex-wrap: wrap;
+  }
+  
+  .live-class-banner-left {
+    flex: 0 0 auto;
+  }
+  
+  .live-class-banner-buttons {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+  }
+  
+  .live-class-banner-buttons a,
+  .live-class-banner-buttons button {
+    height: 40px;
+    font-size: 13px;
+  }
+  
+  /* Body padding */
+  .live-class-body {
+    padding: 20px !important;
+  }
+  
+  /* Presentation and Breakaway: 2 columns if width allows */
+  .tutor-classes-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Desktop: 1024px to 1440px */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  /* Live header one row */
+  .live-class-banner {
+    padding: 16px 20px !important;
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .live-class-banner-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .live-class-banner-buttons {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+  }
+  
+  /* Body padding */
+  .live-class-body {
+    padding: 20px !important;
+  }
+  
+  /* Presentation and Breakaway below, gap 20px */
+  .tutor-classes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+}
+
+/* Large screens: above 1440px */
+@media (min-width: 1440px) {
+  /* Content max width centered */
+  .live-class-banner,
+  .live-class-body,
+  .tutor-classes-list {
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  
+  .live-class-banner {
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .live-class-banner-buttons {
+    margin-left: auto;
+  }
+  
+  /* Readable line length */
+  .live-class-body .quick-tip {
+    max-width: 800px;
+  }
+}

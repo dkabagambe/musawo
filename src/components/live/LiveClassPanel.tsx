@@ -88,16 +88,16 @@ export default function LiveClassPanel({ classId, joinUrl, onStop }: LiveClassPa
   return (
     <div className="rounded-2xl border-2 border-red-400 bg-red-50 dark:bg-red-950/30 overflow-hidden">
       {/* ── Live banner ─────────────────────────────────────────── */}
-      <div className="bg-red-500 px-5 py-3 flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-2">
+      <div className="live-class-banner bg-red-500 px-5 py-3 flex items-center justify-between gap-3 flex-wrap">
+        <div className="live-class-banner-left flex items-center gap-2">
           <span className="inline-block w-2.5 h-2.5 rounded-full bg-white animate-pulse" />
           <span className="font-bold text-white text-sm tracking-wide">CLASS IS LIVE</span>
-        </div>
-        <div className="flex items-center gap-2">
           <span className="text-red-100 text-xs flex items-center gap-1">
             <Users className="w-3.5 h-3.5" />
             {admittedCount} admitted
           </span>
+        </div>
+        <div className="live-class-banner-buttons flex items-center gap-2">
           <a
             href={`/tutor/attendance?classId=${classId}`}
             className="bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs px-3 py-1.5 rounded-lg transition-colors no-underline flex items-center gap-1"
@@ -123,7 +123,7 @@ export default function LiveClassPanel({ classId, joinUrl, onStop }: LiveClassPa
       </div>
 
       {/* ── Waiting to join ─────────────────────────────────────── */}
-      <div className="px-5 py-4 space-y-3">
+      <div className="live-class-body px-5 py-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
             <UserCheck className="w-4 h-4 text-red-500" />
@@ -149,7 +149,7 @@ export default function LiveClassPanel({ classId, joinUrl, onStop }: LiveClassPa
         </div>
 
         {/* Quick tip banner */}
-        <div className="rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 px-3 py-2.5 text-xs">
+        <div className="quick-tip rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 px-3 py-2.5 text-xs">
           <p className="text-purple-800 dark:text-purple-200">
             <span className="font-bold">💡 Quick tip:</span> Students will appear here automatically when they open the class. 
             Click <span className="font-semibold">"Admit"</span> to let them in, or use <span className="font-semibold">"Admit all"</span> to admit everyone at once.
@@ -164,7 +164,7 @@ export default function LiveClassPanel({ classId, joinUrl, onStop }: LiveClassPa
         </div>
 
         {waiting.length === 0 ? (
-          <p className="text-sm text-gray-400 py-2">
+          <p className="live-class-empty text-sm text-gray-400 py-2">
             No students waiting right now. Students will appear here when they request to join.
           </p>
         ) : (

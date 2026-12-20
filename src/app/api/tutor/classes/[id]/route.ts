@@ -30,10 +30,17 @@ export async function DELETE(
   });
 
   if (!liveClass) return NextResponse.json({ error: "Class not found" }, { status: 404 });
-  if (liveClass.status === "LIVE") {
-    return NextResponse.json({ error: "Cannot delete a class that is currently live. Stop it first." }, { status: 409 });
+  
+  // Only allow deleting past/ended classes (COMPLETED or CANCELLED)
+  if (!["COMPLETED", "CANCELLED"].includes(liveClass.status)) {
+    return NextResponse.json({ error: "Only past classes can be deleted. Use Cancel for upcoming classes." }, { status: 409 });
   }
 
-  await db.liveClass.delete({ where: { id: liveClass.id } });
+  // Soft delete: set deletedAt timestamp to preserve attendance records
+  await db.liveClass.update({
+    where: { id: liveClass.id },
+    data: { deletedAt: new Date() },
+  });
+
   return NextResponse.json({ ok: true });
 }

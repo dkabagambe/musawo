@@ -206,7 +206,8 @@ export async function GET(req: NextRequest) {
         gte: termStart,
         lte: termEnd
       },
-      status: { in: ["SCHEDULED", "RESCHEDULED", "LIVE", "COMPLETED"] } // Include COMPLETED to show past classes
+      status: { in: ["SCHEDULED", "RESCHEDULED", "LIVE", "COMPLETED"] }, // Include COMPLETED to show past classes
+      deletedAt: null, // Exclude soft-deleted classes
     },
     orderBy: { scheduledAt: "asc" }, // Earliest first
     include: {
