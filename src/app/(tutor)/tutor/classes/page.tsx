@@ -9,6 +9,8 @@ import GroupWorkPanel from "@/components/live/GroupWorkPanel";
 import EmptyState from "@/components/ui/EmptyState";
 import Drawer from "@/components/ui/Drawer";
 import Dialog from "@/components/ui/Dialog";
+import CustomSelect from "@/components/ui/CustomSelect";
+import CustomDateTimePicker from "@/components/ui/CustomDateTimePicker";
 
 interface LiveClass {
   id: string;
@@ -560,6 +562,13 @@ export default function TutorClassesPage() {
                   <React.Fragment key={cls.id}>
                     {cls.status === "LIVE" ? (
                       <>
+                        <ClassCard
+                          cls={cls}
+                          canManage={canManageClasses}
+                          onStart={() => handleStartStop(cls)}
+                          onLinkSaved={(id, url) => setClasses(rows => rows.map(r => r.id === id ? { ...r, joinUrl: url } : r))}
+                          onDelete={() => setDeleteTarget(cls)}
+                        />
                         <LiveClassPanel
                           classId={cls.id}
                           joinUrl={cls.joinUrl}
@@ -712,20 +721,20 @@ export default function TutorClassesPage() {
           )}
 
           <div className="tutor-class-form-field">
-            <label className="tutor-class-form-label" htmlFor="new-class-courseId">
+            <label className="tutor-class-form-label" id="new-class-courseId-label" htmlFor="new-class-courseId">
               Course *
             </label>
-            <select
+            <CustomSelect
               id="new-class-courseId"
               name="courseId"
               value={form.courseId}
-              onChange={(e) => setForm((f) => ({ ...f, courseId: e.target.value, blockName: "" }))}
-              className="tutor-class-form-select"
+              onChange={(value) => setForm((f) => ({ ...f, courseId: value, blockName: "" }))}
               required
-            >
-              <option value="">Select course</option>
-              {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-            </select>
+              options={[
+                { value: "", label: "Select a course" },
+                ...courses.map((c) => ({ value: c.id, label: c.title })),
+              ]}
+            />
           </div>
 
           <div className="tutor-class-form-field">
@@ -761,17 +770,15 @@ export default function TutorClassesPage() {
 
           <div className="tutor-class-form-row">
             <div className="tutor-class-form-field">
-              <label className="tutor-class-form-label" htmlFor="new-class-scheduledAt">
-                Date and time *
+              <label className="tutor-class-form-label" id="new-class-scheduledAt-label" htmlFor="new-class-scheduledAt">
+                Date & time *
               </label>
-              <input
+              <CustomDateTimePicker
                 id="new-class-scheduledAt"
                 name="scheduledAt"
-                type="datetime-local"
-                required
                 value={form.scheduledAt}
-                onChange={(e) => setForm((f) => ({ ...f, scheduledAt: e.target.value }))}
-                className="tutor-class-form-input"
+                onChange={(value) => setForm((f) => ({ ...f, scheduledAt: value }))}
+                required
               />
             </div>
 
@@ -793,19 +800,22 @@ export default function TutorClassesPage() {
           </div>
 
           <div className="tutor-class-form-field">
-            <label className="tutor-class-form-label" htmlFor="new-class-platform">
+            <label className="tutor-class-form-label" id="new-class-platform-label" htmlFor="new-class-platform">
               Platform *
             </label>
-            <select
+            <CustomSelect
               id="new-class-platform"
               name="platform"
               value={form.platform}
-              onChange={(e) => setForm((f) => ({ ...f, platform: e.target.value }))}
-              className="tutor-class-form-select"
-            >
-              <option value="google_meet">Google Meet</option>
-              <option value="zoom">Zoom</option>
-            </select>
+              onChange={(value) => setForm((f) => ({ ...f, platform: value }))}
+              options={[
+                { value: "google_meet", label: "Google Meet" },
+                { value: "zoom", label: "Zoom" },
+              ]}
+              renderOptionIcon={(value) =>
+                value === "google_meet" ? <Video className="w-4 h-4" aria-hidden="true" /> : null
+              }
+            />
           </div>
 
           <div className="tutor-class-form-field">

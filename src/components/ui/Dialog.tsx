@@ -31,11 +31,14 @@ export default function Dialog({
   useEffect(() => {
     if (open) {
       document.body.style.overflow = "hidden";
+      document.body.classList.add("modal-overlay-open");
     } else {
       document.body.style.overflow = "";
+      document.body.classList.remove("modal-overlay-open");
     }
     return () => {
       document.body.style.overflow = "";
+      document.body.classList.remove("modal-overlay-open");
     };
   }, [open]);
 

@@ -24,18 +24,21 @@ export default function Drawer({
 }: DrawerProps) {
   const sizeClasses = {
     sm: "max-w-md",
-    md: "max-w-2xl",
+    md: "max-w-[560px]",
     lg: "max-w-4xl",
   };
 
   useEffect(() => {
     if (open) {
       document.body.style.overflow = "hidden";
+      document.body.classList.add("modal-overlay-open");
     } else {
       document.body.style.overflow = "";
+      document.body.classList.remove("modal-overlay-open");
     }
     return () => {
       document.body.style.overflow = "";
+      document.body.classList.remove("modal-overlay-open");
     };
   }, [open]);
 
@@ -43,10 +46,10 @@ export default function Drawer({
 
   if (position === "center") {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-6 overflow-y-auto">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
         {/* Backdrop */}
         <div
-          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+          className="absolute inset-0 bg-black/50 backdrop-blur-sm"
           onClick={onClose}
         />
 
@@ -70,7 +73,7 @@ export default function Drawer({
           </div>
 
           {/* Content */}
-          <div className="overflow-y-auto max-h-[70vh] px-6 py-6">{children}</div>
+          <div className="overflow-y-auto max-h-[70vh] px-6 py-6 scrollbar-hide">{children}</div>
 
           {/* Footer */}
           {footer && (
@@ -87,7 +90,7 @@ export default function Drawer({
     <div className="fixed inset-0 z-50 overflow-hidden">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
@@ -112,7 +115,7 @@ export default function Drawer({
             </div>
 
             {/* Content */}
-            <div className="flex-1 overflow-y-auto px-6 py-6">{children}</div>
+            <div className="flex-1 overflow-y-auto px-6 py-6 scrollbar-hide">{children}</div>
 
             {/* Footer */}
             {footer && (
