@@ -673,10 +673,12 @@ function BottomNav({
   nav,
   pathname,
   onMore,
+  drawerOpen,
 }: {
   nav: NavItem[];
   pathname: string;
   onMore: () => void;
+  drawerOpen?: boolean;
 }) {
   const groups = getBottomNavGroups(pathname);
   
@@ -695,7 +697,10 @@ function BottomNav({
     );
 
   return (
-    <nav className="portal-bottom-nav" aria-label="Bottom navigation">
+    <nav 
+      className={`portal-bottom-nav ${drawerOpen ? "drawer-open" : ""}`} 
+      aria-label="Bottom navigation"
+    >
       {groups.map(({ label, groupKey, icon }) => {
         if (groupKey === "__more__") {
           return (
@@ -819,9 +824,15 @@ export default function AppShell({
 
   useEffect(() => {
     document.body.style.overflow = drawerOpen ? "hidden" : "";
+    if (drawerOpen) {
+      document.body.classList.add("drawer-overlay-open");
+    } else {
+      document.body.classList.remove("drawer-overlay-open");
+    }
     if (!drawerOpen)
       return () => {
         document.body.style.overflow = "";
+        document.body.classList.remove("drawer-overlay-open");
       };
     const dialog = dialogRef.current;
     const first = dialog?.querySelector<HTMLElement>("a, button");
@@ -849,6 +860,7 @@ export default function AppShell({
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = "";
+      document.body.classList.remove("drawer-overlay-open");
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [drawerOpen, closeDrawer]);
@@ -934,6 +946,7 @@ export default function AppShell({
         nav={visibleNav}
         pathname={pathname}
         onMore={() => setDrawerOpen(true)}
+        drawerOpen={drawerOpen}
       />
     </div>
   );
