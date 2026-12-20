@@ -100,6 +100,19 @@ function groupClassesByTime(classes: LiveClass[]): {
     }
   });
 
+  // Sort each group: LIVE classes first, then by scheduled time
+  const sortByLiveThenTime = (a: LiveClass, b: LiveClass) => {
+    // LIVE classes always come first
+    if (a.status === "LIVE" && b.status !== "LIVE") return -1;
+    if (a.status !== "LIVE" && b.status === "LIVE") return 1;
+    // Within same status, sort by scheduled time
+    return new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime();
+  };
+
+  today.sort(sortByLiveThenTime);
+  thisWeek.sort(sortByLiveThenTime);
+  later.sort(sortByLiveThenTime);
+
   return { today, thisWeek, later };
 }
 
@@ -209,7 +222,7 @@ function ClassCard({
   const platformLabel = detectPlatformLabel(cls.platform, cls.joinUrl);
 
   return (
-    <div className="tutor-class-card">
+    <div id={`class-card-${cls.id}`} className="tutor-class-card">
       {/* Top row with date, content, and actions */}
       <div className="tutor-class-card-top">
         {/* Date box */}
@@ -392,6 +405,7 @@ export default function TutorClassesPage() {
   const [deleteTarget, setDeleteTarget] = useState<LiveClass | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [showPastClasses, setShowPastClasses] = useState(false);
+  const [scrollToClassId, setScrollToClassId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
 
   useEffect(() => {
@@ -405,6 +419,20 @@ export default function TutorClassesPage() {
       setLoading(false);
     }).catch(() => setLoading(false));
   }, []);
+
+  // Auto-scroll to live class panel when a class is started
+  useEffect(() => {
+    if (scrollToClassId) {
+      const timer = setTimeout(() => {
+        const element = document.getElementById(`class-card-${scrollToClassId}`);
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        setScrollToClassId(null);
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [scrollToClassId]);
 
   const selectedCourse = courses.find((c) => c.id === form.courseId);
 
@@ -469,6 +497,15 @@ export default function TutorClassesPage() {
           row.id === cls.id ? { ...row, status: "COMPLETED" } : row
         )
       );
+    } else {
+      // Optimistically set to LIVE for instant panel appearance
+      setClasses((rows) =>
+        rows.map((row) =>
+          row.id === cls.id ? { ...row, status: "LIVE" } : row
+        )
+      );
+      // Trigger scroll to the live panel after state update
+      setScrollToClassId(cls.id);
     }
     
     const response = await fetch("/api/tutor/classes", {
@@ -492,6 +529,13 @@ export default function TutorClassesPage() {
         setClasses((rows) =>
           rows.map((row) =>
             row.id === cls.id ? { ...row, status: "LIVE" } : row
+          )
+        );
+      } else {
+        // Revert start action on error
+        setClasses((rows) =>
+          rows.map((row) =>
+            row.id === cls.id ? { ...row, status: "SCHEDULED" } : row
           )
         );
       }
@@ -602,15 +646,16 @@ export default function TutorClassesPage() {
               <div className="tutor-classes-list">
                 {today.map((cls) => (
                   <React.Fragment key={cls.id}>
-                    {cls.status === "LIVE" ? (
+                    <ClassCard
+                      cls={cls}
+                      canManage={canManageClasses}
+                      onStart={() => handleStartStop(cls)}
+                      onLinkSaved={(id, url) => setClasses(rows => rows.map(r => r.id === id ? { ...r, joinUrl: url } : r))}
+                      onDelete={() => setDeleteTarget(cls)}
+                    />
+                    {/* Live controls panel - shown for any LIVE class regardless of section */}
+                    {cls.status === "LIVE" && (
                       <>
-                        <ClassCard
-                          cls={cls}
-                          canManage={canManageClasses}
-                          onStart={() => handleStartStop(cls)}
-                          onLinkSaved={(id, url) => setClasses(rows => rows.map(r => r.id === id ? { ...r, joinUrl: url } : r))}
-                          onDelete={() => setDeleteTarget(cls)}
-                        />
                         <LiveClassPanel
                           classId={cls.id}
                           joinUrl={cls.joinUrl}
@@ -624,14 +669,6 @@ export default function TutorClassesPage() {
                           </div>
                         )}
                       </>
-                    ) : (
-                      <ClassCard
-                        cls={cls}
-                        canManage={canManageClasses}
-                        onStart={() => handleStartStop(cls)}
-                        onLinkSaved={(id, url) => setClasses(rows => rows.map(r => r.id === id ? { ...r, joinUrl: url } : r))}
-                        onDelete={() => setDeleteTarget(cls)}
-                      />
                     )}
                   </React.Fragment>
                 ))}
@@ -648,14 +685,32 @@ export default function TutorClassesPage() {
               </h2>
               <div className="tutor-classes-list">
                 {thisWeek.map((cls) => (
-                  <ClassCard
-                    key={cls.id}
-                    cls={cls}
-                    canManage={canManageClasses}
-                    onStart={() => handleStartStop(cls)}
-                    onLinkSaved={(id, url) => setClasses(rows => rows.map(r => r.id === id ? { ...r, joinUrl: url } : r))}
-                    onDelete={() => setDeleteTarget(cls)}
-                  />
+                  <React.Fragment key={cls.id}>
+                    <ClassCard
+                      cls={cls}
+                      canManage={canManageClasses}
+                      onStart={() => handleStartStop(cls)}
+                      onLinkSaved={(id, url) => setClasses(rows => rows.map(r => r.id === id ? { ...r, joinUrl: url } : r))}
+                      onDelete={() => setDeleteTarget(cls)}
+                    />
+                    {/* Live controls panel - shown for any LIVE class regardless of section */}
+                    {cls.status === "LIVE" && (
+                      <>
+                        <LiveClassPanel
+                          classId={cls.id}
+                          joinUrl={cls.joinUrl}
+                          onStop={() => handleStartStop(cls)}
+                        />
+                        {canManageClasses && (
+                          <div className="tutor-classes-list">
+                            <PresentationPanel classId={cls.id} />
+                            <GroupPanel classId={cls.id} courseId={cls.course.id} />
+                            <GroupWorkPanel classId={cls.id} isInstructor />
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </React.Fragment>
                 ))}
               </div>
             </section>
@@ -670,14 +725,32 @@ export default function TutorClassesPage() {
               </h2>
               <div className="tutor-classes-list">
                 {later.map((cls) => (
-                  <ClassCard
-                    key={cls.id}
-                    cls={cls}
-                    canManage={canManageClasses}
-                    onStart={() => handleStartStop(cls)}
-                    onLinkSaved={(id, url) => setClasses(rows => rows.map(r => r.id === id ? { ...r, joinUrl: url } : r))}
-                    onDelete={() => setDeleteTarget(cls)}
-                  />
+                  <React.Fragment key={cls.id}>
+                    <ClassCard
+                      cls={cls}
+                      canManage={canManageClasses}
+                      onStart={() => handleStartStop(cls)}
+                      onLinkSaved={(id, url) => setClasses(rows => rows.map(r => r.id === id ? { ...r, joinUrl: url } : r))}
+                      onDelete={() => setDeleteTarget(cls)}
+                    />
+                    {/* Live controls panel - shown for any LIVE class regardless of section */}
+                    {cls.status === "LIVE" && (
+                      <>
+                        <LiveClassPanel
+                          classId={cls.id}
+                          joinUrl={cls.joinUrl}
+                          onStop={() => handleStartStop(cls)}
+                        />
+                        {canManageClasses && (
+                          <div className="tutor-classes-list">
+                            <PresentationPanel classId={cls.id} />
+                            <GroupPanel classId={cls.id} courseId={cls.course.id} />
+                            <GroupWorkPanel classId={cls.id} isInstructor />
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </React.Fragment>
                 ))}
               </div>
             </section>
