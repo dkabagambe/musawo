@@ -380,6 +380,7 @@ async function ClassListBody({ userId, role, fullPageHref }: WidgetBodyProps) {
             lte: oneWeekFromNow // Only within next 7 days
           },
           status: { in: ["SCHEDULED", "RESCHEDULED", "LIVE"] },
+          deletedAt: null,
         };
   const upcoming = await db.liveClass.findMany({
     where,
@@ -1014,6 +1015,7 @@ async function TimetableBody({ userId, fullPageHref }: WidgetBodyProps) {
     where: {
       scheduledAt: { gt: new Date() },
       status: "SCHEDULED",
+      deletedAt: null,
       course: {
         enrolments: {
           some: {
@@ -1057,6 +1059,7 @@ async function RecordingsBody({ userId, fullPageHref }: WidgetBodyProps) {
     where: {
       status: "COMPLETED",
       recordingUrl: { not: null },
+      deletedAt: null,
       course: {
         enrolments: {
           some: {
@@ -1236,6 +1239,7 @@ async function LiveNowBody({ userId, fullPageHref }: WidgetBodyProps) {
   const live = await db.liveClass.findMany({
     where: {
       status: "LIVE",
+      deletedAt: null,
       course: {
         enrolments: {
           some: {
@@ -1280,6 +1284,7 @@ async function TeacherClassesBody({ userId, fullPageHref }: WidgetBodyProps) {
       course: teachingCourseWhere(userId),
       scheduledAt: { gte: startOfDay, lte: endOfWeek },
       status: { in: ["SCHEDULED", "LIVE"] },
+      deletedAt: null,
     },
     orderBy: { scheduledAt: "asc" },
     take: 6,

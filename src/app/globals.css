@@ -792,10 +792,12 @@
 .portal-user-copy {
   min-width: 0;
   flex: 1;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 2px;
 }
 .portal-user-copy strong {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -803,6 +805,7 @@
   font-weight: 600;
 }
 .portal-user-copy small {
+  display: block;
   color: rgb(255 255 255 / 0.55);
   overflow: hidden;
   text-overflow: ellipsis;

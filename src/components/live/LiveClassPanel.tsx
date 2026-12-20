@@ -86,7 +86,7 @@ export default function LiveClassPanel({ classId, joinUrl, onStop }: LiveClassPa
   }
 
   return (
-    <div className="rounded-2xl border-2 border-red-400 bg-red-50 dark:bg-red-950/30 overflow-hidden">
+    <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden">
       {/* ── Live banner ─────────────────────────────────────────── */}
       <div className="live-class-banner bg-red-500 px-5 py-3 flex items-center justify-between gap-3 flex-wrap">
         <div className="live-class-banner-left flex items-center gap-2">
@@ -100,7 +100,7 @@ export default function LiveClassPanel({ classId, joinUrl, onStop }: LiveClassPa
         <div className="live-class-banner-buttons flex items-center gap-2">
           <a
             href={`/tutor/attendance?classId=${classId}`}
-            className="bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs px-3 py-1.5 rounded-lg transition-colors no-underline flex items-center gap-1"
+            className="bg-primary hover:bg-primary/90 text-white font-semibold text-xs px-3 py-1.5 rounded-lg transition-colors no-underline flex items-center gap-1"
             title="Take roll call and mark attendance"
           >
             📋 Roll call

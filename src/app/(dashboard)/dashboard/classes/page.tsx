@@ -30,6 +30,7 @@ export default async function StudentClassesPage() {
     db.liveClass.findMany({
       where: {
         status: "LIVE",
+        deletedAt: null,
         course: { enrolments: { some: { userId: session.user.id, status: { in: ["ACTIVE", "PARTIALLY_PAID", "COMPLETED"] } } } },
       },
       include: { course: { select: { id: true, title: true } }, tutor: { select: { name: true } } },
@@ -38,6 +39,7 @@ export default async function StudentClassesPage() {
     db.liveClass.findMany({
       where: {
         status: { in: ["SCHEDULED", "RESCHEDULED"] },
+        deletedAt: null,
         scheduledAt: { 
           gte: now,
           lte: termEnd // Show all future classes in current term

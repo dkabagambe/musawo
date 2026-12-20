@@ -9,7 +9,7 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
   const session = await auth();
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const liveClass = await db.liveClass.findUnique({ where: { id: params.id } });
-  if (!liveClass || liveClass.status !== "LIVE") return NextResponse.json({ error: "Class is not live" }, { status: 409 });
+  if (!liveClass || liveClass.deletedAt || liveClass.status !== "LIVE") return NextResponse.json({ error: "Class is not live" }, { status: 409 });
   const enrolment = await db.enrolment.findUnique({
     where: { userId_courseId: { userId: session.user.id, courseId: liveClass.courseId } },
   });
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const session = await auth();
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const liveClass = await db.liveClass.findUnique({ where: { id: params.id } });
-  if (!liveClass || liveClass.status !== "LIVE") return NextResponse.json({ error: "Class is not live" }, { status: 409 });
+  if (!liveClass || liveClass.deletedAt || liveClass.status !== "LIVE") return NextResponse.json({ error: "Class is not live" }, { status: 409 });
   if (!can(session.user.role, "classes.join")) return NextResponse.json({ error: "Student account required" }, { status: 403 });
   const enrolment = await db.enrolment.findUnique({ where: { userId_courseId: { userId: session.user.id, courseId: liveClass.courseId } } });
   if (!enrolment || !["ACTIVE", "PARTIALLY_PAID", "COMPLETED"].includes(enrolment.status) || getAccessLevel(enrolment) === "NONE") {
