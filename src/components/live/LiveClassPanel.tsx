@@ -86,21 +86,20 @@ export default function LiveClassPanel({ classId, joinUrl, onStop }: LiveClassPa
   }
 
   return (
-    <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden">
+    <div className="live-class-panel">
       {/* ── Live banner ─────────────────────────────────────────── */}
-      <div className="live-class-banner bg-red-500 px-5 py-3 flex items-center justify-between gap-3 flex-wrap">
-        <div className="live-class-banner-left flex items-center gap-2">
-          <span className="inline-block w-2.5 h-2.5 rounded-full bg-white animate-pulse" />
-          <span className="font-bold text-white text-sm tracking-wide">CLASS IS LIVE</span>
-          <span className="text-red-100 text-xs flex items-center gap-1">
+      <div className="live-class-banner">
+        <div className="live-class-banner-left">
+          <span className="live-class-banner-pulse" />
+          <span className="live-class-banner-label">CLASS IS LIVE</span>
+          <span className="live-class-banner-count">
             <Users className="w-3.5 h-3.5" />
             {admittedCount} admitted
           </span>
         </div>
-        <div className="live-class-banner-buttons flex items-center gap-2">
+        <div className="live-class-banner-buttons">
           <a
             href={`/tutor/attendance?classId=${classId}`}
-            className="bg-primary hover:bg-primary/90 text-white font-semibold text-xs px-3 py-1.5 rounded-lg transition-colors no-underline flex items-center gap-1"
             title="Take roll call and mark attendance"
           >
             📋 Roll call
@@ -109,54 +108,49 @@ export default function LiveClassPanel({ classId, joinUrl, onStop }: LiveClassPa
             href={joinUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-white text-red-600 hover:bg-red-50 font-semibold text-xs px-3 py-1.5 rounded-lg transition-colors no-underline flex items-center gap-1"
           >
             <Video className="w-3.5 h-3.5" /> Open room
           </a>
-          <button
-            onClick={onStop}
-            className="bg-red-700 hover:bg-red-800 text-white font-semibold text-xs px-3 py-1.5 rounded-lg transition-colors"
-          >
+          <button onClick={onStop}>
             Stop class
           </button>
         </div>
       </div>
 
       {/* ── Waiting to join ─────────────────────────────────────── */}
-      <div className="live-class-body px-5 py-4 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
-            <UserCheck className="w-4 h-4 text-red-500" />
+      <div className="live-class-body">
+        <div>
+          <h3>
+            <UserCheck className="w-4 h-4" />
             Students waiting to join
             {waiting.length > 0 && (
-              <span className="bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+              <span>
                 {waiting.length}
               </span>
             )}
           </h3>
-          <div className="flex items-center gap-2">
+          <div>
             <button
               onClick={fetchStatus}
-              className="p-1 rounded-lg text-gray-400 hover:text-primary transition-colors"
               title="Refresh"
             >
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
-            <span className="text-xs text-gray-400">
+            <span>
               Updated {lastRefreshed.toLocaleTimeString("en-UG", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })}
             </span>
           </div>
         </div>
 
         {/* Quick tip banner */}
-        <div className="quick-tip rounded-lg bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 px-3 py-2.5 text-xs">
-          <p className="text-purple-800 dark:text-purple-200">
-            <span className="font-bold">💡 Quick tip:</span> Students will appear here automatically when they open the class. 
-            Click <span className="font-semibold">"Admit"</span> to let them in, or use <span className="font-semibold">"Admit all"</span> to admit everyone at once.
+        <div className="quick-tip">
+          <p>
+            <strong>💡 Quick tip:</strong> Students will appear here automatically when they open the class. 
+            Click <strong>"Admit"</strong> to let them in, or use <strong>"Admit all"</strong> to admit everyone at once.
           </p>
-          <p className="text-purple-700 dark:text-purple-300 mt-1.5">
+          <p>
             After admitting, students can join the meeting and mark their attendance. Check the{" "}
-            <a href={`/tutor/attendance?classId=${classId}`} className="underline font-semibold hover:text-purple-900 dark:hover:text-purple-100">
+            <a href={`/tutor/attendance?classId=${classId}`}>
               Roll call page
             </a>{" "}
             to see who's present.
@@ -164,29 +158,25 @@ export default function LiveClassPanel({ classId, joinUrl, onStop }: LiveClassPa
         </div>
 
         {waiting.length === 0 ? (
-          <p className="live-class-empty text-sm text-gray-400 py-2">
+          <p className="live-class-empty">
             No students waiting right now. Students will appear here when they request to join.
           </p>
         ) : (
           <>
             <div className="space-y-2">
               {waiting.map((student) => (
-                <div
-                  key={student.userId}
-                  className="flex items-center justify-between gap-3 bg-white dark:bg-gray-800 rounded-xl px-4 py-2.5 border border-red-200 dark:border-red-800"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">
+                <div key={student.userId}>
+                  <div>
+                    <p>
                       {student.name}
                     </p>
                     {student.studentNumber && (
-                      <p className="text-xs text-gray-400">{student.studentNumber}</p>
+                      <p>{student.studentNumber}</p>
                     )}
                   </div>
                   <button
                     onClick={() => admitStudent(student.userId)}
                     disabled={admitting !== null}
-                    className="flex-shrink-0 bg-primary text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
                   >
                     {admitting === student.userId ? "Admitting…" : "Admit"}
                   </button>
@@ -197,7 +187,6 @@ export default function LiveClassPanel({ classId, joinUrl, onStop }: LiveClassPa
             <button
               onClick={admitAll}
               disabled={admitting !== null}
-              className="w-full bg-primary/10 text-primary hover:bg-primary/20 font-semibold text-sm py-2 rounded-xl transition-colors disabled:opacity-50"
             >
               {admitting === "all" ? "Admitting all…" : `Admit all ${waiting.length} student${waiting.length !== 1 ? "s" : ""}`}
             </button>

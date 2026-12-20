@@ -117,66 +117,65 @@ export default function PresentationPanel({ classId }: { classId: string }) {
   }
 
   return (
-    <section className="card space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h3 className="font-semibold text-sm">Presentation panel</h3>
-          <p className="text-xs text-gray-400 mt-0.5">
-            Slides or PDFs shown to students in-platform only. No download link is ever served.
-          </p>
-        </div>
-        <label className="presentation-upload-btn btn-outline text-xs cursor-pointer flex items-center gap-1.5">
-          {uploading ? (
-            <><Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> Uploading…</>
-          ) : (
-            <><Upload className="w-3.5 h-3.5" aria-hidden="true" /> Upload file</>
-          )}
-          <input
-            ref={inputRef}
-            type="file"
-            accept=".pdf,.ppt,.pptx,.png,.jpg,.jpeg,.webp"
-            className="sr-only"
-            disabled={uploading}
-            onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleFile(f); }}
-          />
-        </label>
+    <section className="presentation-panel">
+      <div>
+        <h3>Presentation panel</h3>
+        <p>
+          Slides or PDFs shown to students in-platform only. No download link is ever served.
+        </p>
       </div>
 
+      <label className="presentation-upload-btn">
+        {uploading ? (
+          <><Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> Uploading…</>
+        ) : (
+          <><Upload className="w-3.5 h-3.5" aria-hidden="true" /> Upload file</>
+        )}
+        <input
+          ref={inputRef}
+          type="file"
+          accept=".pdf,.ppt,.pptx,.png,.jpg,.jpeg,.webp"
+          className="sr-only"
+          disabled={uploading}
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleFile(f); }}
+        />
+      </label>
+
       {message && (
-        <p role="status" className="text-xs text-amber-700 bg-amber-50 rounded-lg px-3 py-2">
+        <p role="status" style={{ color: '#92400E', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '8px', padding: '12px', fontSize: '13px' }}>
           {message}
         </p>
       )}
 
       {loading ? (
-        <p className="text-xs text-gray-400 py-2">Loading…</p>
+        <p style={{ fontSize: '13px', color: 'var(--text-secondary)', padding: '8px 0' }}>Loading…</p>
       ) : items.length === 0 ? (
-        <p className="text-xs text-gray-400 py-2">No presentations uploaded yet.</p>
+        <p style={{ fontSize: '13px', color: 'var(--text-secondary)', padding: '8px 0' }}>No presentations uploaded yet.</p>
       ) : (
-        <ul className="space-y-2">
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {items.map((p) => (
-            <li key={p.id} className="presentation-item flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-2.5">
-              <FileText className="w-4 h-4 text-primary flex-shrink-0" aria-hidden="true" />
-              <span className="flex-1 min-w-0">
-                <span className="text-sm font-medium truncate block">{p.fileName}</span>
-                <span className="text-xs text-gray-400">{fmt(p.sizeBytes)}</span>
+            <li key={p.id} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', background: 'white', border: '1px solid var(--border-default)', borderRadius: '12px' }}>
+              <FileText style={{ width: '18px', height: '18px', color: 'var(--text-dark-green)', flexShrink: 0 }} aria-hidden="true" />
+              <span style={{ flex: '1', minWidth: 0 }}>
+                <span style={{ display: 'block', fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.fileName}</span>
+                <span style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)' }}>{fmt(p.sizeBytes)}</span>
               </span>
-              <div className="presentation-item-actions">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <a
                   href={p.viewUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-outline text-xs no-underline"
+                  style={{ display: 'inline-flex', alignItems: 'center', height: '36px', padding: '0 14px', background: 'white', color: 'var(--text-dark-green)', fontSize: '13px', fontWeight: 600, border: '1px solid var(--primary-green)', borderRadius: 'var(--radius-button)', textDecoration: 'none', cursor: 'pointer' }}
                 >
                   Preview
                 </a>
                 <button
                   type="button"
-                  className="text-danger hover:text-red-700 transition-colors"
+                  style={{ width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', borderRadius: '8px', color: 'var(--text-danger)', cursor: 'pointer' }}
                   aria-label={`Remove ${p.fileName}`}
                   onClick={() => void handleDelete(p.id)}
                 >
-                  <Trash2 className="w-4 h-4" aria-hidden="true" />
+                  <Trash2 style={{ width: '18px', height: '18px' }} aria-hidden="true" />
                 </button>
               </div>
             </li>

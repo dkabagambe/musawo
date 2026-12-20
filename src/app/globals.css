@@ -4347,17 +4347,62 @@
    Clean, modern class cards matching Tutor Dashboard, Profile and Courses design
    ══════════════════════════════════════════════════════════════════════════ */
 
-/* Page Wrapper */
-.tutor-classes-page {
-  background: #F8FAFC;
-  min-height: 100vh;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+/* ═══════════════════════════════════════════════════════════════════════════
+   TUTOR MY CLASSES - International SaaS Standard Design
+   Strict: No word/label/button text changes, preserve all functionality
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Design Tokens */
+:root {
+  --bg-page: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-light-green: #ECFDF5;
+  --bg-hover: #F3F4F6;
+  --bg-danger-hover: #FEF2F2;
+  
+  --border-default: #E5E7EB;
+  --border-green: #BBF7D0;
+  --border-danger: #FECACA;
+  
+  --text-primary: #111827;
+  --text-secondary: #6B7280;
+  --text-dark-green: #0B5D4E;
+  --text-danger: #DC2626;
+  
+  --primary-green: #0B5D4E;
+  --primary-hover: #094A3E;
+  --primary-light: #ECFDF5;
+  
+  --danger-red: #DC2626;
+  --danger-hover: #B91C1C;
+  
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
+  
+  --radius-card: 16px;
+  --radius-button: 8px;
+  --radius-pill: 9999px;
+  
+  --focus-ring: 0 0 0 2px var(--primary-green), 0 0 0 4px rgba(11, 93, 78, 0.1);
 }
 
-/* Page Header */
+/* Page Wrapper */
+.tutor-classes-page {
+  background: var(--bg-page);
+  min-height: 100vh;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ═══ PAGE HEADER ═══ */
 .tutor-classes-header {
-  margin-bottom: 24px;
+  margin-bottom: 32px;
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .tutor-classes-header-left {
@@ -4365,36 +4410,36 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 8px;
 }
 
 .tutor-classes-title {
-  font-size: 22px;
-  font-weight: 600;
-  color: #111827;
-  line-height: 1.4;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
   margin: 0;
   letter-spacing: -0.02em;
 }
 
+/* Badge shows total upcoming count (Today + This week + Later) */
 .tutor-classes-badge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 8px;
-  background: #D1FAE5;
-  color: #065F46;
-  font-size: 11px;
+  padding: 4px 12px;
+  background: var(--primary-light);
+  color: var(--text-dark-green);
+  font-size: 12px;
   font-weight: 600;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   line-height: 1.4;
   white-space: nowrap;
 }
 
 .tutor-classes-subtitle {
-  font-size: 13px;
-  color: #6B7280;
+  font-size: 14px;
+  color: var(--text-secondary);
   line-height: 1.5;
-  margin: 0 0 16px 0;
+  margin: 0;
 }
 
 .tutor-classes-new-btn {
@@ -4404,71 +4449,95 @@
   gap: 8px;
   height: 44px;
   padding: 0 20px;
-  background: #0B5D4E;
+  background: var(--primary-green);
   color: white;
   font-size: 14px;
   font-weight: 600;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-button);
   cursor: pointer;
-  transition: background 120ms, box-shadow 120ms;
+  transition: background 120ms, box-shadow 120ms, transform 80ms;
   -webkit-tap-highlight-color: transparent;
   position: absolute;
   top: 0;
   right: 0;
+  box-shadow: var(--shadow-sm);
 }
 
 .tutor-classes-new-btn:hover {
-  background: #094A3F;
-  box-shadow: 0 2px 8px rgb(11 93 78 / 0.2);
+  background: var(--primary-hover);
+  box-shadow: 0 2px 8px rgba(11, 93, 78, 0.24);
+  transform: translateY(-1px);
+}
+
+.tutor-classes-new-btn:active {
+  transform: translateY(0);
+}
+
+.tutor-classes-new-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .tutor-classes-new-btn svg {
   flex-shrink: 0;
+  width: 16px;
+  height: 16px;
 }
 
-/* Alert Message */
+/* ═══ ALERT MESSAGE ═══ */
 .tutor-classes-alert {
   display: flex;
   align-items: start;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 24px;
-  padding: 12px 16px;
-  background: #FEF2F2;
-  border: 1px solid #FECACA;
+  padding: 14px 16px;
+  background: white;
+  border: 1px solid var(--border-default);
   border-radius: 12px;
-  color: #991B1B;
+  color: var(--text-primary);
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.6;
+  box-shadow: var(--shadow-sm);
 }
 
 .tutor-classes-alert-close {
   flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
-  color: #EF4444;
-  font-size: 18px;
-  font-weight: 700;
+  color: var(--text-secondary);
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
-  padding: 0;
+  border-radius: 6px;
+  transition: background 120ms, color 120ms;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Loading */
+.tutor-classes-alert-close:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* ═══ LOADING STATE ═══ */
 .tutor-classes-loading {
-  padding: 64px 0;
+  padding: 80px 0;
   text-align: center;
-  color: #9CA3AF;
+  color: var(--text-secondary);
   font-size: 14px;
 }
 
-/* Sections */
+/* ═══ SECTIONS ═══ */
 .tutor-classes-sections {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 24px;
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -4476,33 +4545,29 @@
 .tutor-classes-section {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .tutor-classes-section-title {
   font-size: 16px;
   font-weight: 600;
-  color: #111827;
+  color: var(--text-primary);
   line-height: 1.5;
-  margin: 28px 0 12px 0;
+  margin: 0;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.tutor-classes-section-title:first-child {
-  margin-top: 0;
-}
-
 .tutor-classes-section-count {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 2px 10px;
   background: #F3F4F6;
-  color: #6B7280;
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 600;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   line-height: 1.5;
 }
 
@@ -4512,13 +4577,13 @@
   gap: 16px;
 }
 
-/* Class Card */
+/* ═══ CLASS CARD ═══ */
 .tutor-class-card {
-  background: white;
-  border: 1px solid #E5E7EB;
-  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
   padding: 20px;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.04);
+  box-shadow: var(--shadow-sm);
   transition: all 180ms ease;
   display: flex;
   flex-direction: column;
@@ -4526,8 +4591,9 @@
 }
 
 .tutor-class-card:hover {
-  border-color: #0B5D4E;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+  border-color: var(--text-dark-green);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
 }
 
 /* Top row with date, content, and actions */
@@ -4538,12 +4604,12 @@
   width: 100%;
 }
 
-/* Date Box */
+/* Date Box: 56x56 light green radius 12px */
 .tutor-class-date {
   flex-shrink: 0;
-  width: 64px;
-  height: 64px;
-  background: #D1FAE5;
+  width: 56px;
+  height: 56px;
+  background: var(--primary-light);
   border-radius: 12px;
   display: flex;
   flex-direction: column;
@@ -4553,18 +4619,19 @@
 }
 
 .tutor-class-day {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
-  color: #065F46;
+  color: var(--text-dark-green);
   line-height: 1;
 }
 
 .tutor-class-month {
   font-size: 11px;
   font-weight: 600;
-  color: #065F46;
+  color: var(--text-dark-green);
   line-height: 1;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 /* Content */
@@ -4573,21 +4640,22 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .tutor-class-title {
   font-size: 16px;
   font-weight: 600;
-  color: #111827;
+  color: var(--text-primary);
   line-height: 1.4;
   margin: 0;
+  letter-spacing: -0.01em;
 }
 
 .tutor-class-course {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
-  color: #0B5D4E;
+  color: var(--text-dark-green);
   line-height: 1.5;
   margin: 0;
 }
@@ -4604,16 +4672,19 @@
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: #475569;
+  color: var(--text-secondary);
   line-height: 1.5;
   white-space: nowrap;
 }
 
 .tutor-class-meta-item svg {
   flex-shrink: 0;
+  width: 16px;
+  height: 16px;
   color: #9CA3AF;
 }
 
+/* Google Meet badge: light gray/green not blue */
 .tutor-class-badge {
   display: inline-flex;
   align-items: center;
@@ -4621,31 +4692,33 @@
   padding: 4px 10px;
   font-size: 12px;
   font-weight: 600;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   line-height: 1.4;
   white-space: nowrap;
 }
 
 .tutor-class-badge.google-meet {
-  background: #DBEAFE;
-  color: #1E40AF;
+  background: #F0FDF4;
+  color: #065F46;
 }
 
 .tutor-class-badge.zoom {
-  background: #E0E7FF;
-  color: #3730A3;
+  background: #F0FDF4;
+  color: #065F46;
 }
 
 .tutor-class-badge svg {
   flex-shrink: 0;
+  width: 14px;
+  height: 14px;
 }
 
-/* Link Input Panel */
+/* ═══ START CLASS PANEL (Inside card, light green background) ═══ */
 .tutor-class-link-input {
   margin-top: 16px;
   padding: 16px;
-  background: #F0FDF9;
-  border: 1px solid #BBF7D0;
+  background: var(--primary-light);
+  border: 1px solid var(--border-green);
   border-radius: 12px;
   animation: tutor-link-panel-slide 200ms ease-out;
   width: 100%;
@@ -4682,13 +4755,13 @@
   flex-shrink: 0;
   width: 18px;
   height: 18px;
-  color: #0B5D4E;
+  color: var(--text-dark-green);
 }
 
 .tutor-class-link-title span {
   font-size: 14px;
   font-weight: 600;
-  color: #0B5D4E;
+  color: var(--text-dark-green);
   line-height: 1.4;
 }
 
@@ -4702,15 +4775,15 @@
   background: none;
   border: none;
   border-radius: 50%;
-  color: #6B7280;
+  color: var(--text-secondary);
   cursor: pointer;
   transition: background 120ms, color 120ms;
   -webkit-tap-highlight-color: transparent;
 }
 
 .tutor-class-link-close:hover {
-  background: #E5E7EB;
-  color: #111827;
+  background: rgba(255, 255, 255, 0.5);
+  color: var(--text-primary);
 }
 
 .tutor-class-link-close svg {
@@ -4719,8 +4792,8 @@
 }
 
 .tutor-class-link-helper {
-  font-size: 12px;
-  color: #6B7280;
+  font-size: 13px;
+  color: var(--text-secondary);
   line-height: 1.5;
   margin: 0 0 12px 0;
 }
@@ -4743,32 +4816,33 @@
   border-width: 0;
 }
 
+/* Input height 44px flex 1 */
 .tutor-class-link-field {
   flex: 1;
   min-width: 0;
   height: 44px;
-  padding: 0 12px;
+  padding: 0 14px;
   font-size: 14px;
-  color: #111827;
+  color: var(--text-primary);
   background: white;
-  border: 1px solid #D1D5DB;
-  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-button);
   outline: none;
   transition: border-color 120ms, box-shadow 120ms;
   font-family: inherit;
 }
 
 .tutor-class-link-field:focus {
-  border-color: #0B5D4E;
-  box-shadow: 0 0 0 3px rgb(11 93 78 / 0.08);
+  border-color: var(--primary-green);
+  box-shadow: 0 0 0 3px rgba(11, 93, 78, 0.1);
 }
 
 .tutor-class-link-field.error {
-  border-color: #DC2626;
+  border-color: var(--text-danger);
 }
 
 .tutor-class-link-field.error:focus {
-  box-shadow: 0 0 0 3px rgb(220 38 38 / 0.08);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
 }
 
 .tutor-class-link-field.success {
@@ -4796,25 +4870,36 @@
   height: 20px;
 }
 
+/* Button solid dark green height 44px */
 .tutor-class-link-submit {
   flex-shrink: 0;
   height: 44px;
   padding: 0 20px;
-  background: #0B5D4E;
+  background: var(--primary-green);
   color: white;
   font-size: 14px;
   font-weight: 600;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-button);
   cursor: pointer;
-  transition: background 120ms, box-shadow 120ms;
+  transition: background 120ms, box-shadow 120ms, transform 80ms;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
 
 .tutor-class-link-submit:hover:not(:disabled) {
-  background: #094A3F;
-  box-shadow: 0 2px 8px rgb(11 93 78 / 0.2);
+  background: var(--primary-hover);
+  box-shadow: 0 2px 8px rgba(11, 93, 78, 0.24);
+  transform: translateY(-1px);
+}
+
+.tutor-class-link-submit:active {
+  transform: translateY(0);
+}
+
+.tutor-class-link-submit:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .tutor-class-link-submit:disabled {
@@ -4826,18 +4911,20 @@
 .tutor-class-link-error-text {
   margin: 8px 0 0 0;
   font-size: 12px;
-  color: #DC2626;
+  color: var(--text-danger);
   line-height: 1.5;
 }
 
-/* Actions */
+/* ═══ ACTIONS ═══ */
 .tutor-class-actions {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
+/* Roll call: outline dark green height 40px */
 .tutor-class-btn-roll-call {
   display: flex;
   align-items: center;
@@ -4846,47 +4933,69 @@
   height: 40px;
   padding: 0 16px;
   background: white;
-  color: #0B5D4E;
+  color: var(--text-dark-green);
   font-size: 13px;
   font-weight: 600;
-  border: 1px solid #0B5D4E;
-  border-radius: 8px;
+  border: 1px solid var(--primary-green);
+  border-radius: var(--radius-button);
   text-decoration: none;
   cursor: pointer;
-  transition: background 120ms, color 120ms;
+  transition: background 120ms, color 120ms, transform 80ms;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
 
 .tutor-class-btn-roll-call:hover {
-  background: #F0FDF4;
+  background: var(--primary-light);
+}
+
+.tutor-class-btn-roll-call:active {
+  transform: scale(0.98);
+}
+
+.tutor-class-btn-roll-call:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .tutor-class-btn-roll-call svg {
   flex-shrink: 0;
+  width: 16px;
+  height: 16px;
 }
 
+/* Start class: solid dark green height 40px */
 .tutor-class-btn-start {
   display: flex;
   align-items: center;
   justify-content: center;
   height: 40px;
   padding: 0 16px;
-  background: #0B5D4E;
+  background: var(--primary-green);
   color: white;
   font-size: 13px;
   font-weight: 600;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-button);
   cursor: pointer;
-  transition: background 120ms, box-shadow 120ms;
+  transition: background 120ms, box-shadow 120ms, transform 80ms;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
 
 .tutor-class-btn-start:hover {
-  background: #094A3F;
-  box-shadow: 0 2px 8px rgb(11 93 78 / 0.2);
+  background: var(--primary-hover);
+  box-shadow: 0 2px 8px rgba(11, 93, 78, 0.24);
+  transform: translateY(-1px);
+}
+
+.tutor-class-btn-start:active {
+  transform: translateY(0);
+}
+
+.tutor-class-btn-start:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .tutor-class-btn-cancel {
@@ -4896,11 +5005,11 @@
   height: 40px;
   padding: 0 16px;
   background: white;
-  color: #6B7280;
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
-  border: 1px solid #D1D5DB;
-  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-button);
   cursor: pointer;
   transition: background 120ms, color 120ms, border-color 120ms;
   white-space: nowrap;
@@ -4908,39 +5017,49 @@
 }
 
 .tutor-class-btn-cancel:hover {
-  background: #F9FAFB;
-  color: #111827;
+  background: var(--bg-hover);
+  color: var(--text-primary);
   border-color: #9CA3AF;
 }
 
+/* End class: white background, red text, border #FECACA, hover #FEF2F2, NOT solid red */
 .tutor-class-btn-end {
   display: flex;
   align-items: center;
   justify-content: center;
   height: 40px;
   padding: 0 16px;
-  background: #DC2626;
-  color: white;
+  background: white;
+  color: var(--text-danger);
   font-size: 13px;
   font-weight: 600;
-  border: none;
-  border-radius: 8px;
+  border: 1px solid var(--border-danger);
+  border-radius: var(--radius-button);
   cursor: pointer;
-  transition: background 120ms, box-shadow 120ms;
+  transition: background 120ms, color 120ms, transform 80ms;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
 
 .tutor-class-btn-end:hover {
-  background: #B91C1C;
-  box-shadow: 0 2px 8px rgb(220 38 38 / 0.2);
+  background: var(--bg-danger-hover);
 }
 
-/* Menu */
+.tutor-class-btn-end:active {
+  transform: scale(0.98);
+}
+
+.tutor-class-btn-end:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--text-danger), 0 0 0 4px rgba(220, 38, 38, 0.1);
+}
+
+/* ═══ THREE DOTS MENU ═══ */
 .tutor-class-menu-wrap {
   position: relative;
 }
 
+/* Three dots: 40px circle border hover gray */
 .tutor-class-menu-btn {
   width: 40px;
   height: 40px;
@@ -4948,24 +5067,24 @@
   align-items: center;
   justify-content: center;
   background: white;
-  border: 1px solid #E5E7EB;
+  border: 1px solid var(--border-default);
   border-radius: 50%;
-  color: #6B7280;
+  color: var(--text-secondary);
   cursor: pointer;
   transition: background 120ms, color 120ms, border-color 120ms;
   -webkit-tap-highlight-color: transparent;
 }
 
 .tutor-class-menu-btn:hover {
-  background: #F3F4F6;
-  color: #111827;
+  background: var(--bg-hover);
+  color: var(--text-primary);
   border-color: #D1D5DB;
 }
 
 .tutor-class-menu-btn[aria-expanded="true"] {
-  background: #F0FDF4;
-  color: #0B5D4E;
-  border-color: #0B5D4E;
+  background: var(--primary-light);
+  color: var(--text-dark-green);
+  border-color: var(--primary-green);
 }
 
 .tutor-class-menu-btn svg {
@@ -4977,18 +5096,19 @@
   position: fixed;
   inset: 0;
   z-index: 999;
-  background: rgb(0 0 0 / 0.4);
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(2px);
 }
 
 .tutor-class-menu {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 200px;
+  min-width: 200px;
   background: white;
-  border: 1px solid #E5E7EB;
+  border: 1px solid var(--border-default);
   border-radius: 12px;
-  box-shadow: 0 10px 25px rgb(0 0 0 / 0.1), 0 4px 10px rgb(0 0 0 / 0.08);
+  box-shadow: var(--shadow-lg), 0 4px 10px rgba(0, 0, 0, 0.08);
   padding: 6px;
   z-index: 1000;
   animation: tutor-menu-fade-in 150ms ease-out;
@@ -5010,12 +5130,12 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  height: 44px;
+  min-height: 44px;
   padding: 0 12px;
   background: none;
   border: none;
-  border-radius: 8px;
-  color: #111827;
+  border-radius: var(--radius-button);
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 500;
   text-align: left;
@@ -5031,8 +5151,8 @@
 }
 
 .tutor-class-menu-item:not(.danger):hover {
-  background: #F0FDF4;
-  color: #0B5D4E;
+  background: var(--primary-light);
+  color: var(--text-dark-green);
 }
 
 .tutor-class-menu-divider {
@@ -5041,20 +5161,21 @@
   margin: 4px 0;
 }
 
+/* Delete class: menu red text only */
 .tutor-class-menu-item.danger {
-  color: #DC2626;
+  color: var(--text-danger);
 }
 
 .tutor-class-menu-item.danger:hover {
-  background: #FEF2F2;
-  color: #DC2626;
+  background: var(--bg-danger-hover);
+  color: var(--text-danger);
 }
 
-/* Past Classes */
+/* ═══ PAST CLASSES ═══ */
 .tutor-classes-past {
-  padding-top: 16px;
-  border-top: 1px solid #E5E7EB;
-  margin-top: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-default);
+  margin-top: 8px;
 }
 
 .tutor-classes-past-toggle {
@@ -5063,18 +5184,23 @@
   gap: 8px;
   font-size: 16px;
   font-weight: 600;
-  color: #111827;
+  color: var(--text-primary);
   background: none;
   border: none;
   cursor: pointer;
   padding: 0;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   transition: color 120ms;
   -webkit-tap-highlight-color: transparent;
 }
 
 .tutor-classes-past-toggle:hover {
-  color: #0B5D4E;
+  color: var(--text-dark-green);
+}
+
+.tutor-classes-past-toggle svg {
+  width: 20px;
+  height: 20px;
 }
 
 .tutor-classes-past-list {
@@ -5083,14 +5209,21 @@
   gap: 12px;
 }
 
+/* Past class card: same but muted */
 .tutor-class-past-card {
   background: white;
-  border: 1px solid #E5E7EB;
+  border: 1px solid var(--border-default);
   border-radius: 12px;
   padding: 16px;
   display: flex;
   align-items: center;
   gap: 16px;
+  transition: border-color 120ms, box-shadow 120ms;
+}
+
+.tutor-class-past-card:hover {
+  border-color: #D1D5DB;
+  box-shadow: var(--shadow-sm);
 }
 
 .tutor-class-past-content {
@@ -5101,7 +5234,7 @@
 .tutor-class-past-title {
   font-size: 14px;
   font-weight: 600;
-  color: #111827;
+  color: var(--text-primary);
   line-height: 1.4;
   margin: 0 0 4px 0;
 }
@@ -5112,7 +5245,7 @@
   gap: 8px;
   flex-wrap: wrap;
   font-size: 13px;
-  color: #6B7280;
+  color: var(--text-secondary);
   line-height: 1.5;
 }
 
@@ -5121,12 +5254,12 @@
   padding: 2px 8px;
   font-size: 11px;
   font-weight: 600;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   line-height: 1.4;
 }
 
 .tutor-class-past-badge.completed {
-  background: #D1FAE5;
+  background: var(--primary-light);
   color: #065F46;
 }
 
@@ -5149,11 +5282,11 @@
   height: 36px;
   padding: 0 14px;
   background: white;
-  color: #6B7280;
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
-  border: 1px solid #E5E7EB;
-  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-button);
   text-decoration: none;
   cursor: pointer;
   transition: background 120ms, color 120ms, border-color 120ms;
@@ -5162,8 +5295,8 @@
 }
 
 .tutor-class-past-btn:hover {
-  background: #F9FAFB;
-  color: #111827;
+  background: var(--bg-hover);
+  color: var(--text-primary);
   border-color: #D1D5DB;
 }
 
@@ -5173,46 +5306,52 @@
   justify-content: center;
   height: 36px;
   padding: 0 14px;
-  background: #0B5D4E;
+  background: var(--primary-green);
   color: white;
   font-size: 13px;
   font-weight: 600;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-button);
   cursor: pointer;
-  transition: background 120ms;
+  transition: background 120ms, transform 80ms;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
 
 .tutor-class-past-btn-primary:hover {
-  background: #094A3F;
+  background: var(--primary-hover);
+  transform: translateY(-1px);
 }
 
-/* Empty State Button */
+/* ═══ EMPTY STATE ═══ */
 .tutor-classes-empty-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 44px;
+  min-height: 44px;
   padding: 0 24px;
-  background: #0B5D4E;
+  background: var(--primary-green);
   color: white;
   font-size: 14px;
   font-weight: 600;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-button);
   cursor: pointer;
-  transition: background 120ms, box-shadow 120ms;
+  transition: background 120ms, box-shadow 120ms, transform 80ms;
   -webkit-tap-highlight-color: transparent;
 }
 
 .tutor-classes-empty-btn:hover {
-  background: #094A3F;
-  box-shadow: 0 2px 8px rgb(11 93 78 / 0.2);
+  background: var(--primary-hover);
+  box-shadow: 0 2px 8px rgba(11, 93, 78, 0.24);
+  transform: translateY(-1px);
 }
 
-/* Form in Drawer */
+.tutor-classes-empty-btn:active {
+  transform: translateY(0);
+}
+
+/* ═══ FORM IN DRAWER ═══ */
 .tutor-class-form {
   display: flex;
   flex-direction: column;
@@ -5221,9 +5360,9 @@
 
 .tutor-class-form-error {
   padding: 12px 16px;
-  background: #FEF2F2;
-  border: 1px solid #FECACA;
-  border-radius: 8px;
+  background: var(--bg-danger-hover);
+  border: 1px solid var(--border-danger);
+  border-radius: var(--radius-button);
   color: #991B1B;
   font-size: 13px;
   line-height: 1.5;
@@ -5246,6 +5385,668 @@
   font-weight: 400;
   color: #9CA3AF;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   END TUTOR MY CLASSES BASE STYLES
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LIVE CLASS PANEL - Below class card, white radius 16px border #BBF7D0
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Container: white radius 16px border light green */
+.live-class-panel {
+  margin-top: 16px;
+  background: white;
+  border: 1px solid #BBF7D0;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Header: dark green #0B5D4E padding 14px 20px */
+.live-class-banner {
+  background: var(--primary-green);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+
+.live-class-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Pulsing dot: 8px #4ADE80 */
+.live-class-pulse-dot {
+  width: 8px;
+  height: 8px;
+  background: #4ADE80;
+  border-radius: 50%;
+  animation: live-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes live-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* CLASS IS LIVE: white 13px bold letter spacing 0.05em */
+.live-class-label {
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+
+/* admitted: white 80% 13px with icon */
+.live-class-admitted {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.live-class-admitted svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Buttons: gap 8px height 36px radius 8px font 13px semibold */
+.live-class-banner-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Roll call: transparent white border white text */
+.live-class-banner-buttons a:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  background: transparent;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid white;
+  border-radius: var(--radius-button);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 120ms, transform 80ms;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.live-class-banner-buttons a:first-child:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.live-class-banner-buttons a:first-child:active {
+  transform: scale(0.98);
+}
+
+/* Open room: white background dark green text */
+.live-class-banner-buttons a:nth-child(2) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  background: white;
+  color: var(--text-dark-green);
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-button);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 120ms, transform 80ms;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.live-class-banner-buttons a:nth-child(2):hover {
+  background: #F0FDF4;
+}
+
+.live-class-banner-buttons a:nth-child(2):active {
+  transform: scale(0.98);
+}
+
+.live-class-banner-buttons a svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* Stop class: solid red #DC2626 white text - ONLY solid red button on page */
+.live-class-banner-buttons button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 14px;
+  background: var(--danger-red);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-button);
+  cursor: pointer;
+  transition: background 120ms, box-shadow 120ms, transform 80ms;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.live-class-banner-buttons button:hover {
+  background: var(--danger-hover);
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.24);
+  transform: translateY(-1px);
+}
+
+.live-class-banner-buttons button:active {
+  transform: translateY(0);
+}
+
+/* Body: padding 20px */
+.live-class-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Students waiting to join: 15px semibold icon dark green */
+.live-class-body h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.4;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-class-body h3 svg {
+  width: 18px;
+  height: 18px;
+  color: var(--text-dark-green);
+  flex-shrink: 0;
+}
+
+.live-class-body h3 span {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  background: var(--text-danger);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  line-height: 1.4;
+}
+
+/* Updated time: 12px gray right */
+.live-class-body > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.live-class-body > div:first-child > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-class-body > div:first-child > div button {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 120ms, color 120ms;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.live-class-body > div:first-child > div button:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.live-class-body > div:first-child > div button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.live-class-body > div:first-child > div span {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1;
+}
+
+/* Quick tip: light amber #FFFBEB border #FDE68A text #92400E links dark green */
+.live-class-body .quick-tip {
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #92400E;
+}
+
+.live-class-body .quick-tip p {
+  margin: 0;
+}
+
+.live-class-body .quick-tip p + p {
+  margin-top: 8px;
+}
+
+.live-class-body .quick-tip a {
+  color: var(--text-dark-green);
+  text-decoration: underline;
+  font-weight: 600;
+  transition: color 120ms;
+}
+
+.live-class-body .quick-tip a:hover {
+  color: var(--primary-hover);
+}
+
+/* Empty state: dashed border radius 12px background #F8FAFC padding 20px center gray 14px */
+.live-class-empty {
+  padding: 20px;
+  background: var(--bg-page);
+  border: 2px dashed var(--border-default);
+  border-radius: 12px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Waiting student row: avatar 40px, name 14px semibold, time 12px gray, Admit solid dark green height 36px */
+.live-class-body .space-y-2 > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: white;
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  transition: border-color 120ms, box-shadow 120ms;
+}
+
+.live-class-body .space-y-2 > div:hover {
+  border-color: #D1D5DB;
+  box-shadow: var(--shadow-sm);
+}
+
+.live-class-body .space-y-2 > div > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.live-class-body .space-y-2 > div > div p:first-child {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.4;
+  margin: 0 0 2px 0;
+}
+
+.live-class-body .space-y-2 > div > div p:last-child {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Admit button: solid dark green height 36px */
+.live-class-body .space-y-2 > div button {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 16px;
+  background: var(--primary-green);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-button);
+  cursor: pointer;
+  transition: background 120ms, transform 80ms, opacity 120ms;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.live-class-body .space-y-2 > div button:hover:not(:disabled) {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.live-class-body .space-y-2 > div button:active {
+  transform: translateY(0);
+}
+
+.live-class-body .space-y-2 > div button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Admit all button */
+.live-class-body > button {
+  width: 100%;
+  height: 44px;
+  padding: 0 20px;
+  background: rgba(11, 93, 78, 0.1);
+  color: var(--text-dark-green);
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 120ms, transform 80ms;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.live-class-body > button:hover:not(:disabled) {
+  background: rgba(11, 93, 78, 0.15);
+}
+
+.live-class-body > button:active {
+  transform: scale(0.99);
+}
+
+.live-class-body > button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PRESENTATION PANEL & BREAKAWAY GROUPS
+   white card radius 16px border padding 20px gap 16px
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.presentation-panel,
+.breakaway-panel {
+  background: white;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.presentation-panel h3,
+.breakaway-panel h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.presentation-panel p,
+.breakaway-panel p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Upload file: outline dark green height 40px */
+.presentation-upload-btn,
+.breakaway-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  background: white;
+  color: var(--text-dark-green);
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--primary-green);
+  border-radius: var(--radius-button);
+  cursor: pointer;
+  transition: background 120ms, transform 80ms;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.presentation-upload-btn:hover,
+.breakaway-upload-btn:hover {
+  background: var(--primary-light);
+}
+
+.presentation-upload-btn:active,
+.breakaway-upload-btn:active {
+  transform: scale(0.98);
+}
+
+.presentation-upload-btn svg,
+.breakaway-upload-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE BREAKPOINTS - My Classes Page
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Mobile <640px */
+@media (max-width: 639px) {
+  /* Header wrap */
+  .tutor-classes-header {
+    margin-bottom: 24px;
+  }
+  
+  .tutor-classes-header-left {
+    flex-wrap: wrap;
+  }
+  
+  .tutor-classes-title {
+    font-size: 20px;
+  }
+  
+  .tutor-classes-new-btn {
+    position: static;
+    width: 100%;
+    margin-top: 12px;
+  }
+  
+  /* Class card: stack actions flex 1 height 44px */
+  .tutor-class-card-top {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .tutor-class-date {
+    width: 48px;
+    height: 48px;
+    align-self: flex-start;
+  }
+  
+  .tutor-class-day {
+    font-size: 16px;
+  }
+  
+  .tutor-class-month {
+    font-size: 10px;
+  }
+  
+  .tutor-class-actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .tutor-class-btn-roll-call,
+  .tutor-class-btn-start,
+  .tutor-class-btn-cancel,
+  .tutor-class-btn-end {
+    width: 100%;
+    height: 44px;
+    justify-content: center;
+  }
+  
+  .tutor-class-menu-wrap {
+    width: 100%;
+  }
+  
+  .tutor-class-menu-btn {
+    width: 100%;
+    height: 44px;
+    border-radius: var(--radius-button);
+  }
+  
+  /* Live header: stack title row then buttons wrap */
+  .live-class-banner {
+    padding: 12px 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  
+  .live-class-banner-left {
+    justify-content: flex-start;
+  }
+  
+  /* Roll call and Open room flex 1, Stop class full width height 40px */
+  .live-class-banner-buttons {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  
+  .live-class-banner-buttons a:first-child,
+  .live-class-banner-buttons a:nth-child(2) {
+    flex: 1 1 calc(50% - 3px);
+    min-width: 0;
+    height: 40px;
+  }
+  
+  .live-class-banner-buttons button {
+    flex: 1 1 100%;
+    height: 40px;
+  }
+  
+  /* Body padding 16px */
+  .live-class-body {
+    padding: 16px;
+    gap: 12px;
+  }
+  
+  .live-class-body .quick-tip {
+    font-size: 13px;
+    padding: 12px 14px;
+  }
+  
+  /* Presentation/breakaway stack Upload file full width */
+  .presentation-upload-btn,
+  .breakaway-upload-btn {
+    width: 100%;
+  }
+}
+
+/* Tablet 640px-1023px */
+@media (min-width: 640px) and (max-width: 1023px) {
+  /* Content padding 20px full width */
+  .tutor-classes-sections {
+    padding: 0;
+  }
+  
+  /* Live header wrap buttons right */
+  .live-class-banner {
+    flex-wrap: wrap;
+    padding: 14px 18px;
+  }
+  
+  .live-class-banner-buttons {
+    flex-wrap: wrap;
+  }
+  
+  /* Class card: horizontal actions wrap */
+  .tutor-class-actions {
+    flex-wrap: wrap;
+  }
+  
+  /* Presentation/breakaway 2 columns if fits gap 16px */
+  .presentations-grid,
+  .breakaway-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(320px, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Desktop 1024px-1440px */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  /* Content padding 24px max width 1200px */
+  .tutor-classes-sections {
+    padding: 0 24px;
+    max-width: 1200px;
+  }
+  
+  /* Live header: one row */
+  .live-class-banner {
+    flex-wrap: nowrap;
+  }
+  
+  /* Body padding 20px */
+  .live-class-body {
+    padding: 20px;
+  }
+}
+
+/* Large >1440px */
+@media (min-width: 1440px) {
+  /* Content max width 1200px centered */
+  .tutor-classes-sections {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  
+  /* Quick tip max width 800px */
+  .live-class-body .quick-tip {
+    max-width: 800px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   END MY CLASSES RESPONSIVE
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 
 .tutor-class-form-input,
 .tutor-class-form-select {
