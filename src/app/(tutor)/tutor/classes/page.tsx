@@ -511,9 +511,16 @@ export default function TutorClassesPage() {
     }
   }
 
-  const scheduled = classes.filter((c) => 
-    ["SCHEDULED", "RESCHEDULED", "LIVE"].includes(c.status)
-  );
+  // Filter classes: scheduled (future) vs past
+  const now = new Date();
+  
+  const scheduled = classes.filter((c) => {
+    const scheduledDate = new Date(c.scheduledAt);
+    // Show all future SCHEDULED/RESCHEDULED/LIVE classes
+    // groupClassesByTime will bucket into Today/This week/Later
+    return ["SCHEDULED", "RESCHEDULED", "LIVE"].includes(c.status) &&
+           scheduledDate >= now;
+  });
   
   const past = classes.filter((c) => 
     ["COMPLETED", "CANCELLED"].includes(c.status)
@@ -527,17 +534,14 @@ export default function TutorClassesPage() {
       <div className="tutor-classes-header">
         <div className="tutor-classes-header-left">
           <h1 className="tutor-classes-title">My Classes</h1>
-          {scheduled.length > 0 && (
-            <span className="tutor-classes-badge">
-              {scheduled.length} upcoming
-            </span>
-          )}
+          {/* Badge shows total upcoming count (Today + This week + Later) */}
+          <span className="tutor-classes-badge">
+            {scheduled.length} upcoming
+          </span>
         </div>
-        {scheduled.length > 0 && (
-          <p className="tutor-classes-subtitle">
-            Your scheduled classes
-          </p>
-        )}
+        <p className="tutor-classes-subtitle">
+          Your scheduled classes
+        </p>
         {canManageClasses && (
           <button 
             onClick={() => setShowForm(true)}

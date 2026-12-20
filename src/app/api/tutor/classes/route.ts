@@ -195,18 +195,11 @@ export async function GET(req: NextRequest) {
     return handleICSExport(session.user.id, session.user.name ?? "Instructor");
   }
 
-  // Show all classes for the current term (Dec 7, 2026 - Jan 24, 2027)
-  const termStart = new Date('2026-12-07');
-  const termEnd = new Date('2027-01-24');
-
+  // Show all classes from teaching courses (matches Timetable data source)
+  // No date filter here - client will filter to next 7 days for upcoming section
   const classes = await db.liveClass.findMany({
     where: { 
-      tutorId: session.user.id,
-      scheduledAt: { 
-        gte: termStart,
-        lte: termEnd
-      },
-      status: { in: ["SCHEDULED", "RESCHEDULED", "LIVE", "COMPLETED"] }, // Include COMPLETED to show past classes
+      course: teachingCourseWhere(session.user.id), // Same as Timetable: main tutor OR co-tutor
       deletedAt: null, // Exclude soft-deleted classes
     },
     orderBy: { scheduledAt: "asc" }, // Earliest first
