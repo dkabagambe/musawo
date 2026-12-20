@@ -429,24 +429,51 @@ export default function AttendanceManager({
           </div>
 
           <div className="attendance-class-card">
-            {/* Toolbar */}
-            <div className="attendance-actions-row">
-              <div>
-                <h2 className="attendance-section-title">{selected?.title}</h2>
-                <p className="attendance-section-subtitle">{selected?.course}</p>
+            {/* Card Header: Title + Course on left, Badges on right */}
+            <div className="attendance-card-header-row">
+              <div className="attendance-card-header-left">
+                <h2 className="attendance-card-title">{selected?.title}</h2>
+                <p className="attendance-card-course">{selected?.course}</p>
               </div>
-              <div className="attendance-actions">
-                {canMark && (
-                  <>
+              {!loading && students.length > 0 && (
+                <div className="attendance-card-badges">
+                  <span className="attendance-badge present">
+                    {presentCount} present
+                  </span>
+                  <span className="attendance-badge absent">
+                    {students.length - presentCount} absent / other
+                  </span>
+                  {joinedCount > 0 && (
+                    <span className="attendance-badge joined">
+                      {joinedCount} joined the room
+                    </span>
+                  )}
+                  {students.filter(s => s.selfCheckedInAt).length > 0 && (
+                    <span className="attendance-badge checked-in">
+                      {students.filter(s => s.selfCheckedInAt).length} self-checked in
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Toolbar with grouped buttons */}
+            <div className="attendance-toolbar">
+              {canMark && (
+                <>
+                  <div className="attendance-toolbar-group">
                     <select
                       className="attendance-mark-select"
-                      style={{width: '140px'}}
+                      style={{width: '140px', height: '40px'}}
                       value={rollCallPoint}
                       onChange={(e) => setRollCallPoint(e.target.value as "start" | "end")}
                     >
                       <option value="start">Start roll call</option>
                       <option value="end">End roll call</option>
                     </select>
+                  </div>
+                  <span className="attendance-toolbar-divider"></span>
+                  <div className="attendance-toolbar-group">
                     <button
                       type="button"
                       className="attendance-btn-primary"
@@ -461,10 +488,13 @@ export default function AttendanceManager({
                     >
                       Mark all absent
                     </button>
-                  </>
-                )}
-                {canAdmit && selected?.status === "LIVE" && (
-                  <>
+                  </div>
+                </>
+              )}
+              {canAdmit && selected?.status === "LIVE" && (
+                <>
+                  <span className="attendance-toolbar-divider"></span>
+                  <div className="attendance-toolbar-group">
                     <button
                       type="button"
                       className="attendance-btn-outline"
@@ -479,71 +509,55 @@ export default function AttendanceManager({
                     >
                       Mute all
                     </button>
-                  </>
-                )}
-              </div>
+                  </div>
+                </>
+              )}
+              {canExport && (
+                <>
+                  <span className="attendance-toolbar-divider"></span>
+                  <div className="attendance-toolbar-group ml-auto">
+                    <a
+                      className="attendance-btn-outline"
+                      href={`/api/tutor/attendance/export?classId=${classId}&format=csv`}
+                    >
+                      Download attendance CSV
+                    </a>
+                    <a
+                      className="attendance-btn-outline"
+                      href={`/api/tutor/attendance/export?classId=${classId}&format=pdf`}
+                    >
+                      Download attendance PDF
+                    </a>
+                  </div>
+                </>
+              )}
             </div>
 
-            {/* Export links */}
-            {canExport && (
-              <div className="attendance-actions">
-                <a
-                  className="attendance-btn-outline"
-                  href={`/api/tutor/attendance/export?classId=${classId}&format=csv`}
-                >
-                  Download attendance CSV
-                </a>
-                <a
-                  className="attendance-btn-outline"
-                  href={`/api/tutor/attendance/export?classId=${classId}&format=pdf`}
-                >
-                  Download attendance PDF
-                </a>
-              </div>
-            )}
-
-            {/* Self-check-in info banner */}
-            {students.filter(s => s.selfCheckedInAt).length > 0 && canMark && (
-              <div className="attendance-info-box checked-in">
-                <span className="attendance-info-box-icon">✓</span>
-                <div className="attendance-info-box-content">
-                  <strong>{students.filter(s => s.selfCheckedInAt).length} student{students.filter(s => s.selfCheckedInAt).length !== 1 ? "s" : ""}</strong> self-checked in by clicking "Mark attendance" button — 
-                  their attendance is <strong>already saved</strong> as Present. No action needed from you.
-                </div>
-              </div>
-            )}
-
-            {/* Auto-fill info banner — shown only when marks were pre-filled and not yet saved */}
-            {autoFilled && joinedCount > 0 && canMark && (
-              <div className="attendance-info-box joined">
-                <span className="attendance-info-box-icon">ℹ️</span>
-                <div className="attendance-info-box-content">
-                  <strong>{joinedCount} student{joinedCount !== 1 ? "s" : ""}</strong> joined
-                  this class — their marks have been pre-filled as{" "}
-                  <strong>Present</strong>. Students who did not join are marked{" "}
-                  <strong>Absent</strong>. Review, adjust if needed, then save.
-                </div>
-              </div>
-            )}
-
-            {/* Summary pill */}
-            {!loading && students.length > 0 && (
-              <div className="attendance-summary">
-                <span className="attendance-badge present">
-                  {presentCount} present
-                </span>
-                <span className="attendance-badge absent">
-                  {students.length - presentCount} absent / other
-                </span>
-                {joinedCount > 0 && (
-                  <span className="attendance-badge joined">
-                    {joinedCount} joined the room
-                  </span>
-                )}
+            {/* Info Boxes */}
+            {(students.filter(s => s.selfCheckedInAt).length > 0 || (autoFilled && joinedCount > 0)) && canMark && (
+              <div className="attendance-info-boxes">
+                {/* Self-check-in info banner */}
                 {students.filter(s => s.selfCheckedInAt).length > 0 && (
-                  <span className="attendance-badge checked-in">
-                    {students.filter(s => s.selfCheckedInAt).length} self-checked in
-                  </span>
+                  <div className="attendance-info-box checked-in">
+                    <span className="attendance-info-box-icon">✓</span>
+                    <div className="attendance-info-box-content">
+                      <strong>{students.filter(s => s.selfCheckedInAt).length} student{students.filter(s => s.selfCheckedInAt).length !== 1 ? "s" : ""}</strong> self-checked in by clicking "Mark attendance" button — 
+                      their attendance is <strong>already saved</strong> as Present. No action needed from you.
+                    </div>
+                  </div>
+                )}
+
+                {/* Auto-fill info banner — shown only when marks were pre-filled and not yet saved */}
+                {autoFilled && joinedCount > 0 && (
+                  <div className="attendance-info-box joined">
+                    <span className="attendance-info-box-icon">ℹ️</span>
+                    <div className="attendance-info-box-content">
+                      <strong>{joinedCount} student{joinedCount !== 1 ? "s" : ""}</strong> joined
+                      this class — their marks have been pre-filled as{" "}
+                      <strong>Present</strong>. Students who did not join are marked{" "}
+                      <strong>Absent</strong>. Review, adjust if needed, then save.
+                    </div>
+                  </div>
                 )}
               </div>
             )}
