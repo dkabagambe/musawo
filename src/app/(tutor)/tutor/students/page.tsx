@@ -5,8 +5,6 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { Users } from "lucide-react";
 import TutorStudentsClient from "./TutorStudentsClient";
-import PageHeader from "@/components/ui/PageHeader";
-import Container from "@/components/ui/Container";
 import EmptyState from "@/components/ui/EmptyState";
 
 export const dynamic = "force-dynamic";
@@ -47,17 +45,22 @@ export default async function TutorStudentsPage() {
   const attendanceMap = new Map<string, number>();
   
   if (userIds.length > 0 && courseIds.length > 0) {
-    // Get all attendance records for these students in these courses
+    // Get all attendance records where startMark or endMark is set (attendance was actually taken)
     const attendanceRecords = await db.attendance.findMany({
       where: {
         userId: { in: userIds },
         liveClass: {
           courseId: { in: courseIds },
         },
+        OR: [
+          { startMark: { not: null } },
+          { endMark: { not: null } },
+        ],
       },
       select: {
         userId: true,
-        markedPresent: true,
+        startMark: true,
+        endMark: true,
       },
     });
 
@@ -70,7 +73,15 @@ export default async function TutorStudentsPage() {
       }
       const stats = userAttendance.get(record.userId)!;
       stats.total += 1;
-      if (record.markedPresent) {
+      
+      // Count as present if either startMark or endMark is PRESENT or LATE
+      const wasPresent = 
+        record.startMark === "PRESENT" || 
+        record.startMark === "LATE" || 
+        record.endMark === "PRESENT" || 
+        record.endMark === "LATE";
+      
+      if (wasPresent) {
         stats.present += 1;
       }
     }
@@ -123,27 +134,11 @@ export default async function TutorStudentsPage() {
   );
 
   return (
-    <Container maxWidth="wide">
-      <PageHeader
-        title="My Students"
-        subtitle={`${enrolments.length} student${enrolments.length !== 1 ? "s" : ""} enrolled across your courses`}
-        count={enrolments.length}
-        countLabel={`${enrolments.length} total`}
-      />
-
-      {enrolments.length === 0 ? (
-        <EmptyState
-          icon={<Users className="w-16 h-16" />}
-          title="No students yet"
-          description="Students will appear here once they enrol in your courses"
-        />
-      ) : (
-        <TutorStudentsClient
-          currentUserId={session.user.id}
-          rows={rows}
-          courseOptions={courseOptions}
-        />
-      )}
-    </Container>
+    <TutorStudentsClient
+      currentUserId={session.user.id}
+      rows={rows}
+      courseOptions={courseOptions}
+      totalStudents={enrolments.length}
+    />
   );
 }

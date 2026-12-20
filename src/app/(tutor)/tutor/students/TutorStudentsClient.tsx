@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Mail, Search, Download, ChevronRight } from "lucide-react";
+import { Mail, Search, Download, ChevronRight, Users } from "lucide-react";
 import AvatarOrInitials from "@/components/ui/AvatarOrInitials";
 import MessageDrawer from "@/components/messaging/MessageDrawer";
 import Link from "next/link";
@@ -30,6 +30,7 @@ interface Props {
   currentUserId: string;
   rows: StudentRow[];
   courseOptions: { id: string; title: string }[];
+  totalStudents: number;
 }
 
 const STATUS_LABEL: Record<string, string> = {
@@ -48,7 +49,7 @@ const STATUS_CLS: Record<string, string> = {
   PENDING_PAYMENT: "bg-gray-100 text-gray-600",
 };
 
-export default function TutorStudentsClient({ currentUserId, rows, courseOptions }: Props) {
+export default function TutorStudentsClient({ currentUserId, rows, courseOptions, totalStudents }: Props) {
   const [messagingUser, setMessagingUser] = useState<ConversationUser | null>(null);
   const [search, setSearch] = useState("");
   const [filterCourse, setFilterCourse] = useState("all");
@@ -105,147 +106,267 @@ export default function TutorStudentsClient({ currentUserId, rows, courseOptions
   }
 
   return (
-    <>
-      {/* Controls */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-48">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-          <input
-            type="search"
-            placeholder="Search by name or student number..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="input pl-9 text-sm"
-            aria-label="Search students"
-          />
+    <div className="students-page">
+      <div className="students-content">
+        {/* Header */}
+        <div className="students-header">
+          <div className="students-header-title-row">
+            <h1 className="students-title">My Students</h1>
+            <span className="students-count-badge">{totalStudents} total</span>
+          </div>
+          <p className="students-subtitle">
+            Students enrolled in courses you teach
+          </p>
         </div>
-        <select
-          value={filterCourse}
-          onChange={(e) => setFilterCourse(e.target.value)}
-          className="input !w-auto text-sm"
-          aria-label="Filter by course"
-        >
-          <option value="all">All courses</option>
-          {courseOptions.map((c) => (
-            <option key={c.id} value={c.id}>{c.title}</option>
-          ))}
-        </select>
-        <select
-          value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
-          className="input !w-auto text-sm"
-          aria-label="Filter by status"
-        >
-          <option value="all">All statuses</option>
-          {Object.entries(STATUS_LABEL).map(([k, v]) => (
-            <option key={k} value={k}>{v}</option>
-          ))}
-        </select>
-        <button
-          onClick={exportCSV}
-          className="btn-outline text-sm flex items-center gap-1.5 flex-shrink-0"
-          aria-label="Export student list as CSV"
-        >
-          <Download className="w-3.5 h-3.5" /> Export CSV
-        </button>
-      </div>
 
-      <p className="text-xs text-gray-400">{filtered.length} student{filtered.length !== 1 ? "s" : ""}</p>
+        {totalStudents === 0 ? (
+          <div className="students-empty">
+            <Users className="students-empty-icon" style={{ width: 64, height: 64, opacity: 0.2 }} />
+            <h3 className="students-empty-title">No students yet</h3>
+            <p className="students-empty-text">
+              Students will appear here once they enrol in your courses
+            </p>
+          </div>
+        ) : (
+          <>
+            {/* Toolbar */}
+            <div className="students-toolbar">
+              <div className="students-search">
+                <Search className="students-search-icon" />
+                <input
+                  type="search"
+                  placeholder="Search by name or student number..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="students-search-input"
+                  aria-label="Search students"
+                />
+              </div>
+              <select
+                value={filterCourse}
+                onChange={(e) => setFilterCourse(e.target.value)}
+                className="students-filter-select course"
+                aria-label="Filter by course"
+              >
+                <option value="all">All courses</option>
+                {courseOptions.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={filterStatus}
+                onChange={(e) => setFilterStatus(e.target.value)}
+                className="students-filter-select status"
+                aria-label="Filter by status"
+              >
+                <option value="all">All statuses</option>
+                {Object.entries(STATUS_LABEL).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={exportCSV}
+                className="students-export-btn"
+                aria-label="Export student list as CSV"
+              >
+                <Download />
+                Export CSV
+              </button>
+            </div>
 
-      {/* Student list */}
-      {filtered.length === 0 ? (
-        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-border p-10 text-center">
-          <p className="text-gray-400 text-sm">No students match your filter.</p>
-        </div>
-      ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-border shadow-sm overflow-hidden" data-testid="students-table">
-          {/* Desktop table — md and up */}
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs text-gray-400 border-b border-border bg-surface/40">
-                  <th className="px-5 py-3 font-semibold uppercase tracking-wider whitespace-nowrap">Student</th>
-                  <th className="px-4 py-3 font-semibold uppercase tracking-wider whitespace-nowrap">Student No.</th>
-                  <th className="px-4 py-3 font-semibold uppercase tracking-wider whitespace-nowrap hidden lg:table-cell">Course</th>
-                  <th className="px-4 py-3 font-semibold uppercase tracking-wider whitespace-nowrap">Status</th>
-                  <th className="px-4 py-3 font-semibold uppercase tracking-wider whitespace-nowrap hidden lg:table-cell">Attendance</th>
-                  <th className="px-4 py-3 font-semibold uppercase tracking-wider whitespace-nowrap text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {filtered.map((row) => (
-                  <tr key={row.id} className="hover:bg-surface/40 transition-colors">
-                    <td className="px-5 py-3 align-middle">
-                      <div className="flex items-center gap-3">
-                        <AvatarOrInitials name={row.user.name} avatarUrl={row.user.avatarUrl} size={36} />
-                        <span className="font-semibold text-gray-900 whitespace-nowrap">{row.user.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 align-middle">
-                      <span className="font-mono text-xs text-gray-500 whitespace-nowrap">{row.user.studentNumber ?? "-"}</span>
-                    </td>
-                    <td className="px-4 py-3 align-middle hidden lg:table-cell">
-                      <span className="text-xs text-gray-600 whitespace-nowrap">{row.courseTitle}</span>
-                    </td>
-                    <td className="px-4 py-3 align-middle">
-                      <span className={`inline-flex items-center whitespace-nowrap text-xs font-semibold px-2.5 py-1 rounded-full ${STATUS_CLS[row.status] ?? "bg-gray-100 text-gray-600"}`}>
-                        {STATUS_LABEL[row.status] ?? row.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 align-middle hidden lg:table-cell">
-                      {row.attendancePct != null ? (
-                        <div className="flex items-center gap-2">
-                          <div className="w-16 bg-gray-100 rounded-full h-1.5">
-                            <div className={`rounded-full h-1.5 ${row.attendancePct >= 75 ? "bg-success" : row.attendancePct >= 50 ? "bg-amber-500" : "bg-danger"}`} style={{ width: `${row.attendancePct}%` }} />
+            <p className="students-count-text">
+              {filtered.length} student{filtered.length !== 1 ? "s" : ""}
+            </p>
+
+            {/* Student list */}
+            {filtered.length === 0 ? (
+              <div className="students-empty">
+                <p className="students-empty-text">No students match your filter.</p>
+              </div>
+            ) : (
+              <>
+                {/* Desktop table */}
+                <div className="students-table-card">
+                  <table className="students-table">
+                    <thead className="students-table-header">
+                      <tr>
+                        <th>STUDENT</th>
+                        <th>STUDENT NO.</th>
+                        <th>COURSE</th>
+                        <th>STATUS</th>
+                        <th>ATTENDANCE</th>
+                        <th>ACTIONS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filtered.map((row) => (
+                        <tr key={row.id} className="students-table-row">
+                          <td>
+                            <div className="students-student-cell">
+                              <AvatarOrInitials
+                                name={row.user.name}
+                                avatarUrl={row.user.avatarUrl}
+                                size={40}
+                                className="students-avatar-initials"
+                              />
+                              <span className="students-name">{row.user.name}</span>
+                            </div>
+                          </td>
+                          <td>
+                            <span className="students-student-no">
+                              {row.user.studentNumber ?? "-"}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="students-course-name">{row.courseTitle}</span>
+                          </td>
+                          <td>
+                            <span
+                              className={`students-status-badge ${
+                                row.status === "ACTIVE"
+                                  ? "active"
+                                  : row.status === "COMPLETED"
+                                  ? "completed"
+                                  : row.status === "PARTIALLY_PAID"
+                                  ? "partial"
+                                  : row.status === "OVERDUE"
+                                  ? "overdue"
+                                  : "pending"
+                              }`}
+                            >
+                              {STATUS_LABEL[row.status] ?? row.status}
+                            </span>
+                          </td>
+                          <td>
+                            {row.attendancePct != null ? (
+                              <div className="students-attendance-cell">
+                                <div className="students-progress-track">
+                                  <div
+                                    className="students-progress-fill"
+                                    style={{ width: `${row.attendancePct}%` }}
+                                  />
+                                </div>
+                                <span
+                                  className={`students-progress-text ${
+                                    row.attendancePct === 0 ? "zero" : ""
+                                  }`}
+                                >
+                                  {row.attendancePct}%
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="students-progress-text zero">-</span>
+                            )}
+                          </td>
+                          <td>
+                            <div className="students-actions-cell">
+                              <button
+                                type="button"
+                                onClick={() => openMessage(row)}
+                                className="students-message-btn"
+                                aria-label={`Message ${row.user.name}`}
+                              >
+                                <Mail />
+                                Message
+                              </button>
+                              <Link
+                                href={`/tutor/students/${row.user.id}`}
+                                className="students-view-btn"
+                                aria-label={`View ${row.user.name}`}
+                              >
+                                View
+                                <ChevronRight />
+                              </Link>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile cards */}
+                <div className="students-mobile-list">
+                  {filtered.map((row) => (
+                    <div key={row.id} className="students-mobile-card">
+                      <div className="students-mobile-header">
+                        <AvatarOrInitials
+                          name={row.user.name}
+                          avatarUrl={row.user.avatarUrl}
+                          size={40}
+                          className="students-avatar-initials"
+                        />
+                        <div className="students-mobile-info">
+                          <div className="students-mobile-name">{row.user.name}</div>
+                          <div className="students-mobile-meta">
+                            {row.user.studentNumber ?? "No student number"}
                           </div>
-                          <span className="text-xs text-gray-500 whitespace-nowrap">{row.attendancePct}%</span>
+                          <div className="students-mobile-meta">{row.courseTitle}</div>
                         </div>
-                      ) : <span className="text-xs text-gray-400">-</span>}
-                    </td>
-                    <td className="px-4 py-3 align-middle text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <button type="button" onClick={() => openMessage(row)} className="btn-action-ghost whitespace-nowrap" aria-label={`Message ${row.user.name}`}>
-                          <Mail className="w-3.5 h-3.5" /><span>Message</span>
+                        <span
+                          className={`students-status-badge ${
+                            row.status === "ACTIVE"
+                              ? "active"
+                              : row.status === "COMPLETED"
+                              ? "completed"
+                              : row.status === "PARTIALLY_PAID"
+                              ? "partial"
+                              : row.status === "OVERDUE"
+                              ? "overdue"
+                              : "pending"
+                          }`}
+                        >
+                          {STATUS_LABEL[row.status] ?? row.status}
+                        </span>
+                      </div>
+                      {row.attendancePct != null && (
+                        <div className="students-mobile-attendance">
+                          <div className="students-progress-track" style={{ flex: 1 }}>
+                            <div
+                              className="students-progress-fill"
+                              style={{ width: `${row.attendancePct}%` }}
+                            />
+                          </div>
+                          <span
+                            className={`students-progress-text ${
+                              row.attendancePct === 0 ? "zero" : ""
+                            }`}
+                          >
+                            {row.attendancePct}%
+                          </span>
+                        </div>
+                      )}
+                      <div className="students-mobile-actions">
+                        <button
+                          type="button"
+                          onClick={() => openMessage(row)}
+                          className="students-message-btn"
+                          aria-label={`Message ${row.user.name}`}
+                        >
+                          <Mail />
+                          Message
                         </button>
-                        <Link href={`/tutor/students/${row.user.id}`} className="btn-action-primary whitespace-nowrap" aria-label={`View ${row.user.name}`}>
-                          <span>View</span><ChevronRight className="w-3.5 h-3.5" />
+                        <Link
+                          href={`/tutor/students/${row.user.id}`}
+                          className="students-view-btn"
+                          aria-label={`View ${row.user.name}`}
+                        >
+                          View
+                          <ChevronRight />
                         </Link>
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Mobile cards — below md */}
-          <div className="md:hidden divide-y divide-border">
-            {filtered.map((row) => (
-              <div key={row.id} className="px-4 py-3 flex items-center gap-3">
-                <AvatarOrInitials name={row.user.name} avatarUrl={row.user.avatarUrl} size={40} />
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-gray-900 text-sm truncate">{row.user.name}</p>
-                  <p className="text-xs text-gray-400 font-mono mt-0.5">{row.user.studentNumber ?? ""}</p>
-                  <p className="text-xs text-gray-400 truncate mt-0.5">{row.courseTitle}</p>
+                    </div>
+                  ))}
                 </div>
-                <div className="flex flex-col items-end gap-2 flex-shrink-0">
-                  <span className={`inline-flex items-center whitespace-nowrap text-xs font-semibold px-2 py-0.5 rounded-full ${STATUS_CLS[row.status] ?? "bg-gray-100 text-gray-600"}`}>
-                    {STATUS_LABEL[row.status] ?? row.status}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    <button type="button" onClick={() => openMessage(row)} className="btn-action-ghost !px-2.5 !py-1.5 !text-xs" aria-label={`Message ${row.user.name}`}>
-                      <Mail className="w-3 h-3" /><span>Message</span>
-                    </button>
-                    <Link href={`/tutor/students/${row.user.id}`} className="btn-action-primary !px-2.5 !py-1.5 !text-xs" aria-label={`View ${row.user.name}`}>
-                      <span>View</span><ChevronRight className="w-3 h-3" />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+              </>
+            )}
+          </>
+        )}
+      </div>
 
       {/* Message Drawer */}
       {messagingUser && (
@@ -255,6 +376,6 @@ export default function TutorStudentsClient({ currentUserId, rows, courseOptions
           onClose={() => setMessagingUser(null)}
         />
       )}
-    </>
+    </div>
   );
 }
