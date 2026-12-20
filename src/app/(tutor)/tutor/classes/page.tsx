@@ -411,6 +411,19 @@ export default function TutorClassesPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    
+    // Validate: don't allow creating classes in past days (before today)
+    if (form.scheduledAt) {
+      const scheduledDate = new Date(form.scheduledAt);
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      
+      if (scheduledDate < startOfToday) {
+        setError("Cannot create a class in the past. Please choose today or a future date.");
+        return;
+      }
+    }
+    
     setSubmitting(true);
     try {
       const scheduledAtISO = form.scheduledAt
@@ -529,16 +542,13 @@ export default function TutorClassesPage() {
     }
   }
 
-  // Filter classes: scheduled (future) vs past
-  const now = new Date();
-  
-  const scheduled = classes.filter((c) => {
-    const scheduledDate = new Date(c.scheduledAt);
-    // Show all future SCHEDULED/RESCHEDULED/LIVE classes
-    // groupClassesByTime will bucket into Today/This week/Later
-    return ["SCHEDULED", "RESCHEDULED", "LIVE"].includes(c.status) &&
-           scheduledDate >= now;
-  });
+  // Filter classes: scheduled vs past
+  // Show all SCHEDULED/RESCHEDULED/LIVE classes regardless of scheduled time
+  // (tutors may need to start late classes, and newly created classes should always appear)
+  // groupClassesByTime will bucket into Today/This week/Later based on scheduledAt
+  const scheduled = classes.filter((c) => 
+    ["SCHEDULED", "RESCHEDULED", "LIVE"].includes(c.status)
+  );
   
   const past = classes.filter((c) => 
     ["COMPLETED", "CANCELLED"].includes(c.status)

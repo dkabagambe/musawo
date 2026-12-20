@@ -286,6 +286,17 @@ export async function POST(req: NextRequest) {
 
   const startAt = new Date(scheduledAt);
 
+  // Validate: don't allow creating classes in past days (before today in EAT timezone)
+  const nowEAT = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Kampala" }));
+  const startOfTodayEAT = new Date(nowEAT.getFullYear(), nowEAT.getMonth(), nowEAT.getDate());
+  
+  if (startAt < startOfTodayEAT) {
+    return NextResponse.json(
+      { error: "Cannot create a class in the past. Please choose today or a future date." },
+      { status: 400 }
+    );
+  }
+
   // Conflict detection - check for overlaps but don't block
   const conflicts = await detectConflicts(tutorId, startAt, durationMin, venue);
   let overlapWarning = null;
