@@ -341,94 +341,106 @@ export default function AttendanceManager({
   ).length;
 
   return (
-    <main className="max-w-4xl mx-auto space-y-5">
-      {/* Floating Notifications */}
-      {notifications.length > 0 && (
-        <div className="fixed top-4 right-4 z-50 space-y-2 max-w-sm">
-          {notifications.map((notification) => (
-            <div
-              key={notification.id}
-              className="bg-purple-600 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 animate-slide-in"
-            >
-              <span className="text-2xl">✓</span>
-              <div className="flex-1">
-                <p className="font-semibold text-sm">{notification.message}</p>
-                <p className="text-xs text-purple-100">Student marked their own attendance</p>
-              </div>
-              <button
-                onClick={() => setNotifications(prev => prev.filter(n => n.id !== notification.id))}
-                className="text-purple-200 hover:text-white transition-colors"
+    <main className="attendance-page">
+      <div className="attendance-content">
+        {/* Floating Notifications */}
+        {notifications.length > 0 && (
+          <div className="fixed top-4 right-4 z-50 space-y-2 max-w-sm">
+            {notifications.map((notification) => (
+              <div
+                key={notification.id}
+                className="bg-primary text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 animate-slide-in"
               >
-                ✕
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+                <span className="text-2xl">✓</span>
+                <div className="flex-1">
+                  <p className="font-semibold text-sm">{notification.message}</p>
+                  <p className="text-xs opacity-85">Student marked their own attendance</p>
+                </div>
+                <button
+                  onClick={() => setNotifications(prev => prev.filter(n => n.id !== notification.id))}
+                  className="text-white opacity-75 hover:opacity-100 transition-opacity"
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
 
-      <header className="flex items-start justify-between gap-4">
-        <div className="flex-1">
-          <h1 className="text-2xl font-bold text-primary">Class attendance</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Mark and review attendance for your assigned courses.
-          </p>
+        <div className="attendance-header">
+          <div className="attendance-header-top">
+            <div className="attendance-header-left">
+              <h1 className="attendance-title">Class attendance</h1>
+              <p className="attendance-subtitle">
+                Mark and review attendance for your assigned courses.
+              </p>
+            </div>
+            <button
+              onClick={() => router.back()}
+              className="attendance-back-btn"
+              aria-label="Go back"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-5 w-5"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              Back
+            </button>
+          </div>
         </div>
-        <button
-          onClick={() => router.back()}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border-2 border-gray-300 bg-white hover:bg-gray-50 hover:border-gray-400 transition-colors text-sm font-medium text-gray-700 shadow-sm"
-          aria-label="Go back"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-5 w-5"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-          >
-            <path
-              fillRule="evenodd"
-              d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"
-              clipRule="evenodd"
-            />
-          </svg>
-          Back
-        </button>
-      </header>
 
       {classes.length === 0 ? (
-        <section className="card text-sm text-gray-500">
-          No classes are scheduled for your assigned courses yet.
-        </section>
+        <div className="attendance-empty">
+          <div className="attendance-empty-icon">📅</div>
+          <h3 className="attendance-empty-title">No classes scheduled</h3>
+          <p className="attendance-empty-text">
+            No classes are scheduled for your assigned courses yet.
+          </p>
+        </div>
       ) : (
         <>
           {/* Class picker */}
-          <label className="block">
-            <span className="label">Class</span>
-            <select
-              className="input"
-              value={classId}
-              onChange={(e) => setClassId(e.target.value)}
-            >
-              {classes.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.course} · {item.title} ·{" "}
-                  {new Date(item.scheduledAt).toLocaleDateString("en-UG")}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <section className="card">
-            {/* Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <div>
-                <h2 className="font-semibold">{selected?.title}</h2>
-                <p className="text-xs text-gray-500">{selected?.course}</p>
+          <div className="attendance-class-card">
+            <div className="attendance-class-header">
+              <div className="attendance-class-info">
+                <label className="attendance-class-label">Class</label>
+                <select
+                  className="attendance-class-select"
+                  value={classId}
+                  onChange={(e) => setClassId(e.target.value)}
+                >
+                  {classes.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.course} · {item.title} ·{" "}
+                      {new Date(item.scheduledAt).toLocaleDateString("en-UG")}
+                    </option>
+                  ))}
+                </select>
               </div>
-              <div className="flex flex-wrap gap-2">
+            </div>
+          </div>
+
+          <div className="attendance-class-card">
+            {/* Toolbar */}
+            <div className="attendance-actions-row">
+              <div>
+                <h2 className="attendance-section-title">{selected?.title}</h2>
+                <p className="attendance-section-subtitle">{selected?.course}</p>
+              </div>
+              <div className="attendance-actions">
                 {canMark && (
                   <>
                     <select
-                      className="input !w-auto !py-1 text-xs"
+                      className="attendance-mark-select"
+                      style={{width: '140px'}}
                       value={rollCallPoint}
                       onChange={(e) => setRollCallPoint(e.target.value as "start" | "end")}
                     >
@@ -437,14 +449,14 @@ export default function AttendanceManager({
                     </select>
                     <button
                       type="button"
-                      className="btn-outline text-xs"
+                      className="attendance-btn-primary"
                       onClick={() => setAll("PRESENT")}
                     >
                       Mark all present
                     </button>
                     <button
                       type="button"
-                      className="btn-outline text-xs"
+                      className="attendance-btn-outline-gray danger"
                       onClick={() => setAll("ABSENT")}
                     >
                       Mark all absent
@@ -455,14 +467,14 @@ export default function AttendanceManager({
                   <>
                     <button
                       type="button"
-                      className="btn-outline text-xs"
+                      className="attendance-btn-outline"
                       onClick={() => controlAll(false)}
                     >
                       Allow all microphones
                     </button>
                     <button
                       type="button"
-                      className="btn-outline text-xs"
+                      className="attendance-btn-outline-gray"
                       onClick={() => controlAll(true)}
                     >
                       Mute all
@@ -474,15 +486,15 @@ export default function AttendanceManager({
 
             {/* Export links */}
             {canExport && (
-              <div className="flex gap-2 mb-4">
+              <div className="attendance-actions">
                 <a
-                  className="btn-outline text-xs no-underline"
+                  className="attendance-btn-outline"
                   href={`/api/tutor/attendance/export?classId=${classId}&format=csv`}
                 >
                   Download attendance CSV
                 </a>
                 <a
-                  className="btn-outline text-xs no-underline"
+                  className="attendance-btn-outline"
                   href={`/api/tutor/attendance/export?classId=${classId}&format=pdf`}
                 >
                   Download attendance PDF
@@ -492,44 +504,44 @@ export default function AttendanceManager({
 
             {/* Self-check-in info banner */}
             {students.filter(s => s.selfCheckedInAt).length > 0 && canMark && (
-              <div className="mb-4 rounded-xl bg-purple-50 border border-purple-200 px-4 py-3 text-sm text-purple-800 flex items-start gap-2">
-                <span className="text-base leading-none mt-0.5">✓</span>
-                <span>
+              <div className="attendance-info-box checked-in">
+                <span className="attendance-info-box-icon">✓</span>
+                <div className="attendance-info-box-content">
                   <strong>{students.filter(s => s.selfCheckedInAt).length} student{students.filter(s => s.selfCheckedInAt).length !== 1 ? "s" : ""}</strong> self-checked in by clicking "Mark attendance" button — 
                   their attendance is <strong>already saved</strong> as Present. No action needed from you.
-                </span>
+                </div>
               </div>
             )}
 
             {/* Auto-fill info banner — shown only when marks were pre-filled and not yet saved */}
             {autoFilled && joinedCount > 0 && canMark && (
-              <div className="mb-4 rounded-xl bg-blue-50 border border-blue-200 px-4 py-3 text-sm text-blue-800 flex items-start gap-2">
-                <span className="text-base leading-none mt-0.5">ℹ️</span>
-                <span>
+              <div className="attendance-info-box joined">
+                <span className="attendance-info-box-icon">ℹ️</span>
+                <div className="attendance-info-box-content">
                   <strong>{joinedCount} student{joinedCount !== 1 ? "s" : ""}</strong> joined
                   this class — their marks have been pre-filled as{" "}
                   <strong>Present</strong>. Students who did not join are marked{" "}
                   <strong>Absent</strong>. Review, adjust if needed, then save.
-                </span>
+                </div>
               </div>
             )}
 
             {/* Summary pill */}
             {!loading && students.length > 0 && (
-              <div className="flex gap-3 mb-4 flex-wrap text-xs">
-                <span className="bg-green-100 text-green-800 font-semibold px-2.5 py-1 rounded-full">
+              <div className="attendance-summary">
+                <span className="attendance-badge present">
                   {presentCount} present
                 </span>
-                <span className="bg-red-100 text-red-800 font-semibold px-2.5 py-1 rounded-full">
+                <span className="attendance-badge absent">
                   {students.length - presentCount} absent / other
                 </span>
                 {joinedCount > 0 && (
-                  <span className="bg-blue-100 text-blue-800 font-semibold px-2.5 py-1 rounded-full">
+                  <span className="attendance-badge joined">
                     {joinedCount} joined the room
                   </span>
                 )}
                 {students.filter(s => s.selfCheckedInAt).length > 0 && (
-                  <span className="bg-purple-100 text-purple-800 font-semibold px-2.5 py-1 rounded-full">
+                  <span className="attendance-badge checked-in">
                     {students.filter(s => s.selfCheckedInAt).length} self-checked in
                   </span>
                 )}
@@ -538,13 +550,17 @@ export default function AttendanceManager({
 
             {/* Student list */}
             {loading ? (
-              <p className="py-8 text-center text-sm text-gray-400">Loading students…</p>
+              <div className="attendance-loading">Loading students…</div>
             ) : students.length === 0 ? (
-              <p className="py-8 text-center text-sm text-gray-400">
-                No enrolled students for this class.
-              </p>
+              <div className="attendance-empty">
+                <div className="attendance-empty-icon">👥</div>
+                <h3 className="attendance-empty-title">No enrolled students</h3>
+                <p className="attendance-empty-text">
+                  No enrolled students for this class.
+                </p>
+              </div>
             ) : (
-              <div className="divide-y divide-border">
+              <div className="attendance-list">
                 {students.map((student) => {
                   const currentMark =
                     rollCallPoint === "start"
@@ -554,41 +570,44 @@ export default function AttendanceManager({
                   return (
                     <div
                       key={student.id}
-                      className="flex flex-wrap items-center gap-3 py-3"
+                      className="attendance-list-row"
                     >
                       {/* Name + attendance badges */}
-                      <span className="flex-1 min-w-0 text-sm flex items-center gap-2 flex-wrap">
-                        {student.name}
-                        {student.selfCheckedInAt ? (
-                          <span
-                            className="inline-flex items-center gap-1 text-xs font-medium bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full"
-                            title={`Self-checked in at ${new Date(student.selfCheckedInAt).toLocaleTimeString("en-UG")}`}
-                          >
-                            ✓ checked in
-                          </span>
-                        ) : null}
-                        {student.joinedAt ? (
-                          <span
-                            className="inline-flex items-center gap-1 text-xs font-medium bg-green-100 text-green-700 px-2 py-0.5 rounded-full"
-                            title={`Joined at ${new Date(student.joinedAt).toLocaleTimeString("en-UG")}`}
-                          >
-                            ● joined
-                          </span>
-                        ) : !student.selfCheckedInAt ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-medium bg-gray-100 text-gray-400 px-2 py-0.5 rounded-full">
-                            ○ not seen
-                          </span>
-                        ) : null}
-                      </span>
+                      <div className="attendance-student-cell">
+                        <span className="attendance-student-name">{student.name}</span>
+                        <div className="attendance-student-badges">
+                          {student.selfCheckedInAt && (
+                            <span
+                              className="attendance-student-badge checked-in"
+                              title={`Self-checked in at ${new Date(student.selfCheckedInAt).toLocaleTimeString("en-UG")}`}
+                            >
+                              ✓ checked in
+                            </span>
+                          )}
+                          {student.joinedAt && (
+                            <span
+                              className="attendance-student-badge joined"
+                              title={`Joined at ${new Date(student.joinedAt).toLocaleTimeString("en-UG")}`}
+                            >
+                              ● joined
+                            </span>
+                          )}
+                          {!student.selfCheckedInAt && !student.joinedAt && (
+                            <span className="attendance-student-badge not-seen">
+                              ○ not seen
+                            </span>
+                          )}
+                        </div>
+                      </div>
 
-                      <span className="font-mono text-xs text-gray-400">
-                        {student.studentNumber ?? ""}
+                      <span className="attendance-student-id">
+                        {student.studentNumber ?? "—"}
                       </span>
 
                       {canMark && (
                         <>
                           <select
-                            className="input !w-auto !py-1 text-xs"
+                            className={`attendance-mark-select ${currentMark === 'PRESENT' ? 'present' : currentMark === 'ABSENT' ? 'absent' : ''}`}
                             value={currentMark}
                             onChange={(e) =>
                               setStudents((rows) =>
@@ -613,7 +632,7 @@ export default function AttendanceManager({
                           </select>
 
                           <input
-                            className="input !w-44 !py-1 text-xs"
+                            className="attendance-comment-input"
                             aria-label={`Roll call comment for ${student.name}`}
                             placeholder="Comment (optional)"
                             value={
@@ -641,16 +660,8 @@ export default function AttendanceManager({
 
                       {/* Interaction controls (live class only) */}
                       {canAdmit && selected?.id && (
-                        <div className="flex items-center gap-1">
-                          <span
-                            className={`text-xs px-2 py-0.5 rounded-full ${
-                              student.speakStatus === "CAN_SPEAK"
-                                ? "bg-green-100 text-green-800"
-                                : student.speakStatus === "REQUESTED"
-                                ? "bg-amber-100 text-amber-800"
-                                : "bg-gray-100 text-gray-500"
-                            }`}
-                          >
+                        <div className="attendance-mic-actions">
+                          <span className="attendance-mic-status">
                             {student.speakStatus === "CAN_SPEAK"
                               ? "Speaking"
                               : student.speakStatus === "REQUESTED"
@@ -659,7 +670,7 @@ export default function AttendanceManager({
                           </span>
                           <button
                             type="button"
-                            className="btn-outline text-xs"
+                            className={`attendance-mic-btn primary ${student.canSpeak ? 'active' : ''}`}
                             title="Allow or revoke speaking"
                             onClick={() =>
                               control(student.id, {
@@ -672,7 +683,7 @@ export default function AttendanceManager({
                           </button>
                           <button
                             type="button"
-                            className="btn-outline text-xs"
+                            className={`attendance-mic-btn ${student.isPresenter ? 'active' : ''}`}
                             title="Grant or revoke presenter rights"
                             onClick={() =>
                               control(student.id, { isPresenter: !student.isPresenter })
@@ -690,11 +701,11 @@ export default function AttendanceManager({
 
             {/* Save row */}
             {canMark && students.length > 0 && (
-              <div className="mt-4 flex items-center justify-between gap-3">
-                <p role="status" className="text-sm text-gray-500">{message}</p>
+              <div className="attendance-save-row">
+                <p className="attendance-save-message">{message}</p>
                 <button
                   type="button"
-                  className="btn-primary"
+                  className="attendance-save-btn"
                   disabled={saving || loading}
                   onClick={save}
                 >
@@ -702,23 +713,23 @@ export default function AttendanceManager({
                 </button>
               </div>
             )}
-          </section>
+          </div>
 
           {/* Waiting room */}
           {(waiting.length > 0 || (canAdmit && selected?.status === "LIVE")) && (
-            <section className="card">
-              <div className="flex items-center justify-between gap-3 mb-3">
+            <div className="attendance-waiting-card">
+              <div className="attendance-waiting-header">
                 <div>
-                  <h2 className="font-semibold">Waiting room</h2>
-                  <p className="text-xs text-gray-500">
+                  <h2 className="attendance-waiting-title">Waiting room</h2>
+                  <p className="attendance-waiting-subtitle">
                     {waiting.length} student{waiting.length === 1 ? "" : "s"} waiting for entry
                   </p>
                 </div>
                 {canAdmit && (
-                  <div className="flex gap-2">
+                  <div className="attendance-actions">
                     <button
                       type="button"
-                      className="btn-outline text-xs"
+                      className="attendance-btn-outline"
                       disabled={!waiting.length}
                       onClick={() => admit(waiting.map((row) => row.userId))}
                     >
@@ -726,7 +737,7 @@ export default function AttendanceManager({
                     </button>
                     <button
                       type="button"
-                      className="btn-primary text-xs"
+                      className="attendance-btn-primary"
                       onClick={admitAllEnrolled}
                     >
                       Admit all enrolled
@@ -735,24 +746,26 @@ export default function AttendanceManager({
                 )}
               </div>
               {waiting.length === 0 ? (
-                <p className="text-sm text-gray-500">No current requests.</p>
+                <div className="attendance-waiting-empty">No current requests</div>
               ) : (
-                <div className="divide-y divide-border">
+                <div className="attendance-waiting-list">
                   {waiting.map((row) => (
-                    <div key={row.userId} className="flex items-center gap-3 py-3">
-                      <span className="flex-1 text-sm">
-                        {row.name}
-                        {row.handRaisedAt && (
-                          <span className="ml-2 text-xs text-amber-700">Raised hand</span>
+                    <div key={row.userId} className="attendance-waiting-row">
+                      <div className="attendance-waiting-student">
+                        <div className="attendance-waiting-name">
+                          {row.name}
+                          {row.handRaisedAt && (
+                            <span className="text-xs text-amber-700 ml-2">Raised hand</span>
+                          )}
+                        </div>
+                        {row.studentNumber && (
+                          <div className="attendance-waiting-id">{row.studentNumber}</div>
                         )}
-                      </span>
-                      <span className="text-xs font-mono text-gray-400">
-                        {row.studentNumber ?? ""}
-                      </span>
+                      </div>
                       {canAdmit && (
                         <button
                           type="button"
-                          className="btn-outline text-xs"
+                          className="attendance-btn-outline"
                           onClick={() => admit([row.userId])}
                         >
                           Admit
@@ -762,20 +775,20 @@ export default function AttendanceManager({
                   ))}
                 </div>
               )}
-            </section>
+            </div>
           )}
 
           {/* Raised hands */}
           {raisedHands.length > 0 && (
-            <section className="card">
-              <h2 className="font-semibold mb-2">Raised hands</h2>
-              <div className="divide-y divide-border">
+            <div className="attendance-class-card">
+              <h2 className="attendance-section-title" style={{marginBottom: '12px'}}>Raised hands</h2>
+              <div className="attendance-waiting-list">
                 {raisedHands.map((row) => (
-                  <div key={row.userId} className="flex items-center gap-3 py-2">
-                    <span className="flex-1 text-sm">{row.name}</span>
+                  <div key={row.userId} className="attendance-waiting-row">
+                    <span className="attendance-waiting-name">{row.name}</span>
                     <button
                       type="button"
-                      className="btn-outline text-xs"
+                      className="attendance-btn-outline"
                       onClick={() => control(row.userId, { canSpeak: true, isMuted: false })}
                     >
                       Allow to speak
@@ -783,48 +796,64 @@ export default function AttendanceManager({
                   </div>
                 ))}
               </div>
-            </section>
+            </div>
           )}
 
           {/* Student presence */}
-          <section className="card">
-            <div className="flex items-center justify-between">
+          <div className="attendance-presence-card">
+            <div className="attendance-presence-header">
               <div>
-                <h2 className="font-semibold">Student presence</h2>
-                <p className="text-xs text-gray-500">
+                <h2 className="attendance-waiting-title">Student presence</h2>
+                <p className="attendance-waiting-subtitle">
                   Refreshes every 30 seconds. Online means a recent platform heartbeat.
                 </p>
               </div>
-              <p className="text-sm">
-                <strong>{presence.online}</strong> online ·{" "}
-                <strong>{presence.inClass}</strong> in class · {presence.total} enrolled
-              </p>
+              <div className="attendance-presence-summary">
+                <div className="attendance-presence-stat">
+                  <strong>{presence.online}</strong>
+                  <span>online</span>
+                </div>
+                <div className="attendance-presence-stat">
+                  <strong>{presence.inClass}</strong>
+                  <span>in class</span>
+                </div>
+                <div className="attendance-presence-stat">
+                  <span>{presence.total} enrolled</span>
+                </div>
+              </div>
             </div>
-            <div className="mt-3 divide-y divide-border">
+            <div className="attendance-presence-list">
               {presence.students.map((student) => (
-                <div key={student.id} className="flex items-center gap-3 py-2 text-sm">
-                  <span
-                    className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                      student.status === "in_class"
-                        ? "bg-success"
-                        : student.status === "online"
-                        ? "bg-amber-500"
-                        : "bg-gray-300"
-                    }`}
-                  />
-                  <span className="flex-1">{student.name}</span>
-                  <span className="text-xs text-gray-500">
-                    {student.status.replace("_", " ")}
-                    {student.lastSeenAt
-                      ? ` · ${new Date(student.lastSeenAt).toLocaleTimeString("en-UG")}`
-                      : ""}
-                  </span>
+                <div key={student.id} className="attendance-presence-row">
+                  <div className="attendance-presence-student">
+                    <span
+                      className={`attendance-presence-dot ${
+                        student.status === "in_class"
+                          ? "in-class"
+                          : student.status === "online"
+                          ? "online"
+                          : "offline"
+                      }`}
+                    />
+                    <span className="attendance-presence-name">{student.name}</span>
+                  </div>
+                  <div className="attendance-presence-status">
+                    {student.lastSeenAt && (
+                      <span className="attendance-presence-time">
+                        {new Date(student.lastSeenAt).toLocaleTimeString("en-UG", {hour: '2-digit', minute: '2-digit'})}
+                      </span>
+                    )}
+                    {student.status === "in_class" && (
+                      <span className="attendance-presence-badge">in class</span>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
-          </section>
+          </div>
         </>
       )}
+      </div>
     </main>
   );
 }
