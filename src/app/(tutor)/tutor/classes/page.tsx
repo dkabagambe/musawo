@@ -222,7 +222,10 @@ function ClassCard({
   const platformLabel = detectPlatformLabel(cls.platform, cls.joinUrl);
 
   return (
-    <div id={`class-card-${cls.id}`} className="tutor-class-card">
+    <div 
+      id={`class-card-${cls.id}`} 
+      className={`tutor-class-card ${cls.status === "LIVE" ? "tutor-class-card-live" : ""}`}
+    >
       {/* Top row with date, content, and actions */}
       <div className="tutor-class-card-top">
         {/* Date box */}

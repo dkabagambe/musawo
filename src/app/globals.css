@@ -4596,6 +4596,18 @@
   transform: translateY(-1px);
 }
 
+/* Live class card: same strong border as live panel */
+.tutor-class-card-live {
+  border: 1.5px solid #0B5D4E;
+  box-shadow: 0 4px 16px rgba(11, 93, 78, 0.12);
+  margin-bottom: 0;
+}
+
+.tutor-class-card-live:hover {
+  border-color: #0B5D4E;
+  transform: none;
+}
+
 /* Top row with date, content, and actions */
 .tutor-class-card-top {
   display: flex;
@@ -5394,19 +5406,19 @@
    LIVE CLASS PANEL - Below class card, white radius 16px border #BBF7D0
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* Container: white radius 16px border light green */
+/* Container: white radius 16px border strong green 1.5px */
 .live-class-panel {
-  margin-top: 16px;
+  margin-top: 12px;
   background: white;
-  border: 1px solid #BBF7D0;
-  border-radius: var(--radius-card);
+  border: 1.5px solid #0B5D4E;
+  border-radius: 16px;
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 4px 16px rgba(11, 93, 78, 0.12);
 }
 
 /* Header: dark green #0B5D4E padding 14px 20px */
 .live-class-banner {
-  background: var(--primary-green);
+  background: #0B5D4E;
   padding: 14px 20px;
   display: flex;
   align-items: center;
@@ -5424,12 +5436,13 @@
 }
 
 /* Pulsing dot: 8px #4ADE80 */
-.live-class-pulse-dot {
+.live-class-banner-pulse {
   width: 8px;
   height: 8px;
   background: #4ADE80;
   border-radius: 50%;
   animation: live-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  flex-shrink: 0;
 }
 
 @keyframes live-pulse {
@@ -5441,29 +5454,33 @@
   }
 }
 
-/* CLASS IS LIVE: white 13px bold letter spacing 0.05em */
-.live-class-label {
-  color: white;
+/* CLASS IS LIVE: white #FFFFFF 13px bold letter spacing 0.05em */
+.live-class-banner-label {
+  color: #FFFFFF;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.05em;
   line-height: 1;
+  white-space: nowrap;
 }
 
-/* admitted: white 80% 13px with icon */
-.live-class-admitted {
+/* admitted count: white 85% 13px with icon */
+.live-class-banner-count {
   display: flex;
   align-items: center;
   gap: 4px;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.85);
   font-size: 13px;
   font-weight: 500;
   line-height: 1;
+  white-space: nowrap;
 }
 
-.live-class-admitted svg {
+.live-class-banner-count svg {
   width: 14px;
   height: 14px;
+  color: rgba(255, 255, 255, 0.85);
+  flex-shrink: 0;
 }
 
 /* Buttons: gap 8px height 36px radius 8px font 13px semibold */
@@ -5483,10 +5500,10 @@
   height: 36px;
   padding: 0 14px;
   background: transparent;
-  color: white;
+  color: #FFFFFF;
   font-size: 13px;
   font-weight: 600;
-  border: 1px solid white;
+  border: 1px solid #FFFFFF;
   border-radius: var(--radius-button);
   text-decoration: none;
   cursor: pointer;
@@ -5511,8 +5528,8 @@
   gap: 6px;
   height: 36px;
   padding: 0 14px;
-  background: white;
-  color: var(--text-dark-green);
+  background: #FFFFFF;
+  color: #0B5D4E;
   font-size: 13px;
   font-weight: 600;
   border: none;
@@ -5536,6 +5553,7 @@
   width: 14px;
   height: 14px;
   flex-shrink: 0;
+  color: inherit;
 }
 
 /* Stop class: solid red #DC2626 white text - ONLY solid red button on page */
@@ -5545,8 +5563,8 @@
   justify-content: center;
   height: 36px;
   padding: 0 14px;
-  background: var(--danger-red);
-  color: white;
+  background: #DC2626;
+  color: #FFFFFF;
   font-size: 13px;
   font-weight: 600;
   border: none;
@@ -5558,7 +5576,7 @@
 }
 
 .live-class-banner-buttons button:hover {
-  background: var(--danger-hover);
+  background: #B91C1C;
   box-shadow: 0 2px 8px rgba(220, 38, 38, 0.24);
   transform: translateY(-1px);
 }
