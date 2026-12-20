@@ -17,6 +17,7 @@ export default function StudentJoinClass({
   const [tracking, setTracking] = useState(false);
   const [checkedIn, setCheckedIn] = useState(false);
   const [waitingForAdmission, setWaitingForAdmission] = useState(false);
+  const [marking, setMarking] = useState(false);
 
   // Poll when live (every 8s) or nearly live (every 20s within 30 min of start)
   useEffect(() => {
@@ -38,11 +39,15 @@ export default function StudentJoinClass({
             if (!isLive) setIsLive(true);
             setWaitingForAdmission(true);
             setJoinUrl("");
+            // Set attendance status from API
+            if (data.attendanceMarked) setCheckedIn(true);
           } else if (data.state === "admitted") {
             // Student has been admitted
             if (!isLive) setIsLive(true);
             setWaitingForAdmission(false);
             if (data.joinUrl) setJoinUrl(data.joinUrl);
+            // Set attendance status from API
+            if (data.attendanceMarked) setCheckedIn(true);
           }
         } else if (res.status === 409 && isLive) {
           // Class ended
@@ -54,6 +59,9 @@ export default function StudentJoinClass({
           if (!isLive) setIsLive(true);
           setWaitingForAdmission(true);
           setJoinUrl("");
+          // Check response for attendance status
+          const data = await res.json();
+          if (data.attendanceMarked) setCheckedIn(true);
         }
       } catch { /* keep last state */ }
     };
@@ -122,21 +130,83 @@ export default function StudentJoinClass({
   // ── Live — but waiting for admission ──────────────────────────────────────
   if (isLive && waitingForAdmission) {
     return (
-      <div className="flex flex-col gap-3 w-full p-4 rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border-2 border-amber-300 dark:border-amber-700 shadow-sm">
-        <div className="flex items-center gap-2.5">
-          <span className="inline-block w-3 h-3 rounded-full bg-amber-500 animate-pulse shadow-lg" />
-          <p className="text-sm font-bold text-amber-900 dark:text-amber-200">
-            Class is live
-          </p>
+      <div className="flex flex-col gap-3 w-full">
+        {/* Mark attendance button - visible in waiting state */}
+        <button
+          type="button"
+          disabled={checkedIn || marking}
+          onClick={async () => {
+            setMarking(true);
+            try {
+              const res = await fetch(`/api/live-classes/${classId}/join`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "self_checkin" }),
+              });
+              
+              if (res.ok) {
+                setCheckedIn(true);
+              } else {
+                const data = await res.json();
+                console.error("Check-in failed:", data.error);
+                // If already marked or window closed, show as checked in
+                if (res.status === 409) setCheckedIn(true);
+              }
+            } catch (error) {
+              console.error("Check-in error:", error);
+            } finally {
+              setMarking(false);
+            }
+          }}
+          className={`w-full h-11 px-5 rounded-xl font-semibold transition-all shadow-sm flex items-center justify-center gap-2 ${
+            checkedIn 
+              ? "bg-white dark:bg-gray-800 text-green-700 dark:text-green-400 border-2 border-green-500 dark:border-green-600 cursor-default" 
+              : "bg-primary text-white hover:bg-primary/90 active:scale-[0.98]"
+          }`}
+          style={{ minHeight: '44px' }}
+        >
+          {marking ? (
+            <>
+              <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              Marking...
+            </>
+          ) : checkedIn ? (
+            <>
+              <CheckCircle className="w-5 h-5" />
+              Marked
+            </>
+          ) : (
+            <>
+              <CheckSquare className="w-5 h-5" />
+              Mark attendance
+            </>
+          )}
+        </button>
+
+        {/* Waiting box */}
+        <div className="p-4 rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border-2 border-amber-300 dark:border-amber-700 shadow-sm">
+          <div className="flex items-center gap-2.5 mb-2">
+            <span className="inline-block w-3 h-3 rounded-full bg-amber-500 animate-pulse shadow-lg" />
+            <p className="text-sm font-bold text-amber-900 dark:text-amber-200">
+              Class is live
+            </p>
+          </div>
+          <div className="space-y-2">
+            <p className="text-sm text-amber-800 dark:text-amber-300 font-semibold">
+              ⏳ Waiting for your instructor to let you in...
+            </p>
+            <p className="text-xs text-amber-700 dark:text-amber-400 leading-relaxed">
+              Your request to join has been sent. The instructor will admit you in a moment. Please wait patiently.
+            </p>
+          </div>
         </div>
-        <div className="space-y-2">
-          <p className="text-sm text-amber-800 dark:text-amber-300 font-semibold">
-            ⏳ Waiting for your instructor to let you in...
+
+        {/* Helpful tip */}
+        {!checkedIn && (
+          <p className="text-xs text-gray-600 dark:text-gray-400 text-center leading-relaxed px-2">
+            💡 <span className="font-semibold">Tip:</span> Mark your attendance now while waiting
           </p>
-          <p className="text-xs text-amber-700 dark:text-amber-400 leading-relaxed">
-            Your request to join has been sent. The instructor will admit you in a moment. Please wait patiently.
-          </p>
-        </div>
+        )}
       </div>
     );
   }
@@ -153,23 +223,12 @@ export default function StudentJoinClass({
 
   return (
     <div className="flex flex-col gap-2.5 w-full">
-      {/* Primary action: Join the class */}
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={() => setTracking(true)}
-        className="btn-primary text-sm px-6 py-3 no-underline text-center font-bold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
-      >
-        <Video className="w-4 h-4" />
-        Join class now
-      </a>
-      
-      {/* Secondary action: Mark attendance (always visible for naive users) */}
+      {/* Mark attendance button - primary action */}
       <button
         type="button"
-        disabled={checkedIn}
+        disabled={checkedIn || marking}
         onClick={async () => {
+          setMarking(true);
           try {
             const res = await fetch(`/api/live-classes/${classId}/join`, {
               method: "POST",
@@ -182,38 +241,57 @@ export default function StudentJoinClass({
             } else {
               const data = await res.json();
               console.error("Check-in failed:", data.error);
-              // Still mark as checked in UI to avoid confusion
-              setCheckedIn(true);
+              // If already marked or window closed, show as checked in
+              if (res.status === 409) setCheckedIn(true);
             }
           } catch (error) {
             console.error("Check-in error:", error);
-            // Still mark as checked in UI to avoid confusion
-            setCheckedIn(true);
+          } finally {
+            setMarking(false);
           }
         }}
-        className={`text-sm px-5 py-2.5 rounded-xl font-semibold transition-all shadow-sm flex items-center justify-center gap-2 ${
+        className={`w-full h-11 px-5 rounded-xl font-semibold transition-all shadow-sm flex items-center justify-center gap-2 ${
           checkedIn 
-            ? "bg-gradient-to-r from-green-100 to-emerald-100 dark:from-green-900/30 dark:to-emerald-900/30 text-green-800 dark:text-green-200 border-2 border-green-400 dark:border-green-600 cursor-default" 
-            : "bg-gradient-to-r from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/20 text-purple-800 dark:text-purple-200 border-2 border-purple-300 dark:border-purple-600 hover:from-purple-100 hover:to-violet-100 dark:hover:from-purple-900/30 dark:hover:to-violet-900/30 hover:shadow-md"
+            ? "bg-white dark:bg-gray-800 text-green-700 dark:text-green-400 border-2 border-green-500 dark:border-green-600 cursor-default" 
+            : "bg-primary text-white hover:bg-primary/90 active:scale-[0.98]"
         }`}
+        style={{ minHeight: '44px' }}
       >
-        {checkedIn ? (
+        {marking ? (
           <>
-            <CheckCircle className="w-4 h-4" />
-            Attendance marked
+            <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            Marking...
+          </>
+        ) : checkedIn ? (
+          <>
+            <CheckCircle className="w-5 h-5" />
+            Marked
           </>
         ) : (
           <>
-            <CheckSquare className="w-4 h-4" />
-            Mark my attendance
+            <CheckSquare className="w-5 h-5" />
+            Mark attendance
           </>
         )}
       </button>
+
+      {/* Join class button - secondary action */}
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => setTracking(true)}
+        className="w-full h-11 bg-white dark:bg-gray-800 text-primary dark:text-primary border-2 border-primary dark:border-primary px-6 rounded-xl shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 no-underline font-semibold active:scale-[0.98]"
+        style={{ minHeight: '44px' }}
+      >
+        <Video className="w-4 h-4" />
+        Join class now
+      </a>
       
       {/* Helpful tip for first-time users */}
       {!checkedIn && (
         <p className="text-xs text-gray-600 dark:text-gray-400 text-center mt-1 leading-relaxed px-2">
-          💡 <span className="font-semibold">Important:</span> Tap both buttons - Join the class AND mark your attendance
+          💡 <span className="font-semibold">Important:</span> Tap both buttons - Mark attendance AND join the class
         </p>
       )}
     </div>
