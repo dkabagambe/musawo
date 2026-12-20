@@ -9389,7 +9389,7 @@ body.drawer-overlay-open .floating-widget {
   display: block;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .students-table-card {
     display: none !important;
   }
@@ -9397,9 +9397,11 @@ body.drawer-overlay-open .floating-widget {
 
 .students-mobile-list {
   display: none;
+  flex-direction: column;
+  gap: 12px;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .students-mobile-list {
     display: flex !important;
   }
@@ -9408,6 +9410,7 @@ body.drawer-overlay-open .floating-widget {
 .students-table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;
 }
 
 .students-table-header {
@@ -9426,7 +9429,30 @@ body.drawer-overlay-open .floating-widget {
   white-space: nowrap;
 }
 
-.students-table-header th:last-child {
+.students-table-header th:nth-child(1) {
+  width: 25%;
+  min-width: 220px;
+}
+
+.students-table-header th:nth-child(2) {
+  width: 140px;
+}
+
+.students-table-header th:nth-child(3) {
+  width: 20%;
+  min-width: 180px;
+}
+
+.students-table-header th:nth-child(4) {
+  width: 110px;
+}
+
+.students-table-header th:nth-child(5) {
+  width: 150px;
+}
+
+.students-table-header th:nth-child(6) {
+  width: 190px;
   text-align: right;
 }
 
@@ -9637,12 +9663,6 @@ body.drawer-overlay-open .floating-widget {
 }
 
 /* Mobile Student Cards */
-.students-mobile-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .students-mobile-card {
   background: white;
   border: 1px solid #E5E7EB;
@@ -9732,8 +9752,8 @@ body.drawer-overlay-open .floating-widget {
   margin: 0;
 }
 
-/* Responsive - Tablet (640px - 1023px) */
-@media (min-width: 640px) and (max-width: 1023px) {
+/* Responsive - Tablet (768px - 1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
   .students-content {
     padding: 20px;
   }
@@ -9762,7 +9782,7 @@ body.drawer-overlay-open .floating-widget {
   }
 
   .students-table {
-    min-width: 860px;
+    min-width: 900px;
   }
 
   .students-student-cell {
@@ -9777,8 +9797,8 @@ body.drawer-overlay-open .floating-widget {
   }
 }
 
-/* Responsive - Mobile (<640px) */
-@media (max-width: 639px) {
+/* Responsive - Mobile (<768px) */
+@media (max-width: 767px) {
   .students-page {
     padding-bottom: 96px;
   }
