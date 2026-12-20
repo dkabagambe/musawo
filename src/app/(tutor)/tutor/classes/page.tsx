@@ -448,6 +448,16 @@ export default function TutorClassesPage() {
   async function handleStartStop(cls: LiveClass) {
     const action = cls.status === "LIVE" ? "stop" : "start";
     setClassMessage("");
+    
+    // Optimistic update - immediately change status before API call
+    if (action === "stop") {
+      setClasses((rows) =>
+        rows.map((row) =>
+          row.id === cls.id ? { ...row, status: "COMPLETED" } : row
+        )
+      );
+    }
+    
     const response = await fetch("/api/tutor/classes", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -464,6 +474,14 @@ export default function TutorClassesPage() {
         )
       );
     } else {
+      // Revert optimistic update on error
+      if (action === "stop") {
+        setClasses((rows) =>
+          rows.map((row) =>
+            row.id === cls.id ? { ...row, status: "LIVE" } : row
+          )
+        );
+      }
       setClassMessage(result.error ?? "Could not update class status. Please try again.");
     }
   }

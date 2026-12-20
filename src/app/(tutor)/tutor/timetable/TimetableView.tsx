@@ -1008,6 +1008,16 @@ export default function TimetableView({ initialClasses, courses, userId }: Props
 
   const handleStartStop = useCallback(async (cls: TimetableClass) => {
     const action = cls.status === "LIVE" ? "stop" : "start";
+    
+    // Optimistic update - immediately change status before API call
+    if (action === "stop") {
+      setClasses((prev) =>
+        prev.map((c) =>
+          c.id === cls.id ? { ...c, status: "COMPLETED" } : c
+        )
+      );
+    }
+    
     try {
       const res = await fetch("/api/tutor/classes", {
         method: "PATCH",
@@ -1024,9 +1034,25 @@ export default function TimetableView({ initialClasses, courses, userId }: Props
               : c
           )
         );
+      } else {
+        // Revert optimistic update on error
+        if (action === "stop") {
+          setClasses((prev) =>
+            prev.map((c) =>
+              c.id === cls.id ? { ...c, status: "LIVE" } : c
+            )
+          );
+        }
       }
     } catch {
-      // silent — user can retry
+      // Revert optimistic update on error
+      if (action === "stop") {
+        setClasses((prev) =>
+          prev.map((c) =>
+            c.id === cls.id ? { ...c, status: "LIVE" } : c
+          )
+        );
+      }
     }
   }, []);
 
