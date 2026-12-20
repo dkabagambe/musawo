@@ -43,8 +43,6 @@ export default function MaterialsManager({ courses }: { courses: Course[] }) {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [expandedBlocks, setExpandedBlocks] = useState<Set<string>>(new Set());
 
-  const selectedCourse = courses.find((c) => c.id === selectedCourseId);
-
   async function handleUpload(e: React.FormEvent) {
     e.preventDefault();
     setError("");
