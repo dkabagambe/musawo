@@ -4,8 +4,7 @@ import { db } from "@/lib/db";
 import MaterialsManager from "./MaterialsManager";
 import { teachingCourseWhere } from "@/lib/teaching/scope";
 import { can } from "@/lib/rbac";
-import PageHeader from "@/components/ui/PageHeader";
-import Container from "@/components/ui/Container";
+
 export const dynamic = "force-dynamic";
 
 
@@ -51,24 +50,16 @@ export default async function TutorMaterialsPage() {
   });
 
   return (
-    <Container>
-      <PageHeader
-        title="Learning Materials"
-        subtitle="Upload and manage course content, videos, and notes"
-        count={courses.reduce((sum, c) => sum + c.blocks.reduce((s, b) => s + b.lessons.length, 0), 0)}
-        countLabel={`${courses.reduce((sum, c) => sum + c.blocks.reduce((s, b) => s + b.lessons.length, 0), 0)} total materials`}
-      />
-      <MaterialsManager courses={courses.map((c) => ({
-        ...c,
-        blocks: c.blocks.map((b) => ({
-          ...b,
-          lessons: b.lessons.map((l) => ({
-            ...l,
-            archivedAt: l.archivedAt?.toISOString() ?? null,
-            releaseAt: l.releaseAt?.toISOString() ?? null,
-          })),
+    <MaterialsManager courses={courses.map((c) => ({
+      ...c,
+      blocks: c.blocks.map((b) => ({
+        ...b,
+        lessons: b.lessons.map((l) => ({
+          ...l,
+          archivedAt: l.archivedAt?.toISOString() ?? null,
+          releaseAt: l.releaseAt?.toISOString() ?? null,
         })),
-      }))} />
-    </Container>
+      })),
+    }))} />
   );
 }

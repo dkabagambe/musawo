@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FileText, Video, Upload, Lock, Eye, EyeOff, Clock, Loader2, AlertCircle, CheckCircle2, Trash2 } from "lucide-react";
+import { FileText, Video, Upload, Lock, Eye, EyeOff, Clock, Loader2, AlertCircle, CheckCircle2, Trash2, ChevronDown } from "lucide-react";
 
 interface Course {
   id: string;
@@ -41,6 +41,7 @@ export default function MaterialsManager({ courses }: { courses: Course[] }) {
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [expandedBlocks, setExpandedBlocks] = useState<Set<string>>(new Set());
 
   const selectedCourse = courses.find((c) => c.id === selectedCourseId);
 
@@ -210,274 +211,415 @@ export default function MaterialsManager({ courses }: { courses: Course[] }) {
     }
   }
 
+  const selectedCourse = courses.find((c) => c.id === selectedCourseId);
   const totalLessons = selectedCourse?.blocks.reduce((s, b) => s + b.lessons.length, 0) ?? 0;
 
+  function toggleBlock(blockId: string) {
+    setExpandedBlocks(prev => {
+      const next = new Set(prev);
+      if (next.has(blockId)) {
+        next.delete(blockId);
+      } else {
+        next.add(blockId);
+      }
+      return next;
+    });
+  }
+
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-primary">Materials</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Upload PDFs, notes, slides and videos for your courses. Students can only view them online (no downloads).
-          </p>
-        </div>
-        <button
-          onClick={() => setShowUpload((v) => !v)}
-          className="btn-primary text-sm flex items-center gap-2"
-        >
-          <Upload className="w-4 h-4" />
-          {showUpload ? "Cancel" : "Upload material"}
-        </button>
-      </div>
-
-      {/* Course selector */}
-      <div className="flex flex-wrap gap-2">
-        {courses.map((c) => (
-          <button
-            key={c.id}
-            onClick={() => setSelectedCourseId(c.id)}
-            className={`px-4 py-2 rounded-xl text-sm font-medium no-underline transition-colors ${
-              c.id === selectedCourseId
-                ? "bg-primary text-white"
-                : "bg-white border border-border text-gray-600 hover:bg-surface"
-            }`}
-          >
-            {c.title}
-          </button>
-        ))}
-      </div>
-
-      {/* Upload form */}
-      {showUpload && (
-        <div className="bg-white rounded-2xl border border-border p-6 shadow-sm">
-          <h2 className="font-bold text-primary mb-4">Upload new material</h2>
-          {error && (
-            <div className="bg-danger/5 border border-danger/20 text-danger text-sm rounded-xl px-4 py-3 mb-4 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4" /> {error}
-            </div>
-          )}
-          <form onSubmit={handleUpload} className="space-y-4">
-            {/* Type toggle */}
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setUploadType("NOTES")}
-                className={`flex-1 px-4 py-3 rounded-xl text-sm font-medium border-2 transition-colors ${
-                  uploadType === "NOTES" ? "border-primary bg-primary/5 text-primary" : "border-border text-gray-500"
-                }`}
-              >
-                <FileText className="w-5 h-5 mx-auto mb-1" />
-                PDF / Notes / Slides
-              </button>
-              <button
-                type="button"
-                onClick={() => setUploadType("VIDEO")}
-                className={`flex-1 px-4 py-3 rounded-xl text-sm font-medium border-2 transition-colors ${
-                  uploadType === "VIDEO" ? "border-primary bg-primary/5 text-primary" : "border-border text-gray-500"
-                }`}
-              >
-                <Video className="w-5 h-5 mx-auto mb-1" />
-                Video (Bunny Stream)
-              </button>
-            </div>
-
-            {/* Lesson title */}
-            <div>
-              <label className="label" htmlFor="lessonTitle">Lesson title</label>
-              <input
-                id="lessonTitle"
-                type="text"
-                required
-                value={lessonTitle}
-                onChange={(e) => setLessonTitle(e.target.value)}
-                className="input"
-                placeholder="e.g. Introduction to Infection Control"
-              />
-            </div>
-
-            {/* Block selector */}
-            <div>
-              <label className="label" htmlFor="blockId">Block (optional)</label>
-              <select
-                id="blockId"
-                value={blockId}
-                onChange={(e) => setBlockId(e.target.value)}
-                className="input"
-              >
-                <option value="">Auto-create a block</option>
-                {selectedCourse?.blocks.map((b) => (
-                  <option key={b.id} value={b.id}>Block {b.order}: {b.title}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* File input or video URL */}
-            {uploadType === "NOTES" ? (
-              <div>
-                <label className="label" htmlFor="fileInput">PDF, DOCX, PPTX or image file</label>
-                <input
-                  id="fileInput"
-                  type="file"
-                  accept=".pdf,.docx,.pptx,.png,.jpg,.jpeg"
-                  onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")}
-                  className="input file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-primary file:text-white file:text-sm file:font-medium"
-                />
-                <p className="text-xs text-gray-400 mt-1">Max 50 MB. Students will view this in-browser with a watermark (no download).</p>
+    <div className="materials-page">
+      <div className="materials-content">
+        {/* Header */}
+        <div className="materials-header">
+          <div className="materials-header-top">
+            <div className="materials-header-left">
+              <div className="materials-header-title-row">
+                <h1 className="materials-title">Learning Materials</h1>
+                <span className="materials-count-badge">{totalLessons} total materials</span>
               </div>
-            ) : (
-              <div>
-                <label className="label" htmlFor="videoUrl">Bunny Stream video ID or URL</label>
-                <input
-                  id="videoUrl"
-                  type="text"
-                  required
-                  value={videoUrl}
-                  onChange={(e) => setVideoUrl(e.target.value)}
-                  className="input"
-                  placeholder="e.g. abc123def456 or https://iframe.mediadelivery.net/embed/12345/abc123"
-                />
-                <p className="text-xs text-gray-400 mt-1">Videos stream inside the platform with no download link. External links are flagged as shareable.</p>
-              </div>
-            )}
-
-            <button type="submit" disabled={uploading} className="btn-primary text-sm flex items-center gap-2">
-              {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-              {uploading ? "Uploading..." : "Upload and publish"}
+              <p className="materials-subtitle">
+                Upload and manage course content, videos, and notes
+              </p>
+            </div>
+            <button
+              onClick={() => setShowUpload((v) => !v)}
+              className={showUpload ? "materials-cancel-btn" : "materials-upload-btn"}
+            >
+              {showUpload ? (
+                "Cancel"
+              ) : (
+                <>
+                  <Upload />
+                  Upload material
+                </>
+              )}
             </button>
-          </form>
-          {success && (
-            <div className="bg-success/5 border border-success/20 text-success text-sm rounded-xl px-4 py-3 mt-4 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4" /> {success}
+          </div>
+        </div>
+
+        {/* Materials Card */}
+        <div className="materials-card">
+          <div className="materials-card-header">
+            <div className="materials-card-header-left">
+              <h2 className="materials-card-title">Materials</h2>
+              <p className="materials-card-description">
+                Upload PDFs, notes, slides and videos for your courses. Students can only view them online (no downloads).
+              </p>
+            </div>
+          </div>
+
+          {/* Course tabs */}
+          {courses.length > 0 && (
+            <div className="materials-tabs">
+              {courses.map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => setSelectedCourseId(c.id)}
+                  className={`materials-tab ${c.id === selectedCourseId ? "active" : ""}`}
+                >
+                  {c.title}
+                </button>
+              ))}
             </div>
           )}
-        </div>
-      )}
 
-      {/* Materials list */}
-      {selectedCourse && (
-        <div className="space-y-4">
-          {selectedCourse.blocks.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-border p-12 text-center">
-              <FileText className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-              <p className="text-gray-500 text-sm">No materials uploaded for this course yet.</p>
-              <button onClick={() => setShowUpload(true)} className="text-xs text-accent font-semibold mt-2">
-                Upload your first material
-              </button>
-            </div>
-          ) : (
-            selectedCourse.blocks.map((block) => (
-              <div key={block.id} className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-border bg-surface/50 flex items-center justify-between">
-                  <h3 className="font-bold text-primary text-sm">Block {block.order}: {block.title}</h3>
-                  <span className="text-xs text-gray-400">{block.lessons.length} item{block.lessons.length !== 1 ? "s" : ""}</span>
+          {/* Upload form */}
+          {showUpload && (
+            <div className="materials-upload-form">
+              <h3 className="materials-upload-form-title">Upload new material</h3>
+              {error && (
+                <div className="materials-alert error">
+                  <AlertCircle /> {error}
                 </div>
-                <div className="divide-y divide-border">
-                  {block.lessons.map((lesson) => (
-                    <div key={lesson.id} className={`flex items-start gap-4 px-5 py-3.5 hover:bg-surface/30 transition-colors ${lesson.archivedAt ? "opacity-50" : ""}`}>
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 ${
-                        lesson.type === "VIDEO" ? "bg-accent/10 text-accent" : "bg-primary/10 text-primary"
-                      }`}>
-                        {lesson.type === "VIDEO" ? <Video className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-primary truncate">{lesson.title}</p>
-                        <div className="flex items-center gap-3 text-xs text-gray-400 mt-0.5 flex-wrap">
-                          {lesson.type === "VIDEO" ? (
-                            <span className="flex items-center gap-1"><Video className="w-3 h-3" /> Video</span>
-                          ) : lesson.notesS3Key ? (
-                            <span className="flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-success" /> Uploaded</span>
+              )}
+              <form onSubmit={handleUpload}>
+                {/* Type selector - Card grid */}
+                <div className="materials-type-selector">
+                  <button
+                    type="button"
+                    onClick={() => setUploadType("NOTES")}
+                    className={`materials-type-card ${uploadType === "NOTES" ? "active" : ""}`}
+                    aria-pressed={uploadType === "NOTES"}
+                  >
+                    <FileText />
+                    PDF / Notes / Slides
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setUploadType("VIDEO")}
+                    className={`materials-type-card ${uploadType === "VIDEO" ? "active" : ""}`}
+                    aria-pressed={uploadType === "VIDEO"}
+                  >
+                    <Video />
+                    Video (Bunny Stream)
+                  </button>
+                </div>
+
+                {/* Lesson title */}
+                <div className="materials-form-group">
+                  <label className="materials-form-label" htmlFor="lessonTitle">
+                    Lesson title
+                  </label>
+                  <input
+                    id="lessonTitle"
+                    type="text"
+                    required
+                    value={lessonTitle}
+                    onChange={(e) => setLessonTitle(e.target.value)}
+                    className="materials-form-input"
+                    placeholder="e.g. Introduction to Infection Control"
+                  />
+                </div>
+
+                {/* Block selector */}
+                <div className="materials-form-group">
+                  <label className="materials-form-label" htmlFor="blockId">
+                    Block (optional)
+                  </label>
+                  <select
+                    id="blockId"
+                    value={blockId}
+                    onChange={(e) => setBlockId(e.target.value)}
+                    className="materials-form-select"
+                  >
+                    <option value="">Auto-create a block</option>
+                    {selectedCourse?.blocks.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        Block {b.order}: {b.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* File input or video URL */}
+                {uploadType === "NOTES" ? (
+                  <div className="materials-form-group">
+                    <label className="materials-form-label" htmlFor="fileInput">
+                      PDF, DOCX, PPTX or image file
+                    </label>
+                    <div className="materials-file-upload-area">
+                      <input
+                        id="fileInput"
+                        type="file"
+                        accept=".pdf,.docx,.pptx,.png,.jpg,.jpeg"
+                        onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")}
+                        style={{ display: "none" }}
+                      />
+                      <label htmlFor="fileInput" className="materials-file-upload-btn">
+                        Choose File
+                      </label>
+                      <span className={`materials-file-name ${fileName ? "selected" : ""}`}>
+                        {fileName || "No file chosen"}
+                      </span>
+                    </div>
+                    <p className="materials-form-hint">
+                      Max 50 MB. Students will view this in-browser with a watermark (no download).
+                    </p>
+                  </div>
+                ) : (
+                  <div className="materials-form-group">
+                    <label className="materials-form-label" htmlFor="videoUrl">
+                      Bunny Stream video ID or URL
+                    </label>
+                    <input
+                      id="videoUrl"
+                      type="text"
+                      required
+                      value={videoUrl}
+                      onChange={(e) => setVideoUrl(e.target.value)}
+                      className="materials-form-input"
+                      placeholder="e.g. abc123def456 or https://iframe.mediadelivery.net/embed/12345/abc123"
+                    />
+                    <p className="materials-form-hint">
+                      Videos stream inside the platform with no download link. External links are flagged as shareable.
+                    </p>
+                  </div>
+                )}
+
+                <div className="materials-form-actions">
+                  <button
+                    type="button"
+                    onClick={() => setShowUpload(false)}
+                    className="materials-form-cancel-btn"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={uploading}
+                    className="materials-form-submit-btn"
+                  >
+                    {uploading ? (
+                      <>
+                        <Loader2 style={{ animation: "spin 1s linear infinite" }} />
+                        Uploading...
+                      </>
+                    ) : (
+                      <>
+                        <Upload />
+                        Upload and publish
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+              {success && (
+                <div className="materials-alert success" style={{ marginTop: 16 }}>
+                  <CheckCircle2 /> {success}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Materials list */}
+          {selectedCourse && (
+            <div className="materials-blocks">
+              {selectedCourse.blocks.length === 0 ? (
+                <div className="materials-empty">
+                  <div className="materials-empty-icon">📄</div>
+                  <h3 className="materials-empty-title">No materials uploaded for this course yet.</h3>
+                  <p className="materials-empty-text">
+                    <button
+                      onClick={() => setShowUpload(true)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "#0B5D4E",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        textDecoration: "underline",
+                      }}
+                    >
+                      Upload your first material
+                    </button>
+                  </p>
+                </div>
+              ) : (
+                selectedCourse.blocks.map((block) => {
+                  const isExpanded = expandedBlocks.has(block.id);
+                  return (
+                    <div key={block.id} className="materials-block">
+                      <button
+                        className="materials-block-header"
+                        onClick={() => toggleBlock(block.id)}
+                        aria-expanded={isExpanded}
+                      >
+                        <div className="materials-block-header-left">
+                          <div className="materials-block-number">{block.order}</div>
+                          <h3 className="materials-block-title">
+                            Block {block.order}: {block.title}
+                          </h3>
+                        </div>
+                        <div className="materials-block-header-right">
+                          <span className="materials-block-count">
+                            {block.lessons.length} item{block.lessons.length !== 1 ? "s" : ""}
+                          </span>
+                          <ChevronDown className="materials-block-chevron" />
+                        </div>
+                      </button>
+
+                      {isExpanded && (
+                        <div className="materials-block-content">
+                          {block.lessons.length === 0 ? (
+                            <div className="materials-block-empty">
+                              No materials in this block yet
+                            </div>
                           ) : (
-                            <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> Pending upload</span>
-                          )}
-                          {lesson.durationSec && <span>{Math.floor(lesson.durationSec / 60)} min</span>}
-                          {lesson.archivedAt ? (
-                            <span className="text-warning font-medium">Archived</span>
-                          ) : lesson.isFreePreview ? (
-                            <span className="flex items-center gap-1 text-success"><Eye className="w-3 h-3" /> Free preview</span>
-                          ) : (
-                            <span className="flex items-center gap-1 text-gray-400"><Lock className="w-3 h-3" /> Enrolled only</span>
-                          )}
-                          {lesson.releaseAt && new Date(lesson.releaseAt) > new Date() && (
-                            <span className="text-primary">Releases {new Date(lesson.releaseAt).toLocaleDateString("en-UG")}</span>
+                            <div className="materials-block-lessons">
+                              {block.lessons.map((lesson) => (
+                                <div key={lesson.id} className="materials-lesson" style={{ opacity: lesson.archivedAt ? 0.5 : 1 }}>
+                                  <div className={`materials-lesson-icon ${lesson.type === "VIDEO" ? "video" : "notes"}`}>
+                                    {lesson.type === "VIDEO" ? <Video /> : <FileText />}
+                                  </div>
+                                  <div className="materials-lesson-info">
+                                    <h4 className="materials-lesson-title">{lesson.title}</h4>
+                                    <div className="materials-lesson-meta">
+                                      {lesson.type === "VIDEO" ? (
+                                        <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                                          <Video /> Video
+                                        </span>
+                                      ) : lesson.notesS3Key ? (
+                                        <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#10B981" }}>
+                                          <CheckCircle2 /> Uploaded
+                                        </span>
+                                      ) : (
+                                        <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                                          <Clock /> Pending upload
+                                        </span>
+                                      )}
+                                      {lesson.durationSec && <span>{Math.floor(lesson.durationSec / 60)} min</span>}
+                                      {lesson.archivedAt ? (
+                                        <span style={{ color: "#F59E0B", fontWeight: 600 }}>Archived</span>
+                                      ) : lesson.isFreePreview ? (
+                                        <span style={{ display: "flex", alignItems: "center", gap: 4, color: "#10B981" }}>
+                                          <Eye /> Free preview
+                                        </span>
+                                      ) : (
+                                        <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                                          <Lock /> Enrolled only
+                                        </span>
+                                      )}
+                                      {lesson.releaseAt && new Date(lesson.releaseAt) > new Date() && (
+                                        <span style={{ color: "#0B5D4E" }}>
+                                          Releases {new Date(lesson.releaseAt).toLocaleDateString("en-UG")}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                  {/* Actions */}
+                                  <div className="materials-lesson-actions">
+                                    {/* Preview */}
+                                    {lesson.notesS3Key && (
+                                      <a
+                                        href={`/api/lesson/${lesson.id}/view`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="materials-lesson-btn"
+                                        title="Preview as student (watermarked, no download)"
+                                        style={{ textDecoration: "none", width: "auto", padding: "0 12px", height: 36 }}
+                                      >
+                                        Preview
+                                      </a>
+                                    )}
+                                    {/* Visibility toggle */}
+                                    <button
+                                      onClick={() => togglePreview(lesson.id, lesson.isFreePreview)}
+                                      disabled={togglingId === lesson.id}
+                                      className="materials-lesson-btn"
+                                      title={lesson.isFreePreview ? "Make enrolled-only" : "Make free preview"}
+                                    >
+                                      {togglingId === lesson.id ? <Loader2 /> : lesson.isFreePreview ? <EyeOff /> : <Eye />}
+                                    </button>
+                                    {/* Archive / unarchive */}
+                                    <button
+                                      onClick={() => archiveLesson(lesson.id, !lesson.archivedAt)}
+                                      disabled={togglingId === lesson.id}
+                                      className="materials-lesson-btn"
+                                      title={lesson.archivedAt ? "Unarchive" : "Archive (hide from students)"}
+                                      style={{
+                                        width: "auto",
+                                        padding: "0 12px",
+                                        borderColor: lesson.archivedAt ? "#0B5D4E" : "#E5E7EB",
+                                        color: lesson.archivedAt ? "#0B5D4E" : "#6B7280",
+                                      }}
+                                    >
+                                      {lesson.archivedAt ? "Unarchive" : "Archive"}
+                                    </button>
+                                    {/* Delete */}
+                                    {confirmDeleteId === lesson.id ? (
+                                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                                        <button
+                                          onClick={() => deleteLesson(lesson.id)}
+                                          disabled={deletingId === lesson.id}
+                                          className="materials-lesson-btn"
+                                          style={{
+                                            width: "auto",
+                                            padding: "0 12px",
+                                            borderColor: "#DC2626",
+                                            color: "#DC2626",
+                                          }}
+                                        >
+                                          {deletingId === lesson.id ? <Loader2 /> : "Yes, delete"}
+                                        </button>
+                                        <button
+                                          onClick={() => setConfirmDeleteId(null)}
+                                          className="materials-lesson-btn"
+                                        >
+                                          Cancel
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      <button
+                                        onClick={() => setConfirmDeleteId(lesson.id)}
+                                        disabled={deletingId === lesson.id}
+                                        className="materials-lesson-btn"
+                                        title="Delete this material permanently"
+                                      >
+                                        <Trash2 />
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
                           )}
                         </div>
-                      </div>
-                      {/* Actions */}
-                      <div className="flex items-center gap-1.5 flex-shrink-0">
-                        {/* Preview as student */}
-                        {lesson.notesS3Key && (
-                          <a
-                            href={`/api/lesson/${lesson.id}/view`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs text-gray-500 hover:text-primary px-2 py-1.5 rounded-lg border border-border hover:bg-surface transition-colors no-underline"
-                            title="Preview as student (watermarked, no download)"
-                          >
-                            Preview
-                          </a>
-                        )}
-                        {/* Visibility toggle */}
-                        <button
-                          onClick={() => togglePreview(lesson.id, lesson.isFreePreview)}
-                          disabled={togglingId === lesson.id}
-                          className="text-xs text-gray-500 hover:text-primary px-2 py-1.5 rounded-lg border border-border hover:bg-surface transition-colors"
-                          title={lesson.isFreePreview ? "Make enrolled-only" : "Make free preview"}
-                        >
-                          {togglingId === lesson.id ? "..." : lesson.isFreePreview ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                        </button>
-                        {/* Archive / unarchive */}
-                        <button
-                          onClick={() => archiveLesson(lesson.id, !lesson.archivedAt)}
-                          disabled={togglingId === lesson.id}
-                          className={`text-xs px-2 py-1.5 rounded-lg border transition-colors ${lesson.archivedAt ? "border-primary text-primary hover:bg-primary/10" : "border-border text-gray-400 hover:text-warning hover:border-warning"}`}
-                          title={lesson.archivedAt ? "Unarchive" : "Archive (hide from students)"}
-                        >
-                          {lesson.archivedAt ? "Unarchive" : "Archive"}
-                        </button>
-                        {/* Delete */}
-                        {confirmDeleteId === lesson.id ? (
-                          <div className="flex items-center gap-1">
-                            <button
-                              onClick={() => deleteLesson(lesson.id)}
-                              disabled={deletingId === lesson.id}
-                              className="text-xs px-2 py-1.5 rounded-lg border border-danger text-danger hover:bg-danger hover:text-white transition-colors"
-                            >
-                              {deletingId === lesson.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Yes, delete"}
-                            </button>
-                            <button
-                              onClick={() => setConfirmDeleteId(null)}
-                              className="text-xs px-2 py-1.5 rounded-lg border border-border text-gray-400 hover:bg-surface transition-colors"
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            onClick={() => setConfirmDeleteId(lesson.id)}
-                            disabled={deletingId === lesson.id}
-                            className="text-xs px-2 py-1.5 rounded-lg border border-border text-gray-400 hover:text-danger hover:border-danger transition-colors"
-                            title="Delete this material permanently"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </div>
+                      )}
                     </div>
-                  ))}
-                </div>
-              </div>
-            ))
+                  );
+                })
+              )}
+            </div>
+          )}
+
+          {courses.length === 0 && (
+            <div className="materials-empty">
+              <div className="materials-empty-icon">📄</div>
+              <h3 className="materials-empty-title">You are not assigned to any published courses yet.</h3>
+            </div>
           )}
         </div>
-      )}
-
-      {courses.length === 0 && (
-        <div className="bg-white rounded-2xl border border-border p-12 text-center">
-          <FileText className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-          <p className="text-gray-500 text-sm">You are not assigned to any published courses yet.</p>
-        </div>
-      )}
+      </div>
     </div>
   );
 }
